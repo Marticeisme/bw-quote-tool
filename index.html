@@ -1221,6 +1221,12 @@ tr:hover td{background:var(--navy-100);}
           <option value="23|6995|1050">Garden 23 – Gethsemane $6,995</option>
           <option value="23_uprights|11995|1800">Garden 23 – Gethsemane Uprights $11,995</option>
           <option value="vets|5995|900">Veterans Garden $5,995</option>
+          <optgroup label="── Private Family Estates ──">
+            <option value="fam_4|120000|18000">Family Estates – 4-Space Lot (Lots A, D) $120,000</option>
+            <option value="fam_2|60000|9000">Family Estates – 2-Space Lot (Lots B, C) $60,000</option>
+            <option value="cc_estate|96000|14400">Cascade Court – Estate Lot $96,000</option>
+            <option value="cc_single|48000|7200">Cascade Court – Single-Depth Lot (F-C) $48,000</option>
+          </optgroup>
         </select>
         <div style="display:flex;gap:8px;margin-bottom:6px;align-items:flex-end;">
           <div style="flex:0 0 80px;"><label style="font-size:10px;color:var(--muted);">Qty (spaces)</label><input type="number" id="cmpB_gardenQty" min="1" max="99" value="1" oninput="calcBTotal()" style="width:100%;padding:6px 8px;border:1px solid var(--gray-mid);border-radius:6px;font-size:12px;margin-top:2px;"></div>
@@ -1311,6 +1317,12 @@ tr:hover td{background:var(--navy-100);}
             <option value="upright">Upright Monument</option>
             <option value="slant">Slant</option>
             <option value="pillow">Pillow</option>
+            <optgroup label="── Benches ──">
+              <option value="bench_pedestal">Pedestal Bench</option>
+              <option value="bench_straight">Straight Leg Bench</option>
+              <option value="bench_curved">Curved Seat Bench, Harp Legs</option>
+              <option value="bench_garden">4-Piece Garden Bench</option>
+            </optgroup>
           </select>
           <div id="cmpB_markerSizeRow" style="display:none;margin-bottom:4px;">
             <select id="cmpB_markerSize" onchange="cmpBPopulateMarkerColors()" style="width:100%;padding:7px 10px;border:1px solid var(--gray-mid);border-radius:6px;font-size:12px;">
@@ -1494,13 +1506,20 @@ tr:hover td{background:var(--navy-100);}
                 <option value="verses_niches|325|50">Garden of Verses – Niches $325</option>
                 <option value="vets|5995|900">Veterans Garden $5,995</option>
                 <option value="vets_n|5995|900">Veterans North Garden $5,995</option>
+                <optgroup label="── Private Family Estates ──">
+                  <option value="fam_4|120000|18000">Family Estates – 4-Space Lot (Lots A, D) $120,000</option>
+                  <option value="fam_2|60000|9000">Family Estates – 2-Space Lot (Lots B, C) $60,000</option>
+                  <option value="cc_estate|96000|14400">Cascade Court – Estate Lot $96,000</option>
+                  <option value="cc_single|48000|7200">Cascade Court – Single-Depth Lot (F-C) $48,000</option>
+                </optgroup>
                 <optgroup label="── Scattering ──">
                   <option value="scatter_rose|545|85">Rose Scattering Garden (Sec. 18) — Space $545</option>
-                  <option value="scatter_eternal|435|65">Eternal Rest Scattering Garden — Space $435</option>
+                  <option value="scatter_eternal|435|70">Eternal Rest Scattering Garden — Space $435</option>
                   <option value="scatter_ossuary|325|50">Terrace Garden Ossuary — Space $325</option>
                 </optgroup>
               </select>
             </div>
+            <div id="qEstateNote" style="display:none;font-size:11px;color:var(--text-light);margin:2px 0 6px;line-height:1.45;"></div>
             <div class="q-row" id="qGardenQtyRow" style="display:none;">
               <label style="color:var(--text-light);font-size:11px;">Qty (spaces)</label>
               <input type="number" id="qGardenQty" min="1" max="99" value="1" oninput="cemUpdateD()">
@@ -1968,8 +1987,15 @@ tr:hover td{background:var(--navy-100);}
                 <option value="upright">Upright Monument</option>
                 <option value="slant">Slant</option>
                 <option value="pillow">Pillow</option>
+                <optgroup label="── Benches ──">
+                  <option value="bench_pedestal">Pedestal Bench</option>
+                  <option value="bench_straight">Straight Leg Bench</option>
+                  <option value="bench_curved">Curved Seat Bench, Harp Legs</option>
+                  <option value="bench_garden">4-Piece Garden Bench</option>
+                </optgroup>
               </select>
             </div>
+            <div id="benchNote" style="display:none;font-size:11px;color:var(--text-light);margin:2px 0 6px;line-height:1.45;">Benches are allowed only in some areas. Get the Superintendent's OK before you sell one. Every bench needs a foundation: add one below.</div>
             <div class="q-row" id="markerSizeRow" style="display:none;">
               <label>Size</label>
               <select id="qMarkerSize" onchange="populateMarkerColors(); cemUpdateD()">
@@ -8128,6 +8154,7 @@ var SEARCH_INDEX = [
   {terms:['garden 21','prayer','garden21','lawn crypt'], id:'burial-spaces', label:'Garden 21 – Garden of Prayer / Lawn Crypt'},
   {terms:['garden 23','gethsemane','garden23'], id:'burial-spaces', label:'Garden 23 – Gethsemane'},
   {terms:['lake urn','lake garden'], id:'burial-spaces', label:'Lake Urn Garden'},
+  {terms:['family estate','family estates','estate lot','private estate','cascade court'], id:'burial-spaces', label:'Family Estates / Cascade Court'},
   {terms:['veterans garden','veteran garden','vet garden'], id:'burial-spaces', label:'Veterans Garden (Space Prices)'},
   {terms:['burial space','lawn space','plot','burial plot','space price','lawn price','garden price'], id:'burial-spaces', label:'Lawn Space Prices'},
   {terms:['scattering','scatter','rose scattering','eternal rest','terrace ossuary','ossuary'], id:'scattering', label:'Scattering Gardens'},
@@ -8139,6 +8166,7 @@ var SEARCH_INDEX = [
   // Markers & memorials
   {terms:['flush marker','flush grass','grass marker'], id:'flush', label:'Flush Grass Markers'},
   {terms:['upright monument','monument','slant','pillow','upright marker'], id:'uprights', label:'Upright Monuments'},
+  {terms:['bench','granite bench','memorial bench','garden bench','pedestal bench'], id:'uprights', label:'Granite Benches'},
   {terms:['vase block','vaseblock','vase base'], id:'vase-blocks', label:'Vase Blocks'},
   {terms:['bronze marker','bronze memorial','government bronze','ns-7','standard marker','expression'], id:'bronze-standard', label:'Standard Markers'},
   {terms:['bronze add-on','bronze extras','scroll','corner plaque','step sign','niche sign','bronze accessories'], id:'bronze-extras', label:'Bronze Add-Ons & Extras'},
@@ -8198,7 +8226,7 @@ var _PL_CAT_CEM = [
   [/setting/, 'Vault & Urn-Vault Settings'],
   [/vault|wilbert|monticello|continental|venetian|tribute|cameo|triune|stainless|loved.*cherished/, 'Burial Vaults'],
   [/flush|grass marker|flat marker/, 'Flat / Flush Markers'],
-  [/monument|pillow|slant|upright|bevel|hickey|boulder/, 'Upright & Granite Monuments'],
+  [/monument|pillow|slant|upright|bevel|hickey|boulder|bench/, 'Upright & Granite Monuments'],
   [/veteran/, 'Veterans Memorials'],
   [/bronze|companion|plaque|ns-?7|scroll|memorial(?!\s*park)|emblem/, 'Bronze Markers & Add-Ons'],
   [/3rd party|third party|\bpcm\b|pinning|doweling|hold harmless/, '3rd Party & PCM Services'],
@@ -8743,6 +8771,50 @@ const PILLOW_SIZES = [
   ['28\"x16\"x6/4\"',2035,2440,2710,3370,4815,4045,795],
   ['32\"x20\"x6/4\"',2790,3345,3880,4815,6905,8285,795],
 ];
+// Granite benches (all polished). Source: BW Cemetery Price List For Review 11-18-2026, Section 9,
+// copied from the 2026 PCM Markers Price Book. Same columns as the markers above.
+// The 60" pedestal Group 3 price ($1,690) is what PCM's own book prints. It is on the open
+// questions list as a likely PCM typo; confirm with PCM before quoting that one.
+const BENCH_PEDESTAL_SIZES = [
+  ['36x14x4 seat / 30x8x14 pedestal',3550,4260,5060,6765,7245,8695,795],
+  ['42x14x4 seat / 36x8x14 pedestal',4375,5250,6025,7755,8305,9965,795],
+  ['48x14x4 seat / 40x8x14 pedestal',5005,6005,6945,8980,9610,11530,795],
+  ['60x14x4 seat / 50x8x14 pedestal',6025,7230,8745,1690,12515,15015,795],
+];
+const BENCH_STRAIGHT_SIZES = [
+  ['36x14x4 seat / 12x4x14 legs',2515,3015,3520,5760,6160,7390,795],
+  ['48x14x4 seat / 12x4x14 legs',3010,3610,4210,6985,7480,8975,795],
+  ['60x14x4 seat / 12x4x14 legs',3495,4195,4730,7755,8305,9965,795],
+];
+const BENCH_CURVED_SIZES = [
+  ['36x14x4 seat / 12x4x14 legs',2890,3465,4045,6245,6245,7495,795],
+  ['48x14x4 seat / 12x4x14 legs',3385,4060,5115,7675,7675,9210,795],
+  ['60x14x4 seat / 12x4x14 legs',3850,4620,6190,9405,9405,11285,795],
+];
+// 4-Piece Garden Bench: priced by granite color, not by group. One row per length + color; the
+// price sits in every group column so the shared table code reads it whatever group is set.
+const BENCH_GARDEN_SIZES = [
+  ['Absolute Black',7030,8185],['Bahama Blue',6835,8315],['Black Galaxy',7410,8995],
+  ['Blue Pearl',8785,10660],['Classic Gray',4225,5145]
+].reduce(function(rows, c) {
+  [36, 48].forEach(function(len, i) { rows.push([len + '″ long, ' + c[0], c[1+i],c[1+i],c[1+i],c[1+i],c[1+i],c[1+i], 795]); });
+  return rows;
+}, []).sort(function(a, b) { return parseInt(a[0]) - parseInt(b[0]); });
+const BENCH_TYPE_NAMES = {
+  bench_pedestal: 'Granite Pedestal Bench', bench_straight: 'Granite Straight Leg Bench',
+  bench_curved: 'Granite Curved Seat Bench with Harp Legs', bench_garden: 'Granite 4-Piece Garden Bench'
+};
+function isBenchType(type) { return /^bench_/.test(type || ''); }
+// Private Family Estates (price list Section 2, "Private Family Estates"): staff note shown under
+// the Garden picker, from the row text and notes. Not printed on the quote.
+const ESTATE_NOTES = {
+  fam_4:     'Walled private estate, 4 spaces. Sold as one lot. Double depth allowed: 8 rights in all.',
+  fam_2:     '2 spaces, sold as one lot: 4 rights.',
+  cc_estate: 'Sold as one lot with 4 rights. Double depth unless noted. A double-depth lot can add 4 more rights; that price isn\'t in the tool yet.',
+  cc_single: 'Single depth. The price list shows 4 rights.'
+};
+// Types priced by color, with no stone-group choice.
+function markerNoGroup(type) { return type === 'bench_garden'; }
 const MARKER_COLOR_IDX = {g1nt:1,g1t:2,g2:3,g3:4,g4nt:5,g4t:6};
 
 function getMarkerTable(type) {
@@ -8751,6 +8823,10 @@ function getMarkerTable(type) {
   if(type==='upright') return UPRIGHT_SIZES;
   if(type==='slant') return SLANT_SIZES;
   if(type==='pillow') return PILLOW_SIZES;
+  if(type==='bench_pedestal') return BENCH_PEDESTAL_SIZES;
+  if(type==='bench_straight') return BENCH_STRAIGHT_SIZES;
+  if(type==='bench_curved') return BENCH_CURVED_SIZES;
+  if(type==='bench_garden') return BENCH_GARDEN_SIZES;
   return [];
 }
 
@@ -8762,6 +8838,7 @@ function populateMarkerSizes() {
   var installRow = el('markerInstallRow');
   sizeEl.innerHTML = '<option value="">-- Select size --</option>';
   setDisp('disp_marker', 0); setDisp('disp_marker_install', 0);
+  if (el('benchNote')) el('benchNote').style.display = isBenchType(type) ? 'block' : 'none';
   if (!type) {
     sizeRow.style.display = 'none';
     colorRow.style.display = 'none';
@@ -8786,13 +8863,15 @@ function populateMarkerColors() {
     installRow.style.display = 'none';
     return;
   }
-  colorRow.style.display = 'flex';
+  // the 4-piece garden bench's size row already names its granite color
+  colorRow.style.display = markerNoGroup(val('qMarkerType')) ? 'none' : 'flex';
   installRow.style.display = 'flex';
   cemUpdate();
 }
 
 function getMarkerPrice() {
   var type = val('qMarkerType'), sizeIdx = val('qMarkerSize'), color = val('qMarkerColor');
+  if (markerNoGroup(type)) color = 'g1nt';
   if (!type || sizeIdx === '' || !color) return {marker: null, install: null};
   var table = getMarkerTable(type);
   var row = table[parseInt(sizeIdx)];
@@ -8977,6 +9056,17 @@ function cemUpdate() {
     }
     // Scattering package: add recording fee + plaque automatically
     gardenKey = parts[0];
+    // Private Family Estates: one lot sold whole, rights set by the price list. The ½-space
+    // 2nd/3rd right rule would price a $60,000 "right", so those rows stay off for estates.
+    var estateNote = ESTATE_NOTES[gardenKey] || '';
+    if (el('qEstateNote')) { el('qEstateNote').textContent = estateNote; el('qEstateNote').style.display = estateNote ? 'block' : 'none'; }
+    // a lot is sold whole: say so on the qty row, so 4 is not typed for 4 spaces
+    var gqLbl = el('qGardenQtyRow') && el('qGardenQtyRow').querySelector('label');
+    if (gqLbl) gqLbl.textContent = estateNote ? 'Qty (lots)' : 'Qty (spaces)';
+    if (estateNote) {
+      el('q2ndRightRow').style.display = 'none';
+      if (el('q3rdRightRow')) el('q3rdRightRow').style.display = 'none';
+    }
     if (scatterPlaques[gardenKey] !== undefined) {
       el('q2ndRightRow').style.display = 'none';
       if (el('q3rdRightRow')) el('q3rdRightRow').style.display = 'none';
@@ -9015,7 +9105,7 @@ function cemUpdate() {
       setDisp('qUrnArrangeDisp', uaTotal);
     } else if (el('qUrnArrangeDisp')) { setDisp('qUrnArrangeDisp', 0); }
     // Second Right
-    if (chk('q2ndRight')) {
+    if (chk('q2ndRight') && !estateNote) {
       var sr2Space = (spacePrice / 2) * gardenQty;
       var sr2Ecf   = (gardenEcf   / 2) * gardenQty;
       setDisp('q2ndRightDisp', sr2Space + sr2Ecf);
@@ -9024,7 +9114,7 @@ function cemUpdate() {
       if (sr2Ecf > 0) lines.push({label: 'Second Right – ECF' + (gardenQty > 1 ? ' ×' + gardenQty : ''), amount: sr2Ecf, taxable: false, isSpace: true});
     } else { setDisp('q2ndRightDisp', 0); }
     // Third Right
-    if (el('q3rdRight') && chk('q3rdRight')) {
+    if (el('q3rdRight') && chk('q3rdRight') && !estateNote) {
       var sr3Space = (spacePrice / 2) * gardenQty;
       var sr3Ecf   = (gardenEcf   / 2) * gardenQty;
       setDisp('q3rdRightDisp', sr3Space + sr3Ecf);
@@ -9035,7 +9125,7 @@ function cemUpdate() {
       setDisp('q2ndRightDisp', 0);
     }
   } else {
-    ['qGardenQtyRow','qEcfRow','q2ndRightRow','q3rdRightRow'].forEach(function(id) { var e=el(id); if(e) e.style.display='none'; });
+    ['qGardenQtyRow','qEcfRow','q2ndRightRow','q3rdRightRow','qEstateNote'].forEach(function(id) { var e=el(id); if(e) e.style.display='none'; });
     if (el('qScatterItemsGroup')) el('qScatterItemsGroup').style.display='none';
     if (el('qBurialArrangeRow')) el('qBurialArrangeRow').style.display='none';
     if (el('qUrnArrangeRow')) el('qUrnArrangeRow').style.display='none';
@@ -9966,7 +10056,7 @@ function cmpBPopulateMarkerColors() {
     calcBTotal();
     return;
   }
-  colorRow.style.display = 'block';
+  colorRow.style.display = markerNoGroup(val('cmpB_markerType')) ? 'none' : 'block';
   calcBTotal();
 }
 
@@ -10007,11 +10097,12 @@ function calcBTotal() {
     // above claims parity with it. Without the multiplier a 2-space companion comparison
     // priced one half-space right instead of two, under the space line that already read
     // "×2" — an undercharge on a figure shown to the family.
-    if (chk('cmpB_2ndRight')) {
+    var bEstate = !!ESTATE_NOTES[bp[0]];   // estate lots: rights come with the lot (see cemUpdate)
+    if (chk('cmpB_2ndRight') && !bEstate) {
       if (bSpace > 0) lines.push({label: bRightPrefix2 + bQtySuffix, amount: bSpace * 0.5 * bQty, taxable: false, isSpace: true});
       if (bEcf   > 0) lines.push({label: '2nd Right – ECF' + bQtySuffix,   amount: bEcf   * 0.5 * bQty, taxable: false, isSpace: true});
     }
-    if (chk('cmpB_3rdRight')) {
+    if (chk('cmpB_3rdRight') && !bEstate) {
       if (bSpace > 0) lines.push({label: bRightPrefix3 + bQtySuffix, amount: bSpace * 0.5 * bQty, taxable: false, isSpace: true});
       if (bEcf   > 0) lines.push({label: '3rd Right – ECF' + bQtySuffix,   amount: bEcf   * 0.5 * bQty, taxable: false, isSpace: true});
     }
@@ -10086,7 +10177,7 @@ function calcBTotal() {
     // Marker
     var bMarkerType = val('cmpB_markerType');
     var bMarkerSizeIdx = val('cmpB_markerSize');
-    var bMarkerColor = val('cmpB_markerColor');
+    var bMarkerColor = markerNoGroup(bMarkerType) ? 'g1nt' : val('cmpB_markerColor');
     if (bMarkerType && bMarkerSizeIdx !== '' && bMarkerColor) {
       var bMarkerTable = getMarkerTable(bMarkerType);
       var bMarkerRow = bMarkerTable[parseInt(bMarkerSizeIdx)];
@@ -10437,7 +10528,7 @@ function resetCemQuote() {
   setDisp('qReHighlightDisp',0); setDisp('qMonuSealDisp',0);
   _cemLines = []; _cemTotal = 0;
   // Hide all conditional rows/panels
-  ['markerSizeRow','markerColorRow','markerInstallRow','qty_marker_row',
+  ['markerSizeRow','markerColorRow','markerInstallRow','qty_marker_row','benchNote','qEstateNote',
    'qty_foundation_row','qty_portrait_row','portraitSizeRow','portraitFinishRow',
    'qty_crypt_oval_row','qty_crypt_original_row','qty_crypt_slim_row','qty_vase_row',
    'vbSizeGroup','vbInstallRow','qty_vb_row',
@@ -13054,6 +13145,9 @@ function markerAdd() {
   // Include "Granite" on the line itself — size + stone-group color alone (e.g. "Flush 28x16x4
   // — Group 2") never states the material, which reads ambiguous on a standalone quote/PDF line.
   var name = type.charAt(0).toUpperCase()+type.slice(1) + ' Granite' + (sLbl ? ' ' + sLbl : '') + (cLbl ? ' — ' + cLbl : '');
+  // Benches: "Granite Pedestal Bench 36x14x4 seat / 30x8x14 pedestal — Group 2". The garden
+  // bench's size label already carries its color ("…, 36″ long, Classic Gray"), so no group.
+  if (isBenchType(type)) name = BENCH_TYPE_NAMES[type] + (markerNoGroup(type) ? (sLbl ? ', ' + sLbl : '') : (sLbl ? ' ' + sLbl : '') + (cLbl ? ' — ' + cLbl : ''));
   markerItems.push({name:name, price:markerPrice, install:installFee, qty:q});
   markerRender(); cemUpdate();
 }
@@ -28103,11 +28197,14 @@ function _fqB64ToBytes(b){var bin=atob(b),u=new Uint8Array(bin.length);for(var i
   // replacing a marker/foundation already on the quote. Returns { ok, sub, expected, message }.
   window.bwUprightImportRun = function(p, opts) {
     opts = opts || {};
-    var flat = p.type === 'flat', bronze = flat && p.fm === 'bronze';
-    var row = bronze ? [p.bronze.name] : flat ? FLUSH_SIZES[p.row] : UPRIGHT_SIZES[p.s];
+    var flat = p.type === 'flat', bronze = flat && p.fm === 'bronze', bench = p.type === 'bench';
+    // benches: the designer sends the quote tool's own table and row (the garden bench by its label)
+    var benchRows = bench && isBenchType(p.table) ? getMarkerTable(p.table) : [];
+    var benchIdx = !bench ? -1 : markerNoGroup(p.table) ? benchRows.map(function(r) { return r[0]; }).indexOf(p.rowLabel) : p.bs;
+    var row = bench ? benchRows[benchIdx] : bronze ? [p.bronze.name] : flat ? FLUSH_SIZES[p.row] : UPRIGHT_SIZES[p.s];
     if (!row) return { ok: false, message: 'Unknown memorial size.' };
     // uprights: rows 0-5 single, 6-9 companion (the designer's own order)
-    if (!flat && (p.s > 9 || !/^Tablet /.test(row[0]))) return { ok: false, message: 'Unknown upright size ' + p.s + '.' };
+    if (!flat && !bench && (p.s > 9 || !/^Tablet /.test(row[0]))) return { ok: false, message: 'Unknown upright size ' + p.s + '.' };
     var hasMarker = (typeof markerItems !== 'undefined' && markerItems.length) || (typeof bronzeItems !== 'undefined' && bronzeItems.length) || val('qFoundation') || val('qVBGroup') || val('qVase') || importedRows().length;
     if (hasMarker && opts.confirmReplace !== false &&
         !confirm('This cemetery quote already has a marker, foundation or vase on it. Replace them with the memorial from the designer?')) {
@@ -28146,6 +28243,18 @@ function _fqB64ToBytes(b){var bin=atob(b),u=new Uint8Array(bin.length);for(var i
         if (el('qty_vase')) el('qty_vase').value = String(n);
         sub += p.vase.price * n;
       } else clearVaseBlock();
+    } else if (bench) {
+      clearBronze(); clearVaseBlock();
+      item = addMarker(p.table, benchIdx, p.group || 'g1nt', markerNoGroup(p.table) ? '' : ', ' + p.color);
+      if (!item) return { ok: false, message: 'The bench could not be added to the quote.' };
+      sub += item.price + item.install;
+      var bopt = foundationOption(p.found.w, p.found.d);
+      if (!bopt) return { ok: false, message: 'Foundation ' + p.found.w + '×' + p.found.d + '×4 is not in the Foundation list.' };
+      el('qFoundation').value = bopt.value;
+      if (el('qty_foundation')) el('qty_foundation').value = '1';
+      var bfp = parseFloat(bopt.value) || 0;
+      sub += bfp;
+      if (p.f === 'rock') sub += addLine('Rock-pitched foundation sides (+10%)', r2(bfp * UP_FOUND_ROCK));
     } else {
       clearBronze();
       item = addMarker('upright', p.s, 'g2', ', ' + p.color + ', ' + String(p.topName || '').toLowerCase() + ' top');
@@ -28166,7 +28275,7 @@ function _fqB64ToBytes(b){var bin=atob(b),u=new Uint8Array(bin.length);for(var i
     }
     sub = r2(sub);
     cemUpdate();
-    if (p.need === 'atneed') fillAnMemorialOrder(p, row, flat);
+    if (p.need === 'atneed' && !bench) fillAnMemorialOrder(p, row, flat);
     if (typeof bwMarkDirty === 'function') bwMarkDirty();
     var ok = Math.abs(sub - p.sub) < 0.005;
     return { ok: ok, sub: sub, expected: p.sub,
@@ -28236,7 +28345,7 @@ function _fqB64ToBytes(b){var bin=atob(b),u=new Uint8Array(bin.length);for(var i
       try { show('cem-quote', _bwNavElFor('cem-quote')); } catch (e) {}
       setTimeout(function() {
         var what = (p.need === 'atneed' ? 'an At-Need' : 'a Pre-Need') + ' cemetery quote';
-        var desc = p.type === 'flat' ? (p.fm === 'bronze' ? 'Bronze ' + p.bronze.name : 'Flat marker ' + p.w + 'x' + p.l + ', ' + p.color) : (UPRIGHT_SIZES[p.s] || [''])[0] + ', ' + p.color;
+        var desc = p.type === 'bench' ? String(p.desc || 'Granite bench') : p.type === 'flat' ? (p.fm === 'bronze' ? 'Bronze ' + p.bronze.name : 'Flat marker ' + p.w + 'x' + p.l + ', ' + p.color) : (UPRIGHT_SIZES[p.s] || [''])[0] + ', ' + p.color;
         if (!confirm('Import the memorial from the designer into ' + what + '?\n\n' + desc + '\nDesigner total with tax: ' + money(p.total))) return;
         var r = window.bwUprightImportRun(p);
         if (!r.ok && r.message !== 'Cancelled.') alert(r.message);
