@@ -5874,6 +5874,45 @@ var _gaPricing = null;
 function gaLines() { return (_gaPricing && Array.isArray(_gaPricing.lines)) ? _gaPricing.lines : ((typeof _fhLines !== 'undefined' && Array.isArray(_fhLines)) ? _fhLines : []); }
 function gaTotal() { return _gaPricing ? (_gaPricing.total || 0) : ((typeof _fhTotal !== 'undefined') ? _fhTotal : 0); }
 
+// The snapshot also remembers WHOSE quote it is. On 10/20 a GA went out with the next family's
+// name (typed, or filled from the linked contact) on the previous family's imported pricing: the
+// snapshot only changes on Import, Load or Clear, and the totals check compared that snapshot with
+// itself, so nothing looked wrong. Before generating, gaPricingCheck() asks when the funeral quote
+// open now is not the one that was imported, or when the Funeral Recipient is someone else.
+function _gaSig(lines, total) { return JSON.stringify([(lines || []).map(function(l){ return [l.label, l.amount]; }), Math.round((total || 0) * 100)]); }
+function _gaSurname(s) {
+  var w = String(s || '').toLowerCase().replace(/[^a-z\s'-]/g, ' ').split(/\s+/).filter(function(x){
+    return x && !/^(the|family|jr|sr|ii|iii|iv|and|mr|mrs|ms)$/.test(x); });
+  return w.length ? w[w.length - 1] : '';
+}
+function gaPricingCheck() {
+  if (!_gaPricing) return true;
+  var fmt = function(n){ return '$' + (n || 0).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}); };
+  var who = _gaPricing.client || 'the imported quote';
+  var liveLines = (typeof _fhLines !== 'undefined' && Array.isArray(_fhLines)) ? _fhLines : [];
+  var liveTotal = (typeof _fhTotal !== 'undefined') ? _fhTotal : 0;
+  var liveClient = ((el('fhClientName') || {}).value || '').trim();
+  if (_gaPricing.source === 'import' && liveLines.length && _gaSig(liveLines, liveTotal) !== _gaPricing.sig) {
+    var ok = confirm('The funeral home quote has changed since this GA contract’s pricing was imported.\n\n' +
+      'Imported: ' + who + ' — ' + fmt(_gaPricing.total) + '\n' +
+      'Open now: ' + (liveClient || 'the funeral quote open now') + ' — ' + fmt(liveTotal) + '\n\n' +
+      'OK: use the quote that is open now.\nCancel: stop, so you can check before generating.');
+    if (!ok) return false;
+    // re-import, keeping whatever name is already typed on the GA tab
+    var keep = (el('gaInsuredName').value || '').trim();
+    gaImportFromFH();
+    if (keep) el('gaInsuredName').value = keep;
+    return true;
+  }
+  var recipient = (el('gaInsuredName').value || '').trim();
+  var a = _gaSurname(_gaPricing.client), b = _gaSurname(recipient);
+  if (a && b && a !== b) {
+    return confirm('This GA contract’s pricing came from ' + who + '’s funeral quote (' + fmt(_gaPricing.total) +
+      '), but the Funeral Recipient is ' + recipient + '.\n\nOK: generate anyway.\nCancel: stop, so you can import the right quote first.');
+  }
+  return true;
+}
+
 // Builds the "✅ Imported: ..." pricing-summary banner from the frozen GA pricing snapshot —
 // shared by gaImportFromFH() (fresh import from the live FH Quote Builder) and
 // loadSavedGaContract() (restoring a previously-saved GA contract), so re-loading a saved
@@ -5944,7 +5983,9 @@ function gaImportFromFH() {
   var lines = (typeof _fhLines !== 'undefined' && Array.isArray(_fhLines)) ? _fhLines : [];
   // Freeze a snapshot at import time so later live edits to the FH Quote Builder (e.g. starting
   // a new, unsaved quote for someone else) can't silently change this GA contract's pricing.
-  _gaPricing = { lines: JSON.parse(JSON.stringify(lines)), total: (typeof _fhTotal !== 'undefined') ? _fhTotal : 0 };
+  var _impTotal = (typeof _fhTotal !== 'undefined') ? _fhTotal : 0;
+  _gaPricing = { lines: JSON.parse(JSON.stringify(lines)), total: _impTotal,
+                 source: 'import', client: insured || '', sig: _gaSig(lines, _impTotal) };
   var dispPos = (typeof _activePlanType !== 'undefined' && _activePlanType) ? (_activePlanType === 'burial' ? 'Burial' : 'Cremation') : null;
   gaBuildImportBanner(insured, dispPos);
   if (lines.length) gaRenderCustomReview();
@@ -6045,6 +6086,7 @@ function gaRenderCustomReview() {
             ['p3:12','Page 3 — Outside Cemetery Fees'],['p3:13','Page 3 — Shipping'],['p3:14','Page 3 — Travel/Lodging'],
             ['p3:15','Page 3 — Misc.']];
   var opts = '<option value="right">Page 1 — Right Other (specify)</option>' +
+             '<option value="urn">Page 1 — Urn (with any other urns)</option>' +
              '<option value="left">Page 1 — Left Other (specify)</option>' +
              p3.map(function(x){ return '<option value="'+x[0]+'">'+x[1]+'</option>'; }).join('') +
              '<option value="omit">Omit from contract</option>';
@@ -6056,7 +6098,11 @@ function gaRenderCustomReview() {
       + (it.label || 'Custom Item') + ' — $' + Math.abs(it.amount).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) + '</span>'
       // A custom flowers line belongs on Page 3 Flowers (Group5), so that's its starting choice.
       + '<select class="ga-cust-dest" style="flex:0 0 250px;padding:5px 8px;border:1px solid var(--gray-mid);border-radius:6px;font-size:12px;font-family:inherit;">'
-      + (/flower|floral/i.test(it.label || '') ? opts.replace('value="p3:5"', 'value="p3:5" selected') : opts) + '</select>'
+      // A custom urn or keepsake (one the catalog doesn't carry) starts on the Urn row; an urn
+      // allowance or engraving line stays on Right Other, and the keepsake TRANSFER is a service.
+      + (/flower|floral/i.test(it.label || '') ? opts.replace('value="p3:5"', 'value="p3:5" selected')
+         : (/\burns?\b|keepsake|memento|locket|pendant/i.test(it.label || '') && !/allowance|engraving|transfer/i.test(it.label || ''))
+           ? opts.replace('value="urn"', 'value="urn" selected') : opts) + '</select>'
       + '</div>';
   });
   html += '</div>';
@@ -6115,6 +6161,7 @@ function gaClearAll() {
 }
 
 async function printGAContract() {
+  if (!gaPricingCheck()) return;
   var insured    = (el('gaInsuredName').value || '').trim();
   var purchaser  = (el('gaPurchaserName').value || '').trim();
   var disposition = document.querySelector('input[name="gaDisposition"]:checked').value;
@@ -6131,15 +6178,23 @@ async function printGAContract() {
   function fmtSigned$(n) { return n !== 0 ? (n < 0 ? '-' : '') + Math.abs(n).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}) : ''; }
 
   // ── FH Quote data ─────────────────────────────────────────────────────────
-  var lines = gaLines();
+  // Every quote line lands in exactly one place on the form. A custom line is placed by findLine()
+  // when one of its keywords lands on it (GA_AUTO_KWS; the review then leaves it out), and
+  // otherwise only through the custom-item review. So the other readers below (urns, viewing,
+  // engraving, urn allowance, death certificates ...) read `lines`, which leaves custom lines out:
+  // a custom "Carolina Vertical Urn" or "Engraving ..." line used to be counted once by a reader
+  // and again by the review. The two custom kinds the review leaves out (obituary, flower
+  // allowance) stay in. Tax still comes from every line (allLines).
+  var allLines = gaLines();
+  var lines = allLines.filter(function(l){ return !l.custom || /obituary|flower allowance/i.test(l.label || ''); });
 
   function findLine(kw) {
     var k = kw.toLowerCase();
-    return lines.find(function(l){ return l.label.toLowerCase().includes(k); });
+    return allLines.find(function(l){ return l.label.toLowerCase().includes(k); });
   }
   function findLines(kw) {
     var k = kw.toLowerCase();
-    return lines.filter(function(l){ return l.label.toLowerCase().includes(k); });
+    return allLines.filter(function(l){ return l.label.toLowerCase().includes(k); });
   }
   function amt(line) { return line ? Math.max(0, line.amount) : 0; }
   function sumLines(arr) { return arr.reduce(function(s,l){ return s + (l.amount||0); }, 0); }
@@ -6279,15 +6334,36 @@ async function printGAContract() {
       : '';
   }
 
-  var urnFbLines = lines.filter(function(l){
-    var lb = l.label.toLowerCase();
-    return ((lb.startsWith('urn:') || lb.includes('urn')) && !lb.includes('allowance')) || bwIsUrnLine(l);   // + urns named by product (11/26)
-  });
+  // Urns: the urn picker's own lines ("Urn: ..."), plus urns a package names by product (bwIsUrnLine,
+  // 11/26). Each quote line belongs to exactly one place on this form, so this must not claim lines
+  // another section already counts. It used to take any label CONTAINING "urn", which also took
+  // caskets named Auburn / Burnished / Saturn (the Casket row counts those) and memorial merchandise
+  // like the Vanderbur Urn Vault plate (Memorial Merchandise counts those). "urn" inside another
+  // word now counts only when the urn catalog names the product (Cooper Burnished Gold, Earthurn).
+  // Custom lines are not in `lines`: a custom urn reaches this row through the review's
+  // "Page 1 — Urn" choice instead.
+  function gaIsUrnLine(l) {
+    if (!l || l.isDiscount || l.custom || l.memPkg) return false;
+    var lb = String(l.label || '');
+    if (/^urn:/i.test(lb)) return true;
+    if (/^(casket|rental casket|cremation container|flowers):|^engraving/i.test(lb)) return false;
+    if (/memorial package|box ?set|register book|service folder|prayer card|ack\.? card|memorial box/i.test(lb)) return false;
+    if (/urn/i.test(lb) && !/\burns?\b/i.test(lb)) {
+      var words = lb.toLowerCase().replace(/\(#?[\w-]+\)/g, ' ').split(/[^a-z0-9]+/).filter(Boolean);
+      if (words.length < 2 || typeof URN_DATA === 'undefined') return false;
+      return URN_DATA.some(function(u){ var n = ' ' + String(u.n).toLowerCase().replace(/[^a-z0-9]+/g, ' ') + ' ';
+        return words.every(function(w){ return n.indexOf(' ' + w + ' ') >= 0; }); });
+    }
+    return bwIsUrnLine(l);
+  }
+  var urnFbLines = lines.filter(gaIsUrnLine);
   var urnTotalAmt, urnLabel;
-  if (urnFbLines.length) {
+  if (urnFbLines.length || _gaPricing) {
     urnTotalAmt = urnFbLines.reduce(function(s,l){ return s + Math.max(0, l.amount); }, 0);
     urnLabel    = urnFbLines.map(function(l){ return l.label.replace(/^urn:\s*/i,''); }).join('; ');
   } else {
+    // No frozen snapshot and no urn lines: read the live picker, as before. With a snapshot this
+    // fallback must not run: the live picker may hold a different family's urns.
     var urns    = (typeof fhUrns !== 'undefined' && Array.isArray(fhUrns)) ? fhUrns : [];
     urnTotalAmt = urns.reduce(function(s,u){ return s + u.price * (u.qty||1); }, 0);
     urnLabel    = urns.map(function(u){ return u.name + (u.qty > 1 ? ' ×'+u.qty : ''); }).join('; ');
@@ -6394,12 +6470,13 @@ async function printGAContract() {
   var assignedLeftTotal = 0, assignedRightTotal = 0;
   // A review row left over from before this fix (or a stale review box) for a line the mapper
   // already placed is skipped, never counted twice.
-  var _gaAutoLabels = gaAutoPlacedCustom(lines).map(function(l){ return l.label; });
+  var _gaAutoLabels = gaAutoPlacedCustom(allLines).map(function(l){ return l.label; });
   ((typeof gaGetCustomAssignments === 'function') ? gaGetCustomAssignments() : []).forEach(function(c){
     if (!c.amt) return;
     if (_gaAutoLabels.indexOf(c.label) >= 0) { console.warn('[GA] custom line already placed by the mapper, assignment skipped:', c.label); return; }
     if (c.dest === 'left')       { leftOther.push({label:c.label, amt:c.amt});  assignedLeftTotal  += c.amt; }
     else if (c.dest === 'right') { rightOther.push({label:c.label, amt:c.amt}); assignedRightTotal += c.amt; }
+    else if (c.dest === 'urn')   { urnTotalAmt += c.amt; urnLabel = urnLabel ? urnLabel + '; ' + c.label : c.label; }
     else if (c.dest && c.dest.indexOf('p3:') === 0) { assignedP3.push({group: parseInt(c.dest.slice(3),10), label:c.label, amt:c.amt}); }
     // 'omit' → intentionally excluded from the contract
   });
@@ -6427,7 +6504,7 @@ async function printGAContract() {
 
   // Tax: mirror FH quote taxable-flag logic — sum all lines marked taxable:true
   // Same rule (and the same TAX constant) as the FH quote, so the two cannot disagree.
-  var taxAmt      = _bwTaxOfLines(lines);
+  var taxAmt      = _bwTaxOfLines(allLines);
   var guaranteedWithTax = totalGuaranteedFuneral + taxAmt;
 
   var nonGuarTotal = motoEscortAmt + dcAmt + countyFeeAmt + obituaryTotal + limousineAmt + flowersP3Total + assignedP3Total;
@@ -6437,7 +6514,7 @@ async function printGAContract() {
   showTotalsMismatch(grandTotal, gaTotal(), 'GA Contract');
 
   // ── PDF generation ────────────────────────────────────────────────────────
-  if (!lines.length) {
+  if (!allLines.length) {
     alert('No Funeral Home Quote data found. Build a Funeral Home Quote first, then use Import from Funeral Home Quote.');
     return;
   }
@@ -19542,7 +19619,8 @@ function loadSavedGaContract(id) {
   // Populate the GA-only pricing snapshot, NOT the shared _fhLines/_fhTotal globals — those
   // belong to the live FH Quote Builder and may currently hold an unrelated, still-in-progress
   // quote for a different family. Overwriting them here would silently corrupt that quote.
-  _gaPricing = { lines: s.fhLines || [], total: s.fhTotal || 0 };
+  _gaPricing = { lines: s.fhLines || [], total: s.fhTotal || 0, source: 'saved',
+                 client: ((el('gaInsuredName') || {}).value || '').trim() };
   // Without rebuilding the banner here, it stayed on gaClearAll()'s generic placeholder text —
   // from the user's perspective indistinguishable from the pricing never having come back at all.
   if (typeof gaBuildImportBanner === 'function') {
