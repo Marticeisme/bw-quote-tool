@@ -3385,3 +3385,29 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   the only flag is Passare's 38-character formal country name (the box now says "Common country name is fine").
   Syntax check clean; test-family-register 191 pass; verify_guides_page ALL OK; verify_table_alignment clean;
   every PDF and print looked at by eye.
+
+## 2026-11-28: Quote tool: benches, Family Estates and Cascade Court; Eternal Rest ECF $70
+
+- Martice asked for the price-list items the tool couldn't quote (SharePoint mapping): granite benches in the quote
+  tool and the Memorial Designer, and the Family Estates and Cascade Court lots. Left out on purpose (his ruling):
+  infant Loved and Cherished vaults, oversize vaults and rough box, slants and pillows.
+- Benches (price list 11-18-2026, Section 9; PCM 2026 book): pedestal (4 sizes), straight leg (3), curved seat with
+  harp legs (3) in Groups 1-4, and the 4-piece garden bench by color (36" and 48"). In the PCM Granite Marker panel
+  and Compare panel B; bench line plus its own "- Install" line ($795), both taxable; a note that every bench needs a
+  foundation and the Superintendent's OK. 60" pedestal Group 3 is $11,690: PCM prints $1,690, a typo (Martice 11/28,
+  "probably a typo fix please"); Group 4 NT runs 1.07x Group 3 at every other size, and 12,515 / 1.0707 = 11,689.
+- Family Estates (MIS, Martice 11/28): every space double depth, $15,000 per right top and bottom. 4-Space Lot,
+  8 Rights $120,000; 2-Space Lot, 4 Rights $60,000; ECF 15% on top as its own line, like every other garden (one
+  switch, FAM_ECF_ON_TOP). The lot letter doesn't set the size; the staff note says to check MIS.
+- Cascade Court: estate lot $96,000 + $14,400 ECF = 4 rights, one per plot, plus 0-4 second rights at the standard
+  rule (half a plot $12,000 + half its ECF $1,800); single-depth F-C lot $48,000 + $7,200, no second rights.
+  Estates never get the half-price 2nd/3rd right rows; the qty row reads "Qty (lots)".
+- Memorial Designer: a Bench type (style, size, granite, foundation) with 3D, measured view, compare sizes, print
+  sheet, and import into a cemetery quote (At-Need import leaves the Memorial Order alone). Foundation is the
+  smallest listed size at least 4" longer and 6" deeper than the seat (no objection from him).
+- Eternal Rest Scattering Garden ECF $65 -> $70 (Martice: "70 for quote tool"): quote tool, deed letter, scattering
+  guide ($1,430.00 package) and its rebuilt PDF.
+- Verified: bench/estate suite 79 pass (all 66 bench rows against the workbook, add/price/remove, PDF, print sheet,
+  save and reload on fake Firebase, compare panel, designer import); designer suite 248; deed-transfer 412,
+  family-quote-subtotal 41, quote-store 26, price-flag 15, discount-buckets 35, compare-print 112, family-register
+  191. test-deed-letter 15/16: its DEED_NICHES miss (Lake niches) is already on main. Syntax check clean.
