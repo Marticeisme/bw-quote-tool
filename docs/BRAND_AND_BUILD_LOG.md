@@ -3352,3 +3352,12 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   remodeled chapel, our obituaries page, Legacy Touch pendants (partner), Love's Buds & Blooms arrangements with
   their logo on both flower guides, a real open crypt and engraved crypt front.
 - Verified: syntax check clean; 21 Playwright scripts, 293 checks, no console errors; crop audit; screens by eye.
+## 2026-11-28: RIC: Control # is not a required field
+
+- Martice 11/27: "dont make it required". Acrobat drew a red required outline around Control # on the RIC the
+  tool downloads. Commit 5474ffa7.
+- Quote tool: the Required flag is cleared on Control # in both RIC templates (RIC_REBUILT_PDF and today's
+  RIC_PDF_B64); manifest re-recorded. The four RIC fillables in Downloads got the same fix earlier (not in the repo).
+- Verified: test-ric-rebuilt asserts Control # is not required on a downloaded RIC for both forms (28 pass).
+  test-ric-remarks-fit 28, test-ric-line-qty 26, test-ric-financing 31, test-ric-woicik-round 53 pass. Syntax
+  check clean. Not opened in Acrobat itself.
