@@ -1222,8 +1222,8 @@ tr:hover td{background:var(--navy-100);}
           <option value="23_uprights|11995|1800">Garden 23 – Gethsemane Uprights $11,995</option>
           <option value="vets|5995|900">Veterans Garden $5,995</option>
           <optgroup label="── Private Family Estates ──">
-            <option value="fam_4|120000|18000">Family Estates – 4-Space Lot (Lots A, D) $120,000</option>
-            <option value="fam_2|60000|9000">Family Estates – 2-Space Lot (Lots B, C) $60,000</option>
+            <option value="fam_4|120000|18000">Family Estates – 4-Space Lot, 8 Rights $120,000</option>
+            <option value="fam_2|60000|9000">Family Estates – 2-Space Lot, 4 Rights $60,000</option>
             <option value="cc_estate|96000|14400">Cascade Court – Estate Lot $96,000</option>
             <option value="cc_single|48000|7200">Cascade Court – Single-Depth Lot (F-C) $48,000</option>
           </optgroup>
@@ -1507,8 +1507,8 @@ tr:hover td{background:var(--navy-100);}
                 <option value="vets|5995|900">Veterans Garden $5,995</option>
                 <option value="vets_n|5995|900">Veterans North Garden $5,995</option>
                 <optgroup label="── Private Family Estates ──">
-                  <option value="fam_4|120000|18000">Family Estates – 4-Space Lot (Lots A, D) $120,000</option>
-                  <option value="fam_2|60000|9000">Family Estates – 2-Space Lot (Lots B, C) $60,000</option>
+                  <option value="fam_4|120000|18000">Family Estates – 4-Space Lot, 8 Rights $120,000</option>
+                  <option value="fam_2|60000|9000">Family Estates – 2-Space Lot, 4 Rights $60,000</option>
                   <option value="cc_estate|96000|14400">Cascade Court – Estate Lot $96,000</option>
                   <option value="cc_single|48000|7200">Cascade Court – Single-Depth Lot (F-C) $48,000</option>
                 </optgroup>
@@ -1553,6 +1553,11 @@ tr:hover td{background:var(--navy-100);}
               <label style="font-size:11px;color:var(--blue);font-weight:600;">Add 2nd Right? (½ space + ½ ECF)</label>
               <input type="checkbox" id="q2ndRight" onchange="cemUpdateD()" style="width:15px;height:15px;accent-color:var(--blue);">
               <span id="q2ndRightDisp" class="q-price-disp" style="color:var(--blue);">—</span>
+            </div>
+            <div class="q-row" id="qCc2ndRow" style="display:none;">
+              <label style="font-size:11px;color:var(--blue);font-weight:600;">Second rights (one per double-depth plot, ½ plot + ½ ECF)</label>
+              <input type="number" id="qCc2nd" min="0" max="4" value="0" oninput="cemUpdateD()" style="width:60px;">
+              <span id="qCc2ndDisp" class="q-price-disp" style="color:var(--blue);">—</span>
             </div>
             <div class="q-row" id="q3rdRightRow" style="display:none;">
               <label style="font-size:11px;color:var(--blue);font-weight:600;">Add 3rd Right? (½ space + ½ ECF)</label>
@@ -8773,13 +8778,14 @@ const PILLOW_SIZES = [
 ];
 // Granite benches (all polished). Source: BW Cemetery Price List For Review 11-18-2026, Section 9,
 // copied from the 2026 PCM Markers Price Book. Same columns as the markers above.
-// The 60" pedestal Group 3 price ($1,690) is what PCM's own book prints. It is on the open
-// questions list as a likely PCM typo; confirm with PCM before quoting that one.
+// The 60" pedestal Group 3 price: PCM's book prints $1,690, a typo for $11,690 (Martice 11/28,
+// "probably a typo fix please"). At 36/42/48 in, Group 4 Non-Tariffed is 1.070-1.071 x Group 3;
+// 12,515 / 1.0707 = 11,689, and $11,690 keeps the printed digits with the leading 1 restored.
 const BENCH_PEDESTAL_SIZES = [
   ['36x14x4 seat / 30x8x14 pedestal',3550,4260,5060,6765,7245,8695,795],
   ['42x14x4 seat / 36x8x14 pedestal',4375,5250,6025,7755,8305,9965,795],
   ['48x14x4 seat / 40x8x14 pedestal',5005,6005,6945,8980,9610,11530,795],
-  ['60x14x4 seat / 50x8x14 pedestal',6025,7230,8745,1690,12515,15015,795],
+  ['60x14x4 seat / 50x8x14 pedestal',6025,7230,8745,11690,12515,15015,795],
 ];
 const BENCH_STRAIGHT_SIZES = [
   ['36x14x4 seat / 12x4x14 legs',2515,3015,3520,5760,6160,7390,795],
@@ -8807,12 +8813,23 @@ const BENCH_TYPE_NAMES = {
 function isBenchType(type) { return /^bench_/.test(type || ''); }
 // Private Family Estates (price list Section 2, "Private Family Estates"): staff note shown under
 // the Garden picker, from the row text and notes. Not printed on the quote.
+// Family Estates (MIS, confirmed by Martice 11/28): every space is double depth, top and bottom
+// both $15,000, so a 4-space lot is 8 rights ($120,000) and a 2-space lot is 4 rights ($60,000).
+// The lot letter does not set the size; MIS does (Blk-1 A/B/C/D = 4/2/4/2, Blk-2 and Blk-3 =
+// 4/2/2/4). Past sales below list were price increases and discounts, not a different rule.
+// Cascade Court: 4 rights per estate lot, one per plot; a second right can be added for each
+// double-depth plot at the standard rule (half the plot + half its ECF).
 const ESTATE_NOTES = {
-  fam_4:     'Walled private estate, 4 spaces. Sold as one lot. Double depth allowed: 8 rights in all.',
-  fam_2:     '2 spaces, sold as one lot: 4 rights.',
-  cc_estate: 'Sold as one lot with 4 rights. Double depth unless noted. A double-depth lot can add 4 more rights; that price isn\'t in the tool yet.',
+  fam_4:     'Walled private estate: 4 double-depth spaces, 8 rights. Check MIS for the lot size; the letter doesn\'t set it.',
+  fam_2:     'Walled private estate: 2 double-depth spaces, 4 rights. Check MIS for the lot size; the letter doesn\'t set it.',
+  cc_estate: '4 rights, one per plot. Double depth unless noted: add a second right for each plot that has one.',
   cc_single: 'Single depth. The price list shows 4 rights.'
 };
+// ONE SWITCH for Family Estates ECF. true: 15% ECF on top of the list price (ECF line). false: the
+// list price already includes ECF (no ECF line). On top, like every other garden: Ray's list carries
+// ECF at 15% on top for each estate row ($18,000 on $120,000; $14,400 on $96,000).
+const FAM_ECF_ON_TOP = true;
+const CC_PLOTS = 4;   // Cascade Court estate lot: plots per lot, and the most second rights
 // Types priced by color, with no stone-group choice.
 function markerNoGroup(type) { return type === 'bench_garden'; }
 const MARKER_COLOR_IDX = {g1nt:1,g1t:2,g2:3,g3:4,g4nt:5,g4t:6};
@@ -9035,6 +9052,7 @@ function cemUpdate() {
     gardenQty = qty('qGardenQty');
     spacePrice = gardenPrice;                    // parts[1] = space-only price
     gardenEcf = parseFloat(parts[2]) || 0;           // parts[2] = exact ECF amount
+    if (/^fam_/.test(parts[0]) && !FAM_ECF_ON_TOP) gardenEcf = 0;   // list price includes ECF
     var gardenTotal = spacePrice + gardenEcf;
     var spaceOwned = chk('qSpaceOwned');
     el('qGardenQtyRow').style.display = 'flex';
@@ -9052,7 +9070,7 @@ function cemUpdate() {
     if (!spaceOwned) {
       var gardenLineLbl = gardenLabel + (gardenQty > 1 ? ' ×' + gardenQty : '') + (spaceLoc ? ' — ' + spaceLoc : '');
       lines.push({label: gardenLineLbl, amount: spacePrice * gardenQty, taxable: false, isSpace: true});
-      lines.push({label: 'Endowment Care Fund (ECF)', amount: gardenEcf * gardenQty, taxable: false, isSpace: true});
+      if (gardenEcf > 0) lines.push({label: 'Endowment Care Fund (ECF)', amount: gardenEcf * gardenQty, taxable: false, isSpace: true});
     }
     // Scattering package: add recording fee + plaque automatically
     gardenKey = parts[0];
@@ -9067,6 +9085,17 @@ function cemUpdate() {
       el('q2ndRightRow').style.display = 'none';
       if (el('q3rdRightRow')) el('q3rdRightRow').style.display = 'none';
     }
+    // Cascade Court estate lot: second rights, one per double-depth plot, half a plot + half its ECF
+    var isCc = gardenKey === 'cc_estate';
+    if (el('qCc2ndRow')) el('qCc2ndRow').style.display = isCc ? 'flex' : 'none';
+    var cc2 = isCc ? Math.min(CC_PLOTS, Math.max(0, parseInt(val('qCc2nd')) || 0)) : 0;
+    if (cc2 > 0) {
+      var cc2Space = (spacePrice / CC_PLOTS / 2) * cc2 * gardenQty, cc2Ecf = (gardenEcf / CC_PLOTS / 2) * cc2 * gardenQty;
+      var ccN = cc2 * gardenQty, ccSfx = ccN > 1 ? ' ×' + ccN : '';
+      lines.push({label: (spaceOwned ? 'Second Right – ' + gardenLabel : 'Second Right') + ccSfx, amount: cc2Space, taxable: false, isSecondRight: true, isSpace: true});
+      if (cc2Ecf > 0) lines.push({label: 'Second Right – ECF' + ccSfx, amount: cc2Ecf, taxable: false, isSpace: true});
+      setDisp('qCc2ndDisp', cc2Space + cc2Ecf);
+    } else if (el('qCc2ndDisp')) setDisp('qCc2ndDisp', 0);
     if (scatterPlaques[gardenKey] !== undefined) {
       el('q2ndRightRow').style.display = 'none';
       if (el('q3rdRightRow')) el('q3rdRightRow').style.display = 'none';
@@ -9125,7 +9154,7 @@ function cemUpdate() {
       setDisp('q2ndRightDisp', 0);
     }
   } else {
-    ['qGardenQtyRow','qEcfRow','q2ndRightRow','q3rdRightRow','qEstateNote'].forEach(function(id) { var e=el(id); if(e) e.style.display='none'; });
+    ['qGardenQtyRow','qEcfRow','q2ndRightRow','q3rdRightRow','qEstateNote','qCc2ndRow'].forEach(function(id) { var e=el(id); if(e) e.style.display='none'; });
     if (el('qScatterItemsGroup')) el('qScatterItemsGroup').style.display='none';
     if (el('qBurialArrangeRow')) el('qBurialArrangeRow').style.display='none';
     if (el('qUrnArrangeRow')) el('qUrnArrangeRow').style.display='none';
@@ -10459,7 +10488,7 @@ function resetCemQuote() {
   ['niche','maus'].forEach(function(k){ var s = el(BW_SPACE_UI[k].space); if (s) { delete s.dataset.filledPrice; delete s.dataset.filledLoc; } bwFillSpaceSelect(k, ''); });
   ['qNicheNameOtherRow','qMausNameOtherRow'].forEach(function(id){ var e = el(id); if (e) e.style.display = 'none'; });
   // Clear number inputs to 0
-  ['qNichePrice','qNicheQty','qMausPrice','qMausQty','qExtraWords','qBronzeAsianChars','qBronzeCyrillicWords','qBronzeArabicLines','q3pWitnessVal','finDownAmt'
+  ['qCc2nd','qNichePrice','qNicheQty','qMausPrice','qMausQty','qExtraWords','qBronzeAsianChars','qBronzeCyrillicWords','qBronzeArabicLines','q3pWitnessVal','finDownAmt'
   ].forEach(function(id) { var e = el(id); if (e) e.value = '0'; });
   // Niche/Mausoleum arrangement resets
   ['qNicheGlass','qNicheGranite','qMausIndoor','qMausOutdoor'].forEach(function(id){ var e=el(id); if(e) e.checked=false; });
@@ -10528,7 +10557,7 @@ function resetCemQuote() {
   setDisp('qReHighlightDisp',0); setDisp('qMonuSealDisp',0);
   _cemLines = []; _cemTotal = 0;
   // Hide all conditional rows/panels
-  ['markerSizeRow','markerColorRow','markerInstallRow','qty_marker_row','benchNote','qEstateNote',
+  ['markerSizeRow','markerColorRow','markerInstallRow','qty_marker_row','benchNote','qEstateNote','qCc2ndRow',
    'qty_foundation_row','qty_portrait_row','portraitSizeRow','portraitFinishRow',
    'qty_crypt_oval_row','qty_crypt_original_row','qty_crypt_slim_row','qty_vase_row',
    'vbSizeGroup','vbInstallRow','qty_vb_row',
