@@ -3361,3 +3361,27 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
 - Verified: test-ric-rebuilt asserts Control # is not required on a downloaded RIC for both forms (28 pass).
   test-ric-remarks-fit 28, test-ric-line-qty 26, test-ric-financing 31, test-ric-woicik-round 53 pass. Syntax
   check clean. Not opened in Acrobat itself.
+
+## 2026-11-28: Vital Information Worksheet rebuilt from a Passare audit
+
+- Martice 11/27: audit the worksheet with real Passare cases (read only, no notes in Passare, no SSNs), make the
+  PDFs and prints one page and easier for FSDs and families; "For Myself" page 2 only for things that aren't on the
+  death certificate. 11/28: "get vital information live".
+- Audit: 66 recent cases read from Passare's Decedent screen, 16 used as test fills (kept outside the repo). The
+  old sheet had no residence county (needed in 14 of 16), no box for the person's own last name at birth (12 of
+  66 differed), the spouse on one line (13 of 66 had a birth surname), no "which" for Hispanic Other; the PDF cut
+  off long names, address and email, and the For Myself PDF ran 3 pages.
+- `vital-worksheet.html`: one design for screen, print and PDF in the family-sheet house look. Each sheet is exactly
+  Letter and Ctrl+P prints it as shown. For a Loved One: 1 page. For Myself: page 1 the same in "my" words, page 2
+  wishes, where papers are kept, and people to call. Adds county, last name at birth, spouse in parts with birth
+  surname, "Other, which?"; order follows Passare's Decedent screen; pick-one rows are radio buttons; long answers
+  shrink to fit. SSN box stays typeable (his ruling).
+- `scripts/build_vital_worksheets.mjs` prints the page to `pdf-assets/Vital Information - Loved One.pdf` and
+  `- Myself.pdf` with a form field over every box (named by data-key); it stops on page-count, footer, cut-off
+  label, wrapped choices, em dash or off-limits wording. Save Fillable PDF fills those PDFs from the screen.
+- `guides.html`: the card reads in plain words (no at-need/pre-need on screen) with Loved One and Myself downloads.
+- Email templates for both versions are in Downloads (not the repo).
+- Verified: 16 cases x both versions, every value has a box, nothing lost screen to PDF, 1 and 2 pages every time;
+  the only flag is Passare's 38-character formal country name (the box now says "Common country name is fine").
+  Syntax check clean; test-family-register 191 pass; verify_guides_page ALL OK; verify_table_alignment clean;
+  every PDF and print looked at by eye.
