@@ -4,540 +4,502 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Vital Information Worksheet · Bonney Watson</title>
+<!--
+  Vital Information Worksheet. Two versions on one page:
+    For a Loved One  one Letter sheet: everything the death certificate asks.
+    For Myself       sheet 1 is the same, in "my" words; sheet 2 is wishes, papers and people,
+                     which never go on the certificate but belong in the family's file.
+
+  ONE LAYOUT FOR EVERYTHING. Each <section class="page"> is exactly one Letter sheet, so the
+  screen, Ctrl+P and the PDF are the same drawing:
+    - Ctrl+P prints the sheets as they are (no separate print layout to drift).
+    - The fillable PDFs in pdf-assets/ are printed from THIS page by
+      scripts/build_vital_worksheets.mjs, with a form field laid over every box and named by the
+      box's data-key (pick-one rows are radio groups named by the input's name).
+    - "Save Fillable PDF" loads that PDF and fills it from what is typed here, by data-key.
+  Change a box here, then rebuild the PDFs: node scripts/build_vital_worksheets.mjs
+
+  Fields follow the Washington death certificate and Passare's Decedent screen, in roughly
+  that screen's order, so the funeral director can type straight across.
+-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300;6..72,400;6..72,500;6..72,600&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}
-html,body{margin:0;padding:0}
-body{background:#eceae4;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:'Source Sans 3',sans-serif}
-a{color:#466e86}a:hover{color:#c8540a}
-input:focus{border-bottom-color:#466e86 !important}
-input::placeholder{color:#b9c0b0}
-input[type="text"],input[type="email"]{border:none;border-bottom:1px solid #ddd6c8;background:transparent;font:14px 'Source Sans 3',sans-serif;color:#466e86;padding:4px 2px 3px;outline:none;width:100%}
-input[type="checkbox"]{-webkit-appearance:none;appearance:none;width:15px;height:15px;min-width:15px;border:1.5px solid #b3bdc4;border-radius:2px;background:#fff;cursor:pointer;position:relative;margin:0;transition:background .12s,border-color .12s}
-input[type="checkbox"]:checked{background:#466e86;border-color:#466e86}
-input[type="checkbox"]:checked::after{content:"";position:absolute;left:4px;top:1px;width:3px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+:root{--navy:#466e86;--ink:#1c2c36;--orange:#e84610;--cream:#f8f6f2;--rule:#e4ded3;--text:#2f3a45;--muted:#5d6b78;--tint:#eef3f6;--box:#c9d3da;}
+*{box-sizing:border-box;margin:0;padding:0;font-variant-ligatures:none;}
+html,body{background:#e9e6df;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+body{font-family:'Source Sans 3',sans-serif;color:var(--text);font-size:13px;line-height:1.4;}
+b,strong{color:var(--ink);font-weight:700;}
 
-/* Shared element styles */
-.lbl{font:600 10px 'Source Sans 3',sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#6a7686;margin-bottom:2px}
-.section-lbl{font:600 10px 'Source Sans 3',sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#466e86}
-.check-row{display:flex;flex-wrap:wrap;gap:9px 20px}
-.check-item{display:flex;align-items:center;gap:8px;font:13.5px 'Source Sans 3',sans-serif;color:#3a4453;cursor:pointer}
-.field{display:flex;flex-direction:column}
-.card{background:#fff;border:1px solid #e6e1d7;border-radius:5px;padding:20px 24px;margin-bottom:15px;box-shadow:0 8px 24px -20px rgba(46,68,94,.4);break-inside:avoid}
-.eyebrow{font:700 10px 'Source Sans 3',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#c8540a;margin:0 0 4px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #e6e1d7;padding-bottom:6px}
-.enum{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;background:#466e86;color:#fff;font-size:10px;letter-spacing:0}
-.card h2{font:400 20px/1.15 'Newsreader',Georgia,serif;color:#466e86;margin:0 0 3px}
-.card .note{font:italic 400 13px/1.5 'Newsreader',Georgia,serif;color:#6a7686;margin:0 0 14px}
+/* toolbar (screen only) */
+.bar{position:sticky;top:0;z-index:20;background:rgba(70,110,134,.97);padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;}
+.bar .brand{display:flex;align-items:center;gap:12px;}
+.bar .brand img{height:24px;}
+.bar .brand span{font:600 11.5px 'Source Sans 3',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#d7dee2;}
+.bar .acts{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.pills{display:flex;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:3px;}
+.pill{border:none;border-radius:999px;padding:7px 15px;font:600 12.5px 'Source Sans 3',sans-serif;cursor:pointer;background:transparent;color:#d7dee2;white-space:nowrap;}
+.pill.on{background:#fff;color:var(--navy);}
+.btn{background:transparent;color:#e3e9ec;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:7px 15px;font:600 12.5px 'Source Sans 3',sans-serif;cursor:pointer;}
+.btn.go{background:var(--orange);border-color:var(--orange);color:#fff;}
 
-/* ── PRINT ────────────────────────────────────────────────────────────────────
-   The direct browser print (Ctrl+P) has to match the fillable PDF's economy:
-   two columns, every field and label kept, hard cap 3 pages and 2 in practice.
+/* the sheets: exactly Letter (816 x 1056 CSS px) */
+.doc{padding:24px 0 60px;display:flex;flex-direction:column;align-items:center;gap:24px;}
+.page{width:816px;height:1056px;position:relative;overflow:hidden;background:var(--cream);display:flex;flex-direction:column;box-shadow:0 18px 50px -24px rgba(28,44,54,.45);}
+body:not(.me) .only-me,body.me .only-ln{display:none !important;}
 
-   This is deliberately PURE CSS. It used to be a `beforeprint` handler that set
-   `sheet.style.zoom` against a HARDCODED 816x1056 printable box. That only holds
-   when the print dialog happens to be on zero margins with no browser
-   header/footer; with any other dialog setting it scales against the wrong box,
-   and in a browser where `beforeprint` does not fire or `zoom` is unsupported it
-   does nothing at all — which is the shape of "prints too many pages on my
-   machine but not on yours". CSS reflows into whatever printable area the dialog
-   actually gives, so the page count no longer depends on the dialog's settings,
-   on `beforeprint` firing, or on `zoom` being supported anywhere.
+.band{background:var(--navy);border-bottom:4px solid var(--orange);padding:16px 40px 14px;display:flex;align-items:flex-end;justify-content:space-between;color:#fff;}
+.band .lg{height:26px;margin-bottom:6px;}
+.band .bt{text-align:right;}
+.band .k{font-size:9.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.78);}
+.band h1{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:600;line-height:1.02;margin-top:3px;}
+.band .for{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:16px;color:rgba(255,255,255,.9);}
+.body{flex:1 1 0;min-height:0;padding:12px 40px 0;}
+.lede{font-size:12.5px;line-height:1.45;margin-bottom:10px;color:var(--text);}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:start;}
+.foot{padding:8px 0 16px;margin:0 40px;display:flex;justify-content:space-between;font-size:9.5px;color:var(--muted);border-top:1px solid var(--rule);}
 
-   @page margin stays 0 so the blue header and cream footer keep their full
-   bleed; .wsbody carries its own 24px (0.25in) inset so no FIELD sits in a
-   printer's unprintable edge. Nothing uses `column-span` — a spanner after a
-   page break strands empty pages. */
+/* section cards */
+.sec{background:#fff;border:1px solid var(--rule);border-top:3px solid var(--navy);border-radius:8px;padding:7px 12px 5px;margin-bottom:10px;}
+.sh{display:flex;align-items:baseline;gap:8px;margin-bottom:5px;}
+.sh .n{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:700;color:var(--orange);line-height:1;}
+.sh h3{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600;color:var(--navy);line-height:1.1;}
+.sh .hint{margin-left:auto;font-size:10.5px;color:var(--muted);font-style:italic;}
+.sub{font-size:9.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--orange);margin:4px 0 3px;}
+.g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 8px;margin-bottom:5px;}
+.c1{grid-column:span 1}.c2{grid-column:span 2}.c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}
+.c7{grid-column:span 7}.c8{grid-column:span 8}.c9{grid-column:span 9}.c10{grid-column:span 10}.c12{grid-column:span 12}
+.fd{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.lb{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.lb em{font-style:normal;font-weight:600;letter-spacing:0;text-transform:none;color:var(--orange);}
+.u{display:block;width:100%;height:24px;border:1px solid var(--box);border-radius:4px;background:#fcfcfb;font:14px 'Source Sans 3',sans-serif;color:var(--ink);padding:0 6px;outline:none;}
+textarea.u{height:46px;padding:4px 6px;resize:none;line-height:1.3;}
+.u:focus{border-color:var(--navy);background:#fff;box-shadow:0 0 0 2px rgba(70,110,134,.15);}
+.u::placeholder{color:#a9b4bc;}
+
+/* checks: square = any that apply, round = pick one */
+.q{display:flex;gap:10px;align-items:center;margin-bottom:5px;flex-wrap:wrap;}
+.q > .lb{flex:0 0 auto;}
+.cks{display:flex;flex-wrap:wrap;gap:3px 13px;align-items:center;}
+.cks.grid2{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;}
+.cks.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px 8px;}
+.ck{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--ink);white-space:nowrap;cursor:pointer;line-height:1.25;}
+.ck input{-webkit-appearance:none;appearance:none;width:13px;height:13px;min-width:13px;border:1.4px solid var(--navy);border-radius:2px;background:#fff;margin:0;cursor:pointer;position:relative;}
+.ck input[type=radio]{border-radius:50%;}
+.ck input:checked{background:var(--navy);}
+.ck input[type=checkbox]:checked::after{content:"";position:absolute;left:3.5px;top:0.5px;width:3px;height:7px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg);}
+.ck input[type=radio]:checked{box-shadow:inset 0 0 0 2.5px #fff;}
+.nt{font-size:10.5px;color:var(--muted);font-style:italic;line-height:1.35;margin:-1px 0 5px;}
+.keep{margin-top:4px;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:16px;color:var(--navy);text-align:center;}
+
+/* small screens: shrink the sheet instead of reflowing it, so it stays the printed page */
+@media (max-width:860px){.page{zoom:.9}}
+@media (max-width:760px){.page{zoom:.75}}
+@media (max-width:620px){.page{zoom:.58}}
+@media (max-width:480px){.page{zoom:.45}}
+
 @media print{
-  .no-print{display:none !important}
-  body{background:#fff}
-  /* overflow:visible is load-bearing, not tidying. The .sheet div carries an inline
-     overflow:hidden (it clips the rounded corners on screen), which makes the box
-     monolithic: Chrome cannot fragment it across pages, so as soon as the content
-     exceeded one page it pushed the WHOLE sheet to page 2 and printed a
-     header-only blank first page. Only pre-need was long enough to trigger it. */
-  .sheet{box-shadow:none !important;margin:0 !important;border:none !important;
-    border-radius:0 !important;overflow:visible !important}
-  .print-wrap{padding:0 !important;max-width:none !important}
-  @page{margin:0}
-
-  .wsheader{padding:7px 24px !important;border-bottom-width:2px !important}
-  .wsheader .intro{display:none !important}
-  .wsheader h1{font-size:17px !important}
-  .wsheader img{height:25px !important}
-
-  /* two columns in BOTH modes — pre-need was single-column, which is what made
-     it a 3-page print */
-  .wsbody{column-count:2;column-gap:16px;padding:9px 24px 4px !important}
-
-  /* Cards may FLOW across the column break; individual rows may not.
-     Holding whole cards together stranded a ~350px gap at the foot of column
-     one (a tall card that would not fit jumped the column), which pushed the
-     Contact card onto a second, 85%-empty page. Letting the card flow while
-     keeping every label+input row and every check group atomic packs the
-     columns with no gap and no split field. */
-  .card{padding:0 0 5px !important;margin:0 0 6px !important;box-shadow:none !important;
-    border:none !important;border-bottom:1px solid #e6e1d7 !important;border-radius:0 !important;
-    break-inside:auto;page-break-inside:auto}
-  .card .note{display:none !important}
-  .card .eyebrow{margin:0 0 4px !important;padding-bottom:3px !important;font-size:8.5px !important;
-    break-inside:avoid;break-after:avoid;page-break-after:avoid}
-  .card h2{font-size:12.5px !important;margin:0 0 3px !important;
-    break-after:avoid;page-break-after:avoid}
-  .section-lbl{break-after:avoid;page-break-after:avoid}
-  /* the atomic units: a row never splits, so a label is never orphaned from its
-     field and a check never leaves its text behind */
-  .wsbody div.grid-row,.check-row,.sheet label.field,.check-item{
-    break-inside:avoid;page-break-inside:avoid}
-  .enum{width:15px !important;height:15px !important;font-size:8.5px !important}
-
-  /* readability floor: labels 8.5px, check text 11px, typed answers 11.5px */
-  .lbl{font-size:8.5px !important;margin-bottom:1px !important}
-  .section-lbl{font-size:8.5px !important}
-  .check-item{font-size:11px !important;gap:6px !important}
-  .check-row{gap:3px 10px !important}
-  input[type="text"],input[type="email"]{font-size:11.5px !important;padding:2px 1px 1px !important}
-  input[type="checkbox"]{width:11px !important;height:11px !important;min-width:11px !important}
-  input[type="checkbox"]:checked::after{left:3px;top:0;width:2px;height:6px}
-
-  /* wide field rows and the 3-up check grids both fold to 2-up inside a column */
-  .wsbody div.grid-row{grid-template-columns:1fr 1fr !important;gap:3px 10px !important;margin-bottom:4px !important}
-  .wsbody div[style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-columns:1fr 1fr !important;gap:3px 12px !important}
-
-  #certCopies{padding:5px 9px !important;margin-top:6px !important;gap:4px 8px !important;
-    break-inside:avoid;page-break-inside:avoid}
-  /* On-screen guidance stays on screen: the italic notes (cert-copies advice,
-     keepsake line) carry .no-print, and placeholder hints ("e.g. 12 years",
-     "Or leave blank") would otherwise print inside the blanks as if they were
-     answers. */
-  input::placeholder{color:transparent !important}
-  .wsfooter{padding:4px 24px !important;gap:10px !important;
-    break-inside:avoid;page-break-inside:avoid}
-  .wsfooter img{height:15px !important}
-  .wsfooter div{font-size:9px !important}
-  .wsfooter div[style*="height:26px"]{height:15px !important}
+  @page{size:letter;margin:0;}
+  html,body{background:none;}
+  .bar,.no-print{display:none !important;}
+  .doc{padding:0;gap:0;display:block;}
+  .page{zoom:1 !important;box-shadow:none;break-after:page;page-break-after:always;}
+  .page:last-of-type,body:not(.me) #p1{break-after:auto;page-break-after:auto;}
+  .u::placeholder{color:transparent;}
+  .u:focus{box-shadow:none;}
 }
 </style>
 </head>
 <body>
 
-<!-- TOOLBAR (hidden on print) -->
-<div class="no-print" style="position:sticky;top:0;z-index:20;background:rgba(70,110,134,.97);backdrop-filter:blur(6px);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
-  <div style="display:flex;align-items:center;gap:12px">
-    <img src="logo.svg" alt="Bonney Watson" style="height:26px;width:auto">
-    <span style="font:500 12px/1 'Source Sans 3',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#d7dee2">Vital Information Worksheet</span>
-  </div>
-  <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
-    <div style="display:flex;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:3px">
-      <button id="btnAtNeed" onclick="setMode('atneed')" class="pill active">For a Loved One</button>
-      <button id="btnPreNeed" onclick="setMode('preneed')" class="pill">For Myself</button>
-    </div>
-    <button onclick="resetForm()" style="background:transparent;color:#d7dee2;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 16px;font:600 13px 'Source Sans 3',sans-serif;cursor:pointer">Reset</button>
-    <button onclick="window.print()" style="background:transparent;color:#d7dee2;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 16px;font:600 13px 'Source Sans 3',sans-serif;cursor:pointer">Print</button>
-    <button onclick="saveFillablePDF()" style="background:#c8540a;color:#fff;border:none;border-radius:999px;padding:9px 20px;font:600 13px 'Source Sans 3',sans-serif;cursor:pointer">Save Fillable PDF</button>
+<div class="bar no-print">
+  <div class="brand"><img src="logo.svg" alt="Bonney Watson"><span>Vital Information Worksheet</span></div>
+  <div class="acts">
+    <div class="pills"><button id="btnLn" class="pill on" onclick="setMode('ln')">For a Loved One</button><button id="btnMe" class="pill" onclick="setMode('me')">For Myself</button></div>
+    <button class="btn" onclick="resetForm()">Clear</button>
+    <button class="btn" onclick="window.print()">Print</button>
+    <button class="btn go" onclick="saveFillablePDF()">Save Fillable PDF</button>
   </div>
 </div>
-<style>
-.pill{border:none;border-radius:999px;padding:7px 16px;font:600 12.5px 'Source Sans 3',sans-serif;cursor:pointer;letter-spacing:.02em;white-space:nowrap;transition:all .15s;background:transparent;color:#d7dee2}
-.pill.active{background:#fff;color:#466e86}
-</style>
 
-<!-- SHEET -->
-<div class="print-wrap" style="max-width:880px;margin:0 auto;padding:30px 20px 60px">
-  <div class="sheet" style="background:#fff;border:1px solid #e6e1d7;border-radius:6px;box-shadow:0 22px 60px -30px rgba(46,68,94,.4);overflow:hidden">
+<main class="doc">
 
-    <!-- HEADER -->
-    <div class="wsheader" style="display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 30px;border-bottom:3px solid #c8540a;background:#466e86">
-      <div style="display:flex;align-items:center;gap:14px">
-        <img src="logo.svg" alt="Bonney Watson" style="height:34px;width:auto">
-        <div style="width:1px;height:38px;background:rgba(255,255,255,.28)"></div>
-        <div>
-          <div style="font:700 9px 'Source Sans 3',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#eb8a4d;margin-bottom:3px">Bonney Watson Family Guide</div>
-          <h1 id="docTitle" style="font:400 25px/1.05 'Newsreader',Georgia,serif;color:#fff;margin:0">Vital Information About My Loved One</h1>
-        </div>
-      </div>
-      <div class="intro" id="introText" style="text-align:right;font:italic 400 12.5px/1.45 'Newsreader',Georgia,serif;color:#cdd8de;max-width:230px">The details your funeral director needs to complete the death certificate.</div>
+<!-- ═════════ SHEET 1: the death certificate ═════════ -->
+<section class="page" id="p1">
+  <div class="band">
+    <img class="lg" src="logo.svg" alt="Bonney Watson">
+    <div class="bt">
+      <div class="k">For the death certificate</div>
+      <h1>Vital Information</h1>
+      <div class="for" data-ln="About my loved one" data-me="About me">About my loved one</div>
     </div>
-
-    <!-- BODY -->
-    <div class="wsbody" style="padding:22px 30px 24px">
-
-      <!-- 1: PERSON -->
-      <div class="card">
-        <div class="eyebrow"><span class="enum">1</span>Required Information</div>
-        <h2 id="aboutLabel">About My Loved One</h2>
-        <p class="note" id="aboutNote">If you're unsure of an exact answer, leave it blank — we'll help with the rest.</p>
-        <div class="grid-row" style="display:grid;grid-template-columns:1fr 1fr 1fr .6fr;gap:11px 16px;margin-bottom:11px">
-          <label class="field"><span class="lbl">First Name</span><input data-key="first_name" type="text"></label>
-          <label class="field"><span class="lbl">Middle Name</span><input data-key="middle_name" type="text"></label>
-          <label class="field"><span class="lbl">Last Name</span><input data-key="last_name" type="text"></label>
-          <label class="field"><span class="lbl">Suffix</span><input data-key="suffix" type="text"></label>
-        </div>
-        <div style="margin-bottom:11px"><span class="lbl" style="display:block;margin-bottom:6px">Sex <span style="text-transform:none;letter-spacing:0;color:#9aa2ac;font-weight:400">— as recorded on the death certificate</span></span>
-          <div class="check-row" style="gap:9px 20px">
-            <label class="check-item"><input data-key="sex_male" type="checkbox"><span>Male</span></label>
-            <label class="check-item"><input data-key="sex_female" type="checkbox"><span>Female</span></label>
-            <label class="check-item"><input data-key="sex_unknown" type="checkbox"><span>Unknown</span></label>
-            <label class="check-item"><input data-key="sex_x" type="checkbox"><span>X (non-binary)</span></label>
-          </div>
-          <!-- Sub-category, added 2026-07-27 (punch list item 5). Deliberately small,
-               indented and optional: it matters only when the two differ, and Social
-               Security matches its own record, so a mismatch stalls the claim. -->
-          <div style="margin:9px 0 0 18px;padding-left:12px;border-left:2px solid #e4e7ea">
-            <span class="lbl" style="display:block;margin-bottom:5px;font-size:.92em">Sex at birth <span style="text-transform:none;letter-spacing:0;color:#9aa2ac;font-weight:400">&mdash; only if different from above. Social Security matches its own record, so telling us both avoids a delay.</span></span>
-            <div class="check-row" style="gap:9px 20px">
-              <label class="check-item"><input data-key="sex_birth_male" type="checkbox"><span>Male</span></label>
-              <label class="check-item"><input data-key="sex_birth_female" type="checkbox"><span>Female</span></label>
-            </div>
-          </div>
-        </div>
-        <div class="grid-row" style="display:grid;grid-template-columns:1fr 1.2fr;gap:11px 16px;margin-bottom:11px">
-          <label class="field"><span class="lbl">Date of Birth</span><input data-key="dob" data-mask="date" type="text" placeholder="MM/DD/YYYY"></label>
-          <label class="field"><span class="lbl">Social Security Number</span><input data-key="ssn" data-mask="ssn" type="text" placeholder="XXX-XX-XXXX"></label>
-        </div>
-        <div class="section-lbl" style="margin:0 0 7px">Aliases <span style="text-transform:none;letter-spacing:0;color:#9aa2ac;font-weight:400">— other names they were known by</span></div>
-        <div class="grid-row" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px 16px">
-          <label class="field"><span class="lbl">First AKA</span><input data-key="alias_1" type="text" placeholder="Or leave blank"></label>
-          <label class="field"><span class="lbl">Second AKA</span><input data-key="alias_2" type="text"></label>
-          <label class="field"><span class="lbl">Third AKA</span><input data-key="alias_3" type="text"></label>
-        </div>
-      </div>
-
-      <!-- 2: ETHNICITY & RACE -->
-      <div class="card">
-        <div class="eyebrow"><span class="enum">2</span>Required on the Certificate</div>
-        <h2>Ethnicity &amp; Race</h2>
-        <p class="note" id="raceNote">Choose whatever your loved one identified with — all that apply.</p>
-        <div style="margin-bottom:12px"><span class="lbl" style="display:block;margin-bottom:7px">Hispanic Ethnicity</span>
-          <div class="check-row">
-            <label class="check-item"><input data-key="hisp_0" type="checkbox"><span>No, not Spanish / Hispanic / Latino</span></label>
-            <label class="check-item"><input data-key="hisp_1" type="checkbox"><span>Mexican / Mexican American / Chicano</span></label>
-            <label class="check-item"><input data-key="hisp_2" type="checkbox"><span>Puerto Rican</span></label>
-            <label class="check-item"><input data-key="hisp_3" type="checkbox"><span>Cuban</span></label>
-            <label class="check-item"><input data-key="hisp_4" type="checkbox"><span>Other</span></label>
-          </div>
-        </div>
-        <span class="lbl" style="display:block;margin-bottom:7px">Race — choose all that apply</span>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px 18px">
-          <label class="check-item"><input data-key="race_0" type="checkbox"><span>White</span></label>
-          <label class="check-item"><input data-key="race_1" type="checkbox"><span>Japanese</span></label>
-          <label class="check-item"><input data-key="race_2" type="checkbox"><span>Native Hawaiian</span></label>
-          <label class="check-item"><input data-key="race_3" type="checkbox"><span>Black or African American</span></label>
-          <label class="check-item"><input data-key="race_4" type="checkbox"><span>Korean</span></label>
-          <label class="check-item"><input data-key="race_5" type="checkbox"><span>Guamanian or Chamorro</span></label>
-          <label class="check-item"><input data-key="race_6" type="checkbox"><span>American Indian / Alaska Native</span></label>
-          <label class="check-item"><input data-key="race_7" type="checkbox"><span>Vietnamese</span></label>
-          <label class="check-item"><input data-key="race_8" type="checkbox"><span>Samoan</span></label>
-          <label class="check-item"><input data-key="race_9" type="checkbox"><span>Asian Indian</span></label>
-          <label class="check-item"><input data-key="race_10" type="checkbox"><span>Chinese</span></label>
-          <label class="check-item"><input data-key="race_11" type="checkbox"><span>Other Pacific Islander</span></label>
-          <label class="check-item"><input data-key="race_12" type="checkbox"><span>Filipino</span></label>
-          <label class="check-item"><input data-key="race_13" type="checkbox"><span>Other Asian</span></label>
-          <label class="check-item"><input data-key="race_14" type="checkbox"><span>Other</span></label>
-        </div>
-        <input data-key="race_specify" type="text" placeholder="Tribe or other — please specify" style="margin-top:11px">
-      </div>
-
-      <!-- 3: BIRTHPLACE & RESIDENCE -->
-      <div class="card">
-        <div class="eyebrow"><span class="enum">3</span>Birthplace &amp; Residence</div>
-        <h2 id="homeLabel">Where They Were Born &amp; Lived</h2>
-        <p class="note" id="homeNote">Your loved one's birthplace and most recent home.</p>
-        <div class="section-lbl" style="margin:0 0 7px">Place of Birth</div>
-        <div class="grid-row" style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:11px 16px;margin-bottom:11px">
-          <label class="field"><span class="lbl">City</span><input data-key="birth_city" type="text"></label>
-          <label class="field"><span class="lbl">County</span><input data-key="birth_county" type="text"></label>
-          <label class="field"><span class="lbl">State</span><input data-key="birth_state" type="text"></label>
-          <label class="field"><span class="lbl">Country</span><input data-key="birth_country" type="text"></label>
-        </div>
-        <div class="section-lbl" style="margin:15px 0 7px">Current Address <span style="text-transform:none;letter-spacing:0;color:#9aa2ac;font-weight:400">— most recent residence, not birthplace</span></div>
-        <div class="grid-row" style="display:grid;grid-template-columns:2fr .6fr 1.2fr .7fr .9fr;gap:11px 16px;margin-bottom:11px">
-          <label class="field"><span class="lbl">Street</span><input data-key="res_street" type="text"></label>
-          <label class="field"><span class="lbl">Unit</span><input data-key="res_unit" type="text"></label>
-          <label class="field"><span class="lbl">City</span><input data-key="res_city" type="text"></label>
-          <label class="field"><span class="lbl">State</span><input data-key="res_state" type="text"></label>
-          <label class="field"><span class="lbl">Zip</span><input data-key="res_zip" type="text"></label>
-        </div>
-        <div class="grid-row" style="display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:11px 16px">
-          <label class="field"><span class="lbl">Length of Time at This Address</span><input data-key="res_length" type="text" placeholder="e.g. 12 years"></label>
-          <div><span class="lbl" style="display:block;margin-bottom:6px">Inside City Limits?</span><div style="display:flex;gap:16px"><label class="check-item"><input data-key="cl_yes" type="checkbox"><span>Yes</span></label><label class="check-item"><input data-key="cl_no" type="checkbox"><span>No</span></label></div></div>
-          <div><span class="lbl" style="display:block;margin-bottom:6px">Tribal Reservation?</span><div style="display:flex;gap:16px"><label class="check-item"><input data-key="tr_yes" type="checkbox"><span>Yes</span></label><label class="check-item"><input data-key="tr_no" type="checkbox"><span>No</span></label></div></div>
-        </div>
-        <div style="margin-top:12px"><span class="lbl" style="display:block;margin-bottom:6px">Did they experience homelessness at the time of, or in the month before, death? <span style="text-transform:none;letter-spacing:0;color:#9aa2ac;font-weight:400">— a required question that Washington State collects for its records; it does not appear on the death certificate itself</span></span>
-          <div class="check-row" style="gap:9px 20px">
-            <label class="check-item"><input data-key="hl_yes" type="checkbox"><span>Yes</span></label>
-            <label class="check-item"><input data-key="hl_prob" type="checkbox"><span>Probably</span></label>
-            <label class="check-item"><input data-key="hl_no" type="checkbox"><span>No</span></label>
-            <label class="check-item"><input data-key="hl_unknown" type="checkbox"><span>Unknown</span></label>
-          </div>
-        </div>
-      </div>
-
-      <!-- 4: EDUCATION, WORK & STATUS -->
-      <div class="card">
-        <div class="eyebrow"><span class="enum">4</span>Education, Work &amp; Status</div>
-        <h2 id="workLabel">Their Education &amp; Work</h2>
-        <p class="note" id="workNote">Please give their usual occupation — not &ldquo;retired.&rdquo;</p>
-        <div style="margin-bottom:12px"><span class="lbl" style="display:block;margin-bottom:7px">Highest Level of Education</span>
-          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px 18px">
-            <label class="check-item"><input data-key="edu_0" type="checkbox"><span>8th grade or less</span></label>
-            <label class="check-item"><input data-key="edu_1" type="checkbox"><span>9th–12th, no diploma</span></label>
-            <label class="check-item"><input data-key="edu_2" type="checkbox"><span>High school diploma or GED</span></label>
-            <label class="check-item"><input data-key="edu_3" type="checkbox"><span>Some college, no degree</span></label>
-            <label class="check-item"><input data-key="edu_4" type="checkbox"><span>Associate degree</span></label>
-            <label class="check-item"><input data-key="edu_5" type="checkbox"><span>Bachelor's degree</span></label>
-            <label class="check-item"><input data-key="edu_6" type="checkbox"><span>Master's degree</span></label>
-            <label class="check-item"><input data-key="edu_7" type="checkbox"><span>Doctorate / professional degree</span></label>
-          </div>
-        </div>
-        <div class="grid-row" style="display:grid;grid-template-columns:1fr 1fr;gap:11px 16px;margin-bottom:11px">
-          <label class="field"><span class="lbl">Usual Occupation <span style="text-transform:none;letter-spacing:0;color:#c8540a;font-weight:600">(not &ldquo;retired&rdquo;)</span></span><input data-key="occupation" type="text"></label>
-          <label class="field"><span class="lbl">Kind of Business / Industry</span><input data-key="industry" type="text" placeholder="Not a company name"></label>
-        </div>
-        <div class="grid-row" style="display:grid;grid-template-columns:.7fr 2fr;gap:11px 18px;margin-bottom:11px;align-items:start">
-          <div><span class="lbl" style="display:block;margin-bottom:6px" id="armedLabel">U.S. Armed Forces?</span><div style="display:flex;gap:16px"><label class="check-item"><input data-key="af_yes" type="checkbox"><span>Yes</span></label><label class="check-item"><input data-key="af_no" type="checkbox"><span>No</span></label></div></div>
-          <div><span class="lbl" style="display:block;margin-bottom:6px" id="maritalLabel">Marital Status at Time of Death</span>
-            <div class="check-row">
-              <label class="check-item"><input data-key="mar_0" type="checkbox"><span>Never Married</span></label>
-              <label class="check-item"><input data-key="mar_1" type="checkbox"><span>Married</span></label>
-              <label class="check-item"><input data-key="mar_2" type="checkbox"><span>Domestic Partner</span></label>
-              <label class="check-item"><input data-key="mar_3" type="checkbox"><span>Divorced</span></label>
-              <label class="check-item"><input data-key="mar_4" type="checkbox"><span>Widowed</span></label>
-              <label class="check-item"><input data-key="mar_5" type="checkbox"><span>Separated</span></label>
-              <label class="check-item"><input data-key="mar_6" type="checkbox"><span>Unknown</span></label>
-            </div>
-          </div>
-        </div>
-        <label class="field"><span class="lbl" id="spouseLabel">Surviving Spouse or Domestic Partner Name</span><input data-key="spouse" type="text" placeholder="Give name prior to first marriage, if applicable"></label>
-      </div>
-
-      <!-- 5: PARENTS -->
-      <div class="card">
-        <div class="eyebrow"><span class="enum">5</span>Parents</div>
-        <h2 id="familyLabel">Their Parents</h2>
-        <p class="note" id="familyNote">Including their mother's name before she first married.</p>
-        <div class="grid-row" style="display:grid;grid-template-columns:1fr 1fr 1fr .5fr;gap:11px 16px;margin-bottom:11px">
-          <label class="field"><span class="lbl">Father — First Name</span><input data-key="father_first" type="text"></label>
-          <label class="field"><span class="lbl">Middle Name</span><input data-key="father_middle" type="text"></label>
-          <label class="field"><span class="lbl">Last Name</span><input data-key="father_last" type="text"></label>
-          <label class="field"><span class="lbl">Suffix</span><input data-key="father_suffix" type="text"></label>
-        </div>
-        <div class="grid-row" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px 16px">
-          <label class="field"><span class="lbl">Mother — First Name</span><input data-key="mother_first" type="text"></label>
-          <label class="field"><span class="lbl">Middle Name</span><input data-key="mother_middle" type="text"></label>
-          <label class="field"><span class="lbl">Last Name (before first marriage)</span><input data-key="mother_maiden" type="text"></label>
-        </div>
-      </div>
-
-      <!-- 6: SERVICE WISHES (pre-need only) -->
-      <div class="card" id="wishesCard" style="display:none">
-        <div class="eyebrow"><span class="enum">6</span>My Wishes</div>
-        <h2>Service &amp; Celebration</h2>
-        <p class="note">Where I would like my service or celebration of life to be held.</p>
-        <div style="margin-bottom:12px"><span class="lbl" style="display:block;margin-bottom:7px">Preferred Location</span>
-          <div class="check-row" style="gap:9px 22px">
-            <label class="check-item"><input data-key="svc_0" type="checkbox"><span>Funeral Home</span></label>
-            <label class="check-item"><input data-key="svc_1" type="checkbox"><span>Place of Worship</span></label>
-            <label class="check-item"><input data-key="svc_2" type="checkbox"><span>Outside Venue</span></label>
-            <label class="check-item"><input data-key="svc_3" type="checkbox"><span>Other</span></label>
-          </div>
-        </div>
-        <label class="field"><span class="lbl">Address of venue, place of worship, or other location</span><input data-key="service_address" type="text"></label>
-      </div>
-
-      <!-- 6/7: CONTACT -->
-      <div class="card" style="margin-bottom:4px">
-        <div class="eyebrow"><span class="enum" id="contactNum">6</span>Contact</div>
-        <h2 id="informantLabel">About You (the Informant)</h2>
-        <p class="note" id="informantNote">So we know who to reach with any questions.</p>
-        <div class="grid-row" style="display:grid;grid-template-columns:1fr 1fr;gap:11px 16px;margin-bottom:11px">
-          <label class="field"><span class="lbl" id="contactNameLabel">Your Name</span><input data-key="contact_name" type="text"></label>
-          <label class="field"><span class="lbl">Relationship</span><input data-key="contact_relationship" type="text"></label>
-        </div>
-        <label class="field" style="margin-bottom:11px"><span class="lbl">Address</span><input data-key="contact_address" type="text" placeholder="Street, City, State, Zip"></label>
-        <div class="grid-row" style="display:grid;grid-template-columns:1fr 1fr;gap:11px 16px">
-          <label class="field"><span class="lbl">Phone</span><input data-key="contact_phone" data-mask="phone" type="text" placeholder="(XXX) XXX-XXXX"></label>
-          <label class="field"><span class="lbl">Email</span><input data-key="contact_email" type="email"></label>
-        </div>
-      </div>
-
-      <!-- CERTIFIED COPIES (at-need only) -->
-      <div id="certCopies" style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:12px;padding:11px 14px;background:#f8f6f2;border:1px solid #e6e1d7;border-radius:4px">
-        <span style="font:600 10px 'Source Sans 3',sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#c8540a">Certified Copies of the Death Certificate Needed</span>
-        <input data-key="cert_copies" type="text" placeholder="How many?" style="width:80px">
-        <span class="no-print" style="font:italic 400 12px/1.4 'Newsreader',Georgia,serif;color:#9aa2ac">Most families order several — one for each bank, insurer, and agency. We can help you decide.</span>
-      </div>
-
-    </div>
-
-    <!-- KEEPSAKE NOTE (pre-need only). Deliberately a sibling of .wsbody, not a
-         child: .wsbody becomes a two-column block when printing, and a trailing
-         paragraph inside it must fit the foot of the last column or it is pushed
-         onto a sheet of its own — this one sentence was costing a whole page. -->
-    <p id="keepsakeNote" class="no-print" style="display:none;text-align:center;margin:14px auto 0;padding:0 30px 20px;max-width:620px;font:italic 400 14px/1.6 'Newsreader',Georgia,serif;color:#6a7686">Once complete, keep this worksheet with your important papers — and let your family know where to find it.</p>
-
-    <!-- FOOTER -->
-    <div class="wsfooter" style="display:flex;align-items:center;justify-content:center;gap:16px;padding:14px 32px;border-top:1px solid #e6e1d7;background:#f8f6f2;flex-wrap:wrap;text-align:center">
-      <img src="logo-navy.svg" alt="Bonney Watson" style="height:26px;width:auto">
-      <div style="width:1px;height:26px;background:#ddd6c8"></div>
-      <div style="font:12.5px/1.5 'Source Sans 3',sans-serif;color:#6a7686"><span style="font-weight:600;color:#466e86">Martice Morrison</span> · 206-445-9794 · mmorrison@bonneywatson.com</div>
-    </div>
-
   </div>
-</div>
+  <div class="body">
+    <p class="lede" data-ln="This is what goes on the death certificate. Spell names exactly as they should appear, and leave blank anything you're not sure of. We'll go over it together before anything is filed." data-me="This is what will go on my death certificate one day. Spell names exactly as they should appear, and leave blank anything I'm not sure of.">This is what goes on the death certificate. Spell names exactly as they should appear, and leave blank anything you're not sure of. We'll go over it together before anything is filed.</p>
+    <div class="cols">
+      <div>
+        <div class="sec">
+          <div class="sh"><span class="n">1</span><h3 data-ln="Their name" data-me="My name">Their name</h3><span class="hint">Legal name. Birth name only if different.</span></div>
+          <div class="g">
+            <label class="fd c5"><span class="lb">First</span><input class="u" data-key="first_name"></label>
+            <label class="fd c5"><span class="lb">Middle</span><input class="u" data-key="middle_name"></label>
+            <label class="fd c2"><span class="lb">Suffix</span><input class="u" data-key="suffix" placeholder="Jr, III"></label>
+          </div>
+          <div class="g">
+            <label class="fd c7"><span class="lb">Last</span><input class="u" data-key="last_name"></label>
+            <label class="fd c5"><span class="lb">Last name at birth</span><input class="u" data-key="last_name_birth"></label>
+          </div>
+          <div class="g">
+            <label class="fd c4"><span class="lb">Date of birth</span><input class="u" data-key="dob" data-mask="date" placeholder="MM/DD/YYYY"></label>
+            <label class="fd c4"><span class="lb">Social Security no.</span><input class="u" data-key="ssn" data-mask="ssn" placeholder="XXX-XX-XXXX"></label>
+            <label class="fd c4"><span class="lb">Other names used</span><input class="u" data-key="alias_1" placeholder="If any"></label>
+          </div>
+          <div class="q"><span class="lb">Sex</span><div class="cks one">
+            <label class="ck"><input type="radio" name="sex" data-key="sex_male">Male</label>
+            <label class="ck"><input type="radio" name="sex" data-key="sex_female">Female</label>
+            <label class="ck"><input type="radio" name="sex" data-key="sex_x">X</label>
+            <label class="ck"><input type="radio" name="sex" data-key="sex_unknown">Unknown</label>
+          </div></div>
+          <div class="q"><span class="lb">Sex at birth <em>only if different</em></span><div class="cks one">
+            <label class="ck"><input type="radio" name="sex_birth" data-key="sex_birth_male">Male</label>
+            <label class="ck"><input type="radio" name="sex_birth" data-key="sex_birth_female">Female</label>
+          </div></div>
+        </div>
+
+        <div class="sec">
+          <div class="sh"><span class="n">2</span><h3 data-ln="Where they lived" data-me="Where I live">Where they lived</h3><span class="hint" data-ln="Last home, not birthplace" data-me="My home now">Last home, not birthplace</span></div>
+          <div class="g">
+            <label class="fd c9"><span class="lb">Street address</span><input class="u" data-key="res_street"></label>
+            <label class="fd c3"><span class="lb">Apt or unit</span><input class="u" data-key="res_unit"></label>
+          </div>
+          <div class="g">
+            <label class="fd c4"><span class="lb">City</span><input class="u" data-key="res_city"></label>
+            <label class="fd c3"><span class="lb">County</span><input class="u" data-key="res_county"></label>
+            <label class="fd c2"><span class="lb">State</span><input class="u" data-key="res_state"></label>
+            <label class="fd c3"><span class="lb">Zip</span><input class="u" data-key="res_zip"></label>
+          </div>
+          <div class="g">
+            <div class="fd c7"><span class="lb">Inside city limits?</span><div class="cks one">
+              <label class="ck"><input type="radio" name="city_limits" data-key="cl_yes">Yes</label>
+              <label class="ck"><input type="radio" name="city_limits" data-key="cl_no">No</label>
+              <label class="ck"><input type="radio" name="city_limits" data-key="cl_unknown">Not sure</label>
+            </div></div>
+            <label class="fd c5"><span class="lb">Years at this address</span><input class="u" data-key="res_length"></label>
+          </div>
+          <div class="q"><span class="lb">On a tribal reservation?</span><div class="cks one">
+            <label class="ck"><input type="radio" name="reservation" data-key="tr_yes">Yes</label>
+            <label class="ck"><input type="radio" name="reservation" data-key="tr_no">No</label>
+          </div></div>
+          <div class="q only-ln"><span class="lb">Without a home in the last month?</span><div class="cks one">
+            <label class="ck"><input type="radio" name="homeless" data-key="hl_yes">Yes</label>
+            <label class="ck"><input type="radio" name="homeless" data-key="hl_prob">Probably</label>
+            <label class="ck"><input type="radio" name="homeless" data-key="hl_no">No</label>
+            <label class="ck"><input type="radio" name="homeless" data-key="hl_unknown">Unknown</label>
+          </div></div>
+        </div>
+
+        <div class="sec">
+          <div class="sh"><span class="n">3</span><h3 data-ln="Where they were born" data-me="Where I was born">Where they were born</h3><span class="hint">Common country name is fine</span></div>
+          <div class="g">
+            <label class="fd c3"><span class="lb">City</span><input class="u" data-key="birth_city"></label>
+            <label class="fd c3"><span class="lb">County</span><input class="u" data-key="birth_county"></label>
+            <label class="fd c2"><span class="lb">State</span><input class="u" data-key="birth_state"></label>
+            <label class="fd c4"><span class="lb">Country</span><input class="u" data-key="birth_country"></label>
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="sh"><span class="n">4</span><h3>Race and Hispanic origin</h3><span class="hint">Check all that apply</span></div>
+          <div class="sub">Hispanic, Latino or Spanish?</div>
+          <div class="cks grid2" style="margin-bottom:4px">
+            <label class="ck"><input type="checkbox" data-key="hisp_0">No, not Hispanic</label>
+            <label class="ck"><input type="checkbox" data-key="hisp_1">Mexican or Chicano</label>
+            <label class="ck"><input type="checkbox" data-key="hisp_2">Puerto Rican</label>
+            <label class="ck"><input type="checkbox" data-key="hisp_3">Cuban</label>
+          </div>
+          <div class="g"><div class="fd c12" style="flex-direction:row;align-items:center;gap:6px"><label class="ck"><input type="checkbox" data-key="hisp_4">Other, which?</label><input class="u" data-key="hisp_specify" style="flex:1" aria-label="Other Hispanic origin"></div></div>
+          <div class="sub">Race</div>
+          <div class="cks grid3" style="margin-bottom:5px">
+            <label class="ck"><input type="checkbox" data-key="race_0">White</label>
+            <label class="ck"><input type="checkbox" data-key="race_3">Black</label>
+            <label class="ck"><input type="checkbox" data-key="race_6">Am. Indian / AK</label>
+            <label class="ck"><input type="checkbox" data-key="race_10">Chinese</label>
+            <label class="ck"><input type="checkbox" data-key="race_12">Filipino</label>
+            <label class="ck"><input type="checkbox" data-key="race_1">Japanese</label>
+            <label class="ck"><input type="checkbox" data-key="race_4">Korean</label>
+            <label class="ck"><input type="checkbox" data-key="race_7">Vietnamese</label>
+            <label class="ck"><input type="checkbox" data-key="race_9">Asian Indian</label>
+            <label class="ck"><input type="checkbox" data-key="race_13">Other Asian</label>
+            <label class="ck"><input type="checkbox" data-key="race_2">Native Hawaiian</label>
+            <label class="ck"><input type="checkbox" data-key="race_8">Samoan</label>
+            <label class="ck"><input type="checkbox" data-key="race_5">Chamorro</label>
+            <label class="ck"><input type="checkbox" data-key="race_11">Other Pac. Isl.</label>
+            <label class="ck"><input type="checkbox" data-key="race_14">Other</label>
+          </div>
+          <div class="g"><label class="fd c12"><span class="lb">Tribe, or other race</span><input class="u" data-key="race_specify"></label></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec">
+          <div class="sh"><span class="n">5</span><h3 data-ln="Their family" data-me="My family">Their family</h3></div>
+          <div class="fd" style="margin-bottom:5px"><span class="lb" data-ln="Marital status at death" data-me="Marital status">Marital status at death</span><div class="cks one grid3">
+            <label class="ck"><input type="radio" name="marital" data-key="mar_1">Married</label>
+            <label class="ck"><input type="radio" name="marital" data-key="mar_4">Widowed</label>
+            <label class="ck"><input type="radio" name="marital" data-key="mar_3">Divorced</label>
+            <label class="ck"><input type="radio" name="marital" data-key="mar_0">Never married</label>
+            <label class="ck"><input type="radio" name="marital" data-key="mar_2">Domestic partner</label>
+            <label class="ck"><input type="radio" name="marital" data-key="mar_5">Separated</label>
+          </div></div>
+          <div class="sub" data-ln="Spouse or domestic partner" data-me="My spouse or domestic partner">Spouse or domestic partner</div>
+          <div class="g">
+            <label class="fd c4"><span class="lb">First</span><input class="u" data-key="spouse_first"></label>
+            <label class="fd c3"><span class="lb">Middle</span><input class="u" data-key="spouse_middle"></label>
+            <label class="fd c5"><span class="lb">Last</span><input class="u" data-key="spouse_last"></label>
+          </div>
+          <div class="g">
+            <label class="fd c3"><span class="lb">Suffix</span><input class="u" data-key="spouse_suffix"></label>
+            <label class="fd c9"><span class="lb">Their last name at birth <em>if different</em></span><input class="u" data-key="spouse_birth"></label>
+          </div>
+          <div class="sub">Father or parent</div>
+          <div class="g">
+            <label class="fd c4"><span class="lb">First</span><input class="u" data-key="father_first"></label>
+            <label class="fd c3"><span class="lb">Middle</span><input class="u" data-key="father_middle"></label>
+            <label class="fd c3"><span class="lb">Last</span><input class="u" data-key="father_last"></label>
+            <label class="fd c2"><span class="lb">Suffix</span><input class="u" data-key="father_suffix"></label>
+          </div>
+          <div class="sub">Mother or parent</div>
+          <div class="g">
+            <label class="fd c4"><span class="lb">First</span><input class="u" data-key="mother_first"></label>
+            <label class="fd c3"><span class="lb">Middle</span><input class="u" data-key="mother_middle"></label>
+            <label class="fd c5"><span class="lb">Last name at birth</span><input class="u" data-key="mother_maiden"></label>
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="sh"><span class="n">6</span><h3 data-ln="Their education and work" data-me="My education and work">Their education and work</h3></div>
+          <div class="fd" style="margin-bottom:5px"><span class="lb">Highest school completed</span><div class="cks one grid2">
+            <label class="ck"><input type="radio" name="education" data-key="edu_0">8th grade or less</label>
+            <label class="ck"><input type="radio" name="education" data-key="edu_1">Some high school</label>
+            <label class="ck"><input type="radio" name="education" data-key="edu_2">High school or GED</label>
+            <label class="ck"><input type="radio" name="education" data-key="edu_3">Some college</label>
+            <label class="ck"><input type="radio" name="education" data-key="edu_4">Associate degree</label>
+            <label class="ck"><input type="radio" name="education" data-key="edu_5">Bachelor's degree</label>
+            <label class="ck"><input type="radio" name="education" data-key="edu_6">Master's degree</label>
+            <label class="ck"><input type="radio" name="education" data-key="edu_7">Doctorate or professional</label>
+          </div></div>
+          <div class="g">
+            <label class="fd c6"><span class="lb">Usual job <em>not "retired"</em></span><input class="u" data-key="occupation"></label>
+            <label class="fd c6"><span class="lb">Kind of business <em>not the company</em></span><input class="u" data-key="industry"></label>
+          </div>
+          <p class="nt" data-ln="The work they did most of their life, and the field it was in. For example: teacher, education. Mail carrier, postal service." data-me="The work I did most of my life, and the field it was in. For example: teacher, education. Mail carrier, postal service.">The work they did most of their life, and the field it was in. For example: teacher, education. Mail carrier, postal service.</p>
+          <div class="q"><span class="lb" data-ln="Ever in the U.S. Armed Forces?" data-me="Have I served in the U.S. Armed Forces?">Ever in the U.S. Armed Forces?</span><div class="cks one">
+            <label class="ck"><input type="radio" name="armed_forces" data-key="af_yes">Yes</label>
+            <label class="ck"><input type="radio" name="armed_forces" data-key="af_no">No</label>
+          </div></div>
+        </div>
+
+        <div class="sec">
+          <div class="sh"><span class="n">7</span><h3 data-ln="You, the informant" data-me="Who we should call">You, the informant</h3><span class="hint" data-ln="Who we call with questions" data-me="The person who'll give us this">Who we call with questions</span></div>
+          <div class="g">
+            <label class="fd c7"><span class="lb">Name</span><input class="u" data-key="contact_name"></label>
+            <label class="fd c5"><span class="lb" data-ln="Relationship to them" data-me="Relationship to me">Relationship to them</span><input class="u" data-key="contact_relationship"></label>
+          </div>
+          <div class="g">
+            <label class="fd c5"><span class="lb">Phone</span><input class="u" data-key="contact_phone" data-mask="phone" placeholder="(XXX) XXX-XXXX"></label>
+            <label class="fd c7"><span class="lb">Email</span><input class="u" data-key="contact_email" type="email"></label>
+          </div>
+          <div class="g"><label class="fd c12"><span class="lb">Mailing address</span><input class="u" data-key="contact_address" placeholder="Street, city, state, zip"></label></div>
+          <div class="g only-ln">
+            <label class="fd c5"><span class="lb">Certified copies needed</span><input class="u" data-key="cert_copies"></label>
+            <p class="nt c7" style="align-self:end;margin:0 0 4px">Most families order 4 to 8: one for each bank, insurer and agency.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Martice Morrison · (206) 445-9794 · mmorrison@bonneywatson.com · Bonney Watson, 16445 International Blvd, SeaTac</span><span data-ln="Page 1 of 1" data-me="Page 1 of 2">Page 1 of 1</span></div>
+</section>
+
+<!-- ═════════ SHEET 2 (For Myself only): for the family's file ═════════ -->
+<section class="page only-me" id="p2">
+  <div class="band">
+    <img class="lg" src="logo.svg" alt="Bonney Watson">
+    <div class="bt">
+      <div class="k">For my family's file</div>
+      <h1>My Wishes and Papers</h1>
+      <div class="for">Not on the death certificate</div>
+    </div>
+  </div>
+  <div class="body">
+    <p class="lede">None of this goes on the death certificate. It's what I'd want my family, and Bonney Watson, to know when the time comes. I can fill in as much or as little as I like.</p>
+    <div class="cols">
+      <div>
+        <div class="sec">
+          <div class="sh"><span class="n">8</span><h3>My wishes</h3></div>
+          <div class="fd" style="margin-bottom:5px"><span class="lb">Final arrangements</span><div class="cks one grid3">
+            <label class="ck"><input type="radio" name="disposition" data-key="disp_burial">Burial</label>
+            <label class="ck"><input type="radio" name="disposition" data-key="disp_cremation">Cremation</label>
+            <label class="ck"><input type="radio" name="disposition" data-key="disp_entomb">Mausoleum</label>
+            <label class="ck"><input type="radio" name="disposition" data-key="disp_donation">Body donation</label>
+            <label class="ck"><input type="radio" name="disposition" data-key="disp_undecided">Not decided</label>
+          </div></div>
+          <div class="fd" style="margin-bottom:5px"><span class="lb">Kind of service</span><div class="cks one grid3">
+            <label class="ck"><input type="radio" name="service_kind" data-key="sk_funeral">Funeral</label>
+            <label class="ck"><input type="radio" name="service_kind" data-key="sk_memorial">Memorial</label>
+            <label class="ck"><input type="radio" name="service_kind" data-key="sk_graveside">Graveside only</label>
+            <label class="ck"><input type="radio" name="service_kind" data-key="sk_celebration">Celebration of life</label>
+            <label class="ck"><input type="radio" name="service_kind" data-key="sk_none">No service</label>
+            <label class="ck"><input type="radio" name="service_kind" data-key="sk_undecided">Not decided</label>
+          </div></div>
+          <div class="fd" style="margin-bottom:5px"><span class="lb">Where</span><div class="cks grid2">
+            <label class="ck"><input type="checkbox" data-key="svc_0">Funeral home</label>
+            <label class="ck"><input type="checkbox" data-key="svc_1">Place of worship</label>
+            <label class="ck"><input type="checkbox" data-key="svc_2">Other venue</label>
+            <label class="ck"><input type="checkbox" data-key="svc_3">Other</label>
+          </div></div>
+          <div class="g"><label class="fd c12"><span class="lb">Name and address of the place</span><input class="u" data-key="service_address"></label></div>
+          <div class="g">
+            <label class="fd c7"><span class="lb">Clergy or officiant</span><input class="u" data-key="officiant_name"></label>
+            <label class="fd c5"><span class="lb">Their phone</span><input class="u" data-key="officiant_phone" data-mask="phone"></label>
+          </div>
+          <div class="g"><label class="fd c12"><span class="lb">Cemetery or resting place</span><input class="u" data-key="cemetery_name"></label></div>
+          <div class="g">
+            <div class="fd c6"><span class="lb">I own property there</span><div class="cks one">
+              <label class="ck"><input type="radio" name="own_property" data-key="own_yes">Yes</label>
+              <label class="ck"><input type="radio" name="own_property" data-key="own_no">No</label>
+              <label class="ck"><input type="radio" name="own_property" data-key="own_unsure">Not sure</label>
+            </div></div>
+            <label class="fd c6"><span class="lb">Section, lot or niche</span><input class="u" data-key="property_location"></label>
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="sh"><span class="n">9</span><h3>Personal touches</h3></div>
+          <div class="g"><label class="fd c12"><span class="lb">Music I'd like</span><textarea class="u" data-key="music"></textarea></label></div>
+          <div class="g"><label class="fd c12"><span class="lb">Readings, prayers or traditions</span><textarea class="u" data-key="readings"></textarea></label></div>
+          <div class="g"><label class="fd c12"><span class="lb">Instead of flowers, gifts in my memory to</span><input class="u" data-key="memorial_gifts"></label></div>
+          <div class="g"><label class="fd c12"><span class="lb">For my obituary</span><textarea class="u" data-key="obituary_notes" style="height:140px" placeholder="Places I lived, work, faith, people and things that mattered to me"></textarea></label></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec">
+          <div class="sh"><span class="n">10</span><h3>Where my papers are</h3><span class="hint">Where each one is kept</span></div>
+          <div class="g"><label class="fd c12"><span class="lb">Will or trust</span><input class="u" data-key="doc_will"></label></div>
+          <div class="g"><label class="fd c12"><span class="lb">Life insurance <em>company and where the policy is</em></span><input class="u" data-key="doc_insurance"></label></div>
+          <div class="g"><label class="fd c12"><span class="lb">Prepaid funeral or cemetery papers</span><input class="u" data-key="doc_prepaid"></label></div>
+          <div class="g"><label class="fd c12"><span class="lb">Cemetery deed <em>Certificate of Interment Rights</em></span><input class="u" data-key="doc_deed"></label></div>
+          <div class="g"><label class="fd c12"><span class="lb">Military discharge <em>DD-214, if I served</em></span><input class="u" data-key="doc_dd214"></label></div>
+          <div class="g">
+            <label class="fd c5"><span class="lb">Anything else</span><input class="u" data-key="doc_other_what"></label>
+            <label class="fd c7"><span class="lb">Where it is</span><input class="u" data-key="doc_other"></label>
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="sh"><span class="n">11</span><h3>People to call</h3></div>
+          <div class="g">
+            <label class="fd c7"><span class="lb">Executor of my estate</span><input class="u" data-key="executor_name"></label>
+            <label class="fd c5"><span class="lb">Phone</span><input class="u" data-key="executor_phone" data-mask="phone"></label>
+          </div>
+          <div class="sub">Please also tell</div>
+          <div class="g">
+            <label class="fd c5"><span class="lb">Name</span><input class="u" data-key="notify_1_name"></label>
+            <label class="fd c3"><span class="lb">Relationship</span><input class="u" data-key="notify_1_rel"></label>
+            <label class="fd c4"><span class="lb">Phone</span><input class="u" data-key="notify_1_phone" data-mask="phone"></label>
+          </div>
+          <div class="g">
+            <label class="fd c5"><input class="u" data-key="notify_2_name" aria-label="Name"></label>
+            <label class="fd c3"><input class="u" data-key="notify_2_rel" aria-label="Relationship"></label>
+            <label class="fd c4"><input class="u" data-key="notify_2_phone" data-mask="phone" aria-label="Phone"></label>
+          </div>
+          <div class="g">
+            <label class="fd c5"><input class="u" data-key="notify_3_name" aria-label="Name"></label>
+            <label class="fd c3"><input class="u" data-key="notify_3_rel" aria-label="Relationship"></label>
+            <label class="fd c4"><input class="u" data-key="notify_3_phone" data-mask="phone" aria-label="Phone"></label>
+          </div>
+          <div class="g">
+            <label class="fd c5"><input class="u" data-key="notify_4_name" aria-label="Name"></label>
+            <label class="fd c3"><input class="u" data-key="notify_4_rel" aria-label="Relationship"></label>
+            <label class="fd c4"><input class="u" data-key="notify_4_phone" data-mask="phone" aria-label="Phone"></label>
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="sh"><span class="n">12</span><h3>Anything else</h3></div>
+          <div class="g"><label class="fd c12"><textarea class="u" data-key="other_wishes" style="height:150px" aria-label="Anything else" placeholder="Anything else I'd want my family to know"></textarea></label></div>
+        </div>
+        <p class="keep">Keep this with your important papers, and tell your family where to find it.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Martice Morrison · (206) 445-9794 · mmorrison@bonneywatson.com · Bonney Watson, 16445 International Blvd, SeaTac</span><span>Page 2 of 2</span></div>
+</section>
+
+</main>
 
 <script>
-var mode = 'atneed';
+var mode = 'ln';
 
 function setMode(m) {
-  mode = m;
-  var pre = m === 'preneed';
-  document.getElementById('btnAtNeed').className = 'pill' + (pre ? '' : ' active');
-  document.getElementById('btnPreNeed').className = 'pill' + (pre ? ' active' : '');
-
-  document.getElementById('docTitle').textContent = pre ? 'Vital Information About Me' : 'Vital Information About My Loved One';
-  document.getElementById('introText').textContent = pre
-    ? 'A record of the details your family will need one day — in your own words.'
-    : 'The details your funeral director needs to complete the death certificate.';
-  document.getElementById('aboutLabel').textContent = pre ? 'About Me' : 'About My Loved One';
-  document.getElementById('aboutNote').textContent = pre
-    ? 'The essentials to begin with. Fill in what you can.'
-    : "If you’re unsure of an exact answer, leave it blank — we’ll help with the rest.";
-  document.getElementById('raceNote').textContent = pre
-    ? 'Used on the certificate one day. Check whatever you identify with.'
-    : 'Choose whatever your loved one identified with — all that apply.';
-  document.getElementById('homeLabel').innerHTML = pre ? 'Where I Was Born &amp; Live' : 'Where They Were Born &amp; Lived';
-  document.getElementById('homeNote').textContent = pre
-    ? 'My birthplace and current home.'
-    : "Your loved one’s birthplace and most recent home.";
-  document.getElementById('workLabel').innerHTML = pre ? 'My Education &amp; Work' : 'Their Education &amp; Work';
-  document.getElementById('workNote').innerHTML = pre
-    ? 'Please give my usual occupation — not “retired.”'
-    : 'Please give their usual occupation — not “retired.”';
-  document.getElementById('armedLabel').textContent = pre ? 'Did I serve in the U.S. Armed Forces?' : 'U.S. Armed Forces?';
-  document.getElementById('maritalLabel').textContent = pre ? 'My Marital Status' : 'Marital Status at Time of Death';
-  document.getElementById('spouseLabel').textContent = pre ? 'Spouse or Domestic Partner Name' : 'Surviving Spouse or Domestic Partner Name';
-  document.getElementById('familyLabel').textContent = pre ? 'My Parents' : 'Their Parents';
-  document.getElementById('familyNote').textContent = pre
-    ? "My parents’ names, including my mother’s name before she first married."
-    : "Including their mother’s name before she first married.";
-  document.getElementById('contactNum').textContent = pre ? '7' : '6';
-  document.getElementById('informantLabel').textContent = pre ? 'Who Will Provide This Information' : 'About You (the Informant)';
-  document.getElementById('informantNote').textContent = pre
-    ? 'The family member or friend who should be contacted.'
-    : 'So we know who to reach with any questions.';
-  document.getElementById('contactNameLabel').textContent = pre ? 'Contact / Next of Kin Name' : 'Your Name';
-
-  document.getElementById('wishesCard').style.display = pre ? '' : 'none';
-  document.getElementById('certCopies').style.display = pre ? 'none' : 'flex';
-  document.getElementById('keepsakeNote').style.display = pre ? '' : 'none';
+  mode = m === 'me' || m === 'preneed' ? 'me' : 'ln';
+  var me = mode === 'me';
+  document.body.classList.toggle('me', me);
+  document.getElementById('btnLn').className = 'pill' + (me ? '' : ' on');
+  document.getElementById('btnMe').className = 'pill' + (me ? ' on' : '');
+  document.querySelectorAll('[data-ln]').forEach(function(el) { el.textContent = el.getAttribute(me ? 'data-me' : 'data-ln'); });
+  document.title = (me ? 'Vital Information About Me' : 'Vital Information About My Loved One') + ' · Bonney Watson';
+  wsRefresh();
 }
 
 function resetForm() {
-  if (!confirm('Clear all answers on this worksheet?')) return;
-  document.querySelectorAll('.sheet input').forEach(function(el) {
-    if (el.type === 'checkbox') el.checked = false; else el.value = '';
+  if (!confirm('Clear every answer on this worksheet?')) return;
+  document.querySelectorAll('.doc input, .doc textarea').forEach(function(el) {
+    if (el.type === 'checkbox' || el.type === 'radio') el.checked = false; else el.value = '';
   });
+  wsRefresh();
 }
 
-/* The print layout is entirely in the @media print block at the top of this file.
-   There is deliberately no beforeprint handler: the previous one scaled the sheet
-   with `zoom` against a hardcoded 816x1056 printable box, which is wrong for any
-   print dialog not set to zero margins and no header/footer, and a no-op wherever
-   `beforeprint` does not fire. See the comment on the print stylesheet. */
-
-/* ── Fillable PDF generation via pdf-lib ── */
-/* At-need  → two-column, single Letter page (compact, print-ready).
-   Pre-need → roomy single column with auto-pagination (keepsake).
-   Both embed the Bonney Watson logo, tint every text field so printed
-   copies show where to write, and pre-fill from the on-screen form via
-   stable keys (robust to hidden/mode-specific inputs). */
-var pdfLibLoaded = false;
-function loadPdfLib() {
-  if (pdfLibLoaded) return Promise.resolve();
-  return new Promise(function(resolve, reject) {
-    var s = document.createElement('script');
-    s.src = 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';
-    s.onload = function() { pdfLibLoaded = true; resolve(); };
-    s.onerror = reject;
-    document.head.appendChild(s);
-  });
+/* A long answer shrinks to fit its box (down to 9px) instead of running out of sight, on
+   screen and on paper. The PDF does the same thing with its own auto-sized text. */
+function fitText(el) {
+  if (el.tagName === 'TEXTAREA' || !el.offsetParent) return;
+  el.style.fontSize = '';
+  var s = parseFloat(getComputedStyle(el).fontSize);
+  while (el.scrollWidth > el.clientWidth + 1 && s > 9) { s -= 0.5; el.style.fontSize = s + 'px'; }
 }
+function wsRefresh() { document.querySelectorAll('.doc input.u').forEach(fitText); }
 
-/* White "BONNEY WATSON" wordmark for the blue header (PNG, base64). */
-var LOGO_WHITE_B64 = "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";
-function _b64Bytes(b64){ var bin=atob(b64), a=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i); return a; }
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('.doc input.u').forEach(function(el) { el.addEventListener('input', function() { fitText(el); }); });
+  // a pick-one answer can be taken back by clicking it again
+  document.querySelectorAll('.doc input[type=radio]').forEach(function(el) {
+    el.addEventListener('mousedown', function() { el._was = el.checked; });
+    el.addEventListener('click', function() { if (el._was) { el.checked = false; el._was = false; } });
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(wsRefresh);
+  auditWorksheetKeys();
+});
+window.addEventListener('beforeprint', wsRefresh);
 
-/* Checkbox option groups — labels + stable keys shared by screen form + PDF. */
-var HISP_L = ['No, not Spanish / Hispanic / Latino','Mexican / Mexican American / Chicano','Puerto Rican','Cuban','Other'];
-var HISP_K = ['hisp_0','hisp_1','hisp_2','hisp_3','hisp_4'];
-var RACE_L = ['White','Japanese','Native Hawaiian','Black or African American','Korean','Guamanian or Chamorro','American Indian / Alaska Native','Vietnamese','Samoan','Asian Indian','Chinese','Other Pacific Islander','Filipino','Other Asian','Other'];
-var RACE_L_SHORT = ['White','Japanese','Native Hawaiian','Black / African Am.','Korean','Guamanian / Chamorro','Amer. Indian / AK Native','Vietnamese','Samoan','Asian Indian','Chinese','Other Pacific Isl.','Filipino','Other Asian','Other'];
-var RACE_K = ['race_0','race_1','race_2','race_3','race_4','race_5','race_6','race_7','race_8','race_9','race_10','race_11','race_12','race_13','race_14'];
-var EDU_L = ['8th grade or less','9th–12th, no diploma','High school diploma or GED','Some college, no degree','Associate degree',"Bachelor's degree","Master's degree",'Doctorate / professional degree'];
-var EDU_L_SHORT = ['8th grade or less','9th–12th, no diploma','HS diploma or GED','Some college, no degree','Associate degree',"Bachelor's degree","Master's degree",'Doctorate / professional'];
-var EDU_K = ['edu_0','edu_1','edu_2','edu_3','edu_4','edu_5','edu_6','edu_7'];
-var MAR_L = ['Never Married','Married','Domestic Partner','Divorced','Widowed','Separated','Unknown'];
-var MAR_K = ['mar_0','mar_1','mar_2','mar_3','mar_4','mar_5','mar_6'];
-var SVC_L = ['Funeral Home','Place of Worship','Outside Venue','Other'];
-var SVC_K = ['svc_0','svc_1','svc_2','svc_3'];
-/* WA DOH 422-259 (2024) additions: Sex (M/F/X), homelessness. */
-var SEX_L = ['Male','Female','Unknown','X (non-binary)'];
-var SEX_K = ['sex_male','sex_female','sex_unknown','sex_x'];
-var HL_L = ['Yes','Probably','No','Unknown'];
-var HL_K = ['hl_yes','hl_prob','hl_no','hl_unknown'];
-/* Sub-category of Sex, asked only when it differs (see the note on the form). */
-var SEXB_L = ['Male','Female'];
-var SEXB_K = ['sex_birth_male','sex_birth_female'];
-
-/* The key registry. Every input inside .sheet carries its key in data-key and the
-   PDF pre-fill looks it up BY KEY — never by position.
-   Before 2026-08-15 the pre-fill zipped querySelectorAll() against these arrays by
-   index, so adding the Sex-at-birth pair to the form (2026-07-27) without adding its
-   keys here shifted every checkbox from index 4 on by two: the PDF came back with
-   the marks scattered onto unrelated questions. These arrays are now documentation
-   plus the integrity check below, not the lookup mechanism. */
-var TEXT_KEYS = ['first_name','middle_name','last_name','suffix','dob','ssn','alias_1','alias_2','alias_3','race_specify',
-  'birth_city','birth_county','birth_state','birth_country','res_street','res_unit','res_city','res_state','res_zip',
-  'res_length','occupation','industry','spouse','father_first','father_middle','father_last','father_suffix',
-  'mother_first','mother_middle','mother_maiden','service_address','contact_name','contact_relationship',
-  'contact_address','contact_phone','contact_email','cert_copies'];
-var CHECK_KEYS = SEX_K.concat(SEXB_K)
-  .concat(HISP_K).concat(RACE_K)
-  .concat(['cl_yes','cl_no','tr_yes','tr_no']).concat(HL_K)
-  .concat(EDU_K).concat(['af_yes','af_no']).concat(MAR_K).concat(SVC_K);
-
-/* Loud on the console the moment the form and the registry disagree — the exact
-   drift that produced the scattered-checkbox bug. Returns the problems it found so
-   a test can assert on it instead of scraping console output. */
+/* Every box carries a unique data-key: the fillable PDF's field names come from it, and the
+   pre-fill finds each field by it. This warns on the console the moment two boxes share one. */
 function auditWorksheetKeys() {
-  var problems = [];
-  var seen = {};
-  document.querySelectorAll('.sheet input').forEach(function(el) {
+  var problems = [], seen = {};
+  document.querySelectorAll('.doc input, .doc textarea').forEach(function(el) {
     var k = el.getAttribute('data-key');
-    if (!k) { problems.push('input with no data-key: ' + (el.placeholder || el.type)); return; }
+    if (!k) { problems.push('box with no data-key: ' + (el.getAttribute('aria-label') || el.type)); return; }
     if (seen[k]) problems.push('duplicate data-key: ' + k);
     seen[k] = true;
-    var reg = el.type === 'checkbox' ? CHECK_KEYS : TEXT_KEYS;
-    if (reg.indexOf(k) < 0) problems.push('data-key not in registry: ' + k);
+    if (el.type === 'radio' && !el.name) problems.push('pick-one box with no group name: ' + k);
   });
-  TEXT_KEYS.concat(CHECK_KEYS).forEach(function(k) {
-    if (!seen[k]) problems.push('registry key has no input: ' + k);
-  });
-  if (problems.length) console.warn('vital-worksheet key audit:\n  ' + problems.join('\n  '));
+  if (problems.length) console.warn('vital-worksheet key check:\n  ' + problems.join('\n  '));
   return problems;
 }
-document.addEventListener('DOMContentLoaded', auditWorksheetKeys);
 
-/* ── Input masks ──────────────────────────────────────────────────────────────
-   The operator types raw digits; the field re-renders formatted on every
-   keystroke. Values flow to the PDF exactly as displayed. */
-
-/* Digits into fixed-width groups joined by separators.
-   eager (typing) closes a completed group with its separator right away, so the
-   4th date digit lands as "MM/DD/". Non-eager (deleting) never leaves a trailing
-   separator, so backspace walks straight through one instead of sticking on it. */
+/* ── Input masks: raw digits in, formatted out ── */
 function _maskDigits(raw, sizes, seps, eager) {
   var total = 0, i;
   for (i = 0; i < sizes.length; i++) total += sizes[i];
@@ -551,9 +513,6 @@ function _maskDigits(raw, sizes, seps, eager) {
   if (eager && d.length && p === d.length && i < sizes.length) out += seps[i - 1];
   return out;
 }
-
-/* Ported from index.html's formatPhoneInput (the RIC/GA/ClearPoint builders) so
-   both surfaces mask phone numbers identically. */
 function formatPhoneInput(inp) {
   var digits = inp.value.replace(/\D/g, '').slice(0, 10);
   var formatted = digits;
@@ -562,14 +521,13 @@ function formatPhoneInput(inp) {
   else if (digits.length > 0) formatted = '(' + digits;
   inp.value = formatted;
 }
-
 var WS_MASKS = {
   phone: function(el)        { formatPhoneInput(el); },
   date:  function(el, eager) { el.value = _maskDigits(el.value, [2,2,4], ['/','/'], eager); },
   ssn:   function(el, eager) { el.value = _maskDigits(el.value, [3,2,4], ['-','-'], eager); }
 };
-document.addEventListener('DOMContentLoaded', function initMasks() {
-  document.querySelectorAll('.sheet input[data-mask]').forEach(function(el) {
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('.doc input[data-mask]').forEach(function(el) {
     el.addEventListener('input', function(ev) {
       var eager = !(ev.inputType && ev.inputType.indexOf('delete') === 0);
       var fn = WS_MASKS[el.getAttribute('data-mask')];
@@ -578,278 +536,63 @@ document.addEventListener('DOMContentLoaded', function initMasks() {
   });
 });
 
-async function saveFillablePDF() {
+/* ── Fillable PDF ──
+   The blank PDFs in pdf-assets/ are printed from this page (scripts/build_vital_worksheets.mjs),
+   so they look exactly like the sheet on screen. This fills one from the screen, by data-key. */
+var VW_PDF = { ln: 'pdf-assets/Vital Information - Loved One.pdf', me: 'pdf-assets/Vital Information - Myself.pdf' };
+var VW_NAME = { ln: 'Vital Information About My Loved One - Bonney Watson.pdf', me: 'Vital Information About Me - Bonney Watson.pdf' };
+var pdfLibLoaded = false;
+function loadPdfLib() {
+  if (pdfLibLoaded || window.PDFLib) { pdfLibLoaded = true; return Promise.resolve(); }
+  return new Promise(function(resolve, reject) {
+    var s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';
+    s.onload = function() { pdfLibLoaded = true; resolve(); };
+    s.onerror = reject;
+    document.head.appendChild(s);
+  });
+}
+async function buildFilledPdf(which) {
   await loadPdfLib();
   var P = window.PDFLib;
-  var pre = mode === 'preneed';
-
-  // Pre-fill maps keyed by the input's own data-key. Position is never consulted, so
-  // adding, removing or reordering a field on the form cannot mis-key the PDF.
-  var valByKey = {}, chkByKey = {};
-  document.querySelectorAll('.sheet input[data-key]').forEach(function(el) {
-    if (el.type === 'checkbox') chkByKey[el.getAttribute('data-key')] = el.checked;
-    else valByKey[el.getAttribute('data-key')] = el.value;
-  });
-
-  var doc = await P.PDFDocument.create();
+  var res = await fetch(VW_PDF[which]);
+  if (!res.ok) throw new Error('The blank PDF could not be loaded (' + res.status + ').');
+  var doc = await P.PDFDocument.load(await res.arrayBuffer());
   var form = doc.getForm();
-  var helv  = await doc.embedFont(P.StandardFonts.Helvetica);
-  var helvB = await doc.embedFont(P.StandardFonts.HelveticaBold);
-  var times = await doc.embedFont(P.StandardFonts.TimesRoman);
-  var logo  = await doc.embedPng(_b64Bytes(LOGO_WHITE_B64));
-  var _rgb = P.rgb;
-
-  /* Palette taken verbatim from this page's CSS so PDF and screen match. */
-  var BLUE=_rgb(0.275,0.431,0.525),      /* #466e86 */
-      RUST=_rgb(0.784,0.329,0.039),      /* #c8540a */
-      BORDER=_rgb(0.902,0.882,0.843),    /* #e6e1d7  card / divider */
-      RULE=_rgb(0.867,0.839,0.784),      /* #ddd6c8  input underline */
-      TXT=_rgb(0.227,0.267,0.325),       /* #3a4453 */
-      MUTED=_rgb(0.416,0.463,0.525),     /* #6a7686 */
-      WHITE=_rgb(1,1,1),
-      CBBORDER=_rgb(0.702,0.741,0.769),  /* #b3bdc4 */
-      CREAM=_rgb(0.973,0.965,0.949),     /* #f8f6f2 */
-      FIELDBG=_rgb(0.973,0.965,0.949);   /* #f8f6f2 fill so printed forms show write areas */
-  var W = 612, H = 792;
-
-  var used = {};
-  function uniq(n){ var k=n, i=2; while(used[k]){k=n+'_'+i++;} used[k]=true; return k; }
-
-  if (pre) await buildSingle(); else await buildTwoCol();
-
-  // ── Two-column, single page (at-need) ──
-  async function buildTwoCol() {
-    var M=20, GUT=16, HEADH=56;
-    var COLW=(W-2*M-GUT)/2, LX=M, RX=M+COLW+GUT;
-    var FH=12, LBL=6.5, FLD=9, CHK=7.5, LINEH=12.5, TITLE=12.5;
-    var page = doc.addPage([W,H]);
-
-    page.drawRectangle({x:0,y:H-HEADH,width:W,height:HEADH,color:BLUE});
-    page.drawRectangle({x:0,y:H-HEADH-3,width:W,height:3,color:RUST});
-    var lw=140, lh=lw*logo.height/logo.width;
-    page.drawImage(logo,{x:M,y:H-HEADH/2-lh/2,width:lw,height:lh});
-    page.drawText('Vital Information About My Loved One',{x:M+lw+16,y:H-HEADH/2-5,size:14,font:times,color:WHITE});
-
-    var dT=function(t,x,y,s,f,c,mw){page.drawText(t,{x:x,y:y,size:s,font:f,color:c,maxWidth:mw,lineHeight:s*1.12});};
-    var tf=function(key,x,y,w,h){var t=form.createTextField(uniq(key));t.addToPage(page,{x:x,y:y,width:w,height:h,borderWidth:0,textColor:BLUE,backgroundColor:FIELDBG,font:helv});t.setFontSize(FLD);if(valByKey[key])t.setText(valByKey[key]);page.drawLine({start:{x:x,y:y},end:{x:x+w,y:y},thickness:1,color:RULE});};
-    var cb=function(key,x,y,s){var c=form.createCheckBox(uniq(key));c.addToPage(page,{x:x,y:y,width:s,height:s,borderWidth:1,borderColor:CBBORDER,backgroundColor:WHITE});if(chkByKey[key])c.check();};
-
-    function renderCol(blocks, X){
-      var y=H-HEADH-14, gap=8;
-      function textRow(cols){
-        var g=8, avail=COLW-g*(cols.length-1), labelH=8, rowH=labelH+3+FH+gap, x=X;
-        for(var i=0;i<cols.length;i++){var w=avail*cols[i][2];dT(cols[i][0].toUpperCase(),x,y-8,LBL,helvB,MUTED,w);tf(cols[i][1],x,y-labelH-3-FH,w,FH);x+=w+g;}
-        y-=rowH;
-      }
-      function checks(group,labels,keys,cols){
-        if(group){dT(group.toUpperCase(),X,y-8,LBL,helvB,MUTED,COLW);y-=11;}
-        var g=6,box=CHK,cw=(COLW-g*(cols-1))/cols;
-        for(var i=0;i<labels.length;i++){var col=i%cols,x=X+col*(cw+g),bY=y-box-1;cb(keys[i],x,bY,box);dT(labels[i],x+box+4,bY+1.5,CHK,helv,TXT,cw-box-5);if(col===cols-1||i===labels.length-1)y-=LINEH;}
-        y-=gap-3;
-      }
-      function row(items){
-        var g=10, avail=COLW-g*(items.length-1), labelH=8, maxRows=1;
-        for(var m=0;m<items.length;m++) if(items[m].t==='checks') maxRows=Math.max(maxRows,Math.ceil(items[m].labels.length/items[m].cols));
-        var blockH=labelH+4+Math.max(FH,maxRows*LINEH)+gap, topY=y, x=X;
-        for(var m=0;m<items.length;m++){
-          var it=items[m], w=avail*it.frac; y=topY;
-          if(it.t==='text'){dT(it.label.toUpperCase(),x,y-8,LBL,helvB,MUTED,w);tf(it.key,x,y-labelH-3-FH,w,FH);}
-          else{dT(it.label.toUpperCase(),x,y-8,LBL,helvB,MUTED,w);y-=labelH+4;var g2=6,box=CHK,cw=(w-g2*(it.cols-1))/it.cols;for(var i=0;i<it.labels.length;i++){var col=i%it.cols,bx=x+col*(cw+g2),bY=y-box-1;cb(it.keys[i],bx,bY,box);dT(it.labels[i],bx+box+4,bY+1.5,CHK,helv,TXT,cw-box-5);if(col===it.cols-1||i===it.labels.length-1)y-=LINEH;}}
-          x+=w+g;
-        }
-        y=topY-blockH;
-      }
-      function section(num,eye,title){
-        y-=4;dT(eye.toUpperCase(),X,y-8,LBL,helvB,RUST,COLW);y-=11;
-        page.drawLine({start:{x:X,y:y},end:{x:X+COLW,y:y},thickness:0.8,color:BORDER});y-=4;
-        var r=5.5, cy=y-TITLE+4.5;
-        page.drawCircle({x:X+r,y:cy,size:r,color:BLUE});
-        var ns=7, nw=helvB.widthOfTextAtSize(String(num),ns);
-        page.drawText(String(num),{x:X+r-nw/2,y:cy-ns/2+0.6,size:ns,font:helvB,color:WHITE});
-        dT(title,X+r*2+7,y-TITLE,TITLE,times,BLUE,COLW-(r*2+7));y-=TITLE+6;
-      }
-      function sub(t){dT(t.toUpperCase(),X,y-9,7.5,helvB,BLUE,COLW);y-=13;}
-      function note(t){y+=2;dT(t,X,y-8,7.5,helv,MUTED,COLW);y-=13;}
-      for(var b=0;b<blocks.length;b++){var k=blocks[b];
-        if(k.k==='section')section(k.num,k.eye,k.title);
-        else if(k.k==='sub')sub(k.text);
-        else if(k.k==='text')textRow(k.cols);
-        else if(k.k==='checks')checks(k.group,k.labels,k.keys,k.cols);
-        else if(k.k==='row')row(k.items);
-        else if(k.k==='note')note(k.text);
-      }
+  var helv = await doc.embedFont(P.StandardFonts.Helvetica);
+  var names = {}; form.getFields().forEach(function(f) { names[f.getName()] = f; });
+  var radios = {};
+  document.querySelectorAll('.doc input[data-key], .doc textarea[data-key]').forEach(function(el) {
+    var k = el.getAttribute('data-key');
+    if (el.type === 'radio') { if (el.checked) radios[el.name] = k; return; }
+    var f = names[k]; if (!f) return;
+    if (el.type === 'checkbox') { if (el.checked && f.check) f.check(); return; }
+    if (!el.value || !f.setText) return;
+    // the printed sheet's size (10.5pt), shrinking only when the answer is too long for its box
+    var size = 10.5;
+    if (el.tagName === 'TEXTAREA') size = 9.5;
+    else {
+      var w = f.acroField.getWidgets()[0].getRectangle().width - 4;
+      size = Math.max(6, Math.min(10.5, w / helv.widthOfTextAtSize(el.value, 1)));
     }
-
-    var leftBlocks = [
-      {k:'section',num:1,eye:'Required Information',title:'About My Loved One'},
-      {k:'text',cols:[['First Name','first_name',.32],['Middle Name','middle_name',.28],['Last Name','last_name',.24],['Suffix','suffix',.16]]},
-      /* Sex at birth rides alongside Sex rather than under it: the at-need sheet is a
-         single page and a second stacked group would cost a row the layout can't spare. */
-      {k:'row',items:[{t:'checks',label:'Sex',frac:.58,cols:2,keys:SEX_K,labels:SEX_L},
-                      {t:'checks',label:'Sex at Birth',frac:.42,cols:2,keys:SEXB_K,labels:SEXB_L}]},
-      {k:'row',items:[{t:'text',label:'Date of Birth',key:'dob',frac:.5},{t:'text',label:'Social Security Number',key:'ssn',frac:.5}]},
-      {k:'row',items:[{t:'text',label:'First AKA',key:'alias_1',frac:.34},{t:'text',label:'Second AKA',key:'alias_2',frac:.33},{t:'text',label:'Third AKA',key:'alias_3',frac:.33}]},
-      {k:'section',num:2,eye:'Required on the Certificate',title:'Ethnicity & Race'},
-      {k:'checks',group:'Hispanic Ethnicity',cols:1,keys:HISP_K,labels:HISP_L},
-      {k:'checks',group:'Race — choose all that apply',cols:2,keys:RACE_K,labels:RACE_L_SHORT},
-      {k:'text',cols:[['Tribe or other — please specify','race_specify',1]]},
-      {k:'section',num:3,eye:'Birthplace & Residence',title:'Where They Were Born & Lived'},
-      {k:'sub',text:'Place of Birth'},
-      {k:'text',cols:[['City','birth_city',.3],['County','birth_county',.28],['State','birth_state',.18],['Country','birth_country',.24]]},
-      {k:'sub',text:'Current Address'},
-      {k:'text',cols:[['Street','res_street',.68],['Unit','res_unit',.32]]},
-      {k:'text',cols:[['City','res_city',.5],['State','res_state',.22],['Zip','res_zip',.28]]},
-      {k:'text',cols:[['Length of Time at This Address','res_length',1]]},
-      {k:'row',items:[{t:'checks',label:'Inside City Limits?',frac:.5,cols:2,keys:['cl_yes','cl_no'],labels:['Yes','No']},{t:'checks',label:'Tribal Reservation?',frac:.5,cols:2,keys:['tr_yes','tr_no'],labels:['Yes','No']}]},
-      {k:'checks',group:'Homelessness at or near death?',cols:4,keys:HL_K,labels:HL_L}
-    ];
-    var rightBlocks = [
-      {k:'section',num:4,eye:'Education, Work & Status',title:'Their Education & Work'},
-      {k:'checks',group:'Highest Level of Education',cols:2,keys:EDU_K,labels:EDU_L_SHORT},
-      {k:'text',cols:[['Usual Occupation (not "retired")','occupation',.5],['Business / Industry','industry',.5]]},
-      {k:'row',items:[{t:'checks',label:'U.S. Armed Forces?',frac:1,cols:2,keys:['af_yes','af_no'],labels:['Yes','No']}]},
-      {k:'checks',group:'Marital Status at Time of Death',cols:2,keys:MAR_K,labels:MAR_L},
-      {k:'text',cols:[['Surviving Spouse or Domestic Partner Name','spouse',1]]},
-      {k:'section',num:5,eye:'Parents',title:'Their Parents'},
-      {k:'text',cols:[['Father — First Name','father_first',.3],['Middle Name','father_middle',.26],['Last Name','father_last',.28],['Suffix','father_suffix',.16]]},
-      {k:'text',cols:[['Mother — First Name','mother_first',.36],['Middle Name','mother_middle',.32],['Maiden Name','mother_maiden',.32]]},
-      {k:'section',num:6,eye:'Contact',title:'About You (the Informant)'},
-      {k:'text',cols:[['Your Name','contact_name',.5],['Relationship','contact_relationship',.5]]},
-      {k:'text',cols:[['Address','contact_address',1]]},
-      {k:'text',cols:[['Phone','contact_phone',.5],['Email','contact_email',.5]]},
-      {k:'text',cols:[['How Many Certified Death Certificates?','cert_copies',1]]},
-      {k:'note',text:'Most families order between 4 and 8 — one for each bank, insurer, and agency.'}
-    ];
-    renderCol(leftBlocks, LX);
-    renderCol(rightBlocks, RX);
-
-    page.drawRectangle({x:0,y:0,width:W,height:38,color:CREAM});
-    page.drawLine({start:{x:0,y:38},end:{x:W,y:38},thickness:1,color:BORDER});
-    var f1='BONNEY WATSON', f2='Martice Morrison  ·  206-445-9794  ·  mmorrison@bonneywatson.com';
-    page.drawText(f1,{x:W/2-helvB.widthOfTextAtSize(f1,9)/2,y:23,size:9,font:helvB,color:BLUE});
-    page.drawText(f2,{x:W/2-helv.widthOfTextAtSize(f2,8.5)/2,y:11,size:8.5,font:helv,color:MUTED});
+    f.setFontSize(Math.floor(size * 2) / 2);
+    f.setText(el.value);
+    f.updateAppearances(helv);
+  });
+  Object.keys(radios).forEach(function(g) { var f = names[g]; if (f && f.select) f.select(radios[g]); });
+  return doc.save();
+}
+async function saveFillablePDF() {
+  try {
+    var bytes = await buildFilledPdf(mode);
+    var url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+    var a = document.createElement('a');
+    a.href = url; a.download = VW_NAME[mode];
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function() { URL.revokeObjectURL(url); }, 4000);
+  } catch (e) {
+    alert('The fillable PDF could not be made here (' + e.message + '). Use Print instead.');
   }
-
-  // ── Roomy single column, auto-paginated (pre-need) ──
-  async function buildSingle() {
-    var M=28, CW=W-M*2, HEADH=64;
-    var pages=[], cur={page:null,y:0};
-    function newPage(withHeader){
-      cur.page=doc.addPage([W,H]); pages.push(cur.page);
-      if(withHeader){
-        cur.page.drawRectangle({x:0,y:H-HEADH,width:W,height:HEADH,color:BLUE});
-        cur.page.drawRectangle({x:0,y:H-HEADH-3,width:W,height:3,color:RUST});
-        var lw=150, lh=lw*logo.height/logo.width;
-        cur.page.drawImage(logo,{x:M,y:H-HEADH/2-lh/2,width:lw,height:lh});
-        cur.page.drawText('Vital Information About Me',{x:M+lw+18,y:H-HEADH/2-6,size:16,font:times,color:WHITE});
-        cur.y=H-HEADH-18;
-      } else { cur.y=H-M; }
-    }
-    function ensure(sp){ if(cur.y-sp < M+34) newPage(false); }
-    newPage(true);
-    var dT=function(t,x,y,s,f,c,mw){cur.page.drawText(t,{x:x,y:y,size:s,font:f,color:c,maxWidth:mw,lineHeight:s*1.15});};
-    var tf=function(key,x,y,w,h){var t=form.createTextField(uniq(key));t.addToPage(cur.page,{x:x,y:y,width:w,height:h,borderWidth:0,textColor:BLUE,backgroundColor:FIELDBG,font:helv});t.setFontSize(10);if(valByKey[key])t.setText(valByKey[key]);cur.page.drawLine({start:{x:x,y:y},end:{x:x+w,y:y},thickness:1,color:RULE});};
-    var cb=function(key,x,y,s){var c=form.createCheckBox(uniq(key));c.addToPage(cur.page,{x:x,y:y,width:s,height:s,borderWidth:1,borderColor:CBBORDER,backgroundColor:WHITE});if(chkByKey[key])c.check();};
-
-    function textRow(cols){
-      var gap=12, avail=CW-gap*(cols.length-1), labelH=9, fieldH=15, rowH=labelH+3+fieldH+13;
-      ensure(rowH); var x=M;
-      for(var i=0;i<cols.length;i++){var w=avail*cols[i][2];dT(cols[i][0].toUpperCase(),x,cur.y-8,7,helvB,MUTED,w);tf(cols[i][1],x,cur.y-labelH-3-fieldH,w,fieldH);x+=w+gap;}
-      cur.y-=rowH;
-    }
-    function checks(group,labels,keys,cols){
-      if(group){ensure(14);dT(group.toUpperCase(),M,cur.y-8,7,helvB,MUTED,CW);cur.y-=14;}
-      var gap=8,box=10,lineH=15,cw=(CW-gap*(cols-1))/cols;
-      for(var i=0;i<labels.length;i++){if(i%cols===0)ensure(lineH);var col=i%cols,x=M+col*(cw+gap),bY=cur.y-box-1;cb(keys[i],x,bY,box);dT(labels[i],x+box+5,bY+2,8,helv,TXT,cw-box-6);if(col===cols-1||i===labels.length-1)cur.y-=lineH;}
-      cur.y-=9;
-    }
-    function row(items){
-      var gap=14, avail=CW-gap*(items.length-1), labelH=9, fieldH=15, maxRows=1;
-      for(var m=0;m<items.length;m++) if(items[m].t==='checks') maxRows=Math.max(maxRows,Math.ceil(items[m].labels.length/items[m].cols));
-      var blockH=labelH+3+Math.max(fieldH,maxRows*15)+13; ensure(blockH); var topY=cur.y, x=M;
-      for(var m=0;m<items.length;m++){
-        var it=items[m], w=avail*it.frac; cur.y=topY;
-        if(it.t==='text'){dT(it.label.toUpperCase(),x,cur.y-8,7,helvB,MUTED,w);tf(it.key,x,cur.y-labelH-3-fieldH,w,fieldH);}
-        else{dT(it.label.toUpperCase(),x,cur.y-8,7,helvB,MUTED,w);cur.y-=labelH+4;var g2=8,box=10,lineH=15,cw=(w-g2*(it.cols-1))/it.cols;for(var i=0;i<it.labels.length;i++){var col=i%it.cols,bx=x+col*(cw+g2),bY=cur.y-box-1;cb(it.keys[i],bx,bY,box);dT(it.labels[i],bx+box+4,bY+2,8,helv,TXT,cw-box-5);if(col===it.cols-1||i===it.labels.length-1)cur.y-=lineH;}}
-        x+=w+gap;
-      }
-      cur.y=topY-blockH;
-    }
-    function section(num,eye,title){
-      ensure(46);dT(eye.toUpperCase(),M,cur.y-8,7,helvB,RUST,CW);cur.y-=13;
-      cur.page.drawLine({start:{x:M,y:cur.y},end:{x:M+CW,y:cur.y},thickness:0.8,color:BORDER});cur.y-=6;
-      var r=6.5, cy=cur.y-15+5;
-      cur.page.drawCircle({x:M+r,y:cy,size:r,color:BLUE});
-      var ns=8, nw=helvB.widthOfTextAtSize(String(num),ns);
-      cur.page.drawText(String(num),{x:M+r-nw/2,y:cy-ns/2+0.7,size:ns,font:helvB,color:WHITE});
-      dT(title,M+r*2+8,cur.y-15,15,times,BLUE,CW-(r*2+8));cur.y-=24;
-    }
-    function sub(t){ensure(16);dT(t.toUpperCase(),M,cur.y-9,8,helvB,BLUE,CW);cur.y-=16;}
-
-    var blocks = [
-      {k:'section',num:1,eye:'Required Information',title:'About Me'},
-      {k:'text',cols:[['First Name','first_name',.34],['Middle Name','middle_name',.30],['Last Name','last_name',.22],['Suffix','suffix',.14]]},
-      {k:'checks',group:'Sex',cols:4,keys:SEX_K,labels:SEX_L},
-      /* The pre-need sheet auto-paginates, so this one gets its own row and the full label. */
-      {k:'checks',group:'Sex at birth — only if different from above',cols:4,keys:SEXB_K,labels:SEXB_L},
-      {k:'row',items:[{t:'text',label:'Date of Birth',key:'dob',frac:.45},{t:'text',label:'Social Security Number',key:'ssn',frac:.55}]},
-      {k:'row',items:[{t:'text',label:'First AKA',key:'alias_1',frac:.34},{t:'text',label:'Second AKA',key:'alias_2',frac:.33},{t:'text',label:'Third AKA',key:'alias_3',frac:.33}]},
-      {k:'section',num:2,eye:'Required on the Certificate',title:'Ethnicity & Race'},
-      {k:'checks',group:'Hispanic Ethnicity',cols:2,keys:HISP_K,labels:HISP_L},
-      {k:'checks',group:'Race — choose all that apply',cols:3,keys:RACE_K,labels:RACE_L},
-      {k:'text',cols:[['Tribe or other — please specify','race_specify',1]]},
-      {k:'section',num:3,eye:'Birthplace & Residence',title:'Where I Was Born & Live'},
-      {k:'sub',text:'Place of Birth'},
-      {k:'text',cols:[['City','birth_city',.25],['County','birth_county',.25],['State','birth_state',.25],['Country','birth_country',.25]]},
-      {k:'sub',text:'Current Address'},
-      {k:'text',cols:[['Street','res_street',.38],['Unit','res_unit',.12],['City','res_city',.24],['State','res_state',.12],['Zip','res_zip',.14]]},
-      {k:'row',items:[{t:'text',label:'Length of Time at This Address',key:'res_length',frac:.4},{t:'checks',label:'Inside City Limits?',frac:.3,cols:2,keys:['cl_yes','cl_no'],labels:['Yes','No']},{t:'checks',label:'Tribal Reservation?',frac:.3,cols:2,keys:['tr_yes','tr_no'],labels:['Yes','No']}]},
-      {k:'checks',group:'Did they experience homelessness at or in the month before death?',cols:4,keys:HL_K,labels:HL_L},
-      {k:'section',num:4,eye:'Education, Work & Status',title:'My Education & Work'},
-      {k:'checks',group:'Highest Level of Education',cols:3,keys:EDU_K,labels:EDU_L},
-      {k:'text',cols:[['Usual Occupation (not "retired")','occupation',.5],['Kind of Business / Industry','industry',.5]]},
-      {k:'row',items:[{t:'checks',label:'U.S. Armed Forces?',frac:.28,cols:2,keys:['af_yes','af_no'],labels:['Yes','No']},{t:'checks',label:'My Marital Status',frac:.72,cols:4,keys:MAR_K,labels:MAR_L}]},
-      {k:'text',cols:[['Spouse or Domestic Partner Name','spouse',1]]},
-      {k:'section',num:5,eye:'Parents',title:'My Parents'},
-      {k:'text',cols:[['Father — First Name','father_first',.3],['Middle Name','father_middle',.26],['Last Name','father_last',.28],['Suffix','father_suffix',.16]]},
-      {k:'text',cols:[['Mother — First Name','mother_first',.34],['Middle Name','mother_middle',.33],['Last Name (before first marriage)','mother_maiden',.33]]},
-      {k:'section',num:6,eye:'My Wishes',title:'Service & Celebration'},
-      {k:'checks',group:'Preferred Location',cols:4,keys:SVC_K,labels:SVC_L},
-      {k:'text',cols:[['Address of venue, place of worship, or other location','service_address',1]]},
-      {k:'section',num:7,eye:'Contact',title:'Who Will Provide This Information'},
-      {k:'text',cols:[['Contact / Next of Kin Name','contact_name',.5],['Relationship','contact_relationship',.5]]},
-      {k:'text',cols:[['Address','contact_address',1]]},
-      {k:'text',cols:[['Phone','contact_phone',.5],['Email','contact_email',.5]]}
-    ];
-    for(var b=0;b<blocks.length;b++){var k=blocks[b];
-      if(k.k==='section')section(k.num,k.eye,k.title);
-      else if(k.k==='sub')sub(k.text);
-      else if(k.k==='text')textRow(k.cols);
-      else if(k.k==='checks')checks(k.group,k.labels,k.keys,k.cols);
-      else if(k.k==='row')row(k.items);
-    }
-    ensure(24);
-    dT('Once complete, keep this worksheet with your important papers — and let your family know where to find it.',M,cur.y-10,10,times,MUTED,CW);cur.y-=24;
-
-    var f1='BONNEY WATSON', f2='Martice Morrison  ·  206-445-9794  ·  mmorrison@bonneywatson.com';
-    for(var p=0;p<pages.length;p++){
-      pages[p].drawRectangle({x:0,y:0,width:W,height:38,color:CREAM});
-      pages[p].drawLine({start:{x:0,y:38},end:{x:W,y:38},thickness:1,color:BORDER});
-      pages[p].drawText(f1,{x:W/2-helvB.widthOfTextAtSize(f1,9)/2,y:23,size:9,font:helvB,color:BLUE});
-      pages[p].drawText(f2,{x:W/2-helv.widthOfTextAtSize(f2,8.5)/2,y:11,size:8.5,font:helv,color:MUTED});
-    }
-  }
-
-  try { form.acroForm.dict.set(P.PDFName.of('NeedAppearances'), P.PDFBool.True); } catch(e){}
-
-  var bytes = await doc.save();
-  var blob = new Blob([bytes],{type:'application/pdf'});
-  var url = URL.createObjectURL(blob);
-  var a = document.createElement('a');
-  a.href = url;
-  a.download = pre ? 'Vital Information About Me - Bonney Watson.pdf' : 'Vital Information Worksheet - Bonney Watson.pdf';
-  a.click();
-  URL.revokeObjectURL(url);
 }
 </script>
 </body>
