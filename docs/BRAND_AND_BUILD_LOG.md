@@ -3411,3 +3411,28 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   save and reload on fake Firebase, compare panel, designer import); designer suite 248; deed-transfer 412,
   family-quote-subtotal 41, quote-store 26, price-flag 15, discount-buckets 35, compare-print 112, family-register
   191. test-deed-letter 15/16: its DEED_NICHES miss (Lake niches) is already on main. Syntax check clean.
+
+## 2026-11-28: GA: urns counted once, and no GA on the last family's pricing
+
+- The 10/28 GA fix (left uncommitted in an old worktree) re-applied to today's tool. Commit 0c7faa97.
+- Urns: a custom line for an urn the catalog doesn't carry was counted twice (urn row and the custom-item review;
+  one real GA came out $1,295 over its quote). Caskets named Auburn / Burnished / Saturn and the Vanderbur Urn Vault
+  plate were also read as urns. Now the urn row takes the picker's "Urn:" lines and urns a package names by product
+  (the 11/26 rule, kept); "urn" inside another word counts only when the urn catalog names it (Cooper Burnished
+  Gold). Custom lines go through the review only, which gets a "Page 1 - Urn" choice, picked first for a custom urn
+  or keepsake. Custom engraving and urn allowance lines are no longer counted twice either. Tax still comes from
+  every line.
+- Changed from the 10/28 version: custom lines the mapper already places by keyword (the 11/13 Funeral Director Time
+  fix) still go there, not to the review.
+- Wrong family: on 10/20 a GA went out with one family's name on the previous family's imported pricing. The
+  snapshot now remembers whose quote it is. Generate asks first when the funeral quote open now has changed since
+  Import (OK re-imports and keeps the name typed on the GA tab; Cancel makes nothing), or when the Funeral
+  Recipient's last name isn't the imported or loaded client's. With a snapshot, the GA no longer reads the live urn
+  picker.
+- Not fixed (not asked): ClearPoint (_cpPricing) and RIC (_ricPricing) still have the same stale-snapshot pattern.
+- Verified: syntax check clean; new test-ga-urn-totals 26 pass (14 of them fail on the old code);
+  test-ga-custom-autoplaced 11, test-ga-rental-casket 7, test-advisor-identity 73, test-link-all-modules 34,
+  test-saved-status 79 pass. Full run 4789 pass, 1 fail across 71 suites: test-deed-letter (Lake niches, already on main) and
+  test-ric-financing (prints no pass count); neither touches GA. One GA PDF made through the tool, page 1
+  rasterized: urn row $2,370 (Milan + the custom urn), total $7,923.72 = the quote. Not opened in Acrobat; not
+  tried on a real saved contract.
