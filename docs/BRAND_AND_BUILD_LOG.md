@@ -3491,3 +3491,21 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   show no Type3, no links, no URI objects; verify_guide_pages (one FAIL: Cremation Guide stale, already on main),
   verify_print_header, verify_guide_nav 291, verify_table_alignment, verify_guides_page ALL OK,
   test-family-register 191. Not opened in Acrobat; not printed on paper.
+
+## 2026-11-28: No clickable links in any PDF
+
+- Martice: "our pdf guides should not have clickable links." A scan of pdf-assets found link annotations in 6 of
+  44 PDFs. Every PDF builder now removes them: new scripts/_pdf_strip_links.mjs deletes each /Link annotation and
+  its action from the file (not just unhooked, so no URL is left in the bytes). build_guide_pdfs.mjs runs it with
+  the metadata stamp, build_catalog_pdfs.mjs after Ghostscript, build_vital_worksheets.mjs before saving. The
+  words stay printed exactly as before; only the click target goes.
+- Rebuilt through build_guide_pdfs.mjs, links before -> after: Medicaid Professional Reference 29 -> 0 (RCW
+  citations), Who Decides 6 -> 0 (RCW 68.50.160), Travel Plan by Inman 2 -> 0 (his enrollment page), Glass-Front
+  Niche Guide 1 -> 0 and Granite Niches Guide 1 -> 0 (each other's github.io page), Death Certificates 1 -> 0
+  (earlier entry). What to Do First and the Vital PDFs rebuilt too (builder changed); they had none.
+- OPEN for Martice: the Inman PDF's two "Enroll online" buttons now go nowhere, and no enrollment address is
+  printed anywhere in it; page 4 still says "the enrollment link is right here". It needs a printed address,
+  or wording that sends families to him for the link.
+- Verified: PyMuPDF get_links() is 0 for all 44 PDFs in pdf-assets and none has a /Link object; the five changed
+  guides render pixel-identical to their old copies at 60 dpi, the same text and page counts; Inman p4 and
+  Who Decides p1 looked at at 150 dpi. verify_guide_pages: only the Cremation Guide stale FAIL already on main.
