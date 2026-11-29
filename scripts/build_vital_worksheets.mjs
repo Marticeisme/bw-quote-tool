@@ -18,6 +18,7 @@ import fs from 'fs';
 import path from 'path';
 import { startPrintServer, ROOT } from './_print-server.mjs';
 import { record } from './_pdf_manifest.mjs';
+import { stripLinkAnnotations } from './_pdf_strip_links.mjs';
 
 const JOBS = [
   { mode: 'ln', out: 'pdf-assets/Vital Information - Loved One.pdf', pages: 1, title: 'Vital Information About My Loved One' },
@@ -140,6 +141,7 @@ async function addFormFields(pdfPath, fields, job) {
   form.acroForm.dict.set(PDFName.of('DR'), doc.context.obj({ Font: { Helvetica: helv.ref } }));
   form.acroForm.dict.set(PDFName.of('DA'), PDFString.of(DA(false)));
   form.acroForm.dict.set(PDFName.of('NeedAppearances'), PDFBool.True);
+  stripLinkAnnotations(doc);                        // no clickable links in a family PDF (2026-11-28)
   doc.setProducer('Bonney Watson');
   doc.setCreator('Bonney Watson');
   fs.writeFileSync(pdfPath, await doc.save({ updateFieldAppearances: false }));

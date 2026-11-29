@@ -12,6 +12,7 @@ import fs from 'fs';
 import { execFileSync } from 'child_process';
 import { startPrintServer, pointLinksAtPages } from './_print-server.mjs';
 import { record } from './_pdf_manifest.mjs';
+import { stripLinksInFile } from './_pdf_strip_links.mjs';
 
 // Chromium embeds the full 800px source images even though print shows them at
 // ~200pt, which triples the file size for no visible gain. Downsample to 170dpi
@@ -79,6 +80,8 @@ for (const [src, out] of jobs) {
 
   const raw = Math.round(fs.statSync(out).size / 1024);
   const did = shrink(out);
+  // no clickable links in a family PDF (Martice, 2026-11-28); the words stay printed
+  await stripLinksInFile(out);
   const kb = Math.round(fs.statSync(out).size / 1024);
   record(out, [src]);
   const note = did ? `(${raw} KB before downsample)` : GS ? '(downsample skipped)' : '(no ghostscript)';

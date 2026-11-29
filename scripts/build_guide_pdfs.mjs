@@ -11,6 +11,7 @@ import fs from 'fs';
 import { execFileSync } from 'child_process';
 import { startPrintServer, pointLinksAtPages } from './_print-server.mjs';
 import { record } from './_pdf_manifest.mjs';
+import { stripLinksInFile } from './_pdf_strip_links.mjs';
 
 const JOBS = [
   // ── THE TIER-3 GUIDES, CONDENSED (sprint-16 Track E) ──────────────────────────────
@@ -172,14 +173,15 @@ function shrink(file) {
 // "GPL Ghostscript" as the producer (the GNU license, which reads oddly next to our General
 // Price List). Title from the page, Bonney Watson for the rest. Objects are copied as they
 // are, so fonts and text are untouched.
+// The same pass removes every clickable link (scripts/_pdf_strip_links.mjs): Martice,
+// 2026-11-28, "our pdf guides should not have clickable links". The words stay printed.
 async function stampMetadata(file, title) {
-  const { PDFDocument } = await import('pdf-lib');
-  const doc = await PDFDocument.load(fs.readFileSync(file), { updateMetadata: false });
-  if (title) doc.setTitle(title);
-  doc.setAuthor('Bonney Watson');
-  doc.setCreator('Bonney Watson');
-  doc.setProducer('Bonney Watson');
-  fs.writeFileSync(file, await doc.save({ useObjectStreams: false }));
+  return stripLinksInFile(file, { metadata: (doc) => {
+    if (title) doc.setTitle(title);
+    doc.setAuthor('Bonney Watson');
+    doc.setCreator('Bonney Watson');
+    doc.setProducer('Bonney Watson');
+  } });
 }
 
 // page.pdf() renders the whole document without ever scrolling, so an image
@@ -262,7 +264,7 @@ for (const [src, out, opts = {}] of jobs) {
   await page.close();
   const raw = Math.round(fs.statSync(out).size / 1024);
   const did = opts.noShrink ? false : shrink(out);
-  await stampMetadata(out, docTitle);
+  const unlinked = await stampMetadata(out, docTitle);
   const kb = Math.round(fs.statSync(out).size / 1024);
   // A job's source may carry a `?part=` query (see the markers-guide entries above); the
   // manifest records FILES, so strip it. Left in, `fs.existsSync` would drop the page from
@@ -270,7 +272,7 @@ for (const [src, out, opts = {}] of jobs) {
   record(out, [src.split('?')[0], ...GUIDE_SHARED_SOURCES].filter(f => fs.existsSync(f)));
   const note = opts.noShrink ? '(no downsample - keeps ligature text intact)'
              : did ? `(${raw} KB before downsample)` : '';
-  console.log(`${path.basename(out).padEnd(30)} ${String(kb).padStart(5)} KB  ${note}`);
+  console.log(`${path.basename(out).padEnd(30)} ${String(kb).padStart(5)} KB  ${note}${unlinked ? `  (${unlinked} link(s) removed)` : ""}`);
 }
 await browser.close();
 server.stop();
