@@ -3527,3 +3527,15 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   every "no obligation" on a conversation, quote or visit (allowed by the rule).
 - Who Decides PDF rebuilt (2 pages, 0 links); both pages looked at. All 44 PDFs still have 0 links.
   verify_guide_pages: only the Cremation Guide stale FAIL already on main; test-family-register 191; syntax clean.
+
+## 2026-11-29: Deed Change Fee is now Deed Transfer Fee
+
+- Martice approved: the $325 cemetery fee reads "Deed Transfer Fee" in the quote tool (429b1b2f). Two visible
+  strings in index.html: the checkbox ("Deed Transfer Fee — $325") and the quote line label. Ids and keys
+  (qDeedChange, qDeedChangeQty) are unchanged, so saved quotes still load; the search terms already included
+  "deed transfer" and keep "deed change".
+- Repo-wide search (html, js, mjs, json; scratch, node_modules and the map folder excluded): no guide, price list
+  or PDF source names this fee, so no PDF rebuilt. Tests followed the label: price-index golden regenerated (only
+  that item renamed), test-garden-arrangements sentinel updated.
+- Verified: syntax 9 blocks 0 errors; Playwright (fake Firebase) shows the new checkbox and a $325 tax-exempt
+  "Deed Transfer Fee" line, no old text on the page; test-garden-arrangements 58/0, test-price-index-golden 6/0.
