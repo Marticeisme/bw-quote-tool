@@ -1893,7 +1893,7 @@ tr:hover td{background:var(--navy-100);}
             <div class="q-check-row"><input type="checkbox" id="qAnnivMon" onchange="cemUpdateD()"><label for="qAnnivMon">Anniversary Gathering Mon–Thu (1 hr, tent + up to 12 chairs) — $395</label><span class="qty-x">×</span><input type="number" id="qAnnivMonQty" class="qty-input" min="1" max="9" value="1" oninput="cemUpdateD()"></div>
             <div class="q-check-row"><input type="checkbox" id="qAnnivFri" onchange="cemUpdateD()"><label for="qAnnivFri">Anniversary Gathering Fri–Sun (1 hr, tent + up to 12 chairs) — $495</label><span class="qty-x">×</span><input type="number" id="qAnnivFriQty" class="qty-input" min="1" max="9" value="1" oninput="cemUpdateD()"></div>
             <div style="font-size:11px;color:var(--text-light);margin:-2px 0 6px 24px;">Unveiling, witness installation and anniversary gathering are each scheduled and charged separately. Fees are due 6 weeks (42 days) before the event; no start at or after 3:00 PM without management approval.</div>
-            <div class="q-check-row"><input type="checkbox" id="qDeedChange" onchange="cemUpdateD()"><label for="qDeedChange">Deed Change Fee — $325</label><span class="qty-x">×</span><input type="number" id="qDeedChangeQty" class="qty-input" min="1" max="9" value="1" oninput="cemUpdateD()"></div>
+            <div class="q-check-row"><input type="checkbox" id="qDeedChange" onchange="cemUpdateD()"><label for="qDeedChange">Deed Transfer Fee — $325</label><span class="qty-x">×</span><input type="number" id="qDeedChangeQty" class="qty-input" min="1" max="9" value="1" oninput="cemUpdateD()"></div>
           </div>
         </div>
       </div>
@@ -9389,7 +9389,7 @@ function cemUpdate() {
   if (chk('qUnveilFri')) { var q=qty('qUnveilFriQty'); lines.push({label:'Memorial Unveiling (Fri–Sun)'+(q>1?' ×'+q:''), amount:350*q, taxable:false}); }
   if (chk('qAnnivMon')) { var q=qty('qAnnivMonQty'); lines.push({label:'Anniversary Gathering (Mon–Thu)'+(q>1?' ×'+q:''), amount:395*q, taxable:false}); }
   if (chk('qAnnivFri')) { var q=qty('qAnnivFriQty'); lines.push({label:'Anniversary Gathering (Fri–Sun)'+(q>1?' ×'+q:''), amount:495*q, taxable:false}); }
-  if (chk('qDeedChange')) { var q=qty('qDeedChangeQty'); lines.push({label:'Deed Change Fee'+(q>1?' ×'+q:''),              amount:325*q, taxable:false}); }
+  if (chk('qDeedChange')) { var q=qty('qDeedChangeQty'); lines.push({label:'Deed Transfer Fee'+(q>1?' ×'+q:''),              amount:325*q, taxable:false}); }
 
   qsAt('cem:setting');
   // Setting (taxable)

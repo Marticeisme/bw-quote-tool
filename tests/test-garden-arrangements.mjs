@@ -9,7 +9,7 @@
 // and that the quote genuinely recomputes.
 //
 // `qDeedChange` is the completion sentinel: it pushes its line at index.html:7142, well
-// past both arrangement guards, and _cemLines is not assigned until ~7470. A Deed Change
+// past both arrangement guards, and _cemLines is not assigned until ~7470. A Deed Transfer
 // Fee line in _cemLines therefore proves cemUpdate() ran to the end rather than bailing
 // into the catch.
 //
@@ -94,7 +94,7 @@ const URN = ['Monticello Urn Vault', 'Cremation Vault Setting', 'Recording Fee',
 const BURIAL_ONLY = BURIAL.filter(l => l !== 'Recording Fee');
 const URN_ONLY = URN.filter(l => l !== 'Recording Fee');
 const has = (labels, needle) => labels.some(l => l.indexOf(needle) === 0);
-const SENTINEL = 'Deed Change Fee';
+const SENTINEL = 'Deed Transfer Fee';
 
 const browser = await chromium.launch();
 
