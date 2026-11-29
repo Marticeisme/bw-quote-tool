@@ -3460,3 +3460,34 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   rebuilt RIC, one today's-form RIC and one ClearPoint made through the tool from a matching quote: every field
   value and every page's rendering identical to the same downloads from the code before this change; page 1 of
   each looked at. Not opened in Acrobat; not tried on a real saved contract.
+
+## 2026-11-28: Family PDFs audit fixes: Vital Information, What to Do First, Death Certificates
+
+- Audit before Ray sees them (scratch/orchestrator/audit-family/AUDIT.md). Commit dd5d18f9. Not pushed.
+- Death Certificates: the PDF carried a clickable link to the worksheet on the public tool host (the print server
+  points page links at GitHub Pages). The link is gone in both guides; the worksheet is named instead ("the Vital
+  Information worksheet, which we can give you"), and it no longer claims to list everything the state asks.
+  "The price is the same either way" is gone: ordering on your own costs more than $25 a copy once county
+  processing, online ordering and other charges are added, so we order them with the filing. Error box matches
+  DOH's Changing Death Certificates page: amendments take 4 to 6 weeks, copies issued within the last year are
+  exchanged free. Copies come from DOH or a county health department. Cost table adds our mailing charge
+  ($15 / $20 / $25 by count, GPL p9, the tool's fhDCMail). The where-needed list prints in two columns: 2 pages, not 3.
+  List bullets are dots, not em-dash glyphs.
+- What to Do First: information list adds county of residence, birthplace country, race and Hispanic origin; "for
+  VA benefits"; the phone in the closing band no longer splits. Still one page.
+- Vital worksheet: each one-line box's /DA is size 0 (the viewer shrinks the answer to fit), multi-line boxes 10pt,
+  and the form has a /DR. The old DA (13pt one-line, up to 98pt in the big boxes) clipped most answers typed into
+  the emailed PDF. The auditor's long case now clips nothing on either path; smallest auto size is 5.4pt (a
+  39-character name in a people-to-call box). Added a second "other name" box and the reservation name (DOH
+  422-259); birthplace folded into section 1 to make room, sections renumbered, education moved left and race
+  right. Not added: residence country, disposition (the funeral home fills it), homelessness type, tribe names.
+  Copies note 8 to 12 to match the guides (the 4 to 8 dated from 07-22). Terramation is a final-arrangement choice
+  on For Myself; its closing line is in "my" voice. Phone mask keeps "+502 2345 6789" whole. Placeholders are no
+  longer hidden text in the PDF. Footer address ends WA 98188.
+- All four: local static fonts (fonts/), so no Type3; Title, Author, Creator and Producer read Bonney Watson
+  (build_guide_pdfs.mjs now stamps this on every guide it builds); text at least 0.25in from the paper edge.
+- Verified: syntax check clean on the three pages and index.html; every page rendered at 150 dpi and looked at;
+  the auditor's long fill on the staff path (Save Fillable PDF) and the typed-into-PDF path; pdffonts / PyMuPDF
+  show no Type3, no links, no URI objects; verify_guide_pages (one FAIL: Cremation Guide stale, already on main),
+  verify_print_header, verify_guide_nav 291, verify_table_alignment, verify_guides_page ALL OK,
+  test-family-register 191. Not opened in Acrobat; not printed on paper.
