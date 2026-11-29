@@ -3509,3 +3509,21 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
 - Verified: PyMuPDF get_links() is 0 for all 44 PDFs in pdf-assets and none has a /Link object; the five changed
   guides render pixel-identical to their old copies at 60 dpi, the same text and page counts; Inman p4 and
   Who Decides p1 looked at at 150 dpi. verify_guide_pages: only the Cremation Guide stale FAIL already on main.
+
+## 2026-11-28: Who Decides: only a paid pre-arrangement
+
+- Binding rule (feedback_no_planning_without_paying): a Bonney Watson pre-arrangement is paid when it's made; no
+  copy may offer planning that's only "filed with us" or costs nothing. Who Decides still said it in six places.
+- who-decides-guide.html: "Make an arrangement and file it with us" (card and PDF summary) is now "Make a prepaid
+  arrangement with us"; "a prearrangement that is prepaid, or simply filed with us" is now "a prepaid arrangement"
+  (card: "an arrangement you've paid for with a licensed funeral home or cemetery, in full or on a payment plan");
+  the band says survivors can't cancel or substantially revise a prepaid arrangement, and its practical note says
+  an arrangement is paid for when it's made; the overrule FAQ says "a prepaid arrangement with us"; "Recording
+  your wishes and filing them costs nothing and commits you to nothing" and both closes ("Putting your wishes on
+  file ... costs nothing, commits you to nothing") now say the first conversation is free with no obligation, and
+  the arrangement is paid for when it's made, in full or on a payment plan.
+- planning-ahead.html: two answers said "prepaid or filed with us"; now "prepaid".
+- Reviewed and left alone: veterans-guide keeping a DD-214 "on file with the arrangement" (a paper, not a plan);
+  every "no obligation" on a conversation, quote or visit (allowed by the rule).
+- Who Decides PDF rebuilt (2 pages, 0 links); both pages looked at. All 44 PDFs still have 0 links.
+  verify_guide_pages: only the Cremation Guide stale FAIL already on main; test-family-register 191; syntax clean.
