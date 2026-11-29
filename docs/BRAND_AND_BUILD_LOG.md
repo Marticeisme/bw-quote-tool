@@ -3436,3 +3436,27 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   test-ric-financing (prints no pass count); neither touches GA. One GA PDF made through the tool, page 1
   rasterized: urn row $2,370 (Milan + the custom urn), total $7,923.72 = the quote. Not opened in Acrobat; not
   tried on a real saved contract.
+
+## 2026-11-28: ClearPoint + RIC: no contract on the last family's pricing
+
+- The GA wrong-family guard (0c7faa97) now covers ClearPoint and RIC, which had the same hole: _cpPricing only
+  changes on Import, Load or Clear and its totals check compares the snapshot with itself; _ricPricing kept the
+  client's name but nothing looked at it.
+- Both snapshots now remember whose quote they came from. Generate asks first when the quote open now has changed
+  since Import (funeral quote for ClearPoint, cemetery quote for RIC). OK re-imports from the open quote and keeps
+  the names typed on the contract tab (RIC also keeps the property-type boxes); Cancel makes nothing and, on the
+  RIC, stamps nothing Contracted. It also asks when nobody on the contract shares a last name with the quote's
+  client: Funeral Recipient or purchaser on ClearPoint, purchaser or co-purchaser on the RIC. A parent's plan
+  quoted under the child buying it is not asked about. A loaded saved contract is not asked about the open quote.
+- Paths: generateClearPointContract (the Generate button), generateRICFromTab (both RIC forms, rebuilt and today's,
+  go through it), cpImportFromFH, ricImportFromQuote, loadSavedCpContract, loadSavedRicContract.
+  generateRICContract (no button calls it) reads the live cemetery quote, not a snapshot, so it has nothing to guard.
+- Nothing inside the PDFs changed: no template, field map or fill code touched. GA, CIRGAS and the customer quote
+  PDFs untouched.
+- Verified: syntax check clean; new test-cp-ric-pricing-guard 39 pass (18 of them fail on the old code), covering
+  ClearPoint and both RIC forms. test-ric-rebuilt 28, test-ric-remarks-fit 28, test-ric-line-qty 26,
+  test-ric-financing (31 cases add up), test-ric-woicik-round 53, test-clearpoint-fields 72, test-clearpoint-nojs 27,
+  test-ga-urn-totals 26, test-ga-custom-autoplaced 11, test-saved-status 79, test-contact-autofill 41 pass. One
+  rebuilt RIC, one today's-form RIC and one ClearPoint made through the tool from a matching quote: every field
+  value and every page's rendering identical to the same downloads from the code before this change; page 1 of
+  each looked at. Not opened in Acrobat; not tried on a real saved contract.
