@@ -5885,6 +5885,15 @@ function _gaSurname(s) {
     return x && !/^(the|family|jr|sr|ii|iii|iv|and|mr|mrs|ms)$/.test(x); });
   return w.length ? w[w.length - 1] : '';
 }
+// True when none of `names` (the people typed on a contract) shares a surname with `client` (whose
+// quote the pricing snapshot came from). False when either side has no surname to compare.
+// ClearPoint and RIC accept a match on either person (insured or purchaser, purchaser or
+// co-purchaser): a parent's plan is often quoted under the child who is buying it.
+function _bwSurnameMismatch(client, names) {
+  var a = _gaSurname(client);
+  var b = (names || []).map(_gaSurname).filter(Boolean);
+  return !!(a && b.length && b.indexOf(a) < 0);
+}
 function gaPricingCheck() {
   if (!_gaPricing) return true;
   var fmt = function(n){ return '$' + (n || 0).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}); };
@@ -19565,6 +19574,9 @@ function loadSavedRicContract(id) {
   var s = snap.state;
   restoreFieldState(s.fields || {});
   _ricPricing = s.ricPricing || null;
+  // Loaded, not imported: the cemetery quote open now is another matter (no "changed since
+  // Import" question), and the client is whoever the saved RIC names, as loadSavedGaContract().
+  if (_ricPricing) { _ricPricing.source = 'saved'; _ricPricing.client = ((el('ricName') || {}).value || '').trim(); delete _ricPricing.sig; }
   if (_ricPricing) { try { ricShowPricingSummary(); } catch(e) {} }
   show('ric-contract', document.querySelector('[onclick*="ric-contract"]'));
   bwRestoreLinkFor('ric', snap);
@@ -19693,7 +19705,8 @@ function loadSavedCpContract(id) {
   // Populate the ClearPoint-only pricing snapshot, NOT the shared _fhLines/_fhTotal globals —
   // those belong to the live FH Quote Builder and may currently hold an unrelated, still-in-
   // progress quote for a different family. Overwriting them here would silently corrupt that quote.
-  _cpPricing = { lines: s.fhLines || [], total: s.fhTotal || 0 };
+  _cpPricing = { lines: s.fhLines || [], total: s.fhTotal || 0, source: 'saved',
+                 client: ['cpFirstName','cpMiddleName','cpLastName'].map(function(id){ return ((el(id) || {}).value || '').trim(); }).filter(Boolean).join(' ') };
   // Same reasoning as loadSavedGaContract() — without rebuilding the banner here, it stays on
   // cpClearAll()'s generic placeholder even though the pricing was in fact just restored.
   if (typeof cpBuildImportBanner === 'function') {
@@ -21958,7 +21971,11 @@ function ricImportFromQuote() {
     finData:    _finData ? JSON.parse(JSON.stringify(_finData)) : null,
     clientName: val('cemClientName') || '',
     location:   val('qSpaceLocation') || '',
-    discLabel:  (typeof _cemDiscData !== 'undefined' && _cemDiscData && _cemDiscData.label) || ''
+    discLabel:  (typeof _cemDiscData !== 'undefined' && _cemDiscData && _cemDiscData.label) || '',
+    // whose quote this is, for ricPricingCheck() (same as GA's, 10/20)
+    source:     'import',
+    client:     val('cemClientName') || '',
+    sig:        _gaSig(_cemLines, _cemTotal)
   };
   // Pre-fill client name and location if blank
   if (!el('ricName').value && _ricPricing.clientName)
@@ -22082,6 +22099,41 @@ function ricImportFromQuote() {
   }
 }
 
+// Same guard as GA's gaPricingCheck() (the 10/20 wrong-family GA). _ricPricing recorded the
+// client's name but nothing looked at it, and it only changes on Import, Load or Clear. Before
+// generating, this asks when the cemetery quote open now is not the one that was imported (OK
+// re-imports it; Import only fills blank names, and the property-type boxes set on the RIC tab are
+// put back), or when neither the purchaser nor the co-purchaser shares a surname with the
+// snapshot's client.
+function ricPricingCheck() {
+  if (!_ricPricing) return true;
+  var fmt = function(n){ return '$' + (n || 0).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}); };
+  var who = _ricPricing.client || 'the imported quote';
+  var liveLines = (typeof _cemLines !== 'undefined' && Array.isArray(_cemLines)) ? _cemLines : [];
+  var liveTotal = (typeof _cemTotal !== 'undefined') ? _cemTotal : 0;
+  var liveClient = ((el('cemClientName') || {}).value || '').trim();
+  if (_ricPricing.source === 'import' && liveLines.length && _gaSig(liveLines, liveTotal) !== _ricPricing.sig) {
+    var ok = confirm('The cemetery quote has changed since this RIC’s pricing was imported.\n\n' +
+      'Imported: ' + who + ' — ' + fmt(_ricPricing.total) + '\n' +
+      'Open now: ' + (liveClient || 'the cemetery quote open now') + ' — ' + fmt(liveTotal) + '\n\n' +
+      'OK: use the quote that is open now.\nCancel: stop, so you can check before generating.');
+    if (!ok) return false;
+    var BOX_IDS = ['ricDeveloped','ricPredeveloped','ricLawnSpace','ricLawnCrypt','ricMausoleum','ricNiche'];
+    var boxes = BOX_IDS.map(function(id){ return el(id) ? el(id).checked : null; });
+    ricImportFromQuote();
+    BOX_IDS.forEach(function(id, i){ if (el(id) && boxes[i] !== null) el(id).checked = boxes[i]; });
+    return true;
+  }
+  var purchaser = ((el('ricName') || {}).value || '').trim();
+  var co        = ((el('ricCoPurchaser') || {}).value || '').trim();
+  if (_bwSurnameMismatch(_ricPricing.client, [purchaser, co])) {
+    return confirm('This RIC’s pricing came from ' + who + '’s cemetery quote (' + fmt(_ricPricing.total) +
+      '), but the purchaser is ' + (purchaser || '(blank)') + (co ? ' and the co-purchaser is ' + co : '') +
+      '.\n\nOK: generate anyway.\nCancel: stop, so you can import the right quote first.');
+  }
+  return true;
+}
+
 function ricShowPricingSummary() {
   var disp = el('ricPricingDisplay');
   if (!disp || !_ricPricing) return;
@@ -22191,6 +22243,7 @@ function dateInputToMDY(v) {
 }
 
 async function generateRICFromTab() {
+  if (!ricPricingCheck()) return;   // before the stamp: Cancel leaves nothing marked Contracted
   bwStampContracted('ric');  // s19: this RIC, and the saved cemetery quote behind it
   // Validate
   if (!el('ricName').value.trim()) {
@@ -22695,10 +22748,50 @@ function cpImportFromFH() {
   var cpLines = (typeof _fhLines !== 'undefined' && Array.isArray(_fhLines)) ? _fhLines : [];
   // Freeze a snapshot at import time so later live edits to the FH Quote Builder (e.g. starting
   // a new, unsaved quote for someone else) can't silently change this ClearPoint contract's pricing.
-  _cpPricing = { lines: JSON.parse(JSON.stringify(cpLines)), total: (typeof _fhTotal !== 'undefined') ? _fhTotal : 0 };
+  // source / client / sig: whose quote this is, for cpPricingCheck() (same as GA's, 10/20).
+  var _impTotal = (typeof _fhTotal !== 'undefined') ? _fhTotal : 0;
+  _cpPricing = { lines: JSON.parse(JSON.stringify(cpLines)), total: _impTotal,
+                 source: 'import', client: insured || '', sig: _gaSig(cpLines, _impTotal) };
   cpBuildImportBanner(insured, dispPos);
   if (cpLines.length) cpRenderCustomReview();
   cpCalcPayment();
+}
+
+// Same guard as GA's gaPricingCheck() (the 10/20 wrong-family GA): _cpPricing only changes on
+// Import, Load or Clear, and the totals check compares the snapshot with itself, so a contract
+// with the next family's name on the previous family's imported pricing looked fine. Before
+// generating, this asks when the funeral quote open now is not the one that was imported (OK
+// re-imports it and keeps the names typed on the ClearPoint tab), or when neither the Funeral
+// Recipient nor the purchaser shares a surname with the snapshot's client.
+function cpPricingCheck() {
+  if (!_cpPricing) return true;
+  var fmt = function(n){ return '$' + (n || 0).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}); };
+  var who = _cpPricing.client || 'the imported quote';
+  var liveLines = (typeof _fhLines !== 'undefined' && Array.isArray(_fhLines)) ? _fhLines : [];
+  var liveTotal = (typeof _fhTotal !== 'undefined') ? _fhTotal : 0;
+  var liveClient = ((el('fhClientName') || {}).value || '').trim();
+  var NAME_IDS = ['cpFirstName','cpMiddleName','cpLastName'];
+  var nameOf = function(ids){ return ids.map(function(id){ return ((el(id) || {}).value || '').trim(); }).filter(Boolean).join(' '); };
+  if (_cpPricing.source === 'import' && liveLines.length && _gaSig(liveLines, liveTotal) !== _cpPricing.sig) {
+    var ok = confirm('The funeral home quote has changed since this ClearPoint contract’s pricing was imported.\n\n' +
+      'Imported: ' + who + ' — ' + fmt(_cpPricing.total) + '\n' +
+      'Open now: ' + (liveClient || 'the funeral quote open now') + ' — ' + fmt(liveTotal) + '\n\n' +
+      'OK: use the quote that is open now.\nCancel: stop, so you can check before generating.');
+    if (!ok) return false;
+    // re-import, keeping whatever name is already typed on the ClearPoint tab
+    var keep = NAME_IDS.map(function(id){ return (el(id).value || ''); });
+    cpImportFromFH();
+    if (keep.join('').trim()) NAME_IDS.forEach(function(id, i){ el(id).value = keep[i]; });
+    return true;
+  }
+  var insured   = nameOf(NAME_IDS);
+  var purchaser = nameOf(['cpFirstName2','cpMiddleName2','cpLastName2']);
+  if (_bwSurnameMismatch(_cpPricing.client, [insured, purchaser])) {
+    return confirm('This ClearPoint contract’s pricing came from ' + who + '’s funeral quote (' + fmt(_cpPricing.total) +
+      '), but the Funeral Recipient is ' + (insured || '(blank)') + (purchaser ? ' and the purchaser is ' + purchaser : '') +
+      '.\n\nOK: generate anyway.\nCancel: stop, so you can import the right quote first.');
+  }
+  return true;
 }
 
 // ── ClearPoint custom-item review: unrecognized custom line items get a destination dropdown.
@@ -22813,6 +22906,7 @@ function _cpTwoLineSize(font, txt, w, h, max) {
 }
 
 async function generateClearPointContract() {
+  if (!cpPricingCheck()) return;
   var firstName  = (el('cpFirstName').value  || '').trim();
   var middleName = (el('cpMiddleName').value || '').trim();
   var lastName   = (el('cpLastName').value   || '').trim();
