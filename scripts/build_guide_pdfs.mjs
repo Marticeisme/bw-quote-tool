@@ -168,6 +168,20 @@ function shrink(file) {
   return false;
 }
 
+// The emailed PDF's document properties: Chromium leaves Author blank and Ghostscript stamps
+// "GPL Ghostscript" as the producer (the GNU license, which reads oddly next to our General
+// Price List). Title from the page, Bonney Watson for the rest. Objects are copied as they
+// are, so fonts and text are untouched.
+async function stampMetadata(file, title) {
+  const { PDFDocument } = await import('pdf-lib');
+  const doc = await PDFDocument.load(fs.readFileSync(file), { updateMetadata: false });
+  if (title) doc.setTitle(title);
+  doc.setAuthor('Bonney Watson');
+  doc.setCreator('Bonney Watson');
+  doc.setProducer('Bonney Watson');
+  fs.writeFileSync(file, await doc.save({ useObjectStreams: false }));
+}
+
 // page.pdf() renders the whole document without ever scrolling, so an image
 // carrying loading="lazy" below the fold never enters the viewport, never starts
 // a request, and prints blank. waitUntil:'networkidle' does not help — there is
@@ -244,9 +258,11 @@ for (const [src, out, opts = {}] of jobs) {
   // geometry now, so let preferCSSPageSize carry both size and margins.
   // (build_catalog_pdfs.mjs keeps margin:0 on purpose — catalogs are full-bleed.)
   await page.pdf({ path: out, printBackground: true, preferCSSPageSize: true });
+  const docTitle = (await page.title()).replace(/\s*[·|]\s*/g, ' - ').trim();
   await page.close();
   const raw = Math.round(fs.statSync(out).size / 1024);
   const did = opts.noShrink ? false : shrink(out);
+  await stampMetadata(out, docTitle);
   const kb = Math.round(fs.statSync(out).size / 1024);
   // A job's source may carry a `?part=` query (see the markers-guide entries above); the
   // manifest records FILES, so strip it. Left in, `fs.existsSync` would drop the page from

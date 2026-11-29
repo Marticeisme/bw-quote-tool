@@ -4,8 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Death Certificates &middot; Bonney Watson</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
+/* Local static fonts, not Google's variable files: Chrome embeds those as Type3 in the PDF,
+   which looks wobbly when zoomed (same fix as the catalogs, 2026-10-10). */
+@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:400;src:url('fonts/CormorantGaramond-400i.woff') format('woff');}
+@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:500;src:url('fonts/CormorantGaramond-500i.woff') format('woff');}
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:400;src:url('fonts/CormorantGaramond-400.woff') format('woff');}
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:500;src:url('fonts/CormorantGaramond-500.woff') format('woff');}
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:600;src:url('fonts/CormorantGaramond-600.woff') format('woff');}
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:700;src:url('fonts/CormorantGaramond-700.woff') format('woff');}
+@font-face{font-family:'Source Sans 3';font-style:italic;font-weight:400;src:url('fonts/SourceSans3-400i.woff') format('woff');}
+@font-face{font-family:'Source Sans 3';font-style:normal;font-weight:400;src:url('fonts/SourceSans3-400.woff') format('woff');}
+@font-face{font-family:'Source Sans 3';font-style:normal;font-weight:600;src:url('fonts/SourceSans3-600.woff') format('woff');}
+@font-face{font-family:'Source Sans 3';font-style:normal;font-weight:700;src:url('fonts/SourceSans3-700.woff') format('woff');}
 :root {
   --navy:#3d5a7a; --navy-dark:#2c445e; --navy-deep:#1e3a55;
   --orange:#c8540a; --orange-dark:#a5450a; --orange-soft:#dda06e;
@@ -58,7 +69,7 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
 .sidebar ul{list-style:none;padding:0;}
 .sidebar li{font-size:13.5px;color:var(--text);padding:8px 0 8px 16px;border-bottom:1px solid var(--rule);position:relative;line-height:1.5;}
 .sidebar li:last-child{border-bottom:none;}
-.sidebar li::before{content:'\2014';position:absolute;left:0;color:var(--orange);font-weight:700;}
+.sidebar li::before{content:'\2022';position:absolute;left:2px;color:var(--orange);font-weight:700;}
 
 .timeline{display:grid;grid-template-columns:1fr;gap:0;margin-bottom:28px;}
 .timeline-step{display:flex;gap:18px;align-items:flex-start;padding:18px 0;border-bottom:1px solid var(--rule);}
@@ -130,6 +141,22 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
   html[data-print-mode="family"] .highlight-box{padding:13px 17px;margin:8px 0 10px;}
   html[data-print-mode="family"] .price-table th{padding:8px 12px;}
   html[data-print-mode="family"] .price-table td{padding:8px 12px;}
+  /* 2026-11-28: two pages, not three. The eleven-line list sits in two columns so it
+     stays beside its section instead of jumping to page 2 and pushing the close to a
+     near-empty page 3. */
+  html[data-print-mode="family"] .sidebar{padding:12px 16px 8px;margin-bottom:12px;}
+  html[data-print-mode="family"] .sidebar ul{columns:2;column-gap:28px;}
+  html[data-print-mode="family"] .sidebar li{padding:4px 0 4px 16px;break-inside:avoid;font-size:10pt;}
+  html[data-print-mode="family"] .timeline{margin-bottom:12px;}
+  html[data-print-mode="family"] .section-wrap{padding-top:8px;}
+}
+/* Footer text at least 0.25in from the paper edge, so a home printer doesn't clip it:
+   the running footer sits at the top of its margin box instead of the middle. */
+@media print{
+  @page{
+    @bottom-left{vertical-align:top;}
+    @bottom-right{vertical-align:top;}
+  }
 }
 
 /* PRINT HEADER — same cap as every guide (punch list item 20, 2026-07-27): the print
@@ -236,7 +263,7 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
     <div class="section-rule"></div>
 
     <div class="prose">
-      <p>Certified copies come from the health department of the county where the death occurred, and none can be issued until the original certificate is complete. That takes three steps, and the whole process usually runs <strong>7 to 10 business days</strong>.</p>
+      <p>Certified copies come from the state Department of Health or a county health department, and none can be issued until the original certificate is complete. That takes three steps, and the whole process usually runs <strong>7 to 10 business days</strong>.</p>
     </div>
 
     <div class="timeline">
@@ -251,7 +278,7 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
         <div class="timeline-num">2</div>
         <div>
           <h4>You confirm the vital information with us</h4>
-          <p>The legal name, birth date, parents' names, occupation and the rest. We fill it out together and you confirm it's right before anything is filed. The <a href="vital-worksheet.html" style="color:var(--orange);font-weight:600;">Vital Statistics Worksheet</a> lists everything the state asks for.</p>
+          <p>The legal name, birth date, parents' names, occupation and the rest. We fill it out together and you confirm it's right before anything is filed. The Vital Information worksheet, which we can give you, covers the details we'll ask you for.</p>
         </div>
       </div>
       <div class="timeline-step">
@@ -265,7 +292,7 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
 
     <div class="highlight-box">
       <h3>If there's an error on the certificate</h3>
-      <p>The Department of Health in Olympia allows a <span class="hl">one-time free exchange</span> to correct an error. Plan around the wait, though: corrected certificates can take up to <span class="hl">8 weeks</span> to come back. It's one more reason to check every name and date carefully with us before filing.</p>
+      <p>An error is fixed by amending the record with the state Department of Health. Plan around the wait: the state says an amendment currently takes <span class="hl">4 to 6 weeks</span>. Copies issued by a Washington state or county health department <span class="hl">within the last year</span> are exchanged for free; older copies have to be bought again. It's one more reason to check every name and date carefully with us before filing.</p>
     </div>
   </div>
 
@@ -311,14 +338,15 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
     <table class="price-table">
       <tr><th>Item</th><th>Cost</th></tr>
       <tr><td>Certified copy of a death certificate, state of Washington</td><td class="amt">$25.00 each</td></tr>
+      <tr><td>Mailing the certified copies to you, if you'd like (our charge): $15 for 1 to 5 copies, $20 for 6 to 10, $25 for more than 10</td><td class="amt">$15.00 to $25.00</td></tr>
       <tr><td>County fee at the time of death, King County (medical examiner)</td><td class="amt">$100.00</td></tr>
       <tr><td>County fee at the time of death, Pierce County (medical examiner $100, burial-transit permit $15)</td><td class="amt">$115.00</td></tr>
       <tr><td>County fee at the time of death, Snohomish County</td><td class="amt">None</td></tr>
     </table>
 
     <div class="prose">
-      <p>Every certified copy in Washington is <strong>$25.00</strong>. Separately, the county where the death occurs may charge a fee before the burial, cremation or terramation can go ahead. We pass it through at cost, on its own line: $100 in King County, $115 in Pierce County, and nothing in Snohomish County. Other counties and other states set their own charges, so ask us, or check with that county directly.</p>
-      <p>You can also order certified copies on your own at any point, straight from the website of the county where the death occurred. You don't have to go through us, and the price is the same either way. We order the first batch with the filing because that's the fastest route, and you can always add more later.</p>
+      <p>The state's fee for a certified copy is <strong>$25.00</strong>. Separately, the county where the death occurs may charge a fee before the burial, cremation or terramation can go ahead. We pass it through at cost, on its own line: $100 in King County, $115 in Pierce County, and nothing in Snohomish County. Other counties and other states set their own charges, so ask us, or check with that county directly.</p>
+      <p>We order your certified copies for you when we file the certificate, because that's the fastest route. You can order more on your own later, from the state Department of Health or a county health department, but expect to pay more than $25 a copy that way: depending on the county and how you order, processing fees, online ordering fees or other county charges are added to the state fee.</p>
     </div>
 
     <div class="highlight-box">

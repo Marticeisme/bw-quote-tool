@@ -33,6 +33,9 @@ try {
     const page = await browser.newPage({ viewport: { width: 1000, height: 1200 } });
     await page.goto(`${srv.base}/vital-worksheet.html`, { waitUntil: 'networkidle' });
     await page.evaluate(m => setMode(m), job.mode);
+    // Placeholders print transparent but still land in the PDF as invisible text (copy/paste,
+    // screen readers). The PDF gets none.
+    await page.evaluate(() => document.querySelectorAll('[placeholder]').forEach(e => e.removeAttribute('placeholder')));
     await page.emulateMedia({ media: 'print' });
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(300);
@@ -93,8 +96,8 @@ try {
 if (failed) { console.error('BUILD STOPPED: fix the problems above'); process.exit(1); }
 
 async function addFormFields(pdfPath, fields, job) {
-  const { PDFDocument, StandardFonts, rgb, PDFName, PDFBool } = await import('pdf-lib');
-  const doc = await PDFDocument.load(fs.readFileSync(pdfPath));
+  const { PDFDocument, StandardFonts, rgb, PDFName, PDFBool, PDFString, PDFTextField } = await import('pdf-lib');
+  const doc = await PDFDocument.load(fs.readFileSync(pdfPath), { updateMetadata: false });
   doc.setTitle(job.title + ' - Bonney Watson');
   doc.setAuthor('Bonney Watson');
   doc.setSubject('The details for the death certificate' + (job.mode === 'me' ? ', with my wishes and where my papers are' : ''));
@@ -112,7 +115,7 @@ async function addFormFields(pdfPath, fields, job) {
       if (fl.multiline) tf.enableMultiline();
       tf.addToPage(pg, { x: (fl.x + inset) * S, y: H - (fl.y + fl.h - 1) * S, width: (fl.w - inset * 2) * S, height: (fl.h - 2) * S,
         borderWidth: 0, backgroundColor: undefined, borderColor: undefined, textColor: ink, font: helv });
-      // no fixed size: Acrobat and the pre-fill both shrink a long answer to fit its box
+      // the size is set below, after the appearances are drawn (pdf-lib writes its own)
     } else if (fl.kind === 'check') {
       const cb = form.createCheckBox(fl.key);
       cb.addToPage(pg, { x: fl.x * S, y: H - (fl.y + fl.h) * S, width: fl.w * S, height: fl.h * S, borderWidth: 1, borderColor: navy, backgroundColor: white, textColor: navy });
@@ -123,6 +126,21 @@ async function addFormFields(pdfPath, fields, job) {
     }
   }
   form.updateFieldAppearances(helv);
+  // Typing into the emailed blank PDF uses each field's /DA. pdf-lib writes the size it drew
+  // the empty box at (13pt one-line, 27 to 98pt in the big boxes), which clips most answers.
+  // One-line boxes get size 0 (the viewer shrinks the answer to fit); multi-line boxes 10pt,
+  // wrapping. The font named in /DA has to be in the form's /DR for a viewer to find it.
+  const DA = multi => `/Helvetica ${multi ? 10 : 0} Tf 0.110 0.173 0.212 rg`;
+  for (const f of form.getFields()) {
+    if (!(f instanceof PDFTextField)) continue;
+    const da = PDFString.of(DA(f.isMultiline()));
+    f.acroField.dict.set(PDFName.of('DA'), da);
+    f.acroField.getWidgets().forEach(w => w.dict.delete(PDFName.of('DA')));
+  }
+  form.acroForm.dict.set(PDFName.of('DR'), doc.context.obj({ Font: { Helvetica: helv.ref } }));
+  form.acroForm.dict.set(PDFName.of('DA'), PDFString.of(DA(false)));
   form.acroForm.dict.set(PDFName.of('NeedAppearances'), PDFBool.True);
-  fs.writeFileSync(pdfPath, await doc.save());
+  doc.setProducer('Bonney Watson');
+  doc.setCreator('Bonney Watson');
+  fs.writeFileSync(pdfPath, await doc.save({ updateFieldAppearances: false }));
 }
