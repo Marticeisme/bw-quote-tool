@@ -3715,3 +3715,19 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   catalog-filter-print 124, saved-lines 20, panel-summaries 18, marker-guide-prices 89, ric-woicik-round 53,
   ric-line-qty 26, combined-totals 50, family-packet 20, pcm-catalog 409, phone-view 48. Every other suite passes
   except deed-letter (15/1, DEED_NICHES vs qNicheName; this change does not touch either). Syntax 9 blocks 0 errors.
+
+## 2026-11-30: Vital Information worksheets: darker fill-in boxes
+
+- Martice: "When printed on the pdf the boxes to fill in need to be a little darker." / "Right now they are hard
+  to see." The fill-in boxes on vital-worksheet.html (.u, the --box token) went from a 1px #c9d3da outline to a
+  1.5px #46525e outline: a darker shade of the sheet's muted slate #5d6b78, still lighter than the ink #1c2c36.
+  Interiors unchanged (#fcfcfb), so there's room to write by hand. The pick-one circles and check squares were
+  already 1.4px navy and are unchanged (e6ab650c).
+- Measured at 150 dpi grayscale (a black and white office print): box edges went from gray 209 of 255 to 80
+  (median over all 43 + 73 text boxes; 90% of edges at 110 or darker, was 216). Interiors stay 251.
+- One design: the screen and Ctrl+P prints get the same outline; on screen they read as plain form boxes beside the
+  navy check circles. Box styling only, no wording, layout or field changes. border-box keeps every box's outer
+  size, so the rebuilt PDFs have the same field names, rects, types and flags (94 and 139 widgets), Loved One 1
+  page, Myself 2 pages, 0 link annotations, fonts embedded, no Type3, SSN box still typeable.
+- Tests: family-packet 20/0; a packet with both Vital worksheets: 4 pages (cover + 1 + 2), all 178 fields, wrote
+  nothing; family-register 191/0. index.html not touched. Not pushed.
