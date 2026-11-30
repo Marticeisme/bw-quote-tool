@@ -3601,3 +3601,17 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   224/0, combined-totals 50/0, xlsx-print-path 51/0, compare-print 112/0, phone-view 48/0, 3p-tax-split 34/0.
   family-packet 19/1: the Vital Information PDFs not in the picker, already failing on main. Rendered the three
   at-need prints (Print + Download PDF) and looked at page 1 of each; syntax 9 blocks 0 errors.
+
+## 2026-11-29: Family Packet offers both Vital Information worksheets
+
+- Martice: the two Vital Information worksheets "should be in there yes" (3c98d4e2). Guides group of the
+  Family Packet picker: "Vital Information Worksheet: for yourself" right after Pre-Planning Guide, and
+  "Vital Information Worksheet: for a loved one" right after Death Certificates. The same names print on the
+  packet cover. BW_PACKET_LABELS maps the file name to the family name; the checkbox value is still the
+  pdf-assets file name, so nothing else changes.
+- Both stay fillable in the packet through _bwPacketKeepFields (the two sheets share field names, so the second
+  gets the " (n)" suffix as the other worksheets do). Optional SSN box left as is. No link annotations in either.
+- Tests: family-packet 20/0 (was 19/1 on main), catalog-filter-print 124/0, compare-print 112/0,
+  xlsx-print-path 51/0. Built a packet (cover + What to Do First + both sheets + Cemetery Arrangement) in
+  headless Playwright: 8 pages, 260 fields = 71 + 107 + 82, 0 links, 0 writes; filled first name on each sheet
+  separately and looked at the cover and all three worksheet pages. Syntax 9 blocks 0 errors.
