@@ -340,7 +340,7 @@ console.log('\n11. Q4 banner, financing note and discount options');
   ok('banner says Q4 2026, Oct 1 – Dec 31', /Q4 2026 Pre-Need Sales Incentives/.test(t.banner) && /October 1 – December 31/.test(t.banner), t.banner.slice(0, 80));
   ok('banner has no "September", "August" or "July"', !/September|August|July/.test(t.banner), t.banner);
   ok('all six incentive bullets', ['10% off Burial Property', '25% off Select Mausoleum Rows: E, F & G',
-      '20% off Cremation Property', '0% Financing for 60 Months with 10% Down',
+      '20% off Cremation Property', '0% Financing for up to 60 Months with 10% or More Down',
       '$1,000 off Burial Opening & Closing', '$500 off Cremation Opening & Closing']
       .every(s => t.banner.indexOf(s) !== -1), t.banner);
   ok('the standing rules are stated', /only applicable to purchases of new Pre-Need property/.test(t.banner) && /ECF must always be paid in full/.test(t.banner), t.banner);
@@ -348,7 +348,10 @@ console.log('\n11. Q4 banner, financing note and discount options');
      /Second Rights are NOT included in any property discount/.test(t.banner), t.banner);
   ok('valid through December 31, 2026', /Valid through December 31, 2026/.test(t.banner), t.banner);
   ok('no-combining rule names management approval before the contract', /management approval BEFORE the contract is written/.test(t.banner), t.banner);
-  ok('financing note relabelled Q4', /Q4 Special/.test(t.fin) && /Valid through December 31, 2026/.test(t.fin) && !/September|August|July/.test(t.fin), t.fin.slice(0, 200));
+  ok('financing note relabelled Q4', /Q4 Special/.test(t.fin) && /Through December 31, 2026/.test(t.fin) && !/September|August|July/.test(t.fin), t.fin.slice(0, 200));
+  ok('financing note states the 11/30 rule (up to 60 months, 10% or more down, ACH)',
+     t.fin.indexOf('Q4 Special: 0% financing for up to 60 months with 10% or more down and ACH when a qualifying property is purchased · Through December 31, 2026') !== -1,
+     t.fin.slice(0, 400));
   ok('the discount optgroup is labelled Q4 2026', t.optgroups.some(l => /Q4 2026 Incentives/.test(l)), t.optgroups);
   ok('a Veteran optgroup exists', t.optgroups.some(l => /Veteran/.test(l)), t.optgroups);
   ok('no discount option still says "September" or "August"', !t.options.some(o => /September|August/.test(o)), t.options.filter(o => /September|August/.test(o)));

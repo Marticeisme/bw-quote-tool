@@ -144,6 +144,7 @@ console.log('\n3. Clock frozen at 12/31/2026 23:59:59');
   ok('financing table monthly for 60 months = balance / 60', r.finRows.some(c => c[0] === '60 months' && c[2] === fmtMoney(amort(bal, 60, 0)) + '/mo'), r.finRows);
   ok('compare print: 60 mo at 0% ACH', r.cmpPay && r.cmpPay.rate === 0 && /60 mo at 0% ACH/.test(r.cmpHtml), r.cmpPay);
   ok('compare print note keeps the 0% ACH sentence', /over 60 months at 0% with automatic \(ACH\)/.test(r.cmpHtml));
+  ok('compare print note: only terms over 60 months carry a finance charge', /terms over 60 months are available and carry a finance charge/.test(r.cmpHtml) && !/other terms are available and carry a finance charge/.test(r.cmpHtml));
   ok('compare panel: (10%, 60 mo, 0%)', /\(10%, 60 mo, 0%\)$/.test(r.cmpA), r.cmpA);
   ok('family quote page 2 cards carry no 4% or 6% APR (only 8%/10%/6% on 72 mo)', !/\b4%\s*APR/.test(r.cards), r.cards.slice(0, 300));
   ok('Q4 banner shows', r.banner === '', r.banner);
