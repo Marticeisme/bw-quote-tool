@@ -5,6 +5,7 @@
 // (FIN_SPECIALS): through 12/31/2026, any down tier of 10% or more at any term of 60 months or less
 // is 0% (Martice: "0% for anything over 10% down and up to 60 months"); 72-month terms keep their
 // standard rates. From 1/1/2027 the standard grid applies: 10%/60 = 8%, 25%/60 = 4%.
+// 2026-11-30: 20% down also offers 24 months at 0% (standard grid), like 10% and 25% down.
 //
 // The date judged is today's date (the same date every quote and print is stamped with), so this
 // suite freezes the browser clock either side of midnight on 12/31/2026 and checks every cell,
@@ -22,12 +23,12 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  PASS  ' + n); } else {
 // The two grids, cell by cell. Keys as the page's object keys print them.
 const Q4 = {
   '0.1':  [[24, 0], [36, 0], [48, 0], [60, 0], [72, 0.10]],
-  '0.2':  [[36, 0], [48, 0], [60, 0], [72, 0.08]],
+  '0.2':  [[24, 0], [36, 0], [48, 0], [60, 0], [72, 0.08]],
   '0.25': [[24, 0], [36, 0], [48, 0], [60, 0], [72, 0.06]],
 };
 const STD = {
   '0.1':  [[24, 0], [36, 0.04], [48, 0.06], [60, 0.08], [72, 0.10]],
-  '0.2':  [[36, 0], [48, 0.04], [60, 0.06], [72, 0.08]],
+  '0.2':  [[24, 0], [36, 0], [48, 0.04], [60, 0.06], [72, 0.08]],
   '0.25': [[24, 0], [36, 0], [48, 0], [60, 0.04], [72, 0.06]],
 };
 // Independent amortization (not the page's finMonthly).
@@ -127,6 +128,20 @@ let q4;
   ok('FIN_TIERS = Q4 grid, every cell', cellDiffs(q4.grid, Q4).length === 0, cellDiffs(q4.grid, Q4));
   ok('a quote total to work with', q4.total > 1000, q4.total);
   ok('Q4 banner shows', q4.banner === '', q4.banner);
+  twentyFour(q4);
+}
+
+// 20% down offers 24 months at 0% like 10% and 25% do (Martice 2026-11-30), so every surface that
+// lists the grid carries 15 terms (5 per tier), and the 20% tier's list opens at 24 months.
+function twentyFour(r) {
+  const count = (str, re) => (str.match(re) || []).length;
+  ok('20% tier: 24 months at 0%', JSON.stringify(r.grid['0.2'][0]) === '[24,0]', r.grid['0.2']);
+  ok('family quote cards: 15 term rows, 20% card opens at 24 months 0% ACH',
+     count(r.cards, /\b\d+ months\b/g) === 15 && /20% down[\s\S]*?Term Rate Monthly Total cost 24 months 0% · ACH/.test(r.cards), r.cards.slice(0, 600));
+  ok('"show all tiers" screen: 15 term rows, 20% opens at 24 mo 0%',
+     count(r.allText, /\b\d+ mo\b/g) === 15 && /20% Down[\s\S]*?Total Cost 24 mo 0% ✓ ACH/i.test(r.allText), r.allText.slice(0, 600));
+  ok('all-tiers print block: 15 term rows, 20% opens at 24 months 0%',
+     count(r.allPrint, /\b\d+ months\b/g) === 15 && /20% Down[\s\S]*?Total Cost 24 months 0% \(ACH required\)/.test(r.allPrint), r.allPrint.slice(0, 600));
 }
 
 // ── 3. Last second of the special ────────────────────────────────────────────────
@@ -168,6 +183,8 @@ console.log('\n4. Clock frozen at 1/1/2027 00:00:00');
   ok('compare print: 60 mo at 8% APR, note says 8% APR', r.cmpPay && r.cmpPay.rate === 0.08 && /60 mo at 8% APR/.test(r.cmpHtml) && /over 60 months at 8% APR/.test(r.cmpHtml), r.cmpPay);
   ok('compare panel: (10%, 60 mo, 8%)', /\(10%, 60 mo, 8%\)$/.test(r.cmpA), r.cmpA);
   ok('Q4 banner hidden', r.banner === 'none', r.banner);
+  ok('20% down: 24 and 36 months stay 0%, 48 is 4%', r.grid['0.2'][0][1] === 0 && r.grid['0.2'][1][1] === 0 && r.grid['0.2'][2][1] === 0.04, r.grid['0.2']);
+  twentyFour(r);
   ok('finMonthly is unchanged (same math both sides of the date)', c2(r.pageMonthly.q) === c2(q4.pageMonthly.q) && c2(r.pageMonthly.e) === c2(amort(10000, 60, 0.08)) && c2(r.pageMonthly.f) === c2(amort(10000, 60, 0.04)), r.pageMonthly);
 }
 

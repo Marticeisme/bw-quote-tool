@@ -2721,6 +2721,12 @@ tr:hover td{background:var(--navy-100);}
                 oninput="cemFinUpdate()"
                 style="width:100%;padding:7px 10px;border:1px solid var(--gray-mid);border-radius:6px;font-size:13px;">
             </div>
+            <div style="flex:0 1 130px;min-width:110px;">
+              <label style="font-size:11px;color:var(--text-light);display:block;margin-bottom:4px;">Term (months)</label>
+              <input type="number" id="finTermMonths" min="1" max="72" step="1" placeholder="1 to 72"
+                oninput="cemFinUpdate()"
+                style="width:100%;padding:7px 10px;border:1px solid var(--gray-mid);border-radius:6px;font-size:13px;">
+            </div>
             <div style="min-width:100px;">
               <div id="finDownPctDisp" style="font-size:11px;color:var(--text-light);margin-bottom:3px;">&nbsp;</div>
               <div id="finDownInfo" style="font-size:12px;color:var(--navy);font-weight:600;">&nbsp;</div>
@@ -10534,6 +10540,7 @@ function cemQuoteTypeChange() {
     });
     if (el('aprilPromoNote')) el('aprilPromoNote').style.display = 'none';
     if (el('finDownAmt')) el('finDownAmt').value = '0';
+    if (el('finTermMonths')) el('finTermMonths').value = '';
   }
   cemUpdate();
 }
@@ -10617,6 +10624,7 @@ function resetCemQuote() {
   // Clear number inputs to 0
   ['qCc2nd','qNichePrice','qNicheQty','qMausPrice','qMausQty','qExtraWords','qBronzeAsianChars','qBronzeCyrillicWords','qBronzeArabicLines','q3pWitnessVal','finDownAmt'
   ].forEach(function(id) { var e = el(id); if (e) e.value = '0'; });
+  if (el('finTermMonths')) el('finTermMonths').value = '';
   // Niche/Mausoleum arrangement resets
   ['qNicheGlass','qNicheGranite','qMausIndoor','qMausOutdoor'].forEach(function(id){ var e=el(id); if(e) e.checked=false; });
   ['qNicheGlassQty','qNicheGraniteQty','qMausIndoorQty','qMausOutdoorQty'].forEach(function(id){ var e=el(id); if(e) e.value=1; });
@@ -10916,7 +10924,10 @@ function _fqBuildModel(opts){
     cemBase:(showPay&&cemPay)?cemBase:0,
     fhBase:(showPay&&fhPay)?fhBase:0,
     maxima:mx,
-    combBudget:(showPay&&cemPay&&fhPay&&opts.combBudget>0)?opts.combBudget:0
+    combBudget:(showPay&&cemPay&&fhPay&&opts.combBudget>0)?opts.combBudget:0,
+    // The custom plan typed into the cemetery Payment Options panel (finCustomPlanFromPanel),
+    // printed as its own card ahead of the standard tiers. Only when it was priced on this base.
+    cemPlan:(showPay&&cemPay&&opts.cemPlan&&Math.abs(opts.cemPlan.downAmt+opts.cemPlan.balance-cemBase)<0.005)?opts.cemPlan:null
   };
   var hasPage2=pay.cemBase>0 || (mx&&mx.plans&&mx.plans.length>0);
   // At-need print (Martice 2026-11-29): true when every side on this quote is at-need. It switches
@@ -11044,8 +11055,9 @@ function _fqPayCardHTML(title, figs, cols, rows){
   return h+'</tbody></table></div>';
 }
 // Cemetery financing: one card per down-payment tier, every FIN_TIERS term with its real rate.
-function _fqFinCardsHTML(base){
-  var out='';
+// plan (optional): the counselor's custom plan, drawn first as a one-strip "Your plan" card.
+function _fqFinCardsHTML(base, plan){
+  var out=plan?_fqPlanCardHTML(plan):'';
   [['10% down',0.10],['20% down',0.20],['25% or more down',0.25]].forEach(function(d){
     var tiers=(typeof FIN_TIERS!=='undefined')?FIN_TIERS[d[1]]:null; if(!tiers) return;
     var down=Math.ceil(base*d[1]), bal=base-down; if(bal<=0) return;
@@ -11065,6 +11077,17 @@ function _fqFinCardsHTML(base){
       rows);
   });
   return out;
+}
+// The counselor's custom plan (2026-11-30): the PDF's planCard(), one warm strip.
+function _fqPlanCardHTML(plan){
+  return '<div class="payopt plan"><div class="pay-hd"><div class="pay-hd-t">Your plan'
+    +'<span class="plan-term">'+plan.months+' months</span>'
+    +(plan.rate===0?_fqPillHTML('0% · ACH'):'<span class="c-rate">'+(plan.rate*100).toFixed(0)+'%</span> <span class="c-apr">APR</span>')
+    +'</div><div class="pay-figs">'
+    +'<div class="pay-fig"><div class="pay-fig-l">Down payment</div><div class="pay-fig-v">'+_fqMoney(plan.downAmt)+'</div></div>'
+    +'<div class="pay-fig"><div class="pay-fig-l">Monthly</div><div class="pay-fig-v" style="color:'+_FQ2.orange+';">'+_fqMoney(plan.monthly)+'/mo</div></div>'
+    +'<div class="pay-fig"><div class="pay-fig-l">Total cost</div><div class="pay-fig-v" style="color:'+_FQ2.slate+';">'+_fqMoney(plan.totalCost)+'</div></div>'
+    +'</div></div></div>';
 }
 // Funeral home: WA Maxima insurance plans (age-based), same card language.
 function _fqMaximaCardHTML(mx){
@@ -11254,7 +11277,15 @@ function _fqSheetCSS(){
   +'.payopt table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;}'
   +'.payopt th{font-size:7.1pt;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:'+F.muted+';'
   +'line-height:1;padding:4.5pt 15pt 4.4pt;border-bottom:0.7pt solid '+F.tierbrd+';}'
-  +'.payopt td{padding:1.1pt 15pt;font-size:10pt;line-height:12.3pt;border-bottom:0.5pt solid '+F.rowline+';}'
+  // Row pitch 14.5pt with its rule, the PDF's rowH. Was 12.3pt line + pill baseline = 15.5pt a row,
+  // and when 20% down gained its 24-month row (2026-11-30) the 15th row pushed the footer of the
+  // printed payment page onto a third sheet. The pill sits on the row's line box, not above it.
+  +'.payopt td{padding:1.1pt 15pt;font-size:10pt;line-height:11.8pt;border-bottom:0.5pt solid '+F.rowline+';}'
+  +'.payopt td .pill{line-height:1;padding:1pt 7.5pt;}'
+  +'.payopt.plan .pay-hd{border-bottom:none;padding:7pt 15pt 6pt;align-items:center;}'
+  +'.payopt.plan .pay-hd-t{display:flex;align-items:baseline;gap:8pt;}'
+  +'.plan-term{font-family:'+_FQ2_SANS+';font-size:10pt;font-weight:700;color:'+F.ink+';margin-left:6pt;}'
+  +'.payopt.plan .c-rate{font-family:'+_FQ2_SANS+';font-size:10pt;}.payopt.plan .c-apr{font-family:'+_FQ2_SANS+';}'
   +'.payopt tr.last td{border-bottom:none;padding-bottom:8.1pt;}'
   +'.payopt th.l,.payopt td.l{text-align:left;}.payopt th.r,.payopt td.r{text-align:right;}'
   +'.c-term{font-weight:700;color:'+F.ink+';}.c-rate{color:'+F.muted+';}.c-apr{font-size:8.5pt;color:'+F.aprgrey+';}'
@@ -11317,12 +11348,12 @@ function _fqRenderHTML(model){
       p2+=_fqMaximaCardHTML(pay.maxima);
       p2+=_fqDiscHTML('These estimates are for illustration only and are not a contract. Amounts depend on age and may change. Your Family Service Director will provide exact figures and terms when you are ready.');
     } else if(pay.scope==='cem'){
-      p2+=_fqFinCardsHTML(pay.cemBase);
+      p2+=_fqFinCardsHTML(pay.cemBase, pay.cemPlan);
       p2+=_fqDiscHTML('All figures are estimates for illustration only and do not constitute a financing offer or contract. Minimum down payment 10%; minimum monthly payment $50. Terms marked 0% require automatic (ACH) bank withdrawal; other terms carry the finance charge shown. Early payoff is allowed and may reduce total finance charges. Your Family Service Director will provide exact figures when you are ready.');
     } else {
       var hasMx = pay.maxima && pay.maxima.plans.length;
       p2+=_fqSectLabelHTML('Cemetery','Financing options · '+_fqMoney(pay.cemBase));
-      p2+=_fqFinCardsHTML(pay.cemBase);
+      p2+=_fqFinCardsHTML(pay.cemBase, pay.cemPlan);
       if(hasMx){
         p2+=_fqSectLabelHTML('Funeral home','Payment plans · '+_fqMoney(pay.fhBase)+' · age '+pay.maxima.age);
         p2+=_fqMaximaCardHTML(pay.maxima);
@@ -11383,6 +11414,18 @@ function _fqFitForPrint(doc){
       var k=Math.max(0.66, 0.98*(PH*(4/3))/p1.offsetHeight);
       p1.setAttribute('data-fq','1');
       css='[data-fq="1"]{zoom:'+k.toFixed(4)+';}';
+    }
+    // Page 2 (payment options) is one sheet for a cemetery quote. A custom plan card (2026-11-30)
+    // adds one card and left the footer alone on a third sheet, so a SMALL overflow (up to 10%)
+    // is zoomed to fit like page 1. A long payment section (combined + insurance) still breaks
+    // across sheets as before.
+    var p2=doc.querySelector('.sheet.page2');
+    if(p2){
+      var over2 = p2.offsetHeight - PH*(4/3);
+      if(over2 > 0.5 && over2 <= PH*(4/3)*0.10){
+        p2.setAttribute('data-fq2','1');
+        css+='[data-fq2="1"]{zoom:'+(0.98*(PH*(4/3))/p2.offsetHeight).toFixed(4)+';}';
+      }
     }
     var old=doc.getElementById('fqFitStyle'); if(old && old.parentNode) old.parentNode.removeChild(old);
     if(css){ var st=doc.createElement('style'); st.id='fqFitStyle'; st.textContent='@media print{'+css+'}'; doc.head.appendChild(st); }
@@ -12008,7 +12051,39 @@ async function _fqBuildPDFBytes(model){
       });
       y=bot-10;
     }
-    function financeCards(base){
+    // The counselor's custom plan (2026-11-30): one choice, not a table, so one warm strip in the
+    // tier cards' language: title + term and rate on the left, down / monthly / total on the right.
+    // Kept to a strip so the plan and all three standard cards still fit page 2.
+    function planCard(plan){
+      var hdrH=32;
+      need(hdrH+10);
+      var top=y, bot=y-hdrH;
+      page.drawRectangle({x:M,y:bot,width:RX-M,height:hdrH,color:WARM,borderColor:TIERBRD,borderWidth:1});
+      page.drawRectangle({x:M,y:bot,width:2.25,height:hdrH,color:ORANGE});
+      var ty=top-20.5;
+      page.drawText(clean('Your plan'),{x:M+15,y:ty,size:15,font:serif,color:SLATE});
+      var tx=M+15+serif.widthOfTextAtSize('Your plan',15)+14;
+      var term=plan.months+' months';
+      page.drawText(clean(term),{x:tx,y:ty,size:10.1,font:sansB,color:INK});
+      tx+=sansB.widthOfTextAtSize(term,10.1)+8;
+      if(plan.rate===0) pill('0% \xb7 ACH', tx, ty, 8.25);
+      else {
+        var rs=(plan.rate*100).toFixed(0)+'%', rw=sans.widthOfTextAtSize(rs,10.1);
+        page.drawText(rs,{x:tx,y:ty,size:10.1,font:sans,color:MUTED});
+        page.drawText('APR',{x:tx+rw+3,y:ty,size:8.25,font:sans,color:APRGREY});
+      }
+      var figs=[['Down payment',_fqMoney(plan.downAmt),HEAD],['Monthly',_fqMoney(plan.monthly)+'/mo',ORANGE],['Total cost',_fqMoney(plan.totalCost),SLATE]];
+      var colR=RX-15;
+      for(var i=figs.length-1;i>=0;i--){
+        var f=figs[i], lw=trackW(f[0],sansH,7.1,0.14), vw=sansH.widthOfTextAtSize(f[1],12);
+        track(f[0], colR-lw, top-12, sansH, 7.1, MUTED, 0.14);
+        rt(f[1], colR, top-25, sansH, 12, f[2]);
+        colR-=Math.max(lw,vw)+22;
+      }
+      y=bot-10;
+    }
+    function financeCards(base, plan){
+      if(plan) planCard(plan);
       [['10% down',0.10],['20% down',0.20],['25% or more down',0.25]].forEach(function(d){ tierCard(d[0], base, d[1]); });
     }
     // WA Maxima insurance — same card language, but insurance plans instead of financing terms.
@@ -12098,12 +12173,12 @@ async function _fqBuildPDFBytes(model){
       maximaCard(pay.maxima);
       discBlock('These estimates are for illustration only and are not a contract. Amounts depend on age and may change. Your Family Service Director will provide exact figures and terms when you are ready.');
     } else if(pay.scope==='cem'){
-      financeCards(pay.cemBase);
+      financeCards(pay.cemBase, pay.cemPlan);
       discBlock('All figures are estimates for illustration only and do not constitute a financing offer or contract. Minimum down payment 10%; minimum monthly payment $50. Terms marked 0% require automatic (ACH) bank withdrawal; other terms carry the finance charge shown. Early payoff is allowed and may reduce total finance charges. Your Family Service Director will provide exact figures when you are ready.');
     } else {
       var hasMx = pay.maxima && pay.maxima.plans.length;
       sectionLabel('Cemetery','Financing options  \xb7  '+_fqMoney(pay.cemBase),150);
-      financeCards(pay.cemBase);
+      financeCards(pay.cemBase, pay.cemPlan);
       if(hasMx){
         sectionLabel('Funeral home','Payment plans  \xb7  '+_fqMoney(pay.fhBase)+'  \xb7  age '+pay.maxima.age, 26+16+pay.maxima.plans.length*15.5+7);
         maximaCard(pay.maxima);
@@ -12140,7 +12215,7 @@ var _FQ_ATNEED_PAY_TEXT = "We know this is a hard time, and we want everything t
 function _fqPayHeadline(pay){ return 'Options for paying over time.'; }
 function _fqPayIntro(pay, model){
   if(pay.scope==='fh') return 'Funeral expenses can be prearranged and paid over time. The estimates below show monthly amounts by plan for age '+pay.maxima.age+(pay.maxima.down>0?(', after a '+_fqMoney(pay.maxima.down)+' initial payment'):'')+'. Your Family Service Director can walk you through each option.';
-  if(pay.scope==='cem') return 'The cost can be spread over time. The options below list every down-payment amount and term available. Your Family Service Director can walk you through any of these.';
+  if(pay.scope==='cem') return 'The cost can be spread over time. '+(pay.cemPlan?'The first option below is the plan you discussed; the others list the standard down payments and terms. ':'The options below list the standard down payments and terms; other terms up to 72 months are available too. ')+'Your Family Service Director can walk you through any of these.';
   return 'The cemetery and the funeral home are paid through two different programs. Cemetery arrangements can be financed over time; funeral home expenses can be prearranged and paid over time. Both are shown below.';
 }
 
@@ -12179,6 +12254,7 @@ function printCemQuote() {
     notes:      el('cemQuoteNotes') ? el('cemQuoteNotes').value.trim() : '',
     showPayment: !isAtNeed,
     cemAtNeed:  isAtNeed,
+    cemPlan:    isAtNeed ? null : finCustomPlanFromPanel(),
     surfaces: [{ kind:'cem', name:'Cemetery', tagline:'Washington Memorial Park', lines:_cemLines||[], total:(typeof _cemTotal!=='undefined'?_cemTotal:0) }]
   });
   _fqPrint(model);
@@ -13183,9 +13259,11 @@ function resetCombQuote() {
 // ── Financing ─────────────────────────────────────────────────────────────────
 // Standard tiered schedule, PHX - Financing Terms (eff. Jan 1, 2024).
 // { downPct: [[months, annualRate], ...] }
+// 20% down also offers 24 months at 0%, like 10% and 25% down do (Martice 2026-11-30: 20% down
+// should also offer a 24-month plan at 0%).
 var FIN_TIERS_STANDARD = {
   0.10: [[24,0],[36,0.04],[48,0.06],[60,0.08],[72,0.10]],
-  0.20: [[36,0],[48,0.04],[60,0.06],[72,0.08]],
+  0.20: [[24,0],[36,0],[48,0.04],[60,0.06],[72,0.08]],
   0.25: [[24,0],[36,0],[48,0],[60,0.04],[72,0.06]]
 };
 // Dated financing specials: THE one place to edit when a promotion starts, ends or changes.
@@ -13234,6 +13312,61 @@ function finRateFor(downPct, months, date) {
   var row = finTiersOn(date)[downPct] || [];
   for (var i = 0; i < row.length; i++) if (row[i][0] === months) return row[i][1];
   return null;
+}
+// ── Custom plans: any whole term from 1 to 72 months ─────────────────────────────
+// Martice 2026-11-30: the counselor types the payment terms; the tool refuses only what breaks a
+// PHX minimum (10% down, 72 months longest, $50/mo smallest). Any term in between is allowed and
+// is priced "up to": it takes the rate of the smallest listed term at or above it in its down
+// tier, from the grid in force on `date` (so the Q4 special applies the same way). Standard grid:
+//   10% down: up to 24 0%, 36 4%, 48 6%, 60 8%, 72 10%
+//   20% down: up to 36 0%, 48 4%, 60 6%, 72 8%
+//   25% down: up to 48 0%, 60 4%, 72 6%
+var FIN_MIN_DOWN = 0.10, FIN_MAX_MONTHS = 72, FIN_MIN_MONTHLY = 50;
+// The down tier a down payment falls in (0.10 / 0.20 / 0.25), or null under 10%. A hair of
+// tolerance so an exact 20% typed in cents is not read as 19.99999%.
+function finTierKey(downPct) {
+  var p = downPct + 1e-9;
+  return p >= 0.25 ? 0.25 : p >= 0.20 ? 0.20 : p >= FIN_MIN_DOWN ? 0.10 : null;
+}
+// THE bracket lookup: the rate for `months` (any whole number 1 to 72) at a down payment of
+// `downPct` of the total, on `date`. null when the down or the term is outside the minimums.
+function finBracketUpTo(downPct, months, date) {
+  var key = finTierKey(downPct);
+  if (key === null || !(months >= 1) || months > FIN_MAX_MONTHS || Math.floor(months) !== months) return null;
+  var row = finTiersOn(date)[key] || [];
+  for (var i = 0; i < row.length; i++) if (row[i][0] >= months) return [row[i][0], row[i][1]];
+  return null;
+}
+function finRateUpTo(downPct, months, date) {
+  var b = finBracketUpTo(downPct, months, date);
+  return b ? b[1] : null;
+}
+// A custom plan, checked against the PHX minimums. Returns { errors: [..] } when a minimum fails,
+// otherwise { downAmt, downPct, tierKey, months, rate, balance, monthly, totalCost }.
+function finCustomPlan(total, downAmt, months, date) {
+  var errors = [];
+  var downPct = total > 0 ? downAmt / total : 0;
+  if (finTierKey(downPct) === null) errors.push('Minimum down payment is 10% (' + fmt(Math.ceil(total * FIN_MIN_DOWN)) + ').');
+  if (!(months >= 1) || Math.floor(months) !== months) errors.push('Term must be a whole number of months, 1 to 72.');
+  else if (months > FIN_MAX_MONTHS) errors.push('Longest term is 72 months.');
+  if (errors.length) return { errors: errors };
+  var tierKey = finTierKey(downPct), bracket = finBracketUpTo(downPct, months, date), rate = bracket[1];
+  var balance = total - downAmt, monthly = finMonthly(balance, months, rate);
+  if (Math.round(monthly * 100) / 100 < FIN_MIN_MONTHLY)
+    return { errors: ['Minimum monthly payment is $50 (this plan is ' + fmt(monthly) + '/mo).'] };
+  return { downAmt: downAmt, downPct: downPct, tierKey: tierKey, months: months, rate: rate, bracket: bracket[0],
+           balance: balance, monthly: monthly, totalCost: downAmt + monthly * months };
+}
+// The custom plan typed into the cemetery Payment Options panel, or null when there is none or
+// it fails a minimum. Read fresh (today's grid) by the panel and by the family quote print/PDF.
+function finCustomPlanFromPanel(date) {
+  var total = _cemTotal || 0;
+  var dEl = el('finDownAmt'), mEl = el('finTermMonths');
+  var downAmt = dEl ? (parseFloat(dEl.value) || 0) : 0;
+  var raw = mEl ? String(mEl.value).trim() : '';
+  if (total <= 0 || downAmt <= 0 || raw === '' || downAmt >= total) return null;
+  var p = finCustomPlan(total, downAmt, Number(raw), date);
+  return p.errors ? null : p;
 }
 // The quick "est. payment" figure used outside the full tables: 10% down over 60 months at
 // whatever that cell is today (0% + ACH during the Q4 special).
@@ -13591,6 +13724,7 @@ function showAllFinTiers() {
   if (el('finDownPctDisp')) el('finDownPctDisp').innerHTML = '&nbsp;';
   if (el('finDownInfo'))    el('finDownInfo').innerHTML = '&nbsp;';
   if (el('finDownAmt'))     el('finDownAmt').value = '';
+  if (el('finTermMonths'))  el('finTermMonths').value = '';
 }
 
 function cemFinUpdate() {
@@ -13616,7 +13750,7 @@ function cemFinUpdate() {
 
   var downPct  = downAmt / total;
   var balance  = total - downAmt;
-  var minPay   = downPct >= 0.10;
+  var minPay   = finTierKey(downPct) !== null;
 
   if (finPctDsp) finPctDsp.innerHTML = (downPct * 100).toFixed(1) + '% of total';
   if (finInfo)   finInfo.innerHTML = minPay
@@ -13625,11 +13759,29 @@ function cemFinUpdate() {
 
   if (!minPay) { finTable.innerHTML = ''; return; }
 
-  var tierKey = downPct >= 0.25 ? 0.25 : downPct >= 0.20 ? 0.20 : 0.10;
+  var tierKey = finTierKey(downPct);
   var tiers   = FIN_TIERS[tierKey];
   var C = _finColors();
 
-  var html = '<div style="font-size:11px;color:var(--text-light);margin-bottom:6px;">'
+  var html = '';
+  // Custom plan (any whole term 1 to 72): one line above the table, or the minimum it misses.
+  var termRaw = el('finTermMonths') ? String(el('finTermMonths').value).trim() : '';
+  if (termRaw !== '' && balance > 0) {
+    var plan = finCustomPlan(total, downAmt, Number(termRaw));
+    if (plan.errors) {
+      html += '<div id="finCustomPlanBox" class="fin-plan-err" style="margin-bottom:10px;padding:7px 10px;border:1px solid ' + C.BORDER + ';border-left:3px solid #A33;border-radius:6px;font-size:12px;font-weight:600;color:#A33;">'
+        + plan.errors.join('<br>') + '</div>';
+    } else {
+      var pZero = plan.rate === 0;
+      html += '<div id="finCustomPlanBox" class="fin-plan-ok" style="margin-bottom:10px;padding:7px 10px;border:1px solid ' + C.BORDER + ';border-left:3px solid ' + C.ORANGE + ';border-radius:6px;font-size:12px;line-height:1.5;">'
+        + '<strong>Custom plan: ' + plan.months + ' months</strong> &nbsp;·&nbsp; '
+        + (pZero ? '<span style="color:' + C.ORANGE + ';font-weight:700;">0% ✓ ACH required</span>' : (plan.rate * 100).toFixed(0) + '%')
+        + ' &nbsp;·&nbsp; <strong style="color:' + C.MO + ';">' + fmt(plan.monthly) + '/mo</strong>'
+        + ' &nbsp;·&nbsp; Total cost ' + fmt(plan.totalCost)
+        + '<div style="font-size:10.5px;color:var(--text-light);">' + (plan.tierKey * 100).toFixed(0) + '% down rate for terms up to ' + plan.bracket + ' months</div></div>';
+    }
+  }
+  html += '<div style="font-size:11px;color:var(--text-light);margin-bottom:6px;">'
     + (tierKey * 100).toFixed(0) + '% tier applies'
     + (downPct >= 0.25 ? ' (25%+ down)' : '') + ' &nbsp;|&nbsp; Balance: <strong>' + fmt(balance) + '</strong></div>';
 
@@ -25816,6 +25968,7 @@ function bwCemQuoteModel() {
     notes:      val('cemQuoteNotes') || '',
     showPayment: !isAtNeed,
     cemAtNeed:  isAtNeed,
+    cemPlan:    isAtNeed ? null : finCustomPlanFromPanel(),
     surfaces: [{ kind:'cem', name:'Cemetery', tagline:'Washington Memorial Park', lines:lines, total:(typeof _cemTotal!=='undefined'?_cemTotal:0) }]
   });
 }
