@@ -3634,3 +3634,18 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   cp-ric-pricing-guard 39, ui-flow 15, ric-financing 31 cases. Syntax 9 blocks 0 errors.
 - Open: on-screen Q4 wording still says "0% for 60 months with 10% down"; Q4 property discounts are not dated;
   test-compare-print expects 60 mo at 0% and will fail on/after 1/1/2027 unless its clock is frozen.
+
+## 2026-11-30: Q4 financing wording matches the 0% rule
+
+- Closes the first "Open" item above. The Payment Options note now reads Martice's approved text: "Q4 Special: 0%
+  financing for up to 60 months with 10% or more down and ACH when a qualifying property is purchased · Through
+  December 31, 2026". Same id (#finSpecialNote), emoji and styling; still hides after 12/31 (17ec3798).
+- Q4 incentives banner bullet: "0% Financing for up to 60 Months with 10% or More Down (ACH required)".
+- Compare print note (0% branch, only while the special is on): "other terms are available and carry a finance
+  charge" now reads "terms over 60 months are available and carry a finance charge", since every term up to 60
+  months at 10% or more down is 0% too.
+- Left alone: the estimates that state their own assumption (summary hint, compare panels and print, plain-text
+  quote, all "10% down, 60 mo, 0% ACH"), the Quick Reference "0% Financing: ACH required", the FIN_SPECIALS comment
+  quoting Ray's memo, the contract generators and the property-discount text. Not pushed.
+- Tests: september-promo 225/0 (new note-text check), fin-dated-special 34/0 (new compare-footnote check),
+  compare-print 112/0, payment-page-gates 30/0, family-quote-subtotal 41/0. Syntax 9 blocks 0 errors.
