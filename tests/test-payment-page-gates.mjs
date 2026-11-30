@@ -82,7 +82,8 @@ console.log('\n1. COMB1 — package vault unticked + Venetian added: one setting
 
   const manual = await page.evaluate(() => {
     const r0 = __V.build({ pkg: true, noPkgVault: true, vault: true });
-    document.getElementById('qSettingBurial').checked = true; cemUpdate();
+    // A real click: the change event marks the box as the counselor's, so cemUpdate() keeps it.
+    document.getElementById('qSettingBurial').click(); cemUpdate();
     return (window._cemLines || []).filter(l => /Burial Vault Setting/.test(l.label)).length;
   });
   ok('a counselor can still tick a second setting by hand', manual === 2, manual);

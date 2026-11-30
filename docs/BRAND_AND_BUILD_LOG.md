@@ -3583,4 +3583,5 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   reset and saved-quote restore clear the auto mark, so saved quotes load as saved.
 - Tests: test-september-promo 224/0 (28 new: CEM15, owned space/niche on every promo, O&C with no new space,
   crypt + entombment, 1 vs 2 openings on 2 spaces, Compare B, four vault click orders); 15 of them fail on the
-  previous index.html.
+  previous index.html. test-payment-page-gates 30/0: its hand-tick case now clicks the box (a real click fires
+  change, which marks the setting as the counselor's) instead of setting .checked silently.
