@@ -3682,3 +3682,27 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   payment-page-gates 30, september-promo 225, family-quote-subtotal 41, combined-totals 50, phone-view 48,
   ric-woicik-round 53, 3p-tax-combined-split 34, atneed-pay-note 49, family-packet 20, ui-flow 15, ric-financing
   31 cases. Syntax 9 blocks 0 errors.
+
+## 2026-11-30: Vase block lines say "Group 1 Non-Tariffed", not "G1NT"
+
+- Martice: "this should say group 1 no tariff not g1nt thats too confusing". The cemetery quote's vase block line
+  printed the option value in capitals ('Vase Block 12"x12"x4" G1NT'). It now reads 'Vase Block 12"x12"x4" — Group 1
+  Non-Tariffed', matching the Group dropdown and the SharePoint price list app, for all three sizes and all six
+  groups (G1NT, G1T, G2, G3, G4NT, G4T become Group 1 Non-Tariffed, Group 1 Tariffed, Group 2, Group 3, Group 4
+  Non-Tariffed, Group 4 Tariffed). A quantity still follows the name (" ×2") (2f5e6cd7).
+- One map, MARKER_GROUP_NAMES / markerGroupName(), next to MARKER_COLOR_IDX. That one line feeds the summary panel,
+  plain-text quote, Sheets row, family quote PDF and print, combined and Compare Option A. Compare
+  Option B's vase block line had no group at all; it now carries the same wording.
+- Display only: option values (g1nt ... g4t) are unchanged, so saved quotes restore. Reopening a quote saved with the
+  old "... G1NT" line no longer reports the vase block as a line that "could not be rebuilt" (the vintage check keys
+  the old wording as the new).
+- Already in words, left alone: granite marker and bench lines ("— Group 2", from the dropdown text). Not touched:
+  the contract generators. RIC folds vase lines into "Vase + Block + Install" and CIRGAS buckets them by amount, so
+  neither prints the group. The Memorial Designer's fill of the CIRGAS Memorial Order color field still writes
+  "Group 1" for g1nt and a raw code for any other group outside g1nt/g1t/g2; flagged, not changed. Not pushed.
+- Looked at: a family cemetery quote PDF with a Group 4 Tariffed flush marker and two 36x12x4 Group 4 Non-Tariffed
+  vase blocks. The line fits on one row with room to spare (the PDF draws its dashes as "-", as for every line).
+- Tests: new vase-block-group-labels 62/0. Same before/after: family-quote-subtotal 41, compare-print 112,
+  catalog-filter-print 124, saved-lines 20, panel-summaries 18, marker-guide-prices 89, ric-woicik-round 53,
+  ric-line-qty 26, combined-totals 50, family-packet 20, pcm-catalog 409, phone-view 48. Every other suite passes
+  except deed-letter (15/1, DEED_NICHES vs qNicheName; this change does not touch either). Syntax 9 blocks 0 errors.
