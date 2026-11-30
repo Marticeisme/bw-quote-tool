@@ -6,7 +6,8 @@
 //
 // Checks every group on: the line itself, the summary panel, the plain-text export, the family
 // quote print page, the family quote PDF (the strings pdf-lib actually draws), and Compare
-// Option B. Fake Firebase only: production is never contacted, and nothing here saves or persists
+// Option B; and the Granite Color the Memorial Designer fills on the CIRGAS Memorial Order for each
+// group. Fake Firebase only: production is never contacted, and nothing here saves or persists
 // (the saved record is placed in the in-memory _quoteStore, as test-saved-lines does).
 import { chromium } from 'playwright';
 import fs from 'fs';
@@ -137,6 +138,30 @@ console.log('\n4. Saved quote with g1nt restores; the old-wording line is not re
   ok('the old-wording line is matched, not reported as lost', r.missing.length === 0, r.missing);
   ok('no line is reported as changed', r.changed.length === 0, r.changed);
   ok('the banner does not say a line could not be rebuilt', r.banner !== '' && !/could not be rebuilt/.test(r.banner), r.banner.slice(0, 200));
+}
+
+// ── 5. Memorial Designer → CIRGAS Memorial Order "Granite Color" uses the same group wording ─────
+// The designer sends g1nt/g1t/g2 today; g3/g4 are checked too, since the field used to fall back to
+// the raw code ("g3") for any group outside those three. Only the filled value is checked: the
+// CIRGAS template's wording is never touched.
+console.log('\n5. CIRGAS Memorial Order granite color names the group in words');
+{
+  const COLORS = { g1nt: 'Cloud White', g1t: 'Classic Gray', g2: 'Absolute Black',
+                   g3: 'Balmoral Red', g4nt: 'American Bouquet', g4t: 'Crystal White' };
+  for (const [g, name] of Object.entries(GROUPS)) {
+    const r = await page.evaluate(([g, color]) => {
+      resetCemQuote();
+      ['anoMkGraniteColor', 'anoMkFlatSize'].forEach(id => { const e = el(id); if (e) e.value = ''; });
+      const res = window.bwUprightImportRun({ v: 2, type: 'flat', need: 'atneed', fm: 'granite', row: 0, w: 12, l: 8,
+        group: g, color, n: 1, vase: null, sub: 0, total: 0 }, { confirmReplace: false });
+      return { imported: !/could not|Unknown|not in the/.test(res.message || ''), message: res.message,
+               color: el('anoMkGraniteColor').value, size: el('anoMkFlatSize').value, flat: el('anoMkCatFlat').checked };
+    }, [g, COLORS[g]]);
+    const want = COLORS[g] + ' (' + name + ')';
+    ok(`${g}: Granite Color reads '${want}'`, r.imported && r.color === want, r);
+    ok(`${g}: no short or raw code in Granite Color`, !CODE.test(r.color) && !/\bg[1-4](?:n?t)?\b/.test(r.color), r.color);
+  }
+  await page.evaluate(() => { resetCemQuote(); ['anoMkGraniteColor', 'anoMkFlatSize', 'anoMkMonumentType', 'anoMkVaseOption', 'anoMkVaseType'].forEach(id => { const e = el(id); if (e) e.value = ''; }); });
 }
 
 ok('no page errors', errs.length === 0, errs.slice(0, 3));

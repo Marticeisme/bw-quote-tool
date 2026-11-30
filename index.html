@@ -28890,7 +28890,9 @@ function _fqB64ToBytes(b){var bin=atob(b),u=new Uint8Array(bin.length);for(var i
     }
     if (flat) {
       setField('anoMkMonumentType', 'Flat granite marker');
-      setField('anoMkGraniteColor', p.color + ' (' + ({ g1nt: 'Group 1', g1t: 'Group 1 Tariffed', g2: 'Group 2' }[p.group] || p.group) + ')');
+      // Same group wording as the quote lines (markerGroupName): "Cloud White (Group 1 Non-Tariffed)".
+      // It was "Group 1" for g1nt and the raw code for any group outside g1nt/g1t/g2 (Martice 11/30).
+      setField('anoMkGraniteColor', p.color + ' (' + markerGroupName(p.group) + ')');
       setField('anoMkFlatSize', p.w + 'x' + p.l + 'x4');
       setField('anoMkVaseOption', p.vase ? (p.n === 2 ? 'Two 12x12x4 granite vase blocks' : '12x12x4 granite vase block') : 'No vase');
       setField('anoMkVaseType', p.vase ? p.vase.name : '');
