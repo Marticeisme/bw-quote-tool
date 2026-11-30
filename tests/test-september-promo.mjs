@@ -721,6 +721,144 @@ console.log('\n20. Cremation placements are 20% on every Q4 row');
   ok('Compare B: a lawn space on Property Only stays 10%', near(b['8|promo_property'].amt, b['8|promo_property'].price * 0.10), b['8|promo_property']);
 }
 
+// ── 21. New property only; O&C credit needs a matching new space (2026-11-29) ──
+// Q4 memo: promotions apply to NEW property only, and the $1,000 burial / $500 cremation O&C
+// credit comes only WITH matching new property, one credit per O&C purchased. The Family 45-Day
+// Certificate is a family member pre-arranging a NEW space within 45 days of the passing.
+// Audit CEM15: an owned $6,995 space with only 2nd/3rd rights on the quote took 15% ($1,049.25).
+console.log('\n21. Owned spaces earn nothing; O&C credit needs a matching new space');
+{
+  // CEM15 exactly: Garden 23 owned, 2nd + 3rd right, Family 45-Day.
+  const c15 = await page.evaluate(() => __T.build({ garden: true, gardenKey: '23', mode: 'promo_family45', own: ['qSpaceOwned'], check: ['q2ndRight', 'q3rdRight'] }));
+  ok('CEM15: owned space + rights only, Family 45-Day gives nothing', !c15.disc, c15.disc);
+  ok('CEM15: the rights are still priced (2 x $3,497.50)', near(c15.rightsSum, 6995), c15.rightsSum);
+  ok('CEM15: the owned space itself is not on the quote', c15.spaceSum === 0, c15.spaceSum);
+  for (const mode of ['promo_burial', 'promo_crem', 'promo_property']) {
+    const r = await page.evaluate(m => __T.build({ garden: true, gardenKey: '23', mode: m, own: ['qSpaceOwned'], check: ['q2ndRight'] }), mode);
+    ok('owned space + 2nd right on ' + mode + ': no Q4 discount', !r.disc, r.disc);
+  }
+  // Owned space, burial package (an interment) on the Burial row: no property, so no O&C credit.
+  const ob = await page.evaluate(() => __T.build({ garden: true, gardenKey: '23', mode: 'promo_burial', own: ['qSpaceOwned'], check: ['qBurialArrange'] }));
+  ok('owned space + burial package: no $1,000 O&C credit', !ob.disc, ob.disc);
+  // Owned urn garden + urn package on the Burial row: no $500 cremation credit either.
+  const ou = await page.evaluate(() => __T.build({ garden: true, gardenKey: 'lake_urn', mode: 'promo_burial', own: ['qSpaceOwned'], check: ['qUrnArrange'] }));
+  ok('owned urn garden + urn package: no cremation O&C credit', !ou.disc, ou.disc);
+  // Owned niche, glass arrangement (niche inurnment) on the Cremation row and on Family 45-Day.
+  for (const mode of ['promo_crem', 'promo_family45']) {
+    const r = await page.evaluate(m => __T.build({ niche: 10000, mode: m, own: ['qNicheOwned'], check: ['qNicheGlass'] }), mode);
+    ok('owned niche on ' + mode + ': nothing', !r.disc, r.disc);
+  }
+  // Owned ground space + a NEW niche on Family 45-Day: 15% of the niche only.
+  const mix = await page.evaluate(() => __T.build({ garden: true, gardenKey: '23', niche: 10000, mode: 'promo_family45', own: ['qSpaceOwned'] }));
+  ok('owned space + new niche, Family 45-Day: 15% of the niche only', !!mix.disc && near(-mix.disc.amount, 1500), mix.disc);
+  // A new space is still discounted as before (the regression guard).
+  const nw = await page.evaluate(() => __T.build({ garden: true, gardenKey: '23', mode: 'promo_family45' }));
+  ok('a NEW Garden 23 space still takes 15%', !!nw.disc && near(-nw.disc.amount, 6995 * 0.15), nw.disc);
+
+  // O&C with no new space at all: used to earn one credit from a floor of 1.
+  const bOnly = await page.evaluate(() => __T.build({ mode: 'promo_burial', check: ['qOCLawnSingle'] }));
+  const bOC = await page.evaluate(() => (window._cemLines || []).filter(l => /Interment/i.test(l.label) && !l.isDiscount).length);
+  ok('a lawn interment is on the quote', bOC > 0, bOC);
+  ok('Burial row, interment only, no new space: no $1,000 credit', !bOnly.disc, bOnly.disc);
+  const cOnly = await page.evaluate(() => __T.build({ mode: 'promo_crem', check: ['qOCNiche'] }));
+  const cOC = await page.evaluate(() => (window._cemLines || []).filter(l => /Inurnment/i.test(l.label) && !l.isDiscount).length);
+  ok('a niche inurnment is on the quote', cOC > 0, cOC);
+  ok('Cremation row, niche inurnment only, no new niche: no $500 credit', !cOnly.disc, cOnly.disc);
+  // A NEW crypt matches an entombment.
+  const crypt = await page.evaluate(() => __T.build({ maus: 20000, mode: 'promo_burial', check: ['qOCMaus'] }));
+  ok('new crypt + entombment: the $1,000 burial credit', !!crypt.disc && crypt.disc.ocDiscAmount > 0, crypt.disc);
+  // __T.reset() does not clear the standalone O&C boxes; clear the three ticked above.
+  await page.evaluate(() => ['qOCLawnSingle', 'qOCNiche', 'qOCMaus'].forEach(id => { document.getElementById(id).checked = false; }));
+  // One credit per opening, capped at the new spaces: 2 spaces + 2 interments = 2 credits, and
+  // 2 spaces + 1 interment = 1 credit (the package quantity is set explicitly both times).
+  const byOpenings = n => page.evaluate(n => {
+    __T.reset();
+    document.getElementById('qGarden').value = __T.firstGarden();
+    document.getElementById('qGardenQty').value = '2';
+    document.getElementById('qBurialArrange').checked = true;
+    document.getElementById('qBurialArrangeQty').value = String(n);
+    addCemDiscount();
+    const row = document.querySelector('#cemDiscountList .disc-row');
+    row.querySelector('.disc-mode').value = 'promo_burial'; cemDiscModeChange(row.querySelector('.disc-mode'));
+    cemUpdate(); cemUpdate();
+    const d = (window._cemLines || []).find(l => l.isDiscount);
+    const unit = bwFee('OC:lawn_single');
+    document.getElementById('qBurialArrangeQty').value = '1';
+    return d ? { oc: d.ocDiscAmount, label: d.label, unit } : null;
+  }, n);
+  const o1 = await byOpenings(1), o2 = await byOpenings(2);
+  ok('2 new spaces + 1 interment: one credit', !!o1 && near(o1.oc, Math.min(1000, o1.unit)), o1);
+  ok('2 new spaces + 2 interments: two credits', !!o2 && near(o2.oc, 2 * Math.min(1000, o2.unit)) && /× 2 openings/.test(o2.label), o2);
+
+  // Compare Option B follows: an owned space earns nothing on any promo.
+  const cb = await page.evaluate(() => {
+    const g = document.getElementById('cmpB_garden');
+    g.value = [...g.options].find(o => (o.value || '').split('|')[0] === '23').value;
+    ['cmpB_niche', 'cmpB_maus'].forEach(id => { const e = document.getElementById(id); if (e) e.value = ''; });
+    const mir = document.getElementById('cmpB_mirror'); if (mir) mir.checked = false;
+    const own = document.getElementById('cmpB_spaceOwned'); own.checked = true;
+    const std = document.getElementById('cmpB_stdBurial'); if (std) std.checked = true;
+    const out = {};
+    for (const m of ['promo_family45', 'promo_burial', 'promo_crem', 'promo_property']) {
+      document.getElementById('cmpB_discType').value = m;
+      out[m] = calcBTotal().lines.filter(l => l.isDiscount).length;
+    }
+    own.checked = false;
+    document.getElementById('cmpB_discType').value = 'promo_family45';
+    out.newSpace = calcBTotal().lines.filter(l => l.isDiscount).map(l => -l.amount)[0] || 0;
+    if (std) std.checked = false;
+    document.getElementById('cmpB_discType').value = ''; g.value = ''; calcBTotal();
+    return out;
+  });
+  ok('Compare B: owned space, no discount on any promo', cb.promo_family45 === 0 && cb.promo_burial === 0 && cb.promo_crem === 0 && cb.promo_property === 0, cb);
+  ok('Compare B: a new space still takes Family 45-Day 15%', near(cb.newSpace, 6995 * 0.15), cb.newSpace);
+}
+
+// ── 22. One vault setting per vault, whatever the click order (2026-11-29) ──
+// 4d47e324 fixed "package vault unticked, THEN a list vault added". The other order (list vault
+// added while the package vault is ticked, THEN the package vault unticked) kept the auto-ticked
+// standalone setting and billed $685 twice. The auto setting now follows the package.
+console.log('\n22. Vault setting billed once, either click order');
+{
+  const scen = async (steps) => page.evaluate(async (steps) => {
+    __T.reset();
+    vaultItems = []; vaultRender(); if (typeof _bwClearAutoSettings === 'function') _bwClearAutoSettings();
+    ['qSettingBurial', 'qSettingCrem'].forEach(id => { document.getElementById(id).checked = false; });
+    ['qSettingBurialQty', 'qSettingCremQty', 'qBurialArrangeQty'].forEach(id => { document.getElementById(id).value = '1'; });
+    ['qBAItemVault', 'qBAItemSetting', 'qBAItemRecording', 'qBAItemOC'].forEach(id => { document.getElementById(id).checked = true; });
+    document.getElementById('qGarden').value = __T.firstGarden();
+    document.getElementById('qBurialArrange').checked = true;
+    cemUpdate();
+    const out = [];
+    const settings = () => (window._cemLines || []).filter(l => /^Burial Vault Setting/.test(l.label)).reduce((a, l) => a + l.amount, 0) / 685;
+    for (const s of steps) {
+      if (s === 'add') { const v = document.getElementById('qVault'); v.value = '3985'; vaultAdd(); }
+      else if (s === 'untickPkg') { document.getElementById('qBAItemVault').checked = false; cemUpdate(); }
+      else if (s === 'tickPkg') { document.getElementById('qBAItemVault').checked = true; cemUpdate(); }
+      else if (s === 'remove') { vaultRemove(0); }
+      else if (s === 'handTick') { const cb = document.getElementById('qSettingBurial'); cb.checked = true; cb.dispatchEvent(new Event('change')); cemUpdate(); }
+      out.push(settings());
+    }
+    vaultItems = []; vaultRender(); if (typeof _bwClearAutoSettings === 'function') _bwClearAutoSettings();
+    document.getElementById('qSettingBurial').checked = false;
+    document.getElementById('qBAItemVault').checked = true;
+    document.getElementById('qVault').value = '';
+    return out;
+  }, steps);
+  const a = await scen(['add', 'untickPkg', 'tickPkg']);
+  ok('package vault + list vault: two settings (two vaults)', a[0] === 2, a);
+  ok('then the package vault unticked: ONE setting', a[1] === 1, a);
+  ok('package vault ticked again: two settings again', a[2] === 2, a);
+  const b = await scen(['untickPkg', 'add', 'tickPkg']);
+  ok('package vault unticked first, then a list vault: one setting (the 4d47e324 order)', b[0] === 1 && b[1] === 1, b);
+  ok('re-ticking the package vault: two settings', b[2] === 2, b);
+  const c = await scen(['add', 'untickPkg', 'remove']);
+  ok('list vault removed: its auto setting goes with it', c[2] === 1, c);
+  const d = await scen(['handTick', 'add', 'untickPkg']);
+  ok('a hand-ticked setting stays the counselor\'s', d[2] === 2, d);
+}
+
+
 ok('no page errors', errs.length === 0, errs);
 
 await ctx.close();

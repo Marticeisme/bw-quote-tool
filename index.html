@@ -1943,16 +1943,16 @@ tr:hover td{background:var(--navy-100);}
         <div class="q-panel-header"><span class="ph-ic"><span data-lc="box" data-lc-sz="17"></span></span>Vault / Container Setting<span class="tax-pill tax-taxable">Taxable</span></div>
         <div class="q-panel-body">
           <div class="q-check-row">
-            <input type="checkbox" id="qSettingBurial" onchange="cemUpdateD()">
+            <input type="checkbox" id="qSettingBurial" onchange="this.removeAttribute('data-auto');cemUpdateD()">
             <label for="qSettingBurial">Burial Vault Setting — $685</label>
             <span class="qty-x">×</span>
-            <input type="number" id="qSettingBurialQty" class="qty-input" min="1" max="9" value="1" oninput="cemUpdateD()">
+            <input type="number" id="qSettingBurialQty" class="qty-input" min="1" max="9" value="1" oninput="el('qSettingBurial')&&el('qSettingBurial').removeAttribute('data-auto');cemUpdateD()">
           </div>
           <div class="q-check-row">
-            <input type="checkbox" id="qSettingCrem" onchange="cemUpdateD()">
+            <input type="checkbox" id="qSettingCrem" onchange="this.removeAttribute('data-auto');cemUpdateD()">
             <label for="qSettingCrem">Cremation Vault Setting — $575</label>
             <span class="qty-x">×</span>
-            <input type="number" id="qSettingCremQty" class="qty-input" min="1" max="9" value="1" oninput="cemUpdateD()">
+            <input type="number" id="qSettingCremQty" class="qty-input" min="1" max="9" value="1" oninput="el('qSettingCrem')&&el('qSettingCrem').removeAttribute('data-auto');cemUpdateD()">
           </div>
           <div class="q-row" style="flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;">
             <label>Wilbert Way Set-Up</label>
@@ -9397,6 +9397,10 @@ function cemUpdate() {
   if (chk('qDeedChange')) { var q=qty('qDeedChangeQty'); lines.push({label:'Deed Transfer Fee'+(q>1?' ×'+q:''),              amount:325*q, taxable:false}); }
 
   qsAt('cem:setting');
+  // A setting the vault list ticked on its own follows the package on every pass, so the ORDER
+  // of clicks no longer matters: list vault added, THEN the package vault unticked, used to keep
+  // the auto-ticked setting and bill it twice (the package's own setting now sets that vault).
+  _bwResyncAutoSettings();
   // Setting (taxable)
   if (chk('qSettingBurial')) { var q=qty('qSettingBurialQty'); lines.push({label:'Burial Vault Setting'+(q>1?' ×'+q:''), amount:685*q, taxable:true}); }
   if (chk('qSettingCrem'))   { var q=qty('qSettingCremQty');   lines.push({label:'Cremation Vault Setting'+(q>1?' ×'+q:''), amount:575*q, taxable:true}); }
@@ -9688,8 +9692,16 @@ function cemUpdate() {
       //     quoted (capped at the number of spaces), each capped at that opening's price.
       //   • ECF is never discounted, on any promo.
       var SEP_BURIAL = 0.10, SEP_CREM = 0.20, SEP_EFG = 0.25;
-      var groundSP = (spacePrice > 0 && gardenQty > 0) ? spacePrice * gardenQty : 0;
-      var nicheSP  = (nicheP > 0 && nicheQ > 0)        ? nicheP * nicheQ         : 0;
+      // Only NEW property is discounted. A space or niche the family already owns is not on the
+      // quote (its price and ECF are left off), so it is never in the base: the Q4 memo gives the
+      // incentive on new property only, and the Family 45-Day Certificate is a NEW space bought
+      // within 45 days of the passing (audit CEM15: 15% of an owned $6,995 space was taken on a
+      // quote carrying only 2nd/3rd rights). Second/third rights are never in the base either.
+      // Same rule the Veteran Space Credit above already follows.
+      var newGround = spacePrice > 0 && gardenQty > 0 && !chk('qSpaceOwned');
+      var newNiche  = nicheP > 0 && nicheQ > 0 && !chk('qNicheOwned');
+      var groundSP = newGround ? spacePrice * gardenQty : 0;
+      var nicheSP  = newNiche  ? nicheP * nicheQ        : 0;
       var mausSP   = (mausP > 0 && mausQ > 0)          ? mausP * mausQ           : 0;
       var totalSP  = groundSP + nicheSP + mausSP;
       // The quote builder does not know which row a crypt is in, so the counselor says so.
@@ -9736,19 +9748,24 @@ function cemUpdate() {
         dAmt = propDisc;
         dLabel = propLbl + ' — Family 45-Day Certificate';
       } else if (mode.indexOf('promo_burial') === 0) {
-        var ocQ = Math.max(1, (spacePrice > 0 && !cremGround ? gardenQty : 0) + (mausP > 0 ? mausQ : 0));
+        // One $1,000 credit per opening, and only with a matching NEW full-body space (a new lawn
+        // space or crypt). No new burial space, no credit: an owned space, a 2nd/3rd right or an
+        // O&C alone used to earn one credit from a floor of 1 (Q4 memo: the O&C credit only WITH
+        // matching new property).
+        var ocQ = (newGround && !cremGround ? gardenQty : 0) + (mausP > 0 && mausQ > 0 ? mausQ : 0);
         var ocCr = ocCredit(burialOCLines, 1000, ocQ);
         var ocDisc = ocCr.amount;
         // An urn-garden space on a Burial row is still cremation property: its inurnment earns
         // the $500 CREMATION O&C credit, never the $1,000 burial one (Q4 memo: each O&C credit
         // only with matching new property). Capped at the urn-garden spaces on the quote.
         var inurnDisc = 0, inCrB = { amount: 0, count: 0 };
-        if (cremGround && spacePrice > 0) { inCrB = ocCredit(inurnOCLines, 500, gardenQty); inurnDisc = inCrB.amount; }
+        if (cremGround && newGround) { inCrB = ocCredit(inurnOCLines, 500, gardenQty); inurnDisc = inCrB.amount; }
         dAmt = propDisc + ocDisc + inurnDisc;
         dLabel = propLbl + (ocDisc > 0 ? ' + −$' + Math.round(ocDisc).toLocaleString() + ' Burial O&C' + (ocCr.count > 1 ? ' — $1,000 × ' + ocCr.count + ' openings' : '') : '')
                          + (inurnDisc > 0 ? ' + −$' + Math.round(inurnDisc).toLocaleString() + ' Cremation O&C' + (inCrB.count > 1 ? ' — $500 × ' + inCrB.count + ' openings' : '') : '');
       } else if (mode.indexOf('promo_crem') === 0) {
-        var inQ = Math.max(1, (spacePrice > 0 ? gardenQty : 0) + (nicheP > 0 ? nicheQ : 0));
+        // One $500 credit per inurnment, only with a matching NEW space or niche (no floor of 1).
+        var inQ = (newGround ? gardenQty : 0) + (newNiche ? nicheQ : 0);
         var inCr = ocCredit(inurnOCLines, 500, inQ);
         var inurnDisc = inCr.amount;
         dAmt = propDisc + inurnDisc;
@@ -10371,28 +10388,31 @@ function calcBTotal() {
       var bTaxable = lines.filter(function(l){return  l.taxable && !l.isDiscount;}).reduce(function(s,l){return s+l.amount;},0);
       var bAll = bExempt + bTaxable;
       var bDiscAmt = 0, bDiscLbl = '';
+      // Promo bases take NEW property only, as cemUpdate() does: an owned space is worth $0 here,
+      // and an O&C credit needs a new space to match (bSpV > 0).
+      var bGardenSp = (bGardenVal && !bSpaceOwned) ? (parseFloat(bGardenVal.split('|')[1])||0) : 0;
       if      (bDiscType === 'pct_all')      { bDiscAmt = bAll     * (bDiscVal/100); bDiscLbl = bDiscVal + '% off all items'; }
       else if (bDiscType === 'flat_all')     { bDiscAmt = Math.min(bDiscVal, bAll);  bDiscLbl = 'Discount'; }
       else if (bDiscType === 'promo_burial') {
-        var bSpV = bGardenVal ? (parseFloat(bGardenVal.split('|')[1])||0) : bMausP;
+        var bSpV = bGardenVal ? bGardenSp : bMausP;
         // An urn-garden space is cremation property on every Q4 row: 20% + the $500 cremation O&C.
         var bCremG = !!bGardenVal && bwIsCremGroundKey(bGardenVal.split('|')[0]);
         var bOCA = lines.filter(function(l){return l.label.match(bCremG ? /Inurnment/i : /Entombment|Interment/i)&&!l.isSpace&&!/Recording/i.test(l.label);}).reduce(function(s,l){return s+l.amount;},0);
-        bDiscAmt = bSpV * (bCremG ? 0.20 : 0.10) + Math.min(bCremG ? 500 : 1000, bOCA);
+        bDiscAmt = bSpV > 0 ? bSpV * (bCremG ? 0.20 : 0.10) + Math.min(bCremG ? 500 : 1000, bOCA) : 0;
         bDiscLbl = bCremG ? '20% off Cremation Property + $500 O&C (Cremation)' : '10% off Property + $1,000 O&C (Burial)';
       } else if (bDiscType === 'promo_crem') {
-        var bSpV = bGardenVal ? (parseFloat(bGardenVal.split('|')[1])||0) : bNicheP;
-        var bOCA = lines.filter(function(l){return l.label.match(/Inurnment/i)&&!l.isSpace;}).reduce(function(s,l){return s+l.amount;},0);
-        bDiscAmt = bSpV * 0.20 + Math.min(500, bOCA);
+        var bSpV = bGardenVal ? bGardenSp : bNicheP;
+        var bOCA = lines.filter(function(l){return l.label.match(/Inurnment/i)&&!l.isSpace&&!/Recording/i.test(l.label);}).reduce(function(s,l){return s+l.amount;},0);
+        bDiscAmt = bSpV > 0 ? bSpV * 0.20 + Math.min(500, bOCA) : 0;
         bDiscLbl = '20% off Property + $500 O&C (Cremation)';
       } else if (bDiscType === 'promo_property') {
-        var bSpV = bGardenVal ? (parseFloat(bGardenVal.split('|')[1])||0) : (bNicheP || bMausP);
+        var bSpV = bGardenVal ? bGardenSp : (bNicheP || bMausP);
         var bPropPct = bGardenVal ? (bwIsCremGroundKey(bGardenVal.split('|')[0]) ? 0.20 : 0.10) : (bNicheP > 0 ? 0.20 : 0.10);
         bDiscAmt = bSpV * bPropPct;
         bDiscLbl = (bPropPct * 100) + '% off Property';
       } else if (bDiscType === 'promo_family45') {
         // Family 45-Day Certificate: 15% off pre-need property only (no O&C, excludes ECF).
-        var bSpV = bGardenVal ? (parseFloat(bGardenVal.split('|')[1])||0) : (bNicheP || bMausP);
+        var bSpV = bGardenVal ? bGardenSp : (bNicheP || bMausP);
         bDiscAmt = bSpV * 0.15;
         bDiscLbl = '15% off Property (Family 45-Day)';
       } else if (bDiscType === 'promo_veteran') {
@@ -10651,7 +10671,7 @@ function resetCemQuote() {
   ].forEach(function(id){ var e = el(id); if (e) e.checked = true; });
   // Clear list data
   inscriptions = []; inscRender();
-  vaultItems   = []; vaultRender();
+  vaultItems   = []; vaultRender(); _bwClearAutoSettings();
   bronzeItems  = []; bronzeRender();
   markerItems  = []; markerRender();
   portraitItems = []; portraitRender();
@@ -13199,8 +13219,10 @@ function vaultAdd() {
   // here. Auto-ticking the standalone setting as well billed the setting twice (audit COMB1:
   // package Monticello unticked + Venetian added = two $685 Burial Vault Setting lines). Only
   // tick it for vaults the package setting does not already cover; a manual tick still works.
-  if (isUrn    && el('qSettingCrem')   && _vaultSettingsNeeded('urn')    > 0) el('qSettingCrem').checked    = true;
-  if (isBurial && el('qSettingBurial') && _vaultSettingsNeeded('burial') > 0) el('qSettingBurial').checked  = true;
+  // The standalone setting is now AUTO for that kind (unless the counselor ticked it by hand):
+  // cemUpdate() re-derives it from the list vaults and the package on every pass.
+  if (isUrn)    _bwAutoSetting('urn');
+  if (isBurial) _bwAutoSetting('burial');
   syncSettingQty();
   vaultRender(); cemUpdate();
 }
@@ -13213,6 +13235,27 @@ function vaultQtyChange(i,v) {
   cemUpdate();
 }
 
+// Auto-managed standalone settings. vaultAdd() marks the Burial / Cremation Vault Setting AUTO
+// (data-auto="1") unless the counselor already ticked it by hand; any hand change to the box or
+// its quantity clears the mark. While AUTO, _bwResyncAutoSettings() (run by cemUpdate) sets it to
+// exactly the settings the list vaults still need after the package's spare settings, so
+// unticking or re-ticking the package vault in either order bills one setting per vault.
+function _bwSettingIds(kind) { return kind === 'urn' ? ['qSettingCrem','qSettingCremQty'] : ['qSettingBurial','qSettingBurialQty']; }
+function _bwAutoSetting(kind) {
+  var cb = el(_bwSettingIds(kind)[0]); if (!cb) return;
+  if (cb.checked && cb.getAttribute('data-auto') !== '1') return;   // a hand tick stays the counselor's
+  cb.setAttribute('data-auto', '1');
+}
+function _bwClearAutoSettings() { ['burial','urn'].forEach(function(k){ var cb = el(_bwSettingIds(k)[0]); if (cb) cb.removeAttribute('data-auto'); }); }
+function _bwResyncAutoSettings() {
+  ['burial','urn'].forEach(function(kind){
+    var ids = _bwSettingIds(kind), cb = el(ids[0]), qe = el(ids[1]);
+    if (!cb || cb.getAttribute('data-auto') !== '1') return;
+    var n = _vaultSettingsNeeded(kind);
+    cb.checked = n > 0;
+    if (n > 0 && qe) qe.value = n;
+  });
+}
 // Settings the package already supplies with no package vault of its own to set (its vault item
 // unticked, its setting item still ticked) — those settings belong to a vault from the list.
 function _pkgSpareSettings(kind) {
@@ -19914,6 +19957,7 @@ function bwShowVintageBanner(sectionId, savedDate, cmp) {
 
 // The builder-restore half of loadSavedCemQuote, shared with the saved-list price check.
 function _bwRestoreCemState(s) {
+  _bwClearAutoSettings();   // a restored setting box is the saved quote's, not auto
   restoreFieldState(s.fields || {});
   // Re-populate dependent dropdowns (restoreFieldState sets values without firing onchange)
   if (typeof vbPopulateSizes === 'function') vbPopulateSizes();

@@ -3561,3 +3561,26 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   cemetery Est. payment hint and the combined on-screen grid are withheld at-need.
 - Investigated, not changed: CEM15 (Family 45-Day on an owned space), see the report.
 - Tests: test-september-promo 196/0 (44 new), new test-payment-page-gates 30/0.
+
+## 2026-11-29: Promos on new property only; O&C credit needs a matching new space; one vault setting either click order
+
+- Martice: the Family 45-Day discount is a family member pre-arranging a NEW space within 45 days of an at-need
+  passing; Ray's Q4 memo gives the incentives on new property only. `cemUpdate()` took the Family 45-Day and Q4
+  property base from spacePrice x qty and niche price x qty without checking "already owned" (audit CEM15: owned
+  Garden 23 with only 2nd/3rd rights took 15% = $1,049.25). Owned ground spaces and owned niches are now out of
+  the base, as the Veteran credit already did; 2nd/3rd rights were never in it.
+- Q4 O&C credit ($1,000 burial / $500 cremation) had a floor of one credit, so an interment or inurnment with no
+  new space (or on an owned space) still earned it. Now one credit per O&C purchased, capped at the matching NEW
+  spaces: new lawn space or crypt for the burial credit, new urn-garden space or niche (or a lawn space on the
+  Cremation row) for the cremation credit. No new space, no credit.
+- Compare Option B follows both rules (owned space worth $0, O&C credit only with a new space; its cremation
+  O&C sum no longer counts the inurnment recording fee).
+- Vault setting: 4d47e324 fixed "package vault unticked, then a list vault added". The other order (list vault
+  added, then the package vault unticked) kept the auto-ticked standalone setting: two $685 lines. A setting the
+  vault list ticks is now marked auto and re-derived on every `cemUpdate()` from the list vaults minus the
+  package's spare settings, so either order bills one setting per vault; re-ticking the package vault adds the
+  list vault's setting back, removing the list vault drops it. A hand tick or hand quantity is never touched;
+  reset and saved-quote restore clear the auto mark, so saved quotes load as saved.
+- Tests: test-september-promo 224/0 (28 new: CEM15, owned space/niche on every promo, O&C with no new space,
+  crypt + entombment, 1 vs 2 openings on 2 spaces, Compare B, four vault click orders); 15 of them fail on the
+  previous index.html.
