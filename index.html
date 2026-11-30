@@ -10920,6 +10920,11 @@ function _fqBuildModel(opts){
     combBudget:(showPay&&cemPay&&fhPay&&opts.combBudget>0)?opts.combBudget:0
   };
   var hasPage2=pay.cemBase>0 || (mx&&mx.plans&&mx.plans.length>0);
+  // At-need print (Martice 2026-11-29): true when every side on this quote is at-need. It switches
+  // "A note" to its at-need wording and adds "Paying for these arrangements" (once, even on a
+  // combined quote). A combined quote with only one side at-need keeps the pre-need wording, since
+  // page 2 still carries the other side's payment options.
+  var atNeed=surfaces.length>0 && surfaces.every(function(sf){ return sf.kind==='cem' ? !!opts.cemAtNeed : sf.kind==='fh' ? !!opts.fhAtNeed : false; });
   return {
     typeLabel:opts.typeLabel,
     scopeLine:opts.scopeLabel+' · '+_fqLongDate(now)+' · Valid through '+_fqShortDate(valid),
@@ -10935,7 +10940,8 @@ function _fqBuildModel(opts){
     combined:surfaces.length>1,
     maxima:mx,
     pay:pay,
-    hasPage2:hasPage2
+    hasPage2:hasPage2,
+    atNeed:atNeed
   };
 }
 // Page-2 subtitle. On a combined quote the family gets all three figures, because one blended
@@ -11217,6 +11223,7 @@ function _fqSheetCSS(){
   +'.note{margin-top:var(--ngap);}'
   +'.note .kick{font-size:7.9pt;letter-spacing:.22em;}'
   +'.note p{font-size:var(--note);line-height:1.6;color:'+F.bodytx+';margin:5pt 0 0;}'
+  +'.note.pay{border-top:0.75pt solid '+F.orange+';padding-top:7pt;}'
   // footer
   +'.foot{margin-top:14pt;padding:11pt 40pt 12pt;border-top:1pt solid '+F.hair+';'
   +'display:flex;align-items:flex-start;justify-content:space-between;gap:24pt;}'
@@ -11292,6 +11299,7 @@ function _fqRenderHTML(model){
     +(model.combined?'<div class="recon-note">'+_FQ_COMB_NOTE+'</div>'
       :(model.taxAmount>0?'<div class="recon-note">'+_taxNoteText(model.pay.scope==='fh')+'</div>':''))+'</div>';
   p1+='<div class="note"><div class="kick">A note</div><p>'+_fqEsc(_fqNoteText(model))+'</p></div>';
+  if(model.atNeed) p1+='<div class="note pay"><div class="kick">'+_fqEsc(_FQ_ATNEED_PAY_KICK)+'</div><p>'+_fqEsc(_FQ_ATNEED_PAY_TEXT)+'</p></div>';
   p1+='</div>'+_fqFooterHTML()+'</div>';
   // PAGE 2 — payment options
   var p2='';
@@ -11345,6 +11353,16 @@ function _fqFitForPrint(doc){
   try {
     var PH=792, sheets=doc.querySelectorAll('.sheet'), p1=sheets[0];
     if(!p1) return '';
+    // The masthead title is 25pt and nowrap. "Funeral Home At-Need Quote" (2026-11-29) is wider than
+    // the room beside the logo, ran off the band and widened the printed sheet. Shrink only a
+    // title that actually overflows, just enough to fit (as _fqFitCompareForPrint does).
+    var mt=doc.querySelectorAll('.mast-t');
+    for(var j=0;j<mt.length;j++){
+      if(mt[j].scrollWidth > mt[j].clientWidth + 0.5){
+        var fs=parseFloat(doc.defaultView.getComputedStyle(mt[j]).fontSize);
+        mt[j].style.fontSize=(fs*0.98*mt[j].clientWidth/mt[j].scrollWidth).toFixed(2)+'px';
+      }
+    }
     var vars=[['row','row'],['rowpad','rowPad'],['sub','sub'],['cat','cat'],['ggap','gGap'],
               ['stop','sTop'],['name','name'],['subl','subl'],['note','note'],['ngap','nGap'],['rectop','recTop']];
     var applied=_FQ2_TIERS[0];
@@ -11786,6 +11804,7 @@ async function _fqBuildPDFBytes(model){
     });
     h += t.recTop + 10.5 + (model.taxAmount>0&&!model.combined?t.row+4:0) + 6 + 11.25 + 4 + 8.6;
     h += t.nGap + 7.9 + 5 + wrap(_fqNoteText(model),sans,t.note,RX-M).length*t.note*1.6;
+    if(model.atNeed) h += t.nGap + 7 + 7.9 + 5 + wrap(_FQ_ATNEED_PAY_TEXT,sans,t.note,RX-M).length*t.note*1.6;
     h += t.ftGap;
     return h;
   }
@@ -11899,6 +11918,15 @@ async function _fqBuildPDFBytes(model){
   track('A note', M, y, sansH, 7.9, ORANGE, 0.22);
   y -= 5;
   wrap(_fqNoteText(model),sans,tier.note,RX-M).forEach(function(ln){ y -= tier.note*1.6; page.drawText(ln,{x:M,y:y,size:tier.note,font:sans,color:BODYTX}); });
+  // At-need: Paying for these arrangements (an orange rule, then the same kicker style as A note)
+  if(model.atNeed){
+    y -= tier.nGap;
+    page.drawLine({start:{x:M,y:y},end:{x:RX,y:y},thickness:0.75,color:ORANGE});
+    y -= 7 + 7.9*0.78;
+    track(_FQ_ATNEED_PAY_KICK, M, y, sansH, 7.9, ORANGE, 0.22);
+    y -= 5;
+    wrap(_FQ_ATNEED_PAY_TEXT,sans,tier.note,RX-M).forEach(function(ln){ y -= tier.note*1.6; page.drawText(ln,{x:M,y:y,size:tier.note,font:sans,color:BODYTX}); });
+  }
   // Last resort when even the densest tier overflows (a heavy combined quote): shrink page 1's
   // body to fit above the footer rule instead of letting rows run into the footer and off the
   // sheet. The body drawn so far is embedded as a form and redrawn, scaled, on a fresh page 1
@@ -12096,9 +12124,18 @@ async function _fqBuildPDFBytes(model){
   return await doc.save();
 }
 function _fqNoteText(model){
+  // At-need: no "nothing here requires a decision today" (it reads wrong at the time of need) and
+  // no payment page to point to; payment terms are in _FQ_ATNEED_PAY_TEXT below it instead.
+  if(model.atNeed) return 'This is an estimate prepared for your planning - not a contract. Prices are valid for 30 days and subject to change. Please take the time you need; we are here to answer any question, whenever you are ready.';
   return 'This is an estimate prepared for your planning - not a contract, and nothing here requires a decision today. Prices are valid for 30 days and subject to change. Please take the time you need; we are here to answer any question, whenever you are ready.'
     + (model.hasPage2 ? ' A summary of payment options follows on the next page.' : '');
 }
+// At-need payment note, approved word for word by Martice 2026-11-29. Cemetery, funeral home and
+// combined at-need prints only (printed once on combined). It is a quote, not a contract: no
+// contract language, no insurance or assignment wording, no payment options. Do not edit a word
+// without his OK.
+var _FQ_ATNEED_PAY_KICK = 'Paying for these arrangements';
+var _FQ_ATNEED_PAY_TEXT = "We know this is a hard time, and we want everything to go smoothly for your family. If you decide to move forward with these arrangements, full payment is due before the first scheduled service, such as a viewing, funeral, graveside service or interment, with enough time for it to clear: at least 5 banking days before for a check, 3 business days before for a card, or 2 business days before for a cashier's check or cash. We aren't able to offer payment plans at the time of need. Items we order for you from others, like death certificates, clergy, flowers and limousines, are paid for before we order them.";
 function _fqPayHeadline(pay){ return 'Options for paying over time.'; }
 function _fqPayIntro(pay, model){
   if(pay.scope==='fh') return 'Funeral expenses can be prearranged and paid over time. The estimates below show monthly amounts by plan for age '+pay.maxima.age+(pay.maxima.down>0?(', after a '+_fqMoney(pay.maxima.down)+' initial payment'):'')+'. Your Family Service Director can walk you through each option.';
@@ -12140,6 +12177,7 @@ function printCemQuote() {
     clientName: val('cemClientName') || '',
     notes:      el('cemQuoteNotes') ? el('cemQuoteNotes').value.trim() : '',
     showPayment: !isAtNeed,
+    cemAtNeed:  isAtNeed,
     surfaces: [{ kind:'cem', name:'Cemetery', tagline:'Washington Memorial Park', lines:_cemLines||[], total:(typeof _cemTotal!=='undefined'?_cemTotal:0) }]
   });
   _fqPrint(model);
@@ -12185,11 +12223,12 @@ function printFhQuote() {
   var _fhT = (typeof _fhTotal!=='undefined'?_fhTotal:0);
   var _mxAge = parseInt((el('fhInsAge')||{}).value)||0, _mxDown = parseFloat((el('fhInsDown')||{}).value)||0;
   var model = _fqBuildModel({
-    typeLabel:  'Funeral Home Quote',
+    typeLabel:  _bwFhAtNeed() ? 'Funeral Home At-Need Quote' : 'Funeral Home Quote',
     scopeLabel: 'Funeral Home Services',
     clientName: val('fhClientName') || '',
     notes:      el('fhQuoteNotes') ? el('fhQuoteNotes').value.trim() : '',
     showPayment: !_bwFhAtNeed(),
+    fhAtNeed:   _bwFhAtNeed(),
     maxima:     _mxAge>0 ? _fqMaximaPlans(_mxAge, _mxDown, _fhT) : null,
     surfaces: [{ kind:'fh', name:'Funeral Home', tagline:'Services & merchandise', lines:_fhLines||[], total:_fhT }]
   });
@@ -25704,6 +25743,7 @@ function bwCemQuoteModel() {
     clientName: val('cemClientName') || '',
     notes:      val('cemQuoteNotes') || '',
     showPayment: !isAtNeed,
+    cemAtNeed:  isAtNeed,
     surfaces: [{ kind:'cem', name:'Cemetery', tagline:'Washington Memorial Park', lines:lines, total:(typeof _cemTotal!=='undefined'?_cemTotal:0) }]
   });
 }
@@ -25713,11 +25753,12 @@ function bwFhQuoteModel() {
   var _fhT = (typeof _fhTotal!=='undefined'?_fhTotal:0);
   var _mxAge = parseInt((el('fhInsAge')||{}).value)||0, _mxDown = parseFloat((el('fhInsDown')||{}).value)||0;
   return _fqBuildModel({
-    typeLabel:  'Funeral Home Quote',
+    typeLabel:  _bwFhAtNeed() ? 'Funeral Home At-Need Quote' : 'Funeral Home Quote',
     scopeLabel: 'Funeral Home Services',
     clientName: val('fhClientName') || '',
     notes:      val('fhQuoteNotes') || '',
     showPayment: !_bwFhAtNeed(),
+    fhAtNeed:   _bwFhAtNeed(),
     maxima:     _mxAge>0 ? _fqMaximaPlans(_mxAge, _mxDown, _fhT) : null,
     surfaces: [{ kind:'fh', name:'Funeral Home', tagline:'Services & merchandise', lines:lines, total:_fhT }]
   });
