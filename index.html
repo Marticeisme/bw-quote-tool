@@ -2712,7 +2712,7 @@ tr:hover td{background:var(--navy-100);}
             <strong>Financing Terms — Effective Jan 1, 2024</strong><br>
             Min. down: 10% · Min. monthly payment: $50 · Max. term: 72 months<br>
             0% financing requires ACH bank withdrawal · 25%+ down: tiered rate applies<br>
-            <span style="color:#7f1d1d;font-weight:700;">🏷️ Q4 Special: 0% for 60 months with 10% down (ACH required) when qualifying property is purchased · New property PN contracts only · Valid through December 31, 2026</span>
+            <span id="finSpecialNote" style="color:#7f1d1d;font-weight:700;">🏷️ Q4 Special: 0% for 60 months with 10% down (ACH required) when qualifying property is purchased · New property PN contracts only · Valid through December 31, 2026</span>
           </div>
           <div class="q-row" style="flex-wrap:wrap;gap:10px;align-items:flex-end;">
             <div style="flex:1;min-width:150px;">
@@ -8795,19 +8795,20 @@ function renderSummary(containerId, lines, discountAmt, discountLabel, discountM
 
   var html = _sumItems(exemptLines.concat(taxableLines));
 
-  // Estimated monthly payment hint (10% down, 60 months, 0% — Q4 promo or standard)
+  // Estimated monthly payment hint (10% down, 60 months, at today's rate: 0% during a dated
+  // special, the standard rate otherwise; see FIN_SPECIALS).
   // Never on an at-need quote: at-need is paid in full, not financed (Martice 2026-11-29).
   if (grandTotal > 0 && containerId === 'cemSummary' && !_bwCemAtNeed()) {
-    var estDown = Math.ceil(grandTotal * 0.10);
-    var estBalance = grandTotal - estDown;
-    var estMonthly = Math.ceil(estBalance / 60);
+    var est = finEstimate(grandTotal);
+    var estDown = est.down;
+    var estMonthly = Math.ceil(est.monthly);
     // Tightened in s23: this hint sits between the item list and the action buttons and is
     // flex:0 0 auto, so every pixel of its padding comes straight off the scrollable item
     // window. Same three facts, less chrome; the terms drop to 11px on their own line.
     html += '<div id="estPaymentHint" style="flex:0 0 auto;margin-top:9px;padding:7px 10px;background:var(--navy-50);border:1px solid var(--navy-150);border-radius:var(--r-sm);font-size:var(--t-sm);color:var(--body);line-height:1.4;">'
       + '<span style="font-weight:600;color:var(--ink);">Est. payment:</span> '
       + fmt(estDown) + ' down &nbsp;&middot;&nbsp; ~' + fmt(estMonthly) + '/mo'
-      + '<span style="display:block;font-size:11px;color:var(--muted);">60 mo · 0% · 10% down · ACH</span>'
+      + '<span style="display:block;font-size:11px;color:var(--muted);">' + (est.rate === 0 ? '60 mo · 0% · 10% down · ACH' : '60 mo · ' + finRatePct(est.rate) + ' APR · 10% down') + '</span>'
       + '</div>';
   }
 
@@ -10454,8 +10455,7 @@ function calcBTotal() {
   if (el('cmpB_total'))     el('cmpB_total').textContent   = bTotal > 0 ? fmt(bTotal) : '\u2014';
   var _cmpIsAtNeed = typeof cemQuoteType === 'function' && cemQuoteType() === 'atneed';
   if (el('cmpB_monthly') && bTotal > 0 && !_cmpIsAtNeed) {
-    var bDown = Math.ceil(bTotal * 0.10);
-    el('cmpB_monthly').textContent = '\u007e' + fmt(Math.ceil((bTotal - bDown) / 60)) + '/mo \u00b7 ' + fmt(bDown) + ' down (10%, 60 mo, 0%)';
+    el('cmpB_monthly').textContent = finEstimateText(bTotal);
   } else if (el('cmpB_monthly')) { el('cmpB_monthly').textContent = ''; }
 
   // Difference
@@ -10486,8 +10486,7 @@ function updateCompare() {
   if (el('cmpA_total')) el('cmpA_total').textContent = aTotal > 0 ? fmt(aTotal) : '—';
   var _cmpAIsAtNeed = typeof cemQuoteType === 'function' && cemQuoteType() === 'atneed';
   if (el('cmpA_monthly') && aTotal > 0 && !_cmpAIsAtNeed) {
-    var aDown = Math.ceil(aTotal * 0.10);
-    el('cmpA_monthly').textContent = '~' + fmt(Math.ceil((aTotal - aDown) / 60)) + '/mo · ' + fmt(aDown) + ' down (10%, 60 mo, 0%)';
+    el('cmpA_monthly').textContent = finEstimateText(aTotal);
   } else if (el('cmpA_monthly')) { el('cmpA_monthly').textContent = ''; }
 
   // Option A breakdown
@@ -11435,12 +11434,12 @@ function _fqCompareOption(o, kind, showPayment){
   var tax = _fqTaxOf(lines);
   var net = _fqNetOf(lines);
   var total = (typeof o.total === 'number' && o.total > 0) ? o.total : Math.round((net + tax) * 100) / 100;
-  // Payment estimate: the SAME 10% down / 60 month / 0% ACH tier the Compare panel quotes on
-  // screen, read off the real FIN_TIERS grid via finMonthly() rather than dividing by 60 in place.
+  // Payment estimate: the SAME 10% down / 60 month tier the Compare panel quotes on screen, at
+  // today's rate from the dated FIN_TIERS grid (0% ACH during a special), via finEstimate().
   var pay = null;
   if (showPayment && total > 0 && typeof finMonthly === 'function') {
-    var down = Math.ceil(total * 0.10);
-    pay = { down: down, months: 60, monthly: finMonthly(total - down, 60, 0) };
+    var est = finEstimate(total);
+    pay = { down: est.down, months: est.months, rate: est.rate, monthly: est.monthly };
   }
   return { letter: o.letter, label: o.label || 'Option ' + o.letter, sublabel: o.sublabel || '',
            note: o.note || '', groups: g.groups, discount: g.discount,
@@ -11531,7 +11530,7 @@ function _fqCompareColHTML(o, t, model){
       + '<span style="font-family:' + _FQ2_SERIF + ';font-weight:600;font-size:' + t.totFig + 'px;color:' + accent + ';font-variant-numeric:tabular-nums;">' + _fqMoney(o.total) + '</span></div>';
     if (o.pay) {
       h += '<div style="font-size:12px;color:' + _FQ.m2 + ';margin-top:6px;text-align:right;">'
-        + _fqMoney(o.pay.monthly) + '/mo · ' + _fqMoney(o.pay.down) + ' down · ' + o.pay.months + ' mo at 0% ACH</div>';
+        + _fqMoney(o.pay.monthly) + '/mo · ' + _fqMoney(o.pay.down) + ' down · ' + o.pay.months + ' mo at ' + (o.pay.rate ? finRatePct(o.pay.rate) + ' APR' : '0% ACH') + '</div>';
     }
     h += '</div>';
   }
@@ -11565,7 +11564,9 @@ function _fqRenderCompareHTML(model){
   p += '</div>';
   p += '<div style="margin:22px 56px 0;"><div style="font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:' + _FQ.orange + ';font-weight:700;">A note</div>'
     + '<p style="font-size:' + t.note + 'px;line-height:1.65;color:' + _FQ.body + ';margin:9px 0 0;max-width:760px;">This comparison is an estimate prepared for your planning — not a contract, and nothing here requires a decision today. Prices are valid for 30 days and subject to change.'
-    + (model.options.some(function(o){ return !!o.pay; }) ? ' Monthly figures assume 10% down over 60 months at 0% with automatic (ACH) bank withdrawal; other terms are available and carry a finance charge.' : '')
+    + (model.options.some(function(o){ return !!o.pay; }) ? (model.options.some(function(o){ return o.pay && o.pay.rate; })
+        ? ' Monthly figures assume 10% down over 60 months at ' + finRatePct(model.options.filter(function(o){ return o.pay; })[0].pay.rate) + ' APR; other terms are available, including 0% terms with automatic (ACH) bank withdrawal.'
+        : ' Monthly figures assume 10% down over 60 months at 0% with automatic (ACH) bank withdrawal; other terms are available and carry a finance charge.') : '')
     + ' Please take the time you need; we’re here to answer any question, whenever you’re ready.</p>'
     + (model.options.some(function(o){ return o.tax > 0; }) ? '<div style="font-size:12px;color:' + _FQ.m3 + ';margin-top:8px;">' + _taxNoteText(model.kind === 'fh') + '</div>' : '')
     + '</div>';
@@ -13180,13 +13181,78 @@ function resetCombQuote() {
 }
 
 // ── Financing ─────────────────────────────────────────────────────────────────
-// Tiered schedule from BW Financing Terms (eff. Jan 1, 2024)
-// [downPct, months, annualRate]
-var FIN_TIERS = {
-  0.10: [[24,0],[36,0.04],[48,0.06],[60,0],[72,0.10]],
+// Standard tiered schedule, PHX - Financing Terms (eff. Jan 1, 2024).
+// { downPct: [[months, annualRate], ...] }
+var FIN_TIERS_STANDARD = {
+  0.10: [[24,0],[36,0.04],[48,0.06],[60,0.08],[72,0.10]],
   0.20: [[36,0],[48,0.04],[60,0.06],[72,0.08]],
-  0.25: [[24,0],[36,0],[48,0],[60,0],[72,0.06]]
+  0.25: [[24,0],[36,0],[48,0],[60,0.04],[72,0.06]]
 };
+// Dated financing specials: THE one place to edit when a promotion starts, ends or changes.
+// A special sets `rate` on every cell of the standard grid whose down tier is at least `minDown`
+// and whose term is at most `maxMonths`, from `from` (optional) through `through`, both
+// inclusive, local time. Longer terms keep their standard rate. The date judged is TODAY's
+// date, the same date every quote, print and comparison is stamped with; a saved quote stores
+// no rates and is re-priced on the day it is reopened, like the rest of the quote.
+//   Q4 2026 (Ray's memo, "0% financing for 60 months with 10% down and ACH"): Martice
+//   2026-11-30, "its pretty much 0% for anything over 10% down and up to 60 months". From
+//   1/1/2027 the standard grid above applies again (10%/60 = 8%, 25%/60 = 4%).
+var FIN_SPECIALS = [
+  { name: 'Q4 2026 special', through: '2026-12-31', rate: 0, maxMonths: 60, minDown: 0.10 }
+];
+function _finDay(s, endOfDay) {
+  var p = String(s).split('-');
+  return new Date(+p[0], +p[1] - 1, +p[2] + (endOfDay ? 1 : 0));
+}
+function finSpecialActive(sp, date) {
+  var t = (date || new Date()).getTime();
+  if (sp.from && t < _finDay(sp.from, false).getTime()) return false;
+  if (sp.through && t >= _finDay(sp.through, true).getTime()) return false;
+  return true;
+}
+// The grid in force on `date` (default: now). A fresh copy every call.
+function finTiersOn(date) {
+  var d = date || new Date(), out = {};
+  Object.keys(FIN_TIERS_STANDARD).forEach(function(k) {
+    out[k] = FIN_TIERS_STANDARD[k].map(function(t) { return [t[0], t[1]]; });
+  });
+  FIN_SPECIALS.forEach(function(sp) {
+    if (!finSpecialActive(sp, d)) return;
+    Object.keys(out).forEach(function(k) {
+      if (parseFloat(k) < (sp.minDown || 0)) return;
+      out[k].forEach(function(t) { if (t[0] <= sp.maxMonths) t[1] = sp.rate; });
+    });
+  });
+  return out;
+}
+// FIN_TIERS keeps its name for every reader (screen tables, prints, family quote, combined grid,
+// the RIC tab's reference table), but is now the grid in force today, read fresh on each access.
+Object.defineProperty(window, 'FIN_TIERS', { configurable: true, enumerable: true,
+  get: function() { return finTiersOn(new Date()); } });
+// One cell of the grid in force on `date`.
+function finRateFor(downPct, months, date) {
+  var row = finTiersOn(date)[downPct] || [];
+  for (var i = 0; i < row.length; i++) if (row[i][0] === months) return row[i][1];
+  return null;
+}
+// The quick "est. payment" figure used outside the full tables: 10% down over 60 months at
+// whatever that cell is today (0% + ACH during the Q4 special).
+function finEstimate(total, date) {
+  var down = Math.ceil(total * 0.10), rate = finRateFor(0.10, 60, date) || 0;
+  return { down: down, months: 60, rate: rate, monthly: finMonthly(total - down, 60, rate) };
+}
+function finRatePct(rate) { return (rate * 100).toFixed(0) + '%'; }
+// The Payment Options panel's "Q4 Special" line shows only while a special is in force.
+function finSpecialNote(date) {
+  var n = document.getElementById('finSpecialNote'); if (!n) return;
+  n.style.display = FIN_SPECIALS.some(function(sp) { return finSpecialActive(sp, date); }) ? '' : 'none';
+}
+finSpecialNote();
+// "~$X/mo · $Y down (10%, 60 mo, 0%)", the one-line estimate on the Compare panels.
+function finEstimateText(total, date) {
+  var e = finEstimate(total, date);
+  return '~' + fmt(Math.ceil(e.monthly)) + '/mo · ' + fmt(e.down) + ' down (10%, 60 mo, ' + finRatePct(e.rate) + ')';
+}
 var _finTotal = 0;
 var _finData  = null; // {downPct, downAmt, months, rate, monthly}
 
@@ -13529,6 +13595,7 @@ function showAllFinTiers() {
 
 function cemFinUpdate() {
   _finShowAll = false;
+  finSpecialNote();
   var total = _cemTotal || 0;
   _finTotal = total;
   var finTable  = el('finTable');
@@ -13876,7 +13943,7 @@ function cloudSaveCemQuote() {
       var notes   = val('cemQuoteNotes') || '';
       var total   = _cemTotal || 0;
       var down    = total > 0 ? Math.ceil(total * 0.10) : 0;
-      var monthly = total > 0 ? Math.ceil((total - down) / 60) : 0;
+      var monthly = total > 0 ? Math.ceil(finEstimate(total).monthly) : 0;
       var d       = new Date();
       var dateStr = d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
       var linesStr = JSON.stringify((_cemLines||[]).map(function(l){
@@ -20644,8 +20711,7 @@ function fhCompareUpdate() {
   if (el('fhCmpA_total')) el('fhCmpA_total').textContent = aTotal > 0 ? fmt(aTotal) : '—';
   var _fhCmpAtNeed = typeof fhQuoteType === 'function' && fhQuoteType() === 'atneed';
   if (el('fhCmpA_monthly') && aTotal > 0 && !_fhCmpAtNeed) {
-    var aDown = Math.ceil(aTotal * 0.10);
-    el('fhCmpA_monthly').textContent = '~' + fmt(Math.ceil((aTotal - aDown) / 60)) + '/mo · ' + fmt(aDown) + ' down (10%, 60 mo, 0%)';
+    el('fhCmpA_monthly').textContent = finEstimateText(aTotal);
   } else if (el('fhCmpA_monthly')) { el('fhCmpA_monthly').textContent = ''; }
   if (el('fhCmpA_breakdown') && _fhLines) {
     var abkd = '';
@@ -20754,8 +20820,7 @@ function calcFhBTotal() {
   if (el('fhCmpB_total'))     el('fhCmpB_total').textContent   = bTotal > 0 ? fmt(bTotal) : '—';
   var _fhCmpBAtNeed = typeof fhQuoteType === 'function' && fhQuoteType() === 'atneed';
   if (el('fhCmpB_monthly') && bTotal > 0 && !_fhCmpBAtNeed) {
-    var bDown = Math.ceil(bTotal * 0.10);
-    el('fhCmpB_monthly').textContent = '~' + fmt(Math.ceil((bTotal - bDown) / 60)) + '/mo · ' + fmt(bDown) + ' down (10%, 60 mo, 0%)';
+    el('fhCmpB_monthly').textContent = finEstimateText(bTotal);
   } else if (el('fhCmpB_monthly')) { el('fhCmpB_monthly').textContent = ''; }
 
   // Difference badge
@@ -28235,8 +28300,8 @@ function bwQuoteText(kind) {
   // The same payment estimate the cemetery summary card shows (10% down, 60 months, 0%, ACH).
   // Pre-need only: at-need quotes never carry payment options.
   if (kind === 'cem' && total > 0 && !(typeof cemQuoteType === 'function' && cemQuoteType() === 'atneed')) {
-    var dn = Math.ceil(total * 0.10);
-    out.push('Payment option: ' + fmt(dn) + ' down, about ' + fmt(Math.ceil((total - dn) / 60)) + '/mo for 60 months at 0% (ACH)');
+    var est = finEstimate(total);
+    out.push('Payment option: ' + fmt(est.down) + ' down, about ' + fmt(Math.ceil(est.monthly)) + '/mo for 60 months at ' + (est.rate ? finRatePct(est.rate) + ' APR' : '0% (ACH)'));
   }
   out.push('', 'This is an estimate, not a contract.');
   var who = [a.name, a.phone].filter(Boolean).join(' \u00b7 ');
