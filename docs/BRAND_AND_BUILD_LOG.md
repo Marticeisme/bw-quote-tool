@@ -3585,3 +3585,19 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   crypt + entombment, 1 vs 2 openings on 2 spaces, Compare B, four vault click orders); 15 of them fail on the
   previous index.html. test-payment-page-gates 30/0: its hand-tick case now clicks the box (a real click fires
   change, which marks the setting as the counselor's) instead of setting .checked silently.
+
+## 2026-11-29: At-need prints: "Paying for these arrangements" note
+
+- Martice approved the at-need payment note word for word ("Yes add and push live"; text in
+  scratch/atneed-pay-note/APPROVED.md, in index.html as _FQ_ATNEED_PAY_TEXT) (f0a2c4cf). It prints under "A note"
+  with an orange rule and the orange small-caps kicker "Paying for these arrangements" on the cemetery, funeral
+  home and combined at-need prints (once on combined), in both the Print page and the Download PDF / packet.
+- At-need "A note" drops "nothing here requires a decision today" and never says payment details follow on the
+  next page. A combined quote with only one side at-need keeps the pre-need wording (page 2 still carries the
+  other side's options). Pre-need prints unchanged. Phone/text quote has no note area, so unchanged.
+- Funeral home print title is "Funeral Home At-Need Quote" on at-need. It overflowed the Print masthead, so
+  _fqFitForPrint now shrinks an overflowing masthead title to fit (as the comparison print does).
+- Tests: new test-atneed-pay-note 49/0. payment-page-gates 30/0, family-quote-subtotal 41/0, september-promo
+  224/0, combined-totals 50/0, xlsx-print-path 51/0, compare-print 112/0, phone-view 48/0, 3p-tax-split 34/0.
+  family-packet 19/1: the Vital Information PDFs not in the picker, already failing on main. Rendered the three
+  at-need prints (Print + Download PDF) and looked at page 1 of each; syntax 9 blocks 0 errors.
