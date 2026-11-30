@@ -8931,6 +8931,11 @@ const CC_PLOTS = 4;   // Cascade Court estate lot: plots per lot, and the most s
 // Types priced by color, with no stone-group choice.
 function markerNoGroup(type) { return type === 'bench_garden'; }
 const MARKER_COLOR_IDX = {g1nt:1,g1t:2,g2:3,g3:4,g4nt:5,g4t:6};
+// Stone-group names as the Group dropdowns print them, for quote lines. Display only: the stored
+// option values (g1nt, g4t, ...) never change, so saved quotes restore as before. Martice 11/30:
+// "Vase Block 12"x12"x4" G1NT" was too confusing; the line now ends "— Group 1 Non-Tariffed".
+const MARKER_GROUP_NAMES = {g1nt:'Group 1 Non-Tariffed', g1t:'Group 1 Tariffed', g2:'Group 2', g3:'Group 3', g4nt:'Group 4 Non-Tariffed', g4t:'Group 4 Tariffed'};
+function markerGroupName(g) { var k = String(g || '').toLowerCase(); return MARKER_GROUP_NAMES[k] || String(g || ''); }
 
 function getMarkerTable(type) {
   if(type==='flush') return FLUSH_SIZES;
@@ -9469,7 +9474,7 @@ function cemUpdate() {
         el('disp_vb') && setDisp('disp_vb', vbPrice * vbQty);
         el('vbInstallRow') && (el('vbInstallRow').style.display = 'flex');
         el('qty_vb_row') && (el('qty_vb_row').style.display = 'flex');
-        lines.push({label: 'Vase Block ' + vbRow[0] + ' ' + vbGroup.toUpperCase() + (vbQty > 1 ? ' ×' + vbQty : ''), amount: vbPrice * vbQty, taxable: true});
+        lines.push({label: 'Vase Block ' + vbRow[0] + ' — ' + markerGroupName(vbGroup) + (vbQty > 1 ? ' ×' + vbQty : ''), amount: vbPrice * vbQty, taxable: true});
         lines.push({label: 'Vase Block Install Fee' + (vbQty > 1 ? ' ×' + vbQty : ''), amount: 175 * vbQty, taxable: true});
       } else {
         setDisp('disp_vb', 0);
@@ -10362,7 +10367,7 @@ function calcBTotal() {
         var bVBCI = MARKER_COLOR_IDX[bVBGroup];
         var bVBPrice = bVBRow[bVBCI];
         if (bVBPrice) {
-          lines.push({label: 'Vase Block ' + bVBRow[0], amount: bVBPrice, taxable: true});
+          lines.push({label: 'Vase Block ' + bVBRow[0] + ' — ' + markerGroupName(bVBGroup), amount: bVBPrice, taxable: true});
           lines.push({label: 'Vase Block Install Fee', amount: 175, taxable: true});
         }
       }
@@ -20147,7 +20152,14 @@ function bwToggleShowDeleted(type) {
 // The stored `lines` are the historical record. The rebuilt quote is today. This compares them
 // and, critically, names any line that could NOT be rebuilt — the orphaned-dropdown case, which
 // until now removed money from a quote silently.
-function _bwLineKey(l) { return String((l && l.label) || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+// Vase-block lines saved before 11/30 end in the stone-group code ("Vase Block 12"x12"x4" G1NT");
+// today's rebuild says "— Group 1 Non-Tariffed". Key the old wording as the new so a saved quote
+// does not report its vase block as a line that "could not be rebuilt" (it is in today's total).
+function _bwLineKey(l) {
+  var s = String((l && l.label) || '').replace(/\s+/g, ' ').trim();
+  s = s.replace(/^(Vase Block \S+) (G1NT|G1T|G2|G3|G4NT|G4T)(?= ×|$)/i, function(_, head, g) { return head + ' — ' + markerGroupName(g); });
+  return s.toLowerCase();
+}
 
 function bwCompareQuoteVintage(savedLines, savedTotal, liveLines, liveTotal) {
   var saved = (savedLines || []).filter(function(l){ return l && !l.isDiscount; });
