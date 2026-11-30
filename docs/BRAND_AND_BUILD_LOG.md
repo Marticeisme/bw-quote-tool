@@ -3649,3 +3649,36 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   quoting Ray's memo, the contract generators and the property-discount text. Not pushed.
 - Tests: september-promo 225/0 (new note-text check), fin-dated-special 34/0 (new compare-footnote check),
   compare-print 112/0, payment-page-gates 30/0, family-quote-subtotal 41/0. Syntax 9 blocks 0 errors.
+
+## 2026-11-30: 20% down gets 24 months at 0%; custom terms 1 to 72, errors only for minimums
+
+- Martice: "20% down should also offer a 24-month plan at 0%". FIN_TIERS_STANDARD 0.20 is now 24 0%, 36 0%,
+  48 4%, 60 6%, 72 8%. Every grid surface picks it up (payment panel, all-tiers print, family quote cards and
+  budget grid, combined grid, RIC tab reference table): 15 terms, 5 per tier. During Q4 the 20% row reads
+  24/36/48/60 at 0%, 72 at 8% (28f41f6a).
+- Martice: "the ric should just let the user fill in the payment terms and only spit an error back at them if it
+  doesnt meet a payment plan minimum" (RIC, SharePoint and the quote tool; this entry is the quote tool only).
+  The cemetery Payment Options panel has a new Term (months) box beside Down Payment Amount. Any whole term 1 to
+  72 is allowed and priced "up to": the rate of the smallest listed term at or above it in its down tier, from the
+  dated grid, so the Q4 rule still applies (2027: 10% up to 24 0%, 36 4%, 48 6%, 60 8%, 72 10%; 20% up to 36 0%,
+  48 4%, 60 6%, 72 8%; 25% up to 48 0%, 60 4%, 72 6%). One lookup, finBracketUpTo/finRateUpTo, next to
+  finRateFor; finCustomPlan checks the minimums. The panel shows one "Custom plan" line above the tier table.
+- Errors only for the PHX minimums, in plain words: "Minimum down payment is 10% ($X).", "Term must be a whole
+  number of months, 1 to 72.", "Longest term is 72 months.", "Minimum monthly payment is $50 (this plan is
+  $X/mo)." Nothing else is refused.
+- Family quote payment page: a valid plan prints first as a one-strip "Your plan" card (term, rate, down, monthly,
+  total) ahead of the three standard cards, in both the pdf-lib PDF and the HTML print; the intro says so. Without
+  a plan the intro now says the cards are the standard terms and other terms up to 72 months are available.
+  At-need never gets a plan card. Combined and compare prints are unchanged (no plan).
+- Layout: the 15th row pushed the HTML print's payment-page footer onto a third sheet. HTML rows now use the PDF's
+  14.5pt pitch, and a small page-2 overflow (up to 10%) is zoomed to fit like page 1 (plan case: zoom 0.94). The
+  PDF stays 2 pages with or without the plan. Looked at the PDF page 2 (plain, plan at 30 mo 0%, plan at 66 mo 8%
+  in 2027), the HTML print page 2, and the panel with a plan and with an error.
+- Not touched: the RIC generator still reads its own Months/Rate fields (the quote's custom term is not passed to
+  the RIC), the contract generators, and SharePoint. Not pushed.
+- Tests: fin-dated-special 43/0 (20%/24 cell and the 15-term surfaces both sides of 1/1/2027), new
+  fin-custom-term 74/0 (every term 1 to 72 at seven down percentages both sides of 1/1/2027, 30/42/54 at each tier
+  with independent amortization, each minimum, the panel, the print and PDF). Same before/after: compare-print 112,
+  payment-page-gates 30, september-promo 225, family-quote-subtotal 41, combined-totals 50, phone-view 48,
+  ric-woicik-round 53, 3p-tax-combined-split 34, atneed-pay-note 49, family-packet 20, ui-flow 15, ric-financing
+  31 cases. Syntax 9 blocks 0 errors.
