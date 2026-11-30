@@ -3698,8 +3698,17 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   the old wording as the new).
 - Already in words, left alone: granite marker and bench lines ("— Group 2", from the dropdown text). Not touched:
   the contract generators. RIC folds vase lines into "Vase + Block + Install" and CIRGAS buckets them by amount, so
-  neither prints the group. The Memorial Designer's fill of the CIRGAS Memorial Order color field still writes
-  "Group 1" for g1nt and a raw code for any other group outside g1nt/g1t/g2; flagged, not changed. Not pushed.
+  neither prints the group. Not pushed.
+- Follow-up, Martice: "Fix". The Memorial Designer's at-need flat import fills the CIRGAS Memorial Order Granite
+  Color with markerGroupName() too: "Cloud White (Group 1 Non-Tariffed)" (was "Group 1"; g1t/g2 unchanged; any
+  other group was the raw code, "(g3)", now "(Group 3)"). "Group 1" came from the designer's short names, not the
+  form. Filled value only, no CIRGAS wording or layout touched. Fit: C13:D13 is about 245 px (Cambria 11); the longest
+  value the designer can send, Cloud White at 227 px, fits; looked at it on a generated packet rendered by
+  LibreOffice. A Group 4 Non-Tariffed name ("American Bouquet (Group 4 Non-Tariffed)", 266 px) would clip, but the
+  designer only offers Groups 1, 1T and 2 (4e0e3263).
+  Tests: vase-block-group-labels now 74/0 (adds the field for all six groups), atneed-commission 57/0, atneed-pay-note
+  49/0. Designer import cases in scratch/test-memorial-designer.mjs all pass; that scratch suite's UI and
+  qBronze/qFoundation source-parse checks fail on parts this change does not touch.
 - Looked at: a family cemetery quote PDF with a Group 4 Tariffed flush marker and two 36x12x4 Group 4 Non-Tariffed
   vase blocks. The line fits on one row with room to spare (the PDF draws its dashes as "-", as for every line).
 - Tests: new vase-block-group-labels 62/0. Same before/after: family-quote-subtotal 41, compare-print 112,
