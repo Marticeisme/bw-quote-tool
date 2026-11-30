@@ -25715,8 +25715,8 @@ function _getLogoPngBytes() {
 // An optional cover lists what's inside with page numbers. Nothing is saved; the packet is
 // built in the browser and downloaded.
 var BW_PACKET_GROUPS = [
-  ['Guides', ['Cremation Guide', 'Burial Guide', 'Cremation or Burial', 'Pre-Planning Guide', 'Who Decides',
-              'What to Do First', 'Death Certificates', 'Veterans Guide', 'Medicaid and Planning Ahead',
+  ['Guides', ['Cremation Guide', 'Burial Guide', 'Cremation or Burial', 'Pre-Planning Guide', 'Vital Information - Myself',
+              'Who Decides', 'What to Do First', 'Death Certificates', 'Vital Information - Loved One', 'Veterans Guide', 'Medicaid and Planning Ahead',
               'Direct Cremation Plan Example', 'Travel Plan by Inman', 'Terramation Guide']],
   ['Cemetery property', ['Cemetery Property Guide', 'Urn Placement Options', 'Urn Gardens at Washington Memorial Park',
               'Eternal Light Columbarium', 'Garden of Meditation Niches', 'Glass-Front Niche Guide', 'Granite Niches Guide',
@@ -25730,6 +25730,13 @@ var BW_PACKET_GROUPS = [
   ['Information worksheets (fillable)', ['Cemetery Arrangement Information', 'Cemetery Property Information',
               'Funeral Plan Information', 'Next of Kin Information']]
 ];
+// Picker and cover names for files whose file name isn't what a family should read. The
+// checkbox value stays the file name (pdf-assets/<name>.pdf).
+var BW_PACKET_LABELS = {
+  'Vital Information - Loved One': 'Vital Information Worksheet: for a loved one',
+  'Vital Information - Myself':    'Vital Information Worksheet: for yourself'
+};
+function _bwPacketLabel(name) { return BW_PACKET_LABELS[name] || name; }
 
 // The three family quote models, shared with the Download PDF buttons so the packet's quote
 // pages can never differ from the quote PDF itself. null when that builder is empty.
@@ -25815,7 +25822,7 @@ function bwPacketRender() {
         + g[1].map(function(name, i) {
             var id = 'pkg-' + gi + '-' + i;
             return '<div class="q-check-row"><input type="checkbox" id="' + id + '" value="' + _ceEsc(name) + '" onchange="bwPacketCount()">'
-              + '<label for="' + id + '">' + _ceEsc(name) + '</label></div>';
+              + '<label for="' + id + '">' + _ceEsc(_bwPacketLabel(name)) + '</label></div>';
           }).join('') + '</div>';
     }).join('');
   }
@@ -25944,10 +25951,10 @@ async function bwPacketBytes(p, onStep) {
     parts.push({ title: m.typeLabel || q.label, bytes: await _fqBuildPDFBytes(m) });
   }
   for (var fi = 0; fi < p.files.length; fi++) {
-    onStep && onStep('Adding ' + p.files[fi] + '…');
+    onStep && onStep('Adding ' + _bwPacketLabel(p.files[fi]) + '…');
     var res = await fetch('pdf-assets/' + encodeURIComponent(p.files[fi]) + '.pdf');
     if (!res.ok) throw new Error('Could not load "' + p.files[fi] + '" (' + res.status + ')');
-    parts.push({ title: p.files[fi], bytes: new Uint8Array(await res.arrayBuffer()) });
+    parts.push({ title: _bwPacketLabel(p.files[fi]), bytes: new Uint8Array(await res.arrayBuffer()) });
   }
   for (var i = 0; i < parts.length; i++) {
     parts[i].src = await PDFDocument.load(parts[i].bytes, { ignoreEncryption: true });
