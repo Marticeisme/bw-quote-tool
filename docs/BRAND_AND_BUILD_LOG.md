@@ -3539,3 +3539,25 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   that item renamed), test-garden-arrangements sentinel updated.
 - Verified: syntax 9 blocks 0 errors; Playwright (fake Firebase) shows the new checkbox and a $325 tax-exempt
   "Deed Transfer Fee" line, no old text on the page; test-garden-arrangements 58/0, test-price-index-golden 6/0.
+
+## 2026-11-29: Q4 cremation placements at 20%, one vault setting, payment page gates, no payment options at-need
+
+- Q4 incentive (Martice: "any cremation placement would be fully discounted by 20% through the end of the year").
+  An urn-only ground space took the 10% burial rate on the Q4 Burial and Property Only rows (audit CEM13: Lake Urn
+  Garden at 10%). New `bwIsCremGroundKey()` (urn gardens: Lake, Rose, Court of Honor cremorial, Garden of Verses
+  burial and niches; plus the three scattering gardens) makes them cremation property at 20% on every Q4 row;
+  niches/columbaria were already 20%; a lawn space under the Cremation row keeps 20%. Full-body property (lawn,
+  lawn crypt, Veterans gardens, estates) stays 10%; Rows E/F/G stay 25%. An urn garden on the Burial row now earns
+  the $500 cremation O&C credit for its inurnment, never the $1,000 burial one. Compare Option B follows suit.
+  Mode ids unchanged.
+- COMB1: Standard Burial Arrangement with its Monticello unticked + a Venetian from the vault list billed the
+  setting twice ($685 x2). `vaultAdd()` / `syncSettingQty()` no longer auto-tick a standalone setting the
+  package's own setting already covers; a hand tick still works.
+- Printed WA Maxima page (`_fqMaximaPlans`) now uses the screen's gates: nothing under age 18, nothing when the
+  initial payment covers the total.
+- Martice: "should never show payment options on at need quotes." FH and combined prints now pass at-need into
+  `_fqBuildModel` (cemetery already did): no payment page on an at-need FH quote (audit FH17) or an all-at-need
+  combined quote (COMB4); a combined quote with one side at-need prints only the other side's options; the
+  cemetery Est. payment hint and the combined on-screen grid are withheld at-need.
+- Investigated, not changed: CEM15 (Family 45-Day on an owned space), see the report.
+- Tests: test-september-promo 196/0 (44 new), new test-payment-page-gates 30/0.

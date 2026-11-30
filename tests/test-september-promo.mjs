@@ -658,6 +658,69 @@ console.log('\n19. Compare Option B + the RIC contract label');
      /^Veteran Space Credit/.test(ric.noField) && ric.noField.length === 28 && !/5,995/.test(ric.noField), ric.noField);
 }
 
+// ── 20. Every cremation placement is 20% on every Q4 row (2026-11-29) ─────
+// Martice: "its cremation placement so any cremation placement would be fully discounted by 20%
+// through the end of the year". An urn-only ground space used to take the 10% burial rate on
+// the Burial and Property Only rows (audit CEM13: Lake Urn Garden at 10%). Full-body property
+// (lawn, lawn crypt, Veterans gardens) keeps 10%; Rows E/F/G keep 25% (section 4).
+console.log('\n20. Cremation placements are 20% on every Q4 row');
+{
+  const CREM = ['lake_urn', 'rose_urn', 'coh_cremorial', 'verses_burial', 'verses_niches', 'scatter_rose', 'scatter_eternal', 'scatter_ossuary'];
+  for (const key of CREM) {
+    for (const mode of ['promo_burial', 'promo_crem', 'promo_property']) {
+      const r = await page.evaluate(([k, m]) => __T.build({ garden: true, gardenKey: k, mode: m }), [key, mode]);
+      const price = await page.evaluate(k => __T.gardenPrice(k), key);
+      ok(key + ' on ' + mode + ': 20% of the space',
+         !!r.disc && price > 0 && near(-r.disc.amount + (r.disc.ocDiscAmount || 0) + (r.disc.inurnDiscAmount || 0), price * 0.20) && r.disc.propDiscPct === 20,
+         { disc: r.disc && { amount: r.disc.amount, pct: r.disc.propDiscPct, label: r.disc.label }, price });
+    }
+  }
+  const lake = await page.evaluate(() => __T.build({ garden: true, gardenKey: 'lake_urn', mode: 'promo_property' }));
+  ok('Lake Urn Garden on Property Only is labelled cremation property', /20% off cremation property/.test(lake.disc.label) && !/burial property/.test(lake.disc.label), lake.disc.label);
+  ok('Lake Urn Garden ECF is still never discounted', lake.ecfSum > 0 && near(-lake.disc.amount, lake.spaceSum * 0.20), { ecf: lake.ecfSum, d: lake.disc.amount, s: lake.spaceSum });
+  for (const key of ['6_good', 'lawn_crypt', 'vets', '16']) {
+    for (const mode of ['promo_burial', 'promo_property']) {
+      const r = await page.evaluate(([k, m]) => __T.build({ garden: true, gardenKey: k, mode: m }), [key, mode]);
+      ok('full-body ' + key + ' on ' + mode + ' stays 10%', !!r.disc && r.disc.propDiscPct === 10, r.disc && r.disc.label);
+    }
+  }
+  // O&C on an urn garden: the $500 CREMATION credit for the inurnment, never the $1,000 burial one.
+  const ua = await page.evaluate(() => __T.build({ garden: true, gardenKey: 'lake_urn', mode: 'promo_burial', check: ['qUrnArrange'] }));
+  const inActual = await page.evaluate(() => (window._cemLines || [])
+    .filter(l => !l.isDiscount && /Inurnment/i.test(l.label) && !/ECF|Recording/i.test(l.label))
+    .reduce((a, l) => a + l.amount, 0));
+  ok('urn package on a Lake Urn Garden puts an inurnment on the quote', inActual > 0, inActual);
+  ok('Burial row + urn garden: $500 cremation O&C credit', near(ua.disc.inurnDiscAmount, Math.min(500, inActual)) && !ua.disc.ocDiscAmount, ua.disc);
+  ok('and the label says Cremation O&C, not Burial O&C', /Cremation O&C/.test(ua.disc.label) && !/Burial O&C/.test(ua.disc.label), ua.disc.label);
+  ok('total = 20% of the space + the cremation O&C', near(-ua.disc.amount, ua.spaceSum * 0.20 + Math.min(500, inActual)), ua.disc);
+  const uc = await page.evaluate(() => __T.build({ garden: true, gardenKey: 'lake_urn', mode: 'promo_crem', check: ['qUrnArrange'] }));
+  ok('Cremation row + urn garden prices the same as the Burial row', near(uc.disc.amount, ua.disc.amount), { crem: uc.disc.amount, burial: ua.disc.amount });
+  const up = await page.evaluate(() => __T.build({ garden: true, gardenKey: 'lake_urn', mode: 'promo_property', check: ['qUrnArrange'] }));
+  ok('Property Only + urn garden: 20%, no O&C credit', near(-up.disc.amount, up.spaceSum * 0.20) && !up.disc.inurnDiscAmount && !up.disc.ocDiscAmount, up.disc);
+  // A lawn space under the Burial row keeps its $1,000 burial credit and gets no cremation credit.
+  const lawn = await page.evaluate(() => __T.build({ garden: true, mode: 'promo_burial', check: ['qBurialArrange'] }));
+  ok('lawn + burial package: burial O&C only', lawn.disc.ocDiscAmount > 0 && !lawn.disc.inurnDiscAmount, lawn.disc);
+  // Compare Option B follows the same rule.
+  const b = await page.evaluate(() => {
+    const g = document.getElementById('cmpB_garden');
+    const pick = k => { g.value = [...g.options].find(o => (o.value || '').split('|')[0] === k).value; };
+    ['cmpB_niche', 'cmpB_maus'].forEach(id => { const e = document.getElementById(id); if (e) e.value = ''; });
+    const mir = document.getElementById('cmpB_mirror'); if (mir) mir.checked = false;
+    const own = document.getElementById('cmpB_spaceOwned'); if (own) own.checked = false;
+    const out = {};
+    for (const [k, m] of [['lake_urn', 'promo_property'], ['lake_urn', 'promo_burial'], ['8', 'promo_property']]) {
+      pick(k); document.getElementById('cmpB_discType').value = m;
+      const d = calcBTotal().lines.filter(l => l.isDiscount);
+      out[k + '|' + m] = { amt: d.length ? -d[0].amount : 0, price: parseFloat(g.value.split('|')[1]), label: d.length ? d[0].label : '' };
+    }
+    document.getElementById('cmpB_discType').value = ''; g.value = ''; calcBTotal();
+    return out;
+  });
+  ok('Compare B: Lake Urn Garden on Property Only is 20%', near(b['lake_urn|promo_property'].amt, b['lake_urn|promo_property'].price * 0.20), b['lake_urn|promo_property']);
+  ok('Compare B: Lake Urn Garden on the Burial row is at least 20% of the space', b['lake_urn|promo_burial'].amt >= b['lake_urn|promo_burial'].price * 0.20 - 0.5 && /Cremation/.test(b['lake_urn|promo_burial'].label), b['lake_urn|promo_burial']);
+  ok('Compare B: a lawn space on Property Only stays 10%', near(b['8|promo_property'].amt, b['8|promo_property'].price * 0.10), b['8|promo_property']);
+}
+
 ok('no page errors', errs.length === 0, errs);
 
 await ctx.close();

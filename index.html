@@ -7563,6 +7563,10 @@ window.bwFeeText = bwFeeText;
 // Sprint-09 (2026-07-31) moved the one key to $875 for every ground inurnment, which quoted
 // every lawn space with a separate urn vault $110 low until this split.
 function bwIsUrnGardenKey(k) { return /^(lake_urn|rose_urn|coh_|verses_)/.test(k || ''); }
+// Cremation PROPERTY for the Q4 incentive: an urn-only ground space (the urn gardens above) or a
+// scattering garden. Sales Policies: property built for full-body interment is non-cremation
+// property, so lawn spaces, the lawn crypt, the Veterans gardens and the estates are not.
+function bwIsCremGroundKey(k) { return bwIsUrnGardenKey(k) || /^scatter_/.test(k || ''); }
 function bwIsUrnGardenText(t) { return /urn garden|rest haven|court of honor|cremorial|garden of verses|\b(LUG|RUG|VCUG|COH)\b/i.test(t || ''); }
 // A separate urn vault on the quote: a vault or setting line, never the O&C line itself.
 function bwHasSeparateUrnVault(lines) {
@@ -8792,7 +8796,8 @@ function renderSummary(containerId, lines, discountAmt, discountLabel, discountM
   var html = _sumItems(exemptLines.concat(taxableLines));
 
   // Estimated monthly payment hint (10% down, 60 months, 0% — Q4 promo or standard)
-  if (grandTotal > 0 && containerId === 'cemSummary') {
+  // Never on an at-need quote: at-need is paid in full, not financed (Martice 2026-11-29).
+  if (grandTotal > 0 && containerId === 'cemSummary' && !_bwCemAtNeed()) {
     var estDown = Math.ceil(grandTotal * 0.10);
     var estBalance = grandTotal - estDown;
     var estMonthly = Math.ceil(estBalance / 60);
@@ -9692,9 +9697,15 @@ function cemUpdate() {
       var efgEl = row.querySelector('.disc-efg');
       if (efgWrap) efgWrap.style.display = (!isFamily45 && mausSP > 0) ? 'inline-flex' : 'none';
       var efgOn = !isFamily45 && mausSP > 0 && !!(efgEl && efgEl.checked);
-      // A ground space is burial property unless this is the cremation promo, in which case it
-      // is an urn-garden space and takes the cremation rate. Niches are always cremation.
-      var groundRate = isFamily45 ? 0.15 : (mode.indexOf('promo_crem') === 0 ? SEP_CREM : SEP_BURIAL);
+      // Cremation placement is cremation property at 20% on EVERY Q4 row (Martice 2026-11-29:
+      // "its cremation placement so any cremation placement would be fully discounted by 20%
+      // through the end of the year"). An urn-only ground space (Lake / Rose / Court of Honor
+      // urn gardens, Garden of Verses, the scattering gardens) is cremation property whichever
+      // promo row the counselor picked; it used to fall to the 10% burial rate on the Burial and
+      // Property Only rows. A full-size lawn space stays burial property (10%) unless the row is
+      // the Cremation promo, where an urn is being placed in it. Niches are always cremation.
+      var cremGround = bwIsCremGroundKey(gardenKey);
+      var groundRate = isFamily45 ? 0.15 : ((cremGround || mode.indexOf('promo_crem') === 0) ? SEP_CREM : SEP_BURIAL);
       var nicheRate  = isFamily45 ? 0.15 : SEP_CREM;
       var mausRate   = isFamily45 ? 0.15 : (efgOn ? SEP_EFG : SEP_BURIAL);
       var propDisc   = groundSP * groundRate + nicheSP * nicheRate + mausSP * mausRate;
@@ -9725,11 +9736,17 @@ function cemUpdate() {
         dAmt = propDisc;
         dLabel = propLbl + ' — Family 45-Day Certificate';
       } else if (mode.indexOf('promo_burial') === 0) {
-        var ocQ = Math.max(1, (spacePrice > 0 ? gardenQty : 0) + (mausP > 0 ? mausQ : 0));
+        var ocQ = Math.max(1, (spacePrice > 0 && !cremGround ? gardenQty : 0) + (mausP > 0 ? mausQ : 0));
         var ocCr = ocCredit(burialOCLines, 1000, ocQ);
         var ocDisc = ocCr.amount;
-        dAmt = propDisc + ocDisc;
-        dLabel = propLbl + (ocDisc > 0 ? ' + −$' + Math.round(ocDisc).toLocaleString() + ' Burial O&C' + (ocCr.count > 1 ? ' — $1,000 × ' + ocCr.count + ' openings' : '') : '');
+        // An urn-garden space on a Burial row is still cremation property: its inurnment earns
+        // the $500 CREMATION O&C credit, never the $1,000 burial one (Q4 memo: each O&C credit
+        // only with matching new property). Capped at the urn-garden spaces on the quote.
+        var inurnDisc = 0, inCrB = { amount: 0, count: 0 };
+        if (cremGround && spacePrice > 0) { inCrB = ocCredit(inurnOCLines, 500, gardenQty); inurnDisc = inCrB.amount; }
+        dAmt = propDisc + ocDisc + inurnDisc;
+        dLabel = propLbl + (ocDisc > 0 ? ' + −$' + Math.round(ocDisc).toLocaleString() + ' Burial O&C' + (ocCr.count > 1 ? ' — $1,000 × ' + ocCr.count + ' openings' : '') : '')
+                         + (inurnDisc > 0 ? ' + −$' + Math.round(inurnDisc).toLocaleString() + ' Cremation O&C' + (inCrB.count > 1 ? ' — $500 × ' + inCrB.count + ' openings' : '') : '');
       } else if (mode.indexOf('promo_crem') === 0) {
         var inQ = Math.max(1, (spacePrice > 0 ? gardenQty : 0) + (nicheP > 0 ? nicheQ : 0));
         var inCr = ocCredit(inurnOCLines, 500, inQ);
@@ -9775,7 +9792,7 @@ function cemUpdate() {
         propDiscPct:     isPromo ? propPctDisp : null,
         vetCreditAmount: isVeteran ? dAmt : 0,
         ocDiscAmount:    (isPromo && mode.indexOf('promo_burial') === 0) ? ocDisc    : 0,
-        inurnDiscAmount: (isPromo && mode.indexOf('promo_crem')   === 0) ? inurnDisc : 0
+        inurnDiscAmount: (isPromo && (mode.indexOf('promo_crem') === 0 || mode.indexOf('promo_burial') === 0)) ? (inurnDisc || 0) : 0
       });
     }
   });  // end forEach discount rows
@@ -10358,9 +10375,11 @@ function calcBTotal() {
       else if (bDiscType === 'flat_all')     { bDiscAmt = Math.min(bDiscVal, bAll);  bDiscLbl = 'Discount'; }
       else if (bDiscType === 'promo_burial') {
         var bSpV = bGardenVal ? (parseFloat(bGardenVal.split('|')[1])||0) : bMausP;
-        var bOCA = lines.filter(function(l){return l.label.match(/Entombment|Interment/i)&&!l.isSpace;}).reduce(function(s,l){return s+l.amount;},0);
-        bDiscAmt = bSpV * 0.10 + Math.min(1000, bOCA);
-        bDiscLbl = '10% off Property + $1,000 O&C (Burial)';
+        // An urn-garden space is cremation property on every Q4 row: 20% + the $500 cremation O&C.
+        var bCremG = !!bGardenVal && bwIsCremGroundKey(bGardenVal.split('|')[0]);
+        var bOCA = lines.filter(function(l){return l.label.match(bCremG ? /Inurnment/i : /Entombment|Interment/i)&&!l.isSpace&&!/Recording/i.test(l.label);}).reduce(function(s,l){return s+l.amount;},0);
+        bDiscAmt = bSpV * (bCremG ? 0.20 : 0.10) + Math.min(bCremG ? 500 : 1000, bOCA);
+        bDiscLbl = bCremG ? '20% off Cremation Property + $500 O&C (Cremation)' : '10% off Property + $1,000 O&C (Burial)';
       } else if (bDiscType === 'promo_crem') {
         var bSpV = bGardenVal ? (parseFloat(bGardenVal.split('|')[1])||0) : bNicheP;
         var bOCA = lines.filter(function(l){return l.label.match(/Inurnment/i)&&!l.isSpace;}).reduce(function(s,l){return s+l.amount;},0);
@@ -10368,7 +10387,7 @@ function calcBTotal() {
         bDiscLbl = '20% off Property + $500 O&C (Cremation)';
       } else if (bDiscType === 'promo_property') {
         var bSpV = bGardenVal ? (parseFloat(bGardenVal.split('|')[1])||0) : (bNicheP || bMausP);
-        var bPropPct = (!bGardenVal && bNicheP > 0) ? 0.20 : 0.10;
+        var bPropPct = bGardenVal ? (bwIsCremGroundKey(bGardenVal.split('|')[0]) ? 0.20 : 0.10) : (bNicheP > 0 ? 0.20 : 0.10);
         bDiscAmt = bSpV * bPropPct;
         bDiscLbl = (bPropPct * 100) + '% off Property';
       } else if (bDiscType === 'promo_family45') {
@@ -10504,6 +10523,9 @@ function fhQuoteType() {
   var an = el('fhTypeAN');
   return (an && an.checked) ? 'atneed' : 'preneed';
 }
+// At-need quotes never show payment options, on screen or in print (Martice 2026-11-29).
+function _bwCemAtNeed() { return typeof cemQuoteType === 'function' && cemQuoteType() === 'atneed'; }
+function _bwFhAtNeed()  { return typeof fhQuoteType  === 'function' && fhQuoteType()  === 'atneed'; }
 
 function fhQuoteTypeChange() {
   var isAtNeed = fhQuoteType() === 'atneed';
@@ -10815,9 +10837,13 @@ function _fqNetOf(lines){
 // match"). Mirrors the old FH-print calc: net = total − initial payment; each applicable plan's
 // monthly = net × rate (Single Pay = net, one-time). Returns null when no age or no plans apply.
 function _fqMaximaPlans(age, down, total){
-  if(!(age>0) || typeof getMaximaRates!=='function' || typeof WA_MAXIMA_PLANS==='undefined') return null;
+  // Same gates as the screen table (fhInsCalc): no plans under age 18 (getMaximaRates would rate
+  // a 17-year-old at the age-40 band) and none when the initial payment covers the whole total
+  // (the page printed a column of $0.00 plans). The printed page 2 now matches the screen.
+  if(!(age>=18) || typeof getMaximaRates!=='function' || typeof WA_MAXIMA_PLANS==='undefined') return null;
   var rates=getMaximaRates(age); if(!rates) return null;
   var net=Math.max(0, total-(down||0)), plans=[];
+  if(!(net>0)) return null;
   WA_MAXIMA_PLANS.forEach(function(plan,i){
     var rate=rates[i];
     if(rate===null || (plan.maxAge && age>plan.maxAge)) return;
@@ -10861,13 +10887,17 @@ function _fqBuildModel(opts){
     if(sf.kind==='cem'){ cemBase+=sf.total; if(sf.total>0) hasCem=true; }
     else if(sf.kind==='fh'){ fhBase+=sf.total; if(sf.total>0) hasFh=true; }
   });
-  var mx=showPay?(opts.maxima||null):null;
+  // At-need is never financed and never shown payment options (Martice 2026-11-29: "should
+  // never show payment options on at need quotes"). opts.cemAtNeed / opts.fhAtNeed drop that
+  // side's options; on a combined quote with one side at-need, page 2 carries only the other.
+  var cemPay=hasCem && !opts.cemAtNeed, fhPay=hasFh && !opts.fhAtNeed;
+  var mx=(showPay && !opts.fhAtNeed)?(opts.maxima||null):null;
   var pay={
-    scope:(hasCem&&hasFh)?'combined':(hasFh?'fh':'cem'),
-    cemBase:(showPay&&hasCem)?cemBase:0,
-    fhBase:(showPay&&hasFh)?fhBase:0,
+    scope:(hasCem&&hasFh)?((cemPay===fhPay)?'combined':(fhPay?'fh':'cem')):(hasFh?'fh':'cem'),
+    cemBase:(showPay&&cemPay)?cemBase:0,
+    fhBase:(showPay&&fhPay)?fhBase:0,
     maxima:mx,
-    combBudget:(showPay&&opts.combBudget>0)?opts.combBudget:0
+    combBudget:(showPay&&cemPay&&fhPay&&opts.combBudget>0)?opts.combBudget:0
   };
   var hasPage2=pay.cemBase>0 || (mx&&mx.plans&&mx.plans.length>0);
   return {
@@ -12139,7 +12169,7 @@ function printFhQuote() {
     scopeLabel: 'Funeral Home Services',
     clientName: val('fhClientName') || '',
     notes:      el('fhQuoteNotes') ? el('fhQuoteNotes').value.trim() : '',
-    showPayment: true,
+    showPayment: !_bwFhAtNeed(),
     maxima:     _mxAge>0 ? _fqMaximaPlans(_mxAge, _mxDown, _fhT) : null,
     surfaces: [{ kind:'fh', name:'Funeral Home', tagline:'Services & merchandise', lines:_fhLines||[], total:_fhT }]
   });
@@ -12219,6 +12249,7 @@ function printCombQuote() {
     clientName: clientName,
     notes:      '',
     showPayment: true,
+    cemAtNeed:  _bwCemAtNeed(), fhAtNeed: _bwFhAtNeed(),
     maxima:     _mxAge>0 ? _fqMaximaPlans(_mxAge, _mxDown, fhTotal) : null,
     combBudget: parseFloat((el('combTargetBudget')||{}).value)||0,
     surfaces: [
@@ -13163,8 +13194,13 @@ function vaultAdd() {
                    || nameLower.indexOf('venetian') > -1 || nameLower.indexOf('continental') > -1
                    || nameLower.indexOf('tribute') > -1 || nameLower.indexOf('wilbert') > -1
                    || nameLower.indexOf('cameo') > -1 || nameLower.indexOf('stainless') > -1);
-  if (isUrn    && el('qSettingCrem'))    el('qSettingCrem').checked    = true;
-  if (isBurial && el('qSettingBurial'))  el('qSettingBurial').checked  = true;
+  // One setting per vault. A Standard Burial / Urn Burial Arrangement whose package vault was
+  // unticked still carries its own setting line, and that setting now sets the vault added
+  // here. Auto-ticking the standalone setting as well billed the setting twice (audit COMB1:
+  // package Monticello unticked + Venetian added = two $685 Burial Vault Setting lines). Only
+  // tick it for vaults the package setting does not already cover; a manual tick still works.
+  if (isUrn    && el('qSettingCrem')   && _vaultSettingsNeeded('urn')    > 0) el('qSettingCrem').checked    = true;
+  if (isBurial && el('qSettingBurial') && _vaultSettingsNeeded('burial') > 0) el('qSettingBurial').checked  = true;
   syncSettingQty();
   vaultRender(); cemUpdate();
 }
@@ -13177,6 +13213,24 @@ function vaultQtyChange(i,v) {
   cemUpdate();
 }
 
+// Settings the package already supplies with no package vault of its own to set (its vault item
+// unticked, its setting item still ticked) — those settings belong to a vault from the list.
+function _pkgSpareSettings(kind) {
+  var on = function(id){ var e = el(id); return !e || e.checked; };   // missing item = included, as cemUpdate() reads it
+  var arr = kind === 'urn' ? ['qUrnArrange','qUAItemVault','qUAItemSetting','qUrnArrangeQty'] : ['qBurialArrange','qBAItemVault','qBAItemSetting','qBurialArrangeQty'];
+  if (!el(arr[0]) || !el(arr[0]).checked || on(arr[1]) || !on(arr[2])) return 0;
+  return parseInt((el(arr[3]) || {}).value, 10) || 1;
+}
+// Standalone settings the list vaults still need after the package's spare settings.
+function _vaultSettingsNeeded(kind) {
+  var max = 0;
+  vaultItems.forEach(function(v){
+    var n = v.name.toLowerCase();
+    var isUrn = n.indexOf('urn')>-1||n.indexOf('loved')>-1||n.indexOf('cherished')>-1;
+    if ((kind === 'urn') === isUrn && v.qty > max) max = v.qty;
+  });
+  return Math.max(0, max - _pkgSpareSettings(kind));
+}
 function syncSettingQty() {
   var maxBurial=0, maxUrn=0;
   vaultItems.forEach(function(v){
@@ -13185,6 +13239,9 @@ function syncSettingQty() {
     if (isUrn) { if(v.qty>maxUrn) maxUrn=v.qty; }
     else        { if(v.qty>maxBurial) maxBurial=v.qty; }
   });
+  // Less any setting the package already supplies for a list vault (see _pkgSpareSettings).
+  maxBurial = maxBurial > 0 ? Math.max(1, maxBurial - _pkgSpareSettings('burial')) : 0;
+  maxUrn    = maxUrn    > 0 ? Math.max(1, maxUrn    - _pkgSpareSettings('urn'))    : 0;
   if (maxBurial>0 && el('qSettingBurialQty')) el('qSettingBurialQty').value=maxBurial;
   if (maxUrn>0    && el('qSettingCremQty'))   el('qSettingCremQty').value=maxUrn;
 }
@@ -25069,6 +25126,9 @@ function _computeCombinedPaymentGrid() {
   if (cemTotal <= 0 || fhTotal <= 0) {
     return { error: 'Pull both a Cemetery quote and a Funeral Home quote to see combined payment options.' };
   }
+  if (_bwCemAtNeed() || _bwFhAtNeed()) {
+    return { error: 'At-need quotes are paid in full; payment options are not shown.' };
+  }
   var age = parseInt((el('fhInsAge') || {}).value) || 0;
   if (age < 18) {
     return { error: 'Enter an age in the Funeral Home Quote’s WA Maxima panel to see combined options.' };
@@ -25613,7 +25673,7 @@ function bwFhQuoteModel() {
     scopeLabel: 'Funeral Home Services',
     clientName: val('fhClientName') || '',
     notes:      val('fhQuoteNotes') || '',
-    showPayment: true,
+    showPayment: !_bwFhAtNeed(),
     maxima:     _mxAge>0 ? _fqMaximaPlans(_mxAge, _mxDown, _fhT) : null,
     surfaces: [{ kind:'fh', name:'Funeral Home', tagline:'Services & merchandise', lines:lines, total:_fhT }]
   });
@@ -25631,6 +25691,7 @@ function bwCombQuoteModel() {
     clientName: (val('cemClientName') || val('fhClientName') || '').trim(),
     notes:      '',
     showPayment: true,
+    cemAtNeed:  _bwCemAtNeed(), fhAtNeed: _bwFhAtNeed(),
     maxima:     _mxAge>0 ? _fqMaximaPlans(_mxAge, _mxDown, fhTotalVal) : null,
     combBudget: parseFloat((el('combTargetBudget')||{}).value)||0,
     surfaces: [
