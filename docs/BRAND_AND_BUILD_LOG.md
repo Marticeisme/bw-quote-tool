@@ -3615,3 +3615,22 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   xlsx-print-path 51/0. Built a packet (cover + What to Do First + both sheets + Cemetery Arrangement) in
   headless Playwright: 8 pages, 260 fields = 71 + 107 + 82, 0 links, 0 writes; filled first name on each sheet
   separately and looked at the cover and all three worksheet pages. Syntax 9 blocks 0 errors.
+
+## 2026-11-30: Financing grid dated: Q4 0% special through 12/31, PHX sheet from 1/1/2027
+
+- Martice: the Q4 promo is "0% for anything over 10% down and up to 60 months" through 12/31/2026; after that the
+  PHX Financing Terms sheet (eff 1/1/2024): 10% down 60 mo = 8%, 25% down 60 mo = 4% ("probably 4%", may change
+  with the new year's promotions). Pushed on his "Push live" (f802dbb0).
+- FIN_TIERS was a fixed table with the Q4 0% baked in and no end date. Now FIN_TIERS_STANDARD (the PHX sheet) plus one
+  dated rule in FIN_SPECIALS {through 2026-12-31, rate 0, maxMonths 60, minDown 10%}: the one place to edit for a
+  new promotion. FIN_TIERS keeps its name and returns the grid in force today, so every reader picks it up (payment
+  panel, all-tiers print, family quote PDF cards + budget grid, combined budget, RIC tab reference table). Hard-coded
+  "10% down, 60 mo, 0%" estimates (summary hint, cem + FH compare, compare print, plain-text quote, Sheets row) now
+  read the grid. Date = today (saved quotes store no rates). Q4 Special banner hides after 12/31.
+- Changes on today's quotes: 10% down 36/48 mo and 20% down 48/60 mo go from 4%/6%/4%/6% to 0%. 72 mo unchanged.
+- Tests: new test-fin-dated-special 33/0 (clock frozen 11/30, 12/31 23:59:59, 1/1/2027). Same before/after:
+  family-quote-subtotal 41, compare-print 112, payment-page-gates 30, combined-totals 50, niche-maus-type 89,
+  phone-view 48, ric-woicik-round 53, september-promo 224, atneed-pay-note 49, panel-summaries 18, discount-buckets 35,
+  cp-ric-pricing-guard 39, ui-flow 15, ric-financing 31 cases. Syntax 9 blocks 0 errors.
+- Open: on-screen Q4 wording still says "0% for 60 months with 10% down"; Q4 property discounts are not dated;
+  test-compare-print expects 60 mo at 0% and will fail on/after 1/1/2027 unless its clock is frozen.
