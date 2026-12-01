@@ -3731,3 +3731,20 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   page, Myself 2 pages, 0 link annotations, fonts embedded, no Type3, SSN box still typeable.
 - Tests: family-packet 20/0; a packet with both Vital worksheets: 4 pages (cover + 1 + 2), all 178 fields, wrote
   nothing; family-register 191/0. index.html not touched. Not pushed.
+
+## 2026-11-30: Family quote note says "a price quote, not a contract"
+
+- Martice: "Yes change it in both." The family quote "A note" said "an estimate prepared for your planning - not
+  a contract". It now says "a price quote, not a contract": no "planning" (a family can't plan without paying) and
+  no dash. Pre-need: "This is a price quote, not a contract, and nothing here requires a decision today. ...";
+  at-need: "This is a price quote, not a contract. Prices are valid for 30 days ...". Both live in _fqNoteText,
+  which feeds the Print page, the Download PDF, combined and the Family Packet. The comparison print now reads
+  "This comparison is a price quote, not a contract, and nothing here requires a decision today." (eae65f26).
+- Not touched: the Maxima "These estimates are for illustration only..." disclaimers, the contract generators, the
+  plain-text/phone quote line "This is an estimate, not a contract." (no "planning" in it), and the same old note
+  on memorial-designer.html (separate page, still says "prepared for your planning").
+- Looked at: pre-need and at-need cemetery family quote PDFs; the note reads as above and fits as before.
+- Tests: atneed-pay-note 55/0 (new: the note says "price quote" in print and PDF, never "planning"),
+  compare-print 112/0 (note assertion now checks the new sentence), family-quote-subtotal 41, combined-totals 50,
+  3p-tax-combined-split 34, payment-page-gates 30, phone-view 48, family-packet 20, all 0 failed. Syntax 9 blocks
+  0 errors. Not pushed.
