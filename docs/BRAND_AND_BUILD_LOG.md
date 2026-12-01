@@ -3740,9 +3740,13 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   at-need: "This is a price quote, not a contract. Prices are valid for 30 days ...". Both live in _fqNoteText,
   which feeds the Print page, the Download PDF, combined and the Family Packet. The comparison print now reads
   "This comparison is a price quote, not a contract, and nothing here requires a decision today." (eae65f26).
-- Not touched: the Maxima "These estimates are for illustration only..." disclaimers, the contract generators, the
-  plain-text/phone quote line "This is an estimate, not a contract." (no "planning" in it), and the same old note
-  on memorial-designer.html (separate page, still says "prepared for your planning").
+- Not touched: the Maxima "These estimates are for illustration only..." disclaimers, the contract generators,
+  and the plain-text/phone quote line "This is an estimate, not a contract." (no "planning" in it).
+- Memorial Designer: its printed price quote note (memorial-designer.html, pqNote) had the same old wording and now
+  starts "This is a price quote, not a contract, and nothing here requires a decision today."; the rest of the
+  sentence and the foundation-size line are unchanged (5461ff9a). Checked in headless Chromium: the note reads right
+  after beforeprint, no page errors; module script parses (node --check). The old scratch designer suite times out on
+  its compare-card UI step, which this change does not touch.
 - Looked at: pre-need and at-need cemetery family quote PDFs; the note reads as above and fits as before.
 - Tests: atneed-pay-note 55/0 (new: the note says "price quote" in print and PDF, never "planning"),
   compare-print 112/0 (note assertion now checks the new sentence), family-quote-subtotal 41, combined-totals 50,
