@@ -11611,7 +11611,7 @@ function _fqRenderCompareHTML(model){
   model.options.forEach(function(o){ p += _fqCompareColHTML(o, t, model); });
   p += '</div>';
   p += '<div style="margin:22px 56px 0;"><div style="font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:' + _FQ.orange + ';font-weight:700;">A note</div>'
-    + '<p style="font-size:' + t.note + 'px;line-height:1.65;color:' + _FQ.body + ';margin:9px 0 0;max-width:760px;">This comparison is an estimate prepared for your planning — not a contract, and nothing here requires a decision today. Prices are valid for 30 days and subject to change.'
+    + '<p style="font-size:' + t.note + 'px;line-height:1.65;color:' + _FQ.body + ';margin:9px 0 0;max-width:760px;">This comparison is a price quote, not a contract, and nothing here requires a decision today. Prices are valid for 30 days and subject to change.'
     + (model.options.some(function(o){ return !!o.pay; }) ? (model.options.some(function(o){ return o.pay && o.pay.rate; })
         ? ' Monthly figures assume 10% down over 60 months at ' + finRatePct(model.options.filter(function(o){ return o.pay; })[0].pay.rate) + ' APR; other terms are available, including 0% terms with automatic (ACH) bank withdrawal.'
         : ' Monthly figures assume 10% down over 60 months at 0% with automatic (ACH) bank withdrawal; terms over 60 months are available and carry a finance charge.') : '')
@@ -12207,8 +12207,8 @@ async function _fqBuildPDFBytes(model){
 function _fqNoteText(model){
   // At-need: no "nothing here requires a decision today" (it reads wrong at the time of need) and
   // no payment page to point to; payment terms are in _FQ_ATNEED_PAY_TEXT below it instead.
-  if(model.atNeed) return 'This is an estimate prepared for your planning - not a contract. Prices are valid for 30 days and subject to change. Please take the time you need; we are here to answer any question, whenever you are ready.';
-  return 'This is an estimate prepared for your planning - not a contract, and nothing here requires a decision today. Prices are valid for 30 days and subject to change. Please take the time you need; we are here to answer any question, whenever you are ready.'
+  if(model.atNeed) return 'This is a price quote, not a contract. Prices are valid for 30 days and subject to change. Please take the time you need; we are here to answer any question, whenever you are ready.';
+  return 'This is a price quote, not a contract, and nothing here requires a decision today. Prices are valid for 30 days and subject to change. Please take the time you need; we are here to answer any question, whenever you are ready.'
     + (model.hasPage2 ? ' A summary of payment options follows on the next page.' : '');
 }
 // At-need payment note, approved word for word by Martice 2026-11-29. Cemetery, funeral home and

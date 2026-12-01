@@ -94,6 +94,10 @@ const r = await page.evaluate(async () => {
 
 const OLD_DECISION = 'nothing here requires a decision today';
 const OLD_NEXT = 'follows on the next page';
+// Martice 2026-11-30: the note calls itself a price quote; never 'an estimate prepared for your planning'.
+const NOTE_AN = 'This is a price quote, not a contract. Prices are valid for 30 days';
+const NOTE_PN = 'This is a price quote, not a contract, and nothing here requires a decision today.';
+const OLD_PLANNING = 'prepared for your planning';
 for (const [key, name, title] of [['cemAn', 'cemetery', 'Cemetery At-Need Quote'], ['fhAn', 'funeral home', 'Funeral Home At-Need Quote'], ['combAn', 'combined', null]]) {
   const q = r[key];
   console.log('\nAt-need ' + name);
@@ -108,6 +112,7 @@ for (const [key, name, title] of [['cemAn', 'cemetery', 'Cemetery At-Need Quote'
   ok(name + ' at-need PDF: the label once', count(q.pdf.letters, KICK.toUpperCase()) === 1);
   ok(name + ' at-need PDF: no "' + OLD_DECISION + '", no next-page line', !q.pdf.lines.includes(OLD_DECISION) && !/next page/i.test(q.pdf.lines));
   ok(name + ' at-need PDF: one page', q.pdf.pages === 1, q.pdf.pages);
+  ok(name + ' at-need: "A note" says it is a price quote (print + PDF), never "planning"', q.html.includes(NOTE_AN) && q.pdf.lines.includes('price quote, not a contract.') && !/planning/i.test(q.html) && !/planning/i.test(q.pdf.lines));
 }
 console.log('\nPrint buttons');
 ok('Print cemetery at-need: at-need model and title', r.printCemAn.atNeed === true && r.printCemAn.title === 'Cemetery At-Need Quote', r.printCemAn);
@@ -120,6 +125,7 @@ for (const [key, name] of [['cemPre', 'cemetery'], ['fhPre', 'funeral home'], ['
   const q = r[key];
   console.log('\nPre-need ' + name);
   ok(name + ' pre-need print: no at-need payment note', count(q.html, TEXT) === 0 && !q.html.includes(KICK) && count(q.pdf.lines, TEXT) === 0, { html: count(q.html, TEXT), pdf: count(q.pdf.lines, TEXT) });
+  ok(name + ' pre-need: "A note" says it is a price quote (print + PDF), never "' + OLD_PLANNING + '"', q.html.includes(NOTE_PN) && q.pdf.lines.includes('price quote, not a contract,') && !q.html.includes(OLD_PLANNING) && !q.pdf.lines.includes(OLD_PLANNING));
   ok(name + ' pre-need print: "A note" unchanged (decision-today line + next-page line)', q.html.includes(OLD_DECISION) && q.html.includes('A summary of payment options follows on the next page.') && q.page2 === true, { page2: q.page2 });
 }
 ok('pre-need funeral home title unchanged', r.fhPre.title === 'Funeral Home Quote', r.fhPre.title);

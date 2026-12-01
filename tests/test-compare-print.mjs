@@ -212,7 +212,7 @@ let cemPrint;
   ok('a payment estimate is shown on a pre-need compare', /\/mo · \$[\d,]+\.\d\d down · 60 mo at 0% ACH/.test(s.text),
      (s.text.match(/\/mo[^A-Z]{0,60}/) || ['(missing)'])[0]);
   ok('the shared footer is present', /16445 International Blvd, SeaTac, WA 98188/.test(s.text));
-  ok('the estimate note is present', /not a contract/.test(s.text));
+  ok('the note calls the comparison a price quote, never planning', s.text.includes('This comparison is a price quote, not a contract, and nothing here requires a decision today.') && !/planning/i.test(s.text));
   ok('no steel/orange legacy compare markup survives', !/col-hdr|diff-row|col-breakdown/.test(s.html));
 }
 
