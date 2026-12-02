@@ -6049,6 +6049,16 @@ function bwIsUrnLine(l) {
   return URN_DATA.some(function(u){ var n = ' ' + String(u.n).toLowerCase().replace(/[^a-z0-9]+/g, ' ') + ' ';
     return words.every(function(w){ return n.indexOf(' ' + w + ' ') >= 0; }); });
 }
+// The left "Other (specify)" rows on the GA and ClearPoint contracts, with the FH discounts (12/01).
+// Martice's rule: "the discounts would have to be combined onto one line for it to register
+// correctly". So ALL the FH discount lines (package savings + a promotion) share ONE row: the
+// quote's own labels joined " + ", one negative amount (their sum). The other left-side items get
+// the remaining rows, as before. One discount prints exactly as before. `distribute` is the
+// contract's own distributeOther(items, slots).
+function bwDiscountRows(leftOther, discountLines, nFields, distribute) {
+  var disc = (discountLines || []).map(function(l){ return { label: l.label || 'Plan Discount', amt: -Math.abs(l.amount || 0) }; });
+  return distribute(leftOther || [], nFields - (disc.length ? 1 : 0)).concat(distribute(disc, disc.length ? 1 : 0));
+}
 // Remove pages (0-based indexes) from a pdf-lib document AND the AcroForm fields whose widgets were
 // only on those pages (removePage alone leaves them in /Fields and /CO pointing at nothing).
 function bwRemovePagesAndFields(doc, idxs) {
@@ -6305,9 +6315,11 @@ async function printGAContract() {
   var dcMailAmt       = amt(findLine('Mailing of Certified Death'));
   var shipContAmt     = sumLines(lines.filter(function(l){ return !l.isDiscount && /shipping container|air tray/i.test(l.label); }));
 
-  // Plan discount
-  var discountLine    = lines.find(function(l){ return l.isDiscount; });
-  var planDiscount    = discountLine ? Math.abs(discountLine.amount) : 0;
+  // Discounts: EVERY FH discount line (12/01). This read only the first one, so a package savings
+  // plus a promotion discount printed the GA total too high by the promotion. planDiscount is
+  // their sum; the left "Other (specify)" rows list them at fill time (bwDiscountRows).
+  var discountLines   = lines.filter(function(l){ return l.isDiscount && Math.abs(l.amount || 0) >= 0.005; });
+  var planDiscount    = discountLines.reduce(function(s, l){ return s + Math.abs(l.amount); }, 0);
 
   // ── Casket / Urn ──────────────────────────────────────────────────────────
   // Read from the imported pricing snapshot (lines) FIRST, not the live FH Quote Builder's own
@@ -6858,8 +6870,7 @@ async function printGAContract() {
       {lbl:'1002-14 - Other (specify)',     amtF:'1002-14 - Other - 1'},
       {lbl:'1002-14 - Other (specify) - 2', amtF:'1002-14 - Other - 2'}
     ];
-    var leftRows = distributeOther(leftOther, leftFields.length - (planDiscount > 0 ? 1 : 0));
-    if (planDiscount > 0) leftRows.push({label: (discountLine && discountLine.label) ? discountLine.label : 'Plan Discount', amt: -planDiscount});
+    var leftRows = bwDiscountRows(leftOther, discountLines, leftFields.length, distributeOther);
     leftRows.forEach(function(e, i){
       if (i >= leftFields.length) return;
       setTF(leftFields[i].lbl,  e.label);
@@ -23640,9 +23651,9 @@ async function generateClearPointContract() {
     });
     rightMerchTotal += cpAssignedRightTotal;
 
-    var planDiscount  = 0;
-    var discountLine  = lines.find(function(l){ return l.isDiscount; });
-    lines.filter(function(l){ return l.isDiscount; }).forEach(function(l){ planDiscount += Math.abs(l.amount); });
+    // Every FH discount line; the left "Other (specify)" rows name each one (bwDiscountRows, 12/01).
+    var discountLines = lines.filter(function(l){ return l.isDiscount && Math.abs(l.amount || 0) >= 0.005; });
+    var planDiscount  = discountLines.reduce(function(s, l){ return s + Math.abs(l.amount); }, 0);
 
     // Read from lines (like everything else here), not the live FH Quote Builder's own
     // fhDeathCerts/fhCountyFee inputs — same fix as printGAContract(), same reason: those
@@ -23801,8 +23812,7 @@ async function generateClearPointContract() {
       return head;
     }
     var cpLeftFields = [['Specify 1','undefined_14'], ['Specify 2','undefined_15']];
-    var cpLeftRows = distributeOther(leftOther, cpLeftFields.length - (planDiscount > 0 ? 1 : 0));
-    if (planDiscount > 0) cpLeftRows.push({label: (discountLine && discountLine.label) ? discountLine.label : 'Plan Discount', amt: -planDiscount});
+    var cpLeftRows = bwDiscountRows(leftOther, discountLines, cpLeftFields.length, distributeOther);
     cpLeftRows.forEach(function(e, i){
       if (i >= cpLeftFields.length) return;
       setTF(cpLeftFields[i][0], e.label);
