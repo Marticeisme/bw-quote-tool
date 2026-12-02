@@ -85,7 +85,7 @@ const r = await page.evaluate(async () => {
   printCemQuote();  out.printCemPre  = { title: captured.typeLabel, atNeed: captured.atNeed };
   printFhQuote();   out.printFhPre   = { title: captured.typeLabel, atNeed: captured.atNeed };
 
-  // Mixed combined: page 2 still carries the pre-need side's options, so it keeps pre-need wording.
+  // Mixed combined: page 2 still carries the pre-need side's options; page 1 prints the at-need note once.
   setCem(true); setFh(false); syncAll(); out.combCemOnly = await look(bwCombQuoteModel());
   setCem(false); setFh(true); syncAll(); out.combFhOnly = await look(bwCombQuoteModel());
   setCem(false); setFh(false);
@@ -132,7 +132,10 @@ ok('pre-need funeral home title unchanged', r.fhPre.title === 'Funeral Home Quot
 console.log('\nCombined, one side at-need');
 for (const [key, name] of [['combCemOnly', 'cemetery at-need, FH pre-need'], ['combFhOnly', 'FH at-need, cemetery pre-need']]) {
   const q = r[key];
-  ok('combined ' + name + ': keeps pre-need wording, no at-need note (page 2 carries the other side)', q.atNeed === false && q.page2 === true && count(q.html, TEXT) === 0 && q.html.includes(OLD_NEXT), { atNeed: q.atNeed, page2: q.page2 });
+  // Superseded by Martice's 2026-12-01 ruling (Q4, "one-side at-need PDF prints the approved block
+  // once"): page 1 prints the approved note once and drops the decision-today line; page 2 still
+  // carries the pre-need side's options, so the next-page line stays.
+  ok('combined ' + name + ': the approved at-need note once (print + PDF), page 2 for the pre-need side', q.atNeed === false && q.page2 === true && count(q.html, TEXT) === 1 && count(q.pdf.lines, TEXT) === 1 && q.html.includes(OLD_NEXT) && !q.html.includes(OLD_DECISION), { atNeed: q.atNeed, page2: q.page2, html: count(q.html, TEXT), pdf: count(q.pdf.lines, TEXT) });
 }
 
 // The longer FH at-need title ran off the masthead and widened the printed sheet; the print
