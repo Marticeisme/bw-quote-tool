@@ -56,6 +56,46 @@ const FOUR_RIGHTS = [
 const PRICE_OVERRIDES = [
   { sec: 'ROAC', wall: 'D-INT', lvl: 'D', sp: '5', price: 14995, ruled: '2026-08-01, reaffirmed 2026-11-06' },
 ];
+// Terrace Garden Memorial Path (TGMP): the Paradiso posts, pedestal benches, birdbath and
+// companion columbarium along the path. MIS files them as "Urn Gardens & Other" (their own CSV),
+// not as niches, but they are niche-type cremation property: Martice 2026-12-02, "any niche in the
+// cemetery has ECF added to it and it's 10% of whatever the property value is" (contract
+// WMP202650180: 3 posts at $8,000 + $800 ECF = $26,400). So they are listed under the niche
+// picker, where the 10% niche ECF applies. MIS carries no item name or rights count, so both
+// come from the MIS property type + price, matched to the TGMP map's items (MAPS/TGMP_Map.html,
+// data-rights): single post 1 right, double post 2, $24,000 bench 2, $42,000 bench 4,
+// birdbath 4, companion columbarium 4. The kind name rides in the unit's "level" slot.
+const TGMP_NAME = 'Terrace Garden Memorial Path';
+const TGMP_KINDS = [
+  // [MIS property type, MIS price, kind name, rights]
+  ['POST',     8000,  'Cremation post',        1],
+  ['POST',     16000, 'Double cremation post', 2],
+  ['BENCH',    24000, 'Pedestal bench',        2],
+  ['BENCH',    42000, 'Pedestal bench',        4],
+  ['PEDESTAL', 52000, 'Birdbath and pedestal', 4],
+  ['PRIVCOL',  52000, 'Companion columbarium', 4],
+];
+function buildTgmp(file) {
+  const rows = parseCsv(fs.readFileSync(path.join(DIR, file), 'utf8')).filter((r) => r['Section'] === 'TGMP');
+  const units = [], unknown = [];
+  let ecfOff = 0;
+  for (const r of rows) {
+    const price = Number(r['MIS price']);
+    if (!(price > 0)) continue;
+    const ecf = Number(r['MIS ECF']);
+    if (Math.abs(ecf - price * 0.1) > 0.005) { ecfOff++; console.warn('  TGMP ECF not 10%:', r['Lot Location (example)'], price, ecf); }
+    const k = TGMP_KINDS.find(([t, p]) => t === r['Property type'] && p === price);
+    if (!k) { unknown.push(r['Lot Location (example)'] + ' ' + r['Property type'] + ' $' + price); continue; }
+    const sp = (r['Property type'] === 'BENCH' ? 'Bench ' : 'Space ') + r['Space'];
+    const unit = ['', k[2], sp, price, price % 1 !== 0 ? 1 : 0];
+    if (k[3] !== 2) unit.push(k[3]);
+    units.push(unit);
+  }
+  units.sort((a, c) => natural(a[1], c[1]) || natural(a[2], c[2]));
+  if (unknown.length) console.warn('  TGMP rows with no known kind (left out):', unknown);
+  return { units, ecfOff, total: rows.length };
+}
+
 const MAUS_MAP = [
   ['COM', null, 'Chapel of Memories'],
   ['ELM', null, 'Eternal Light Mausoleum'],
@@ -118,6 +158,8 @@ function build(file, map) {
 
 const niche = build(`WMP_Cemetery_Prices_MIS_${AS_OF}__Niches_Columbaria.csv`, NICHE_MAP);
 const maus = build(`WMP_Cemetery_Prices_MIS_${AS_OF}__Crypts_Mausoleums.csv`, MAUS_MAP);
+const tgmp = buildTgmp(`WMP_Cemetery_Prices_MIS_${AS_OF}__Urn_Gardens_Other.csv`);
+if (tgmp.units.length) niche.out[TGMP_NAME] = { code: 'TGMP', units: tgmp.units };
 
 const unpriced = { ...niche.unpriced, ...maus.unpriced };
 const inv = { asOf: AS_OF, source: 'MIS Property Info, every Available / Un-Sold space', niche: niche.out, maus: maus.out, unpriced };
@@ -147,5 +189,5 @@ console.log('niches  :', count(niche.out));
 console.log('crypts  :', count(maus.out));
 console.log('no price in MIS (left out):', unpriced);
 console.log('skipped (no building option in the tool):', { ...niche.skipped, ...maus.skipped });
-console.log('flagged (cents in price):', niche.flagged + maus.flagged, '| ECF not 10%:', niche.ecfOff + maus.ecfOff);
+console.log('flagged (cents in price):', niche.flagged + maus.flagged, '| ECF not 10%:', niche.ecfOff + maus.ecfOff + tgmp.ecfOff, '| TGMP:', tgmp.units.length, 'of', tgmp.total);
 console.log('block bytes:', block.length);

@@ -60,7 +60,8 @@ for (const [kind, sel] of [['niche', 'qNicheName'], ['maus', 'qMausName']]) {
   }
 }
 const totalUnits = Object.values(inv.niche).concat(Object.values(inv.maus)).reduce((a, b) => a + b.units.length, 0);
-ok('1,088 priced spaces in all', totalUnits === 1088, totalUnits);
+// 1,088 niches + crypts, plus the 26 Terrace Garden Memorial Path posts/benches added 2026-12-02.
+ok('1,114 priced spaces in all', totalUnits === 1114, totalUnits);
 const allPos = Object.values(inv.niche).concat(Object.values(inv.maus)).every(b => b.units.every(u => u[3] > 0));
 ok('no $0 space is offered', allPos);
 
@@ -171,7 +172,9 @@ ok('E-INT ED-2: $32,995, location says 4 rights', f.np === '32995' && f.nl === '
 ok('quote line carries "(4 rights)"', f.lines.some(([l]) => /Level ED, Space 2 \(4 rights\)$/.test(l)), f.lines);
 const fourR = await page.evaluate(() => {
   const all = [];
-  for (const b of Object.values(BW_SPACE_INV.niche)) for (const u of b.units) if (u[5]) all.push(u.slice(0, 3).join('|') + '=' + u[5]);
+  // Terrace Garden Memorial Path items carry their own rights (posts 1, big bench/birdbath/columbarium 4):
+  // asserted in tests/test-rulings-1202.mjs, so they are left out of this MVC check.
+  for (const [n, b] of Object.entries(BW_SPACE_INV.niche)) if (n !== 'Terrace Garden Memorial Path') for (const u of b.units) if (u[5]) all.push(u.slice(0, 3).join('|') + '=' + u[5]);
   return all.sort();
 });
 ok('exactly the 6 two-tier MVC niches are 4-rights', JSON.stringify(fourR) === JSON.stringify(['E-INT|ED|2=4', 'E-INT|ED|3=4', 'ISL-E|D/E|1=4', 'ISL-E|D/E|2=4', 'ISL-W|D/E|1=4', 'ISL-W|D/E|2=4']), fourR);

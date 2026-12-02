@@ -3912,3 +3912,34 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   payment-page-gates 31 (mixed cases now expect at-need), combined-totals 50, compare-print 112,
   family-quote-subtotal 41, phone-view 48, family-packet 20, all 0 failed. Full run 5423 passed, 0 failed across
   83 suites. Syntax 9 blocks 0 errors. Not pushed.
+
+## 2026-12-02: Niche rulings: Memorial Path posts/benches with 10% ECF, additional niche/crypt rights, Family 45 + Q4 O&C stack
+
+- R1 (Martice 12/02: "any niche in the cemetery has ECF added to it and it's 10% of whatever the property value is").
+  The Terrace Garden Memorial Path Paradiso posts, pedestal benches, birdbath and companion columbarium were not in
+  the tool at all (only reachable as a typed Custom / Other niche). New Columbarium choice "Terrace Garden Memorial
+  Path (posts & benches)" with its 26 open MIS spaces (MIS 11/06, Urn_Gardens_Other CSV, read by
+  scripts/build-space-inventory.mjs): 19 cremation posts $8,000 (1 right), 3 double posts $16,000, benches $24,000 and
+  $42,000 (4 rights), birdbath and companion columbarium $52,000 (4 rights). Rights from MAPS/TGMP_Map.html. They take
+  the 10% niche ECF (WMP202650180: 3 posts $24,000 + $2,400 = $26,400) and the granite arrangement (recording, niche
+  inurnment O&C, shutter inscription). Space labels read "Cremation post, Space 1 (1 right)"; the list groups by kind.
+  Every other niche/crypt space is byte-identical in the regenerated inventory. Deed-transfer letter niche list
+  mirrors the new choice.
+- R2: niche and crypt ECF stay exact (nicheP x 10%, $999.50 not $1,000); garden ECF unchanged (whole dollars in the
+  price table). No code change needed; now asserted.
+- R3 (niches and crypts come with two rights; each additional right = half today's price). New "Additional rights
+  (3rd, 4th...)" count under Niche Space and Mausoleum Crypt: each right = half the niche/crypt price + half its ECF,
+  following the garden 2nd/3rd-right pattern, ECF exact ($5,995 niche: $2,997.50 + $299.75 = $3,297.25, the 2026
+  sale). Lines "Additional Right - <niche>" / "Additional Right - Niche ECF" (Mausoleum the same), isSecondRight, so
+  no Q4 property discount touches them. Owned niche: the right is still priced from today's price.
+- Contracts (required by R3, additive regex only): RIC puts "Additional Right" ECF on row 2 (secECF) and never takes
+  it for row 1 (mainECF); CIRGAS puts an Additional Right on Addendum A. No existing label matches "Additional
+  Right", so old quotes print exactly as before.
+- R4 (Family 45-Day Certificate + Q4 O&C credit stack "typically allowed", WMP202650124 / 50175). Before: a Q4 row
+  beside the certificate took its own 10%/20% off the same property too (Garden 8 + O&C: $2,748.75 off instead of
+  $2,049.25), no note. Now property is discounted once (15%) and the Q4 row is its O&C credit only ("-$1,000 Burial
+  O&C", no property rate so the RIC does not print "0% Prop Disc"); staff note says so. Compare Options (single
+  discount picker) unchanged.
+- Tests: new test-rulings-1202.mjs 61; test-space-dropdowns 72 (1,114 spaces; 4-rights check scoped to MVC);
+  test-deed-letter 16. Full run 5485 passed, 1 failed (deed letter list, then fixed and rerun 16/0) across 84
+  suites; deed-transfer 412. Syntax 9 blocks 0 errors. Not pushed.
