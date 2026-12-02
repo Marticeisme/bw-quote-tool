@@ -3807,3 +3807,38 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
 - Looked at: GA page 1 and ClearPoint page 3 rasterized (PyMuPDF) for package + promotion, two discounts + a
   left item, and package only. GA total $7,263.64 = quote. The combined label prints small on one line on GA
   and wraps to two small lines on ClearPoint, inside the box. Not pushed.
+
+## 2026-12-01: Combined quote payment options redesigned; at-need fixes on combined quotes
+
+- Martice's rulings 12/01 (scratch/orchestrator/payment_rules_1201.txt, Q1-Q7) on the proposal "Combined Quote
+  Payment Options". Quote tool only; contract generators (RIC, GA, ClearPoint, CIRGAS) untouched.
+- Combined quote screen: the "Combined Monthly Payment Estimate" (75 crossed rows at age 72, a budget box, a dead
+  "include as page 2" checkbox) is replaced by one Payment Options panel: a funeral home card (Global Atlantic
+  pre-need insurance, age and down payment shared with the FH tab, click a plan to choose it) and a cemetery card
+  (dated Q4 banner, down chips 10/20/25% / pay in full / other $, month chips or 1-72 typed, red only for the
+  minimums), then Together, then live PDF checkboxes (funeral home / cemetery / Together / chosen plans).
+- Q1: every down tier shows; a down payment the counselor picks or types shows only that one. Q2: the first FH
+  premium is due at signing; an FH down payment is $500 or more, and the family picks down + first payment or
+  down only; "due today" follows, plus the cemetery down payment. Q3: the banner prints "Q4 2026 special, through
+  December 31, 2026 ... After that date, honoring this quote needs management approval." from FIN_SPECIALS, so it
+  goes away by itself on 1/1/2027. Q5: the two-year guarantee note, no other GA fine print. Q7: larger total first.
+- Together pairs only matching lengths (24 months + 2 Pay, 36 + 3 Pay, 60 + 5 Pay) with monthly, due today and
+  total paid; chosen plans of different lengths print in words ("$394.23 a month for months 1 to 48, then $148.31
+  a month for months 49 to 60."). Every monthly is rounded to the cent once (fixes the $437.16 / $437.17 drift).
+- Combined family PDF page 2: one Letter page always (PDF scales the body to fit if needed; Print zooms it), the
+  same blocks drawn by the PDF and the Print page (combPayModel -> _fqPay2Blocks). Header "Payment options".
+- At need: #combInsSection is hidden when every side is at-need (T1). Q4 mixed (one side at-need, switches
+  independent): page 1 prints the approved "Paying for these arrangements" text once, the note drops "nothing here
+  requires a decision today" and points to the pre-need side's options; page 2 holds only the pre-need side, no
+  Together (T2). Emails: "Pre-need contracts lock in today's prices..." only when nothing is at-need (T3); any
+  at-need side sends the approved short at-need email (Q6), with the cemetery line for an at-need funeral home
+  beside a pre-need cemetery placement (bwQuoteEmailBody).
+- tests/test-atneed-pay-note.mjs: the one-side-at-need assertion is updated to the 12/01 ruling (was "no at-need
+  note"; now "the approved note once").
+- Tests: combined-payment 90/0 (new: tiers vs typed down, $500 FH minimum + signing choice, due today, Together
+  only matching lengths with hand-checked math, larger-total-first, mixed both ways, all at-need, emails, print vs
+  PDF figures, one page); combined-totals 50, fh-package-slot-rule 32, fh-courtesy-replaces-package 24,
+  ga-cp-multi-discount 24, atneed-pay-note 55, compare-print 112, family-quote-subtotal 41, payment-page-gates 30,
+  phone-view 48, family-packet 20, all 0 failed. Full run 5353 passed / 1 failed: deed-letter (niche list vs
+  deed-transfer-letter.html, files this branch does not touch) and ric-financing (prints no pass/fail line), both
+  outside this change. Syntax 9 blocks 0 errors. Samples: scratch/payment1202/tool_samples (4 cases, PNG). Not pushed.
