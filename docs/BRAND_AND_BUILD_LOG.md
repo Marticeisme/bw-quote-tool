@@ -3771,3 +3771,21 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   3p-tax-combined-split 34, combined-totals 50, discount-buckets 35, fh-plan-tax 10, all 0 failed. Syntax 9 blocks
   0 errors. Untouched and add-only package setups (64) total the same as before.
 - Not checked: GA/ClearPoint contract PDFs opened by eye (they read the same per-line tax flag).
+
+## 2026-12-01: FH courtesy, infant and clergy discounts replace the package savings
+
+- Martice (12/01): a courtesy, infant or clergy discount and the package savings do not stack, "its one or the
+  other"; the courtesy discount always wins, "always courtesy it will be larger".
+- The FH Discounts panel has no discount kinds (free-text label only), so a row counts when its label contains
+  courtesy, infant or clergy and it is given (Applies To chosen, amount above 0). The package savings line then
+  drops and the plan totals say "Courtesy (Infant, Clergy) discount replaces the package savings." Taking the
+  discount off, or relabeling it, brings the savings back if the slot rule allows. Promotions, manager
+  adjustments, write-offs and other discounts still stack. The label box suggests the three names (16939237).
+- Combined quote, print/export, GA and ClearPoint read the same quote lines and follow.
+- Tests: fh-courtesy-replaces-package 24/0 (new; 17 fail on main as expected, GA PDF read back),
+  fh-package-slot-rule 32, fh-plan-tax 10, combined-totals 50, discount-buckets 35, 3p-tax-combined-split 34,
+  live-stream-exempt 6, all 0 failed. Syntax 9 blocks 0 errors. Not pushed.
+- Found, not fixed (contract code): GA counts only the FIRST discount line, so package savings plus any other
+  discount (e.g. a $200 manager adjustment on V&F burial) prints a GA total $200 over the quote.
+- Not checked: ClearPoint PDF opened (import snapshot checked); a counselor label without one of the three words
+  (e.g. "Pastor discount") is not treated as clergy.
