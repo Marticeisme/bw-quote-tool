@@ -135,4 +135,11 @@ const breaks = rep.split(/\n(?=BREAK|ok   )/).filter(b => b.startsWith('BREAK'))
   .filter(b => b.split('\n').filter(l => l.includes('!!')).some(l => !/true APR/.test(l)));
 console.log(rep);
 console.log(breaks.length ? breaks.length + ' case(s) broke' : results.length + ' cases, all add up');
-process.exit(breaks.length ? 1 : 0);
+// run-all.mjs counts a suite only from an "N passed, M failed" line; without it this suite
+// read as "no assertion output" and failed the whole run even when every case added up.
+// One assertion per case; an APR-only BREAK (Martice's call, filtered above) counts as a pass.
+const caseCount = rep.split(/\n(?=BREAK|ok   )/).filter(b => /^(BREAK|ok   )/.test(b)).length;
+if (caseCount !== results.length) console.log('  FAIL  checker reported ' + caseCount + ' of ' + results.length + ' cases');
+const failCount = breaks.length + (caseCount !== results.length ? 1 : 0);
+console.log(`${results.length - breaks.length} passed, ${failCount} failed`);
+process.exit(failCount ? 1 : 0);

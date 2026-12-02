@@ -16,7 +16,8 @@ function apr(amount, pmts, t1) {
 const rows = [];
 for (const { c, setup, pdf, errs } of R) {
   const p = []; const note = [];
-  if (setup.error || pdf.error) { rows.push([c.id, 'ERROR ' + (setup.error || pdf.error)]); continue; }
+  // a crashed case is a BREAK, never "ok" (it used to print ok because it carried no problem list)
+  if (setup.error || pdf.error) { rows.push([c.id, 'ERROR', ['ERROR ' + (setup.error || pdf.error)], []]); continue; }
   const v = k => num(pdf[k]);
   const total = setup.total, tab = setup.tab;
   const down = num(tab.down), n = parseInt(tab.months) || 0, rate = parseFloat(tab.rate) || 0;

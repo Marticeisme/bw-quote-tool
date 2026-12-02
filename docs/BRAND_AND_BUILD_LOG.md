@@ -3850,3 +3850,13 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   Through December 31, 2026". No property check added; the O&C credit wording ("qualifying new ... property") is a
   different rule and is unchanged.
 - tests/test-september-promo.mjs: expected note text updated. 225 passed, 0 failed. Syntax 9 blocks 0 errors.
+
+## 2026-12-02: Full test suite green (deed letter niche list, RIC financing summary line)
+
+- deed-transfer-letter.html: DEED_NICHES gains Lake Cremation Garden and Lake Urn Boulder Garden, copied from
+  index.html qNicheName (added there 11/06 in 3c305eef); the letter's copy had not followed. No other list changed.
+- tests/test-ric-financing.mjs: it ended with "31 cases, all add up", not "N passed, M failed", so run-all
+  counted it as no assertion output. It now also prints "N passed, M failed" (one per case; APR-only BREAKs stay
+  Martice's call, as before) and fails if the checker reports fewer cases than ran. Tool code untouched.
+- tests/_ric-fin-check.mjs: a case that crashed (setup or PDF error) printed as "ok"; it is now a BREAK.
+- Full run 5385 passed, 0 failed across 83 suites (was 5353 / 1 failed). Syntax 9 blocks 0 errors. Not pushed.
