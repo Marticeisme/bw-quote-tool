@@ -3752,3 +3752,22 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   compare-print 112/0 (note assertion now checks the new sentence), family-quote-subtotal 41, combined-totals 50,
   3p-tax-combined-split 34, payment-page-gates 30, phone-view 48, family-packet 20, all 0 failed. Syntax 9 blocks
   0 errors. Not pushed.
+
+## 2026-12-01: FH package savings follow the slot rule; live streaming is not taxed
+
+- Martice (12/01): "package discounts require some nuance because if things are added or changed slightly they
+  usually dont fall off"; removing a line with nothing in its place takes "all of" the savings off; a graveside plan
+  where the family adds a funeral service and the graveside becomes the secondary graveside price keeps them. Rule
+  drawn from 488 Passare package cases from 2026 and the GPL's "no deletions will be allowed".
+- Each package line has a slot (the job it does). Savings stay, in full, while every slot is filled: adding items
+  keeps them; swapping a line for another item in the same slot keeps them (the new item at its own price); taking a
+  line out, or setting it to $0 or less, removes all of them. Weekend/evening/holiday fees, extra hours, chapel
+  rental and the flower vehicle never count as a swap. "+ Add Item" rows get an "Add-on / Replaces: ..." picker;
+  saves keep each row's slot; older saves get slots from their line names. A note under the plan totals names a
+  missing slot (7ed6d97b).
+- Gather Live Streaming Package ($205) is exempt from tax (Martice: "if passare doesnt tax it we shouldnt tax it"),
+  flagged like the dove release; older saved quotes reload untaxed (0ccf7c5a).
+- Tests: fh-package-slot-rule 32/0 (new; fails on main as expected), live-stream-exempt 6/0 (new),
+  3p-tax-combined-split 34, combined-totals 50, discount-buckets 35, fh-plan-tax 10, all 0 failed. Syntax 9 blocks
+  0 errors. Untouched and add-only package setups (64) total the same as before.
+- Not checked: GA/ClearPoint contract PDFs opened by eye (they read the same per-line tax flag).
