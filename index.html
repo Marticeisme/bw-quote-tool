@@ -3350,7 +3350,7 @@ tr:hover td{background:var(--navy-100);}
                   <option value="5">Bookmarks (per bookmark) — $5</option>
                 </optgroup>
                 <optgroup label="── Other Memorial Merchandise ──">
-                  <option value="205">Gather Live Streaming Package — $205</option>
+                  <option value="205" data-exempt="1">Gather Live Streaming Package — $205</option>
                   <option value="115">Tribute Video Book — $115</option>
                   <option value="90">Tribute Video (first copy) — $90</option>
                   <option value="35">Tribute Video (additional copy) — $35</option>
@@ -13045,7 +13045,10 @@ function fhUpdate() {
   fhMemPkgs.forEach(function(m) {
     if (m.price > 0 && m.qty > 0) {
       var totalQty = m.qty * fhPersonQty;
-      lines.push({label: m.name + (totalQty > 1 ? ' \xd7' + totalQty : ''), amount: m.price * totalQty, taxable: !m.exempt, memPkg: true});
+      // Not taxed: dove release (a cash advance in Passare) and live streaming (Martice, 12/01/2026:
+      // "if passare doesnt tax it we shouldnt tax it"). The name test covers saves made before the flag.
+      var memExempt = m.exempt || /live streaming/i.test(m.name);
+      lines.push({label: m.name + (totalQty > 1 ? ' \xd7' + totalQty : ''), amount: m.price * totalQty, taxable: !memExempt, memPkg: true});
     }
   });
 
