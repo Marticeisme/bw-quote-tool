@@ -350,7 +350,7 @@ console.log('\n11. Q4 banner, financing note and discount options');
   ok('no-combining rule names management approval before the contract', /management approval BEFORE the contract is written/.test(t.banner), t.banner);
   ok('financing note relabelled Q4', /Q4 Special/.test(t.fin) && /Through December 31, 2026/.test(t.fin) && !/September|August|July/.test(t.fin), t.fin.slice(0, 200));
   ok('financing note states the 11/30 rule (up to 60 months, 10% or more down, ACH)',
-     t.fin.indexOf('Q4 Special: 0% financing for up to 60 months with 10% or more down and ACH when a qualifying property is purchased · Through December 31, 2026') !== -1,
+     t.fin.indexOf('Q4 Special: 0% financing for up to 60 months with 10% or more down and ACH · Through December 31, 2026') !== -1,
      t.fin.slice(0, 400));
   ok('the discount optgroup is labelled Q4 2026', t.optgroups.some(l => /Q4 2026 Incentives/.test(l)), t.optgroups);
   ok('a Veteran optgroup exists', t.optgroups.some(l => /Veteran/.test(l)), t.optgroups);

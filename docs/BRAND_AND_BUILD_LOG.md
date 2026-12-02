@@ -3842,3 +3842,11 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   phone-view 48, family-packet 20, all 0 failed. Full run 5353 passed / 1 failed: deed-letter (niche list vs
   deed-transfer-letter.html, files this branch does not touch) and ric-financing (prints no pass/fail line), both
   outside this change. Syntax 9 blocks 0 errors. Samples: scratch/payment1202/tool_samples (4 cases, PNG). Not pushed.
+
+## 2026-12-02: Q4 0% special note drops "when a qualifying property is purchased"
+
+- Martice 12/02: the Q4 0% financing special does not require new property. The Payment Options panel note
+  (finSpecialNote) now reads "Q4 Special: 0% financing for up to 60 months with 10% or more down and ACH ·
+  Through December 31, 2026". No property check added; the O&C credit wording ("qualifying new ... property") is a
+  different rule and is unchanged.
+- tests/test-september-promo.mjs: expected note text updated. 225 passed, 0 failed. Syntax 9 blocks 0 errors.
