@@ -3860,3 +3860,29 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   Martice's call, as before) and fails if the checker reports fewer cases than ran. Tool code untouched.
 - tests/_ric-fin-check.mjs: a case that crashed (setup or PDF error) printed as "ok"; it is now a BREAK.
 - Full run 5385 passed, 0 failed across 83 suites (was 5353 / 1 failed). Syntax 9 blocks 0 errors. Not pushed.
+## 2026-12-02: 3rd-party half ledger 28x34 is $900; one inspection fee per outside order
+
+- Martice 12/02 ruling, source the price list "CEMETERY MERCH & SERVICES PRICE LIST EFF. 11.5.26" Table 1 rows
+  224-227: an outside-vendor HALF LEDGER (granite flat marker only, 28x34) is install $900 / inspection $450 / admin
+  $250, not $1,600 / $800. The 3rd Party panel's 28x34 option sat in the $1,600 group. It is now "Half Ledger
+  28″×34″×4″ (granite flat marker only)" in the $900 group, in both the main size and second-piece selects. Group
+  labels: "Flats / Foundations 32×20 or smaller + Half Ledger 28×34 — $900" and "Uprights + Flats / Foundations
+  larger than 32×20 (incl. full ledger) — $1,600".
+- Outside-memorial rules of 11/11/2026 (3rd Party Memorial SOP 11.11.26, price list EFF. 11.11.26 row 223): ONE
+  inspection/design review per order, 50% of the most expensive piece's installation (was charged per piece).
+  Installation still on each piece, admin once per order. Half ledger + vase block = 900 + 350 install (taxed),
+  inspection 450, admin 250. Multi-piece inspection line reads "3rd Party — Inspection/Design Review (one per
+  order)"; CIRGAS Other 1 / Other 2 mapping unchanged and still reads it. Panel help text and the breakdown label
+  say the new rule, plus the SOP's "measure a base with an attached upright as one whole item".
+- Saved quotes: reopening reprices at today's figures (the tool's rule). The old value
+  "1600|800|250|28″×34″×4″" maps to the half ledger option (BW_SELECT_VALUE_ALIASES in restoreFieldState), so the
+  selection survives instead of turning into a "No longer offered" placeholder at the old $1,600. The quoted-then
+  banner keys old 28x34 and "(N pieces)" inspection labels as the new ones, so they show as repriced
+  (1,600 → 900, 800 → 450), not "could not be rebuilt". The 11/26 test export (218 cem + 35 FH, no names) has no
+  3rd-party selections at all.
+- Not changed: outside-marker-rules.html and its PDF (family guide, needs Martice's review first). It still says
+  ledgers are $1,600 / $800, flats are "under 32x20", and inspection is half "the installation fee".
+- Tests: 3p-tax-combined-split 64/0 (new section 2b: half ledger options and groups, alone, + vase block, flat +
+  upright = 800 inspection, vase blocks alone, CIRGAS multi-piece, old saved value restore + banner). Full run
+  5383 passed / 1 failed: deed-letter and ric-financing, the same two as the 12/01 run, outside this change.
+  Syntax 9 blocks 0 errors. Panel screenshot checked. Not pushed.
