@@ -3789,3 +3789,21 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   discount (e.g. a $200 manager adjustment on V&F burial) prints a GA total $200 over the quote.
 - Not checked: ClearPoint PDF opened (import snapshot checked); a counselor label without one of the three words
   (e.g. "Pastor discount") is not treated as clergy.
+
+## 2026-12-01: GA and ClearPoint combine all FH discounts onto one discount row
+
+- Bug (found 12/01 testing 16939237): the GA contract read only the FIRST FH discount line, so package savings
+  plus a promotion discount printed the GA total too high by the promotion (+$200 for a $200 promotion).
+- Martice (12/01): "the discounts would have to be combined onto one line for it to register correctly, that
+  should be the rule." GA and ClearPoint now put every FH discount on ONE left "Other (specify)" row: the
+  quote's own labels joined " + " (e.g. "Viewing & Funeral Plan (Burial) Discount + Holiday Promotion") and
+  one negative amount, their sum. Other left-side items keep the other row. One discount, or none, prints as
+  before. ClearPoint already summed the amounts into its total but named only the first discount; same row now
+  (b4eaf5fd, shared helper bwDiscountRows).
+- Tests: ga-cp-multi-discount 24/0 (new; 8 fail on main as expected: GA totals and the combined labels),
+  fh-package-slot-rule 32, fh-courtesy-replaces-package 24, combined-totals 50, ga-urn-totals 26,
+  ga-custom-autoplaced 11, ga-rental-casket 7, clearpoint-fields 72, clearpoint-nojs 27, cp-ric-pricing-guard 39,
+  discount-buckets 35, live-stream-exempt 6, fh-plan-tax 10, all 0 failed. Syntax 9 blocks 0 errors.
+- Looked at: GA page 1 and ClearPoint page 3 rasterized (PyMuPDF) for package + promotion, two discounts + a
+  left item, and package only. GA total $7,263.64 = quote. The combined label prints small on one line on GA
+  and wraps to two small lines on ClearPoint, inside the box. Not pushed.
