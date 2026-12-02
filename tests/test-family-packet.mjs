@@ -113,6 +113,61 @@ console.log('\n5. The quote Download PDF uses the same model as the packet');
   ok('combined Download PDF builds through bwCombQuoteModel', /bwCombQuoteModel\(\)/.test(r[2]));
 }
 
+console.log('\n6. The General Price List comes with any funeral home quote, never with cemetery only');
+{
+  // Funeral home and combined builders filled directly (as test-family-quote-subtotal does);
+  // the cemetery quote is the one section 2 built through the builder.
+  await page.evaluate(() => {
+    _fhLines = [{ label: 'Basic Services of Funeral Director & Staff', amount: 2425, taxable: false },
+                { label: 'Transfer of Deceased to Funeral Home', amount: 715, taxable: false }];
+    _fhTotal = 3140;
+    _combCemLines = _cemLines.slice(); _combCemTotal = _cemTotal;
+    _combFhLines = _fhLines.slice();   _combFhTotal = _fhTotal;
+    show('packet', null);
+  });
+  await page.waitForTimeout(150);
+  const GPL = '#pkGuides input[value="General Price List"]';
+  const st = () => page.evaluate(g => ({
+    gpl: document.querySelector(g).checked,
+    quotes: [...document.querySelectorAll('#pkQuotes input:checked')].map(c => c.value),
+    files: _bwPacketPicks().files,
+  }), GPL);
+  const set = async (key, on) => { await page[on ? 'check' : 'uncheck']('#pkq-' + key); await page.waitForTimeout(30); };
+
+  ok('the GPL in the picker is the shipped pdf-assets file', fs.existsSync('pdf-assets/General Price List.pdf'));
+  let r = await st();
+  ok('all three quotes can be picked', await page.evaluate(() => ['cem', 'fh', 'comb'].every(k => !document.getElementById('pkq-' + k).disabled)));
+  ok('nothing picked yet: GPL not ticked', r.gpl === false && r.quotes.length === 0, r);
+
+  await set('cem', true); r = await st();
+  ok('cemetery-only packet: GPL NOT ticked', r.gpl === false && r.quotes.join() === 'cem', r);
+
+  await set('fh', true); r = await st();
+  ok('funeral home quote ticked: GPL ticked', r.gpl === true, r);
+  ok('...and the GPL goes into the packet', r.files.includes('General Price List'), r.files);
+
+  await set('fh', false); r = await st();
+  ok('back to cemetery only: the automatic GPL tick comes off', r.gpl === false && r.quotes.join() === 'cem', r);
+
+  await set('cem', false); await set('comb', true); r = await st();
+  ok('combined quote ticked: GPL ticked', r.gpl === true && r.quotes.join() === 'comb', r);
+
+  // Staff can untick it, and their choice holds through a re-render and another FH pick.
+  await page.uncheck(GPL); await page.waitForTimeout(30);
+  await page.evaluate(() => { show('cem-quote', null); show('packet', null); });
+  await page.waitForTimeout(150);
+  await set('fh', true); r = await st();
+  ok('staff untick sticks (re-render, then FH also ticked)', r.gpl === false && r.quotes.join() === 'fh,comb', r);
+  ok('...and the GPL stays out of the packet', !r.files.includes('General Price List'), r.files);
+
+  // Staff ticking it themselves for a cemetery-only packet is also left alone.
+  await set('fh', false); await set('comb', false);
+  await page.check(GPL); await page.waitForTimeout(30);
+  await set('cem', true); await set('fh', true); await set('fh', false); r = await st();
+  ok('a GPL staff ticked by hand is not unticked automatically', r.gpl === true, r);
+  await page.uncheck(GPL);
+}
+
 ok('no page errors', errs.length === 0, errs);
 await browser.close();
 console.log(`\n${pass} passed, ${fail} failed`);

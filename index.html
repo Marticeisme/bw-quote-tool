@@ -27120,7 +27120,7 @@ function bwPacketRender() {
       var has = !!q.model();
       var on = has && (q.key in was ? was[q.key] : false);
       return '<div class="q-check-row' + (has ? '' : ' pk-off') + '"><input type="checkbox" id="pkq-' + q.key + '" value="' + q.key + '"'
-        + (has ? '' : ' disabled') + (on ? ' checked' : '') + ' onchange="bwPacketCount()">'
+        + (has ? '' : ' disabled') + (on ? ' checked' : '') + ' onchange="bwPacketQuotePicked()">'
         + '<label for="pkq-' + q.key + '">' + q.label + '</label>'
         + '<span class="pk-meta">' + (has ? fmt(q.total()) : 'nothing built yet') + '</span></div>';
     }).join('');
@@ -27131,13 +27131,33 @@ function bwPacketRender() {
       return '<div class="pk-group"><div class="q-group-label">' + g[0] + '</div>'
         + g[1].map(function(name, i) {
             var id = 'pkg-' + gi + '-' + i;
-            return '<div class="q-check-row"><input type="checkbox" id="' + id + '" value="' + _ceEsc(name) + '" onchange="bwPacketCount()">'
+            // Staff ticking or unticking the GPL themselves ends the automatic tick (_bwPacketSyncGpl).
+            var chg = name === BW_PACKET_GPL ? 'delete this.dataset.auto;bwPacketCount()' : 'bwPacketCount()';
+            return '<div class="q-check-row"><input type="checkbox" id="' + id + '" value="' + _ceEsc(name) + '" onchange="' + chg + '">'
               + '<label for="' + id + '">' + _ceEsc(_bwPacketLabel(name)) + '</label></div>';
           }).join('') + '</div>';
     }).join('');
   }
+  _bwPacketSyncGpl();
   bwPacketCount();
 }
+// Families get the General Price List with any funeral home quote (Martice 12/02). Ticking a
+// Funeral home or Combined quote ticks the GPL; a cemetery-only packet leaves it off. Staff can
+// untick it, and that sticks: the GPL is only unticked automatically when it was ticked
+// automatically and no funeral home side is left in the packet.
+var BW_PACKET_GPL = 'General Price List';
+var _bwPacketGplWant = false;
+function _bwPacketSyncGpl() {
+  var want = ['fh', 'comb'].some(function(k){ var c = el('pkq-' + k); return !!(c && c.checked); });
+  var gpl = null;
+  document.querySelectorAll('#pkGuides input[type=checkbox]').forEach(function(c){ if (c.value === BW_PACKET_GPL) gpl = c; });
+  if (gpl) {
+    if (want && !_bwPacketGplWant) { if (!gpl.checked) { gpl.checked = true; gpl.dataset.auto = '1'; } }
+    else if (!want && _bwPacketGplWant && gpl.dataset.auto === '1') { gpl.checked = false; delete gpl.dataset.auto; }
+  }
+  _bwPacketGplWant = want;
+}
+function bwPacketQuotePicked() { _bwPacketSyncGpl(); bwPacketCount(); }
 function _bwPacketPicks() {
   var quotes = [], files = [];
   document.querySelectorAll('#pkQuotes input[type=checkbox]:checked').forEach(function(c){ quotes.push(c.value); });

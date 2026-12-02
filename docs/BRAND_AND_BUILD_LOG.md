@@ -4035,3 +4035,18 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
 - Tests: new test-fq-disclosures 32 (each note present and absent by condition, HTML and PDF, at-need, combined,
   print fit, comparison). Full run 5596 passed, 1 failed across 86 suites: test-pcm-catalog "pressing Print ..."
   failed once and passed alone 409/0 (passed in the run before too). Syntax 9 blocks 0 errors. Not pushed.
+
+## 2026-12-02: Family Packet ticks the General Price List with any funeral home quote
+
+- Ask (Martice 12/02): families get the GPL with funeral home quotes. The Email button is a mailto and cannot
+  attach, so the Family Packet carries it. The packet already offered "General Price List" (Price list group,
+  pdf-assets/General Price List.pdf). That file is byte-identical to E:/Downloads/GPL-April-2026.pdf (same
+  2,836,271 bytes, same SHA-256), so no file was added or changed.
+- Quotes are never pre-ticked in the packet; staff tick them. Ticking the Funeral home or Combined quote now
+  ticks the GPL. A cemetery-only packet leaves it off. Unticking the last funeral home side takes the GPL back
+  off only if the tool ticked it. A staff untick sticks (through re-renders and further quote ticks), and a GPL
+  staff ticked by hand is never unticked by the tool.
+- Nothing else changed: picker order, labels, cover and packet build are as before.
+- Tests: test-family-packet section 6 (+11: nothing, cemetery only, FH, back to cemetery, combined, staff untick
+  sticks, hand tick kept). Red on the old code (3 fail), green on the new. Full run 5608 passed, 0 failed across
+  86 suites. Syntax 9 blocks 0 errors. Not pushed.
