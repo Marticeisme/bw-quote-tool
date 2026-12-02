@@ -10007,8 +10007,15 @@ function addFhDiscount() {
     + '<option value="flat">$</option>'
     + '</select>'
     + '<input type="number" class="disc-amt" min="0" step="0.01" placeholder="Amount" oninput="fhUpdate()" style="width:80px;">'
-    + '<input type="text" class="disc-note" placeholder="Label" oninput="fhUpdate()">'
+    + '<input type="text" class="disc-note" placeholder="Label" list="fhDiscNoteSuggest" title="A Courtesy, Infant or Clergy discount replaces the package savings" oninput="fhUpdate()">'
     + '<button class="cl-remove" onclick="this.parentElement.remove();fhUpdate()">✕</button>';
+  // Label suggestions: these three replace the package savings (see _fhCourtesyDiscKind).
+  if (!el('fhDiscNoteSuggest')) {
+    var dl = document.createElement('datalist');
+    dl.id = 'fhDiscNoteSuggest';
+    dl.innerHTML = '<option value="Courtesy Discount"><option value="Infant Discount"><option value="Clergy Discount">';
+    el('fhDiscountList').parentElement.appendChild(dl);
+  }
   el('fhDiscountList').appendChild(div);
 }
 
@@ -12580,6 +12587,26 @@ function _fhCatalogSlotHave(people) {
   return have;
 }
 
+// Courtesy, infant and clergy discounts replace the package savings (Martice, 12/01/2026: "its
+// one or the other", "always courtesy it will be larger"). The FH Discounts panel has no kind
+// picker, so a row is one of these when its label says courtesy, infant or clergy and it is
+// actually given (Applies To chosen, amount above 0). Returns the word for the note, or ''.
+// Other discounts (promotions, manager adjustments, anything else) stack as before.
+var FH_COURTESY_DISC_RE = /\b(courtesy|infant|clergy)\b/i;
+function _fhCourtesyDiscKind() {
+  var list = el('fhDiscountList');
+  if (!list) return '';
+  var kind = '';
+  list.querySelectorAll('.disc-row').forEach(function(row) {
+    if (kind) return;
+    var ap = row.querySelector('.disc-applies'), amt = row.querySelector('.disc-amt'), note = row.querySelector('.disc-note');
+    if (!ap || !ap.value || !amt || !((parseFloat(amt.value) || 0) > 0)) return;
+    var m = FH_COURTESY_DISC_RE.exec(note ? note.value : '');
+    if (m) kind = m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase();
+  });
+  return kind;
+}
+
 // Guess for rows saved before the Taxable/Exempt picker existed: the package's own flag for
 // that label, else taxable merchandise detected by name. New rows never guess.
 function _fhGuessPlanTaxable(label) {
@@ -12870,11 +12897,15 @@ function fhUpdate() {
     // All or nothing: full savings while every slot the package uses is filled, else none.
     var slotNeed = _fhPlanSlotNeed(planData, fhPersonQty);
     var slotsShort = Object.keys(slotNeed).filter(function(k){ return (slotHave[k] || 0) < slotNeed[k]; });
-    var planDiscount = slotsShort.length ? 0 : _lockedPlanDiscount * fhPersonQty;
+    // A courtesy, infant or clergy discount on the quote replaces the savings outright; taking
+    // that discount off brings them back (if the slot rule allows).
+    var courtesyKind = _fhCourtesyDiscKind();
+    var planDiscount = (slotsShort.length || courtesyKind) ? 0 : _lockedPlanDiscount * fhPersonQty;
     var shortNote = el('fhPlanSavingsNote');
     if (shortNote) {
-      shortNote.textContent = (slotsShort.length && _lockedPlanDiscount > 0)
-        ? 'Package savings removed: nothing on the quote covers ' + slotsShort.map(function(k){ return FH_SLOT_NAMES[k] || k; }).join(', ') + '.'
+      shortNote.textContent = !(_lockedPlanDiscount > 0) ? ''
+        : courtesyKind ? courtesyKind + ' discount replaces the package savings.'
+        : slotsShort.length ? 'Package savings removed: nothing on the quote covers ' + slotsShort.map(function(k){ return FH_SLOT_NAMES[k] || k; }).join(', ') + '.'
         : '';
       shortNote.style.display = shortNote.textContent ? 'block' : 'none';
     }
