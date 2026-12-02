@@ -486,6 +486,7 @@ tr:hover td{background:var(--navy-100);}
 .plan-items-area{margin-top:12px;padding-top:12px;border-top:1px solid var(--gray-mid);display:none;}
 .plan-item-row{display:flex;align-items:center;gap:6px;margin-bottom:5px;max-width:720px;}
 .plan-item-row .pi-label{flex:1;max-width:600px;padding:4px 7px;border:1px solid var(--gray-mid);border-radius:5px;font-size:12px;font-family:'Public Sans',sans-serif;}
+.plan-item-row .pi-slot{width:170px;padding:0 4px;border:1px solid var(--gray-mid);border-radius:5px;font-size:12px;font-family:'Public Sans',sans-serif;}
 .plan-item-row .pi-tax{width:84px;padding:0 4px;border:1px solid var(--gray-mid);border-radius:5px;font-size:12px;font-family:'Public Sans',sans-serif;}
 .plan-item-row .pi-amount{width:80px;padding:4px 7px;border:1px solid var(--gray-mid);border-radius:5px;font-size:12px;text-align:right;font-family:'Public Sans',sans-serif;}
 .plan-item-row .pi-remove{border:none;background:var(--red);color:#fff;border-radius:5px;padding:3px 8px;font-size:11px;cursor:pointer;}
@@ -3079,6 +3080,7 @@ tr:hover td{background:var(--navy-100);}
               <span>Package Discount: <strong id="fhPlanDiscount" style="color:var(--green);">-$0</strong></span>
               <span>Plan Price: <strong id="fhPlanNet">$0</strong></span>
             </div>
+            <div id="fhPlanSavingsNote" style="display:none;margin-top:6px;font-size:12px;color:var(--red);"></div>
           </div>
         </div>
       </div>
@@ -12409,12 +12411,12 @@ var FH_PLANS = {
   // Items total $3,845, so the $3,780 package carries a $65 savings (GPL range says $3,775).
   dburial: {
     '3780c': {name:'Direct Burial — Customer-Provided Casket', price:3780, items:[
-      ['Basic Services of Funeral Director & Staff',2425],['Transfer of Deceased to Funeral Home (within 30 mi.)',715],
-      ['Use of Hearse (delivery to cemetery)',705],['Service Savings',-65],['Casket (customer-provided)',0,true]
+      ['Basic Services of Funeral Director & Staff',2425,false,'BASIC'],['Transfer of Deceased to Funeral Home (within 30 mi.)',715,false,'TRANSFER'],
+      ['Use of Hearse (delivery to cemetery)',705,false,'VEHICLE'],['Service Savings',-65],['Casket (customer-provided)',0,true]
     ]},
     '3780b': {name:'Direct Burial — BW Casket (billed separately)', price:3780, items:[
-      ['Basic Services of Funeral Director & Staff',2425],['Transfer of Deceased to Funeral Home (within 30 mi.)',715],
-      ['Use of Hearse (delivery to cemetery)',705],['Service Savings',-65],['Casket (billed separately)',0,true]
+      ['Basic Services of Funeral Director & Staff',2425,false,'BASIC'],['Transfer of Deceased to Funeral Home (within 30 mi.)',715,false,'TRANSFER'],
+      ['Use of Hearse (delivery to cemetery)',705,false,'VEHICLE'],['Service Savings',-65],['Casket (billed separately)',0,true]
     ]}
   },
   // GPL p13. The GPL prices the package, not bathing or the NOR itself, so that line is the
@@ -12422,8 +12424,8 @@ var FH_PLANS = {
   // Label must not contain "urn" (the contracts read any "urn" line as an urn: "Return Home" did).
   terra: {
     '7795': {name:'Terramation (Natural Organic Reduction)', price:7795, items:[
-      ['Basic Services of Funeral Director & Staff',2425],['Transfer of Deceased to Funeral Home (within 30 mi.)',715],
-      ['Use of Utility Vehicle',205],['Natural Organic Reduction (third-party facility), incl. bathing',4450]
+      ['Basic Services of Funeral Director & Staff',2425,false,'BASIC'],['Transfer of Deceased to Funeral Home (within 30 mi.)',715,false,'TRANSFER'],
+      ['Use of Utility Vehicle',205,false,'VEHICLE'],['Natural Organic Reduction (third-party facility), incl. bathing',4450]
     ]}
   },
   // GPL p13. Forwarding sums exactly. Receiving = basic services + hearse = $3,130; the GPL's
@@ -12431,71 +12433,71 @@ var FH_PLANS = {
   // $3,165; re-checked 2026-10-26 and Martice confirmed "gpl is wrong" again. Keep $3,130.
   ship: {
     '4290': {name:'Forwarding of Remains to Another Funeral Home', price:4290, items:[
-      ['Basic Services of Funeral Director & Staff',2425],['Transfer of Deceased to Funeral Home (within 30 mi.)',715],
-      ['Embalming',945],['Use of Utility Vehicle (to airport or rail station)',205]
+      ['Basic Services of Funeral Director & Staff',2425,false,'BASIC'],['Transfer of Deceased to Funeral Home (within 30 mi.)',715,false,'TRANSFER'],
+      ['Embalming',945,false,'PREP'],['Use of Utility Vehicle (to airport or rail station)',205,false,'VEHICLE']
     ]},
     '3130': {name:'Receiving of Remains from Another Funeral Home', price:3130, items:[
-      ['Basic Services of Funeral Director & Staff',2425],['Use of Hearse',705]
+      ['Basic Services of Funeral Director & Staff',2425,false,'BASIC'],['Use of Hearse',705,false,'VEHICLE']
     ]}
   },
   // GPL p13: basic services, additional time with a funeral director (up to 2 hours), hearse.
   disinter: {
     '3540': {name:'Disinterment', price:3540, items:[
-      ['Basic Services of Funeral Director & Staff',2425],['Funeral Director Time (up to 2 hrs)',410],['Use of Hearse',705]
+      ['Basic Services of Funeral Director & Staff',2425,false,'BASIC'],['Funeral Director Time (up to 2 hrs)',410],['Use of Hearse',705,false,'VEHICLE']
     ]}
   },
   direct: {
     '3055c': {name:'Direct Cremation — Customer-Provided Container', price:3055, items:[
-      ['Basic Services of Funeral Director & Staff',2425],['Transfer of Deceased to Funeral Home (within 30 mi.)',715],
-      ['Cremation Fee',385],['Service Savings',-470],['Container (customer-provided)',0,true]
+      ['Basic Services of Funeral Director & Staff',2425,false,'BASIC'],['Transfer of Deceased to Funeral Home (within 30 mi.)',715,false,'TRANSFER'],
+      ['Cremation Fee',385,false,'CREMATION'],['Service Savings',-470],['Container (customer-provided)',0,true]
     ]},
     '3535': {name:'Direct Cremation — Trayview Container', price:3535, items:[
-      ['Basic Services of Funeral Director & Staff',2425],['Transfer of Deceased to Funeral Home (within 30 mi.)',715],
-      ['Cremation Fee',385],['Service Savings',-470],['Trayview Cremation Container (#242414)',480,true]
+      ['Basic Services of Funeral Director & Staff',2425,false,'BASIC'],['Transfer of Deceased to Funeral Home (within 30 mi.)',715,false,'TRANSFER'],
+      ['Cremation Fee',385,false,'CREMATION'],['Service Savings',-470],['Trayview Cremation Container (#242414)',480,true,'CONTAINER']
     ]},
     '3935': {name:'Direct Cremation — Standard Brown Container', price:3935, items:[
-      ['Basic Services of Funeral Director & Staff',2425],['Transfer of Deceased to Funeral Home (within 30 mi.)',715],
-      ['Cremation Fee',385],['Service Savings',-470],['Standard Brown Container',880,true]
+      ['Basic Services of Funeral Director & Staff',2425,false,'BASIC'],['Transfer of Deceased to Funeral Home (within 30 mi.)',715,false,'TRANSFER'],
+      ['Cremation Fee',385,false,'CREMATION'],['Service Savings',-470],['Standard Brown Container',880,true,'CONTAINER']
     ]},
     '3055b': {name:'Direct Cremation — BW Container (billed separately)', price:3055, items:[
-      ['Basic Services of Funeral Director & Staff',2425],['Transfer of Deceased to Funeral Home (within 30 mi.)',715],
-      ['Cremation Fee',385],['Service Savings',-470],['Container (billed separately)',0,true]
+      ['Basic Services of Funeral Director & Staff',2425,false,'BASIC'],['Transfer of Deceased to Funeral Home (within 30 mi.)',715,false,'TRANSFER'],
+      ['Cremation Fee',385,false,'CREMATION'],['Service Savings',-470],['Container (billed separately)',0,true]
     ]}
   },
   burial: {
     '7220': {name:'Viewing & Funeral Plan (Burial)', price:7220, items:[
-      ['Basic Services of Funeral Director & Staff',2425],['Embalming',945],
-      ['Other Preparation of Deceased',375],['Viewing — Sunday–Thursday (up to 3 hrs)',515],
-      ['Funeral Ceremony / Use of Facilities',965],['Graveside Service — Secondary (within 30 mi)',425],
-      ['Transfer of Deceased to Funeral Home',715],['Use of Hearse',705],
-      ['Use of Utility Vehicle',205],['Simply Treasured Memorial Package',310,true],['Flower Allowance',350,true]
+      ['Basic Services of Funeral Director & Staff',2425,false,'BASIC'],['Embalming',945,false,'PREP'],
+      ['Other Preparation of Deceased',375,false,'PREP'],['Viewing — Sunday–Thursday (up to 3 hrs)',515,false,'VIEWING'],
+      ['Funeral Ceremony / Use of Facilities',965,false,'EVENT'],['Graveside Service — Secondary (within 30 mi)',425,false,'EVENT'],
+      ['Transfer of Deceased to Funeral Home',715,false,'TRANSFER'],['Use of Hearse',705,false,'VEHICLE'],
+      ['Use of Utility Vehicle',205,false,'VEHICLE'],['Simply Treasured Memorial Package',310,true,'MEMPKG'],['Flower Allowance',350,true,'FLOWERS']
     ]},
     '4900': {name:'Graveside Service Plan (Burial)', price:4900, items:[
-      ['Basic Services of Funeral Director & Staff',2425],['Other Preparation of Deceased',375],
-      ['Graveside Service (within 30 mi)',655],['Transfer of Deceased to Funeral Home',715],
-      ['Use of Hearse',705],['Use of Utility Vehicle',205],['Flower Allowance',300,true]
+      ['Basic Services of Funeral Director & Staff',2425,false,'BASIC'],['Other Preparation of Deceased',375,false,'PREP'],
+      ['Graveside Service (within 30 mi)',655,false,'EVENT'],['Transfer of Deceased to Funeral Home',715,false,'TRANSFER'],
+      ['Use of Hearse',705,false,'VEHICLE'],['Use of Utility Vehicle',205,false,'VEHICLE'],['Flower Allowance',300,true,'FLOWERS']
     ]},
     '4075': {name:'Basic Burial with ID Viewing Plan', price:4075, items:[
-      ['Basic Services of Funeral Director & Staff',2425],['Limited Preparation of Un-Embalmed Remains',535],
-      ['Transfer of Deceased to Funeral Home',715],['Use of Hearse (delivery to cemetery)',705]
+      ['Basic Services of Funeral Director & Staff',2425,false,'BASIC'],['Limited Preparation of Un-Embalmed Remains',535,false,'PREP'],
+      ['Transfer of Deceased to Funeral Home',715,false,'TRANSFER'],['Use of Hearse (delivery to cemetery)',705,false,'VEHICLE']
     ]}
   },
   crem: {
     '6725': {name:'Viewing & Funeral Plan (Cremation)', price:6725, items:[
-      ['Basic Services of Funeral Director & Staff',2425],['Embalming',945],
-      ['Other Preparation of Deceased',375],['Viewing — Sunday–Thursday (up to 3 hrs)',515],
-      ['Funeral Ceremony / Use of Facilities',965],['Cremation & Processing',385],
-      ['Transfer of Deceased to Funeral Home',715],['Simply Treasured Memorial Package',310,true],
-      ['Flower Allowance',350,true],['Urn Allowance',325,true]
+      ['Basic Services of Funeral Director & Staff',2425,false,'BASIC'],['Embalming',945,false,'PREP'],
+      ['Other Preparation of Deceased',375,false,'PREP'],['Viewing — Sunday–Thursday (up to 3 hrs)',515,false,'VIEWING'],
+      ['Funeral Ceremony / Use of Facilities',965,false,'EVENT'],['Cremation & Processing',385,false,'CREMATION'],
+      ['Transfer of Deceased to Funeral Home',715,false,'TRANSFER'],['Simply Treasured Memorial Package',310,true,'MEMPKG'],
+      ['Flower Allowance',350,true,'FLOWERS'],['Urn Allowance',325,true,'URN']
     ]},
     '4995': {name:'Memorial Service Cremation Plan', price:4995, items:[
-      ['Basic Services of Funeral Director & Staff',2425],['Use of Facilities for Memorial Service',965],
-      ['Cremation & Processing',385],['Transfer of Deceased to Funeral Home',715],
-      ['Simply Treasured Memorial Package',310,true],['Flower Allowance',300,true],['Urn Allowance',325,true]
+      ['Basic Services of Funeral Director & Staff',2425,false,'BASIC'],['Use of Facilities for Memorial Service',965,false,'EVENT'],
+      ['Cremation & Processing',385,false,'CREMATION'],['Transfer of Deceased to Funeral Home',715,false,'TRANSFER'],
+      ['Simply Treasured Memorial Package',310,true,'MEMPKG'],['Flower Allowance',300,true,'FLOWERS'],['Urn Allowance',325,true,'URN']
     ]},
     '4040': {name:'Basic Cremation with ID Viewing Plan', price:4040, items:[
-      ['Basic Services of Funeral Director & Staff',2425],['Limited Preparation of Un-Embalmed Remains',535],
-      ['Cremation & Processing',385],['Transfer of Deceased to Funeral Home',715],['Urn Allowance',325,true]
+      ['Basic Services of Funeral Director & Staff',2425,false,'BASIC'],['Limited Preparation of Un-Embalmed Remains',535,false,'PREP'],
+      ['Cremation & Processing',385,false,'CREMATION'],['Transfer of Deceased to Funeral Home',715,false,'TRANSFER'],['Urn Allowance',325,true,'URN']
     ]}
   }
 };
@@ -12505,6 +12507,78 @@ var _activePlanKey  = '';
 var _lockedPlanDiscount = 0;
 var _fhLines = [], _fhTotal = 0;
 var _fhDiscData = null;
+
+// Package savings rule (Martice, approved 12/01/2026). The savings are one fixed amount per
+// plan, all or nothing, never reduced by a line's value. Every package line has a slot (the
+// job it does on the GPL plan, 4th element of the FH_PLANS item). Adding anything keeps the
+// savings. Swapping a line for another item in the same slot keeps them, and the new item is
+// charged its own price. A slot left short (a line taken out, or set to $0, with nothing else
+// doing its job) takes ALL the savings off ("no deletions will be allowed"). Fri/Sat/Sun,
+// holiday, evening and overnight fees, extra hours, chapel rental and the flower vehicle are
+// add-ons, never a slot. $0 placeholders and the "Service Savings" line are not slots.
+var FH_SLOT_NAMES = {BASIC:'Basic services', TRANSFER:'Transfer', PREP:'Preparation', VIEWING:'Viewing',
+  EVENT:'Ceremony / graveside', VEHICLE:'Hearse / vehicle', CREMATION:'Cremation', CONTAINER:'Cremation container',
+  MEMPKG:'Memorial package', FLOWERS:'Flowers', URN:'Urn'};
+
+// Slot from a line's name: only for plan rows saved before slots existed.
+function _fhGuessSlot(label) {
+  var l = String(label || '').toLowerCase();
+  if (/flower vehicle|engrav|surcharge|additional|chapel rental/.test(l)) return '';
+  if (/memorial package|box ?set/.test(l)) return 'MEMPKG';
+  if (/flower/.test(l)) return 'FLOWERS';
+  if (/\burn\b/.test(l)) return 'URN';
+  if (/basic services/.test(l)) return 'BASIC';
+  if (/transfer of deceased/.test(l)) return 'TRANSFER';
+  if (/embalm|preparation/.test(l)) return 'PREP';
+  if (/viewing/.test(l)) return 'VIEWING';
+  if (/graveside|ceremony|memorial service|use of facilities/.test(l)) return 'EVENT';
+  if (/hearse|utility vehicle/.test(l)) return 'VEHICLE';
+  if (/cremation (fee|&|and)/.test(l)) return 'CREMATION';
+  if (/container/.test(l)) return 'CONTAINER';
+  return '';
+}
+
+// Saved plan row -> its slot. Saves since the rule store it; older ones take the active
+// package's slot for the same line name, else a guess from the name.
+function _fhPlanItemSlot(item) {
+  if (item && typeof item.slot === 'string') return item.slot;
+  var planData = (_activePlanType && _activePlanKey && FH_PLANS[_activePlanType]) ? FH_PLANS[_activePlanType][_activePlanKey] : null;
+  var m = planData && planData.items.find(function(it){ return it[0] === (item && item.label); });
+  if (m) return m[3] || '';
+  return _fhGuessSlot(item && item.label);
+}
+
+// need(slot): the package's own Amount>0 lines in each slot, x people.
+function _fhPlanSlotNeed(planData, people) {
+  var need = {};
+  (planData && planData.items || []).forEach(function(it) {
+    if (it[3] && it[1] > 0) need[it[3]] = (need[it[3]] || 0) + people;
+  });
+  return need;
+}
+
+// have(slot) from the catalog panels (everything outside the package rows). Mirrors the
+// line-building in fhUpdate; add-ons (surcharges, extra hours, chapel rental, flower vehicle,
+// engraving, stationery) fill no slot.
+function _fhCatalogSlotHave(people) {
+  var have = {};
+  function add(slot, q) { if (q > 0) have[slot] = (have[slot] || 0) + q; }
+  if (chk('fhBasicSvc')) add('BASIC', people);
+  ['fhEmbalming', 'fhLimitedPrep', 'fhOtherPrep', 'fhPrepCrem'].forEach(function(id){ if (chk(id)) add('PREP', people); });
+  if (parseFloat(val('fhViewing')) > 0) add('VIEWING', qty('fhViewingQty') * people);
+  [['fhSvcFuneral','fhSvcFuneralQty'], ['fhSvcGraveside','fhSvcGravesideQty'], ['fhSvcGravesideSec','fhSvcGravesideSecQty'],
+   ['fhSvcCeremony','fhSvcCeremonyQty'], ['fhSvcMemorial','fhSvcMemorialQty']].forEach(function(p){ if (chk(p[0])) add('EVENT', qty(p[1]) * people); });
+  if (chk('fhTransfer')) add('TRANSFER', people);
+  if (chk('fhHearse')) add('VEHICLE', qty('fhHearseQty') * people);
+  if (chk('fhUtilityVeh')) add('VEHICLE', qty('fhUtilityVehQty') * people);
+  if (chk('fhHorseHearse')) add('VEHICLE', 1);
+  if (chk('fhCremProcessing')) add('CREMATION', people);
+  if (parseFloat(val('fhCremContainer')) > 0) add('CONTAINER', qty('fhCremContainerQty') * people);
+  (fhMemPkgs || []).forEach(function(m){ if (m.price > 0 && m.qty > 0 && /memorial package|box ?set/i.test(m.name)) add('MEMPKG', m.qty * people); });
+  (fhUrns || []).forEach(function(u){ if (u.price > 0 && u.qty > 0) add('URN', u.qty * people); });
+  (fhFlowers || []).forEach(function(f){ if (f.price > 0 && f.qty > 0) add('FLOWERS', f.qty * people); });
+  return have;
+}
 
 // Guess for rows saved before the Taxable/Exempt picker existed: the package's own flag for
 // that label, else taxable merchandise detected by name. New rows never guess.
@@ -12526,13 +12600,24 @@ function _fhPlanItemTaxable(item) {
   return item.taxable ? true : _fhGuessPlanTaxable(item.label);
 }
 
-function makePlanRow(label, amount, taxable) {
+function makePlanRow(label, amount, taxable, slot, pickSlot) {
   var row = document.createElement('div');
   row.className = 'plan-item-row';
+  // The package line's slot (see FH_SLOT_NAMES). Rows added with "+ Add Item" get a picker:
+  // an add-on by default, or the package line it replaces (a swap keeps the savings).
+  slot = slot || '';
+  row.setAttribute('data-slot', slot);
+  var slotSel = '';
+  if (pickSlot) {
+    slotSel = '<select class="pi-slot" onchange="this.parentElement.setAttribute(\'data-slot\',this.value);fhUpdate()" title="Package line this item replaces"><option value="">Add-on</option>';
+    Object.keys(FH_SLOT_NAMES).forEach(function(k){ slotSel += '<option value="' + k + '"' + (k === slot ? ' selected' : '') + '>Replaces: ' + FH_SLOT_NAMES[k] + '</option>'; });
+    slotSel += '</select>';
+  }
   // Every row carries its own Taxable/Exempt picker, so an added line or an edited label
   // is taxed the way the counselor sets it rather than by a name guess.
   if (taxable === undefined) taxable = _fhGuessPlanTaxable(label);
   row.innerHTML = '<input type="text" class="pi-label" value="' + label.replace(/"/g,'&quot;') + '" oninput="fhUpdate()">'
+    + slotSel
     + '<select class="pi-tax" onchange="fhUpdate()" title="Sales tax"><option value="taxable"' + (taxable ? ' selected' : '') + '>Taxable</option><option value="exempt"' + (taxable ? '' : ' selected') + '>Exempt</option></select>'
     + '<input type="number" class="pi-amount" value="' + amount + '" oninput="fhUpdate()">'
     + '<button class="cl-remove" onclick="this.parentElement.remove();fhUpdate()" title="Remove">×</button>';
@@ -12540,7 +12625,7 @@ function makePlanRow(label, amount, taxable) {
 }
 
 function fhAddPlanItem() {
-  var row = makePlanRow('', 0, true);
+  var row = makePlanRow('', 0, true, '', true);
   el('fhPlanItems').appendChild(row);
   fhUpdate();
 }
@@ -12564,7 +12649,7 @@ function fhPlanChange(type) {
 
   if (planData) {
     planData.items.forEach(function(item) {
-      var row = makePlanRow(item[0], item[1], !!item[2]);
+      var row = makePlanRow(item[0], item[1], !!item[2], item[3] || '');
       planItemsEl.appendChild(row);
     });
     el('fhPlanArea').style.display = 'block';
@@ -12761,6 +12846,7 @@ function fhUpdate() {
   if (planKey && planType) {
     var planData = FH_PLANS[planType][planKey];
     var planSubtotal = 0;
+    var slotHave = _fhCatalogSlotHave(fhPersonQty);
     el('fhPlanItems').querySelectorAll('.plan-item-row').forEach(function(row) {
       var labelEl = row.querySelector('.pi-label');
       var amtEl   = row.querySelector('.pi-amount');
@@ -12777,11 +12863,21 @@ function fhUpdate() {
       var amtTotal = amt * fhPersonQty;
       var lblFull = lbl + (fhPersonQty > 1 ? ' ×' + fhPersonQty : '');
       if (amtTotal > 0) { lines.push({label: lblFull, amount: amtTotal, taxable: isTaxable, planItem: true}); planSubtotal += amtTotal; }
+      // A row set to $0 (or less) is a line taken out: it fills no slot.
+      var rowSlot = row.getAttribute('data-slot') || '';
+      if (rowSlot && amt > 0) slotHave[rowSlot] = (slotHave[rowSlot] || 0) + fhPersonQty;
     });
-    var originalItemCount = planData ? planData.items.length : 0;
-    var currentItemCount  = el('fhPlanItems').querySelectorAll('.plan-item-row').length;
-    var itemDeleted = currentItemCount < originalItemCount;
-    var planDiscount = itemDeleted ? 0 : _lockedPlanDiscount * fhPersonQty;
+    // All or nothing: full savings while every slot the package uses is filled, else none.
+    var slotNeed = _fhPlanSlotNeed(planData, fhPersonQty);
+    var slotsShort = Object.keys(slotNeed).filter(function(k){ return (slotHave[k] || 0) < slotNeed[k]; });
+    var planDiscount = slotsShort.length ? 0 : _lockedPlanDiscount * fhPersonQty;
+    var shortNote = el('fhPlanSavingsNote');
+    if (shortNote) {
+      shortNote.textContent = (slotsShort.length && _lockedPlanDiscount > 0)
+        ? 'Package savings removed: nothing on the quote covers ' + slotsShort.map(function(k){ return FH_SLOT_NAMES[k] || k; }).join(', ') + '.'
+        : '';
+      shortNote.style.display = shortNote.textContent ? 'block' : 'none';
+    }
     if (planDiscount > 0) lines.push({label: (planData.name || 'Package') + ' Discount' + (fhPersonQty > 1 ? ' ×' + fhPersonQty : ''), amount: -planDiscount, taxable: false, isDiscount: true});
     var planNet = planSubtotal - planDiscount;
     el('fhPlanSubtotal').textContent = fmt(planSubtotal);
@@ -14543,7 +14639,11 @@ function captureFhState() {
       var lbl = row.querySelector('.pi-label'), amt = row.querySelector('.pi-amount');
       var tx = row.querySelector('.pi-tax');
       var isTx = tx ? tx.value === 'taxable' : row.getAttribute('data-taxable') === '1';
-      if (lbl && amt) planItems.push({ label: lbl.value, amount: amt.value, taxable: isTx, tax: isTx ? 'taxable' : 'exempt' });
+      if (lbl && amt) {
+        var pItem = { label: lbl.value, amount: amt.value, taxable: isTx, tax: isTx ? 'taxable' : 'exempt', slot: row.getAttribute('data-slot') || '' };
+        if (row.querySelector('.pi-slot')) pItem.slotPick = true;
+        planItems.push(pItem);
+      }
     });
   }
   return {
@@ -20277,7 +20377,7 @@ function _bwRestoreFhState(s) {
     fhPlanChange(s.activePlanType);
     if (s.planItems && s.planItems.length > 0) {
       var container = el('fhPlanItems');
-      if (container) { container.innerHTML = ''; s.planItems.forEach(function(item){ container.appendChild(makePlanRow(item.label, item.amount, _fhPlanItemTaxable(item))); }); }
+      if (container) { container.innerHTML = ''; s.planItems.forEach(function(item){ container.appendChild(makePlanRow(item.label, item.amount, _fhPlanItemTaxable(item), _fhPlanItemSlot(item), !!item.slotPick)); }); }
     }
   }
   fhQuoteTypeChange();
@@ -26461,7 +26561,7 @@ async function downloadCombQuotePDF() {
             var _pc = el('fhPlanItems');
             if (_pc && typeof makePlanRow === 'function') {
               _pc.innerHTML = '';
-              fd.planItems.forEach(function(item){ _pc.appendChild(makePlanRow(item.label, item.amount, _fhPlanItemTaxable(item))); });
+              fd.planItems.forEach(function(item){ _pc.appendChild(makePlanRow(item.label, item.amount, _fhPlanItemTaxable(item), _fhPlanItemSlot(item), !!item.slotPick)); });
             }
           }
         }
