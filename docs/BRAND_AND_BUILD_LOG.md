@@ -3976,3 +3976,16 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   kind, Crystal / typed / MVC controls, the stacked note, No-SSN finance charge at 4% and 0%, property boxes, the FH
   note); test-ric-rebuilt 33 (old form TIL now "0.00" on a 0% plan; new section 5: interest plan on the old form adds
   up). Full run 5533 passed, 0 failed across 84 suites. Syntax 9 blocks 0 errors. Not pushed.
+
+## 2026-12-02: RIC row-2 note for a niche/crypt additional right; Garden 21 lawn crypt ticks Lawn Crypt
+
+- Row 2's printed caption stays "2nd Right of Interment" (template text untouched; row 2 has only Qty 2, ECF 2 and
+  NonTax2). When row 2 holds a niche's or crypt's ADDITIONAL right (3rd+), the Remarks get "Row 2: additional right(s)
+  of interment in the niche." ("...in the crypt." for a crypt) on the first empty Remarks line: after the ACH sentence,
+  the benefit line and anything typed, never inside them and never over typed text (a forced line break in both
+  wrappers, old form and rebuilt). A garden's 2nd right gets no note.
+- RIC import: Garden 21 Lawn Crypt ticks Lawn Crypt (Check Box11), the exact box, not Lawn Space.
+- Tests: test-rulings-1202 116 (No-SSN and rebuilt forms: note whole on one line, first empty line, ACH and benefit
+  intact above it; typed remarks kept before it; crypt wording; no note without an additional right or for a garden
+  2nd right; lawn crypt box). Full run 5546 passed, 0 failed across 84 suites. Syntax 9 blocks 0 errors. Not
+  pushed.

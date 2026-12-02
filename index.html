@@ -22248,17 +22248,31 @@ async function generateRICContractCore(clientData) {
     var _hasDisc    = discLines.some(function(l){ return Math.abs(l.amount || 0) > 0; });
     if (!((_financed && _planRate === 0) || _hasDisc)) _achDisc = '';
     var _remarksText = [_achDisc, _customRem].filter(Boolean).join('  ');
+    // Row 2's printed caption is "2nd Right of Interment" and it has no text field of its own. When it
+    // holds a niche's or crypt's ADDITIONAL right (its 3rd+), say so in the Remarks (orchestrator
+    // 12/02, option A): the note starts on the first empty Remarks line, after the ACH sentence and
+    // anything typed, never inside them. Both wrappers below take it after a forced line break (the
+    // RIC_BREAK token), which ends the line holding the last of the other remarks.
+    var RIC_BREAK = '\u0001';
+    var _row2Note = '';
+    if (secRight && /^Additional Right/i.test(secRight.label || '')) {
+      var _row2Crypt = exemptLines.some(function(l){ return /^Additional Right – Mausoleum ECF/.test(l.label || ''); });
+      _row2Note = 'Row 2: additional right(s) of interment in the ' + (_row2Crypt ? 'crypt.' : 'niche.');
+    }
     // Per-line widths (chars): Notes 5 is narrower than 6-9 because "Remarks:" label sits
     // beside it. Conservative caps at fontSize 8 (Helvetica ~4pt/char average).
     var _remCaps = [48, 60, 60, 60, 60];   // Notes 5, 6, 7, 8, 9
     (function wrapRemarks(text, caps) {
       var words = String(text).replace(/\n+/g, ' ').split(/\s+/).filter(Boolean);
+      // A RIC_BREAK token is a forced line break (before the row-2 note): it ends a line that has text.
+      if (_row2Note) words = words.concat([RIC_BREAK], _row2Note.split(' '));
       var slots = caps.map(function(){ return ''; });
       var wi = 0;
       for (var s = 0; s < slots.length && wi < words.length; s++) {
         var cap = caps[s];
         while (wi < words.length) {
           var w = words[wi];
+          if (w === RIC_BREAK) { wi++; if (slots[s]) break; continue; }
           var next = slots[s] ? slots[s] + ' ' + w : w;
           if (next.length > cap) break;
           slots[s] = next;
@@ -22268,7 +22282,7 @@ async function generateRICContractCore(clientData) {
         if (!slots[s] && wi < words.length) { slots[s] = words[wi].slice(0, cap); wi++; }
       }
       // Any leftover words: append to the last slot (truncated implicitly when filled).
-      while (wi < words.length) { slots[slots.length - 1] += ' ' + words[wi]; wi++; }
+      while (wi < words.length) { if (words[wi] !== RIC_BREAK) slots[slots.length - 1] += ' ' + words[wi]; wi++; }
       return slots;
     })(_remarksText, _remCaps).forEach(function(line, i) {
       setF('Notes ' + (5 + i), line);
@@ -22714,11 +22728,14 @@ async function generateRICContractCore(clientData) {
         // usable width: the box less the field's own padding and border on both sides
         var widths = fields.map(function(f){ return f.acroField.getWidgets()[0].getRectangle().width - 6; });
         var words = sanitizeForPdf(String(_remarksText)).replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+        // the row-2 note starts on its own line (see _row2Note)
+        if (_row2Note) words = words.concat([RIC_BREAK], sanitizeForPdf(_row2Note).split(' '));
         function wrap(size, force) {
           var lines = [], wi = 0;
           for (var i = 0; i < widths.length; i++) {
             var cur = '';
             while (wi < words.length) {
+              if (words[wi] === RIC_BREAK) { wi++; if (cur) break; continue; }
               var next = cur ? cur + ' ' + words[wi] : words[wi];
               if (helvetica.widthOfTextAtSize(next, size) > widths[i] && cur) break;
               cur = next; wi++;
@@ -22727,7 +22744,7 @@ async function generateRICContractCore(clientData) {
           }
           if (wi < words.length) {
             if (!force) return null;
-            lines[lines.length - 1] += ' ' + words.slice(wi).join(' ');   // cannot fit even at the floor
+            lines[lines.length - 1] += ' ' + words.slice(wi).filter(function(w){ return w !== RIC_BREAK; }).join(' ');   // cannot fit even at the floor
             console.warn('[RIC] remarks too long for five lines even at 5 pt; the end of the last line will not print');
           }
           return lines;
@@ -23083,9 +23100,12 @@ function ricImportFromQuote() {
   var _ricLns   = _ricPricing.lines || [];
   var _ricNiche = _ricLns.some(function(l){ return l.isNiche || /^(Niche ECF|Additional Right – Niche ECF)/.test(l.label || ''); }) || chk('qNicheOwned');
   var _ricMaus  = _ricLns.some(function(l){ return /^(Mausoleum ECF|Additional Right – Mausoleum ECF)/.test(l.label || ''); });
-  var _ricLawn  = !!val('qGarden') || (!_ricNiche && !_ricMaus);
+  // Garden 21's lawn crypt is its own box on the form (orchestrator 12/02: "the exact box").
+  var _ricLawnCrypt = /^lawn_crypt\|/.test(val('qGarden'));
+  var _ricLawn  = (!!val('qGarden') && !_ricLawnCrypt) || (!_ricNiche && !_ricMaus && !_ricLawnCrypt);
   el('ricDeveloped').checked = true;
   el('ricLawnSpace').checked = _ricLawn;
+  if (el('ricLawnCrypt')) el('ricLawnCrypt').checked = _ricLawnCrypt;
   if (el('ricNiche'))     el('ricNiche').checked     = _ricNiche;
   if (el('ricMausoleum')) el('ricMausoleum').checked = _ricMaus;
 

@@ -28,7 +28,7 @@ const near = (a, b) => Math.abs(a - b) < 0.005;
 const money = (s) => (s == null ? null : +String(s).replace(/[^0-9.\-]/g, ''));
 
 const browser = await chromium.launch();
-async function open() {
+async function open(who = 't') {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
   await ctx.route(/gstatic\.com\/firebasejs/, r => r.abort());
   const page = await ctx.newPage();
@@ -37,9 +37,9 @@ async function open() {
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text().slice(0, 200)); });
   page.on('dialog', async d => { await d.accept(); });
   await page.addInitScript(FAKE);
-  await page.addInitScript(`window.__fake.addAccount('t@bwquote.local','pw');`);
+  await page.addInitScript(`window.__fake.addAccount('${who}@bwquote.local','pw');`);
   await page.goto(BASE, { waitUntil: 'load', timeout: 120000 });
-  await page.evaluate(() => _fbAuth.signInWithEmailAndPassword('t@bwquote.local', 'pw'));
+  await page.evaluate((w) => _fbAuth.signInWithEmailAndPassword(w + '@bwquote.local', 'pw'), who);
   await page.waitForFunction(() => window._fbQuotesReady === true, { timeout: 20000 });
   await page.evaluate(() => { location.hash = '#cem-quote'; });
   await page.waitForTimeout(400);
@@ -221,8 +221,8 @@ console.log('\nR3 on the RIC: the additional right is row 2, ECF included');
 // (Acrobat check of d9654d67: a TGMP post's "(1 right)" label tripped the RIC's row-1 test and
 // left rows 1-2 blank; niche rights printed x2 for 1-right posts; the stacked discount note read
 // "15% Prop Disc + -$1,000 Burial O&C".)
-async function ricFor(build, onTab) {
-  const { ctx, page, errs } = await open();
+async function ricFor(build, onTab, who) {
+  const { ctx, page, errs } = await open(who);
   await page.evaluate(() => { show('cem-quote', null); cemClientName.value = 'Ruling Twelve Two'; });
   await build(page);
   await model(page);
@@ -320,6 +320,50 @@ console.log('\nRIC: the property-type box matches the space');
   ok('crypt: Mausoleum box (Check Box12) on, Lawn Space off', r.f['Check Box12'] === true && r.f['Check Box10'] === false && r.f['Check Box13'] === false, r.tab);
   r = await ricFor((p) => set(p, { qGarden: '8|6995|1050' }));
   ok('garden space: Lawn Space on as before, Niche/Mausoleum off', r.f['Check Box10'] === true && r.f['Check Box13'] === false && r.f['Check Box12'] === false, r.tab);
+}
+
+console.log('\nRIC: Garden 21 lawn crypt ticks Lawn Crypt');
+{
+  const r = await ricFor((p) => set(p, { qGarden: 'lawn_crypt|14000|2100' }));
+  ok('lawn crypt: Lawn Crypt (Check Box11) on, Lawn Space off', r.f['Check Box11'] === true && r.f['Check Box10'] === false && r.f['Check Box4'] === true, r.tab);
+}
+
+console.log('\nRIC: a niche/crypt additional right on row 2 is named in the Remarks');
+{
+  const NOTE_N = 'Row 2: additional right(s) of interment in the niche.';
+  const rem = (f) => [5, 6, 7, 8, 9].map((n) => f['Notes ' + n] || '');
+  const zeroPlan = new Function("ricDownAmt.value='659.45'; ricFinMonths.value='24'; ricFinRate.value='0';");
+  const nicheAddl = (p) => set(p, { qNicheName: 'Garden of Meditation Niches', qNichePrice: 5995, qNicheAddRight: 1 });
+  const check = (label, lines, note) => {
+    const i = lines.findIndex((l) => l.includes('Row 2:'));
+    ok(label + ': the note sits whole on one line', i >= 0 && lines[i] === note, lines);
+    ok(label + ': it is the first line after the other remarks (all lines above filled, none below)',
+      i >= 0 && lines.slice(0, i).every(Boolean) && lines.slice(i + 1).every((l) => !l), lines);
+    const before = lines.slice(0, Math.max(0, i)).join(' ');
+    ok(label + ': ACH sentence and benefit line come first, intact', /ACH bank withdrawals required to receive 0 percent financing and discount if applicable\./.test(before)
+      && /benefit of/.test(before), before);
+  };
+  // today's (No-SSN) form
+  let r = await ricFor(nicheAddl, zeroPlan);
+  check('No-SSN form', rem(r.f), NOTE_N);
+  // typed remarks are kept, the note follows them
+  r = await ricFor(nicheAddl, new Function("ricDownAmt.value='659.45'; ricFinMonths.value='24'; ricFinRate.value='0'; ricRemarks.value='Family to choose inscription by spring.';"));
+  const tl = rem(r.f).join(' ');
+  ok('typed remarks printed as typed, before the note', /Family to choose inscription by spring\..*Row 2: additional right\(s\) of interment in the niche\./.test(tl), rem(r.f));
+  // crypt wording
+  r = await ricFor((p) => set(p, { qMausName: 'Chapel of Memories', qMausPrice: 12995, qMausAddRight: 1 }), zeroPlan);
+  ok('crypt: "...in the crypt."', rem(r.f).includes('Row 2: additional right(s) of interment in the crypt.'), rem(r.f));
+  // no additional right: no note
+  r = await ricFor((p) => set(p, { qNicheName: 'Garden of Meditation Niches', qNichePrice: 5995 }), zeroPlan);
+  ok('no additional right: no row-2 note', !rem(r.f).join(' ').includes('Row 2:'), rem(r.f));
+  // garden second right: row 2 IS the 2nd right, so no note
+  r = await ricFor((p) => set(p, { qGarden: '8|6995|1050', q2ndRight: true }), zeroPlan);
+  ok('garden 2nd right: no row-2 note', !rem(r.f).join(' ').includes('Row 2:') && r.f['Qty 2'] === '1', rem(r.f));
+  // the rebuilt (SSN) form, Martice's
+  r = await ricFor(nicheAddl, zeroPlan, 'martice');
+  ok('rebuilt form is the one used for Martice (it has a City box)', 'City' in r.f && !('Text3' in r.f), Object.keys(r.f).length);
+  check('rebuilt form', rem(r.f), NOTE_N);
+  ok('no page errors', r.errs.length === 0, r.errs);
 }
 
 console.log('\nR3 on the CIRGAS packet: the additional right goes on Addendum A');
