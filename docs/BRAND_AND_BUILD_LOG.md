@@ -3886,3 +3886,29 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   upright = 800 inspection, vase blocks alone, CIRGAS multi-piece, old saved value restore + banner). Full run
   5383 passed / 1 failed: deed-letter and ric-financing, the same two as the 12/01 run, outside this change.
   Syntax 9 blocks 0 errors. Panel screenshot checked. Not pushed.
+
+## 2026-12-02: Combined quote is one need type (mixed at-need / pre-need dropped)
+
+- Martice 12/02 ruling (final, supersedes 12/01 "mixed can happen"): a combined quote is always ONE need type,
+  both sides pre-need or both at-need. "Drop mixed cases." No new UI and no notice.
+- The cemetery and funeral home Pre-Need / At-Need switches now move together: switching either switches both
+  (bwNeedToggle, the four radios' onchange; both radios are set before either side recomputes). A standalone
+  cemetery or FH quote prints and emails exactly as before; only its own switch matters to it.
+- Old saved pairs (there is no saved combined record; a mixed pair can only arise by opening a saved cemetery
+  quote and a saved FH quote of different types into one session): once both are pulled into the Combined Quote,
+  combUpdate -> _bwCombNeedReconcile() opens the pair at-need (at-need if either side was at-need). The pre-need
+  side's switch goes to At-Need, so a pre-need cemetery quote loses its Q4 incentive rows and the combined total is
+  the at-need total. Opening a saved quote by itself does not touch the other side.
+- The combined print, PDF, payment panel and email read one need (_bwCombAtNeed). Retired mixed-only paths: the
+  page-1 line "A summary of payment options for the cemetery / funeral home follows on the next page.", the
+  one-side page-2 subtitle and intro, the at-need email's cemetery line ("The cemetery placement can be paid over
+  time..."), the one-side grid error, the per-side at-need notes in the combined Payment Options cards
+  (#combPayFhAtNeed, #combPayCemAtNeed) and model.anyAtNeed / preNeedSide.
+- Real data (scratch/test-quotes/quotes_for_testing.json, read only): 218 cemetery quotes (30 at-need) and 35 FH
+  quotes (9 at-need), saved separately; 0 combined records, so 0 saved mixed combined quotes.
+- Contract generators (RIC, GA, ClearPoint, CIRGAS) untouched.
+- Tests: combined-payment 95 (section 7 rewritten: either switch switches both, old pairs open at-need both ways
+  with all-at-need totals, Q4 incentive comes off, prints/emails like all at-need), atneed-pay-note 57,
+  payment-page-gates 31 (mixed cases now expect at-need), combined-totals 50, compare-print 112,
+  family-quote-subtotal 41, phone-view 48, family-packet 20, all 0 failed. Full run 5423 passed, 0 failed across
+  83 suites. Syntax 9 blocks 0 errors. Not pushed.

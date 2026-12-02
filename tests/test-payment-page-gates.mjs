@@ -158,14 +158,20 @@ console.log('\n3. At-need: no payment options, on screen or in print');
     out.fhAnHtml = /Payment Options|Ways to plan for this/.test(_fqRenderHTML(fm));
     out.fhAnNote = _fqNoteText(fm);
     out.fhInsHidden = document.getElementById('fhInsSection').style.display === 'none';
-    // Combined: pull both sides, then every at-need mix.
+    // Combined: pull both sides. A combined quote is one need type (Martice 2026-12-02), so both
+    // switches are set before either side recomputes, as the real switch (bwNeedToggle) does.
+    const setBoth = an => { document.getElementById(an ? 'cemTypeAN' : 'cemTypePN').checked = true;
+                            document.getElementById(an ? 'fhTypeAN' : 'fhTypePN').checked = true; cemQuoteTypeChange(); setFh(an); };
     _syncCombinedCemetery(); _syncCombinedFuneral();
     const comb = () => { const m = bwCombQuoteModel(); return { page2: !!m.hasPage2, scope: m.pay.scope, cemBase: m.pay.cemBase, fhBase: m.pay.fhBase, mx: !!m.pay.maxima, html: /Payment Options/.test(_fqRenderHTML(m)), grid: _computeCombinedPaymentGrid().error || 'grid' }; };
-    setCem(false); setFh(false); _syncCombinedCemetery(); _syncCombinedFuneral(); out.combPre = comb();
-    setCem(true);  setFh(true);  _syncCombinedCemetery(); _syncCombinedFuneral(); out.combBoth = comb();
-    setCem(true);  setFh(false); _syncCombinedCemetery(); _syncCombinedFuneral(); out.combCemAn = comb();
-    setCem(false); setFh(true);  _syncCombinedCemetery(); _syncCombinedFuneral(); out.combFhAn = comb();
-    setCem(false); setFh(false);
+    setBoth(false); _syncCombinedCemetery(); _syncCombinedFuneral(); out.combPre = comb();
+    setBoth(true);  _syncCombinedCemetery(); _syncCombinedFuneral(); out.combBoth = comb();
+    // An old mixed pair (one saved side at-need) opens at-need: exactly the all-at-need case.
+    setBoth(false); setCem(true); _fhLines = FHL.slice(); _fhTotal = renderSummary('fhSummary', _fhLines, 0, '', ''); _syncCombinedCemetery(); _syncCombinedFuneral();
+    // the reconcile switched the FH side, whose fhUpdate() rebuilt from the empty FH form: lines back
+    _fhLines = FHL.slice(); _fhTotal = renderSummary('fhSummary', _fhLines, 0, '', ''); _syncCombinedFuneral(); out.combCemAn = comb();
+    setBoth(false); setFh(true);  _syncCombinedCemetery(); _syncCombinedFuneral(); out.combFhAn = comb();
+    setBoth(false);
     return out;
   });
   ok('cemetery pre-need still shows the Est. payment hint and page 2', r.cemPreHint === true && r.cemPrePage2 === true, r);
@@ -179,9 +185,12 @@ console.log('\n3. At-need: no payment options, on screen or in print');
   ok('combined pre-need: both sides on page 2', r.combPre.page2 && r.combPre.scope === 'combined' && r.combPre.cemBase > 0 && r.combPre.mx && r.combPre.grid === 'grid', r.combPre);
   ok('combined, both at-need (audit COMB4): no payment page at all', r.combBoth.page2 === false && r.combBoth.html === false && r.combBoth.cemBase === 0 && !r.combBoth.mx, r.combBoth);
   ok('combined, both at-need: the on-screen combined grid is withheld', /At-need/.test(r.combBoth.grid), r.combBoth.grid);
-  ok('combined, cemetery at-need: page 2 carries only the funeral home plans', r.combCemAn.page2 && r.combCemAn.scope === 'fh' && r.combCemAn.cemBase === 0 && r.combCemAn.mx, r.combCemAn);
-  ok('combined, FH at-need: page 2 carries only cemetery financing', r.combFhAn.page2 && r.combFhAn.scope === 'cem' && r.combFhAn.cemBase > 0 && !r.combFhAn.mx, r.combFhAn);
-  ok('combined, one side at-need: the crossed grid is withheld', /At-need/.test(r.combCemAn.grid) && /At-need/.test(r.combFhAn.grid), [r.combCemAn.grid, r.combFhAn.grid]);
+  // One need type per combined quote (Martice 2026-12-02, supersedes the one-side page 2 of 12-01).
+  for (const [k, name] of [['combCemAn', 'cemetery'], ['combFhAn', 'funeral home']]) {
+    const q = r[k];
+    ok('combined, old pair with only the ' + name + ' at-need: opens at-need, no payment page at all', q.page2 === false && q.html === false && q.cemBase === 0 && q.fhBase === 0 && !q.mx && q.scope === 'combined', q);
+    ok('combined, old pair with only the ' + name + ' at-need: the crossed grid is withheld', /At-need/.test(q.grid), q.grid);
+  }
 }
 
 ok('no page errors', errs.length === 0, errs);

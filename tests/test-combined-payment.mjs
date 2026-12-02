@@ -4,7 +4,8 @@
 //   Q2  funeral home: first premium at signing; a down payment is $500 or more, then the family picks
 //       down + first premium, or just the down; "due today" follows, plus the cemetery down payment
 //   Q3  the dated special prints its end date (management approval after it)
-//   Q4  mixed need: at-need side has no options, no Together; approved note once on page 1
+//   Q4  RETIRED 2026-12-02 ("Drop mixed cases"): a combined quote is ONE need type. Either switch
+//       switches both; an old pair that still disagrees once pulled opens at-need (section 7)
 //   Q5  the two-year guarantee note, no other GA fine print
 //   Q7  the side with the larger total goes first
 //   Together only where the lengths match (24 + 2 Pay, 36 + 3 Pay, 60 + 5 Pay); one Letter page.
@@ -47,12 +48,16 @@ await page.evaluate(() => {
   window.__setup = (o) => {
     o = o || {};
     show('cem-quote', null);
-    document.getElementById(o.cemAN ? 'cemTypeAN' : 'cemTypePN').checked = true; cemQuoteTypeChange();
+    // Both switches are set before either side recomputes. cemAN !== fhAN only simulates an old
+    // saved pair opened mixed into one session (the switches themselves can no longer disagree).
+    document.getElementById(o.cemAN ? 'cemTypeAN' : 'cemTypePN').checked = true;
+    document.getElementById(o.fhAN ? 'fhTypeAN' : 'fhTypePN').checked = true;
+    cemQuoteTypeChange();
     document.getElementById('cemClientName').value = 'Sample Family';
     const g = document.getElementById('qGarden');
     g.value = [...g.options].find(x => x.value.split('|')[0] === '18').value;
     document.getElementById('qBurialArrange').checked = true; cemUpdate();
-    document.getElementById(o.fhAN ? 'fhTypeAN' : 'fhTypePN').checked = true; fhQuoteTypeChange();
+    fhQuoteTypeChange();
     _fhLines = [{ label: 'Basic Services of Funeral Director & Staff', amount: 2425, taxable: false },
                 { label: 'Transfer of Deceased to Funeral Home', amount: 715, taxable: false },
                 { label: 'Embalming', amount: 945, taxable: false },
@@ -309,23 +314,72 @@ console.log('\n6. Counselor screen');
   ok('screen: cemetery (larger) card first', r.cardOrder[0] === '0' && r.cardOrder[1] === '1', r.cardOrder);
 }
 
-// ── 7. Mixed need (Q4) ─────────────────────────────────────────────────────────────────────
-console.log('\n7. Mixed: at-need funeral home + pre-need cemetery');
-for (const [name, o, pre] of [['FH at-need, cemetery pre-need', { fhAN: true }, 'cemetery'], ['cemetery at-need, FH pre-need', { cemAN: true }, 'funeral home']]) {
-  await setup(o);
+// ── 7. One need type (Martice 2026-12-02: "Drop mixed cases") ──────────────────────────────
+console.log('\n7. One need type: either switch switches both; an old mixed pair opens at-need');
+{
+  await setup({});
+  const r = await page.evaluate(() => {
+    const st = () => ({ cem: document.getElementById('cemTypeAN').checked, fh: document.getElementById('fhTypeAN').checked });
+    const out = {};
+    document.getElementById('fhTypeAN').click(); out.fhClick = st();          // the real switch (onchange)
+    out.secAfterFh = document.getElementById('combInsSection').style.display;
+    document.getElementById('cemTypePN').click(); out.cemClickPN = st();
+    out.secAfterCem = document.getElementById('combInsSection').style.display;
+    document.getElementById('cemTypeAN').click(); out.cemClickAN = st();
+    document.getElementById('fhTypePN').click(); out.fhClickPN = st();
+    return out;
+  });
+  ok('funeral home switch to At-Need switches the cemetery too', r.fhClick.cem === true && r.fhClick.fh === true, r.fhClick);
+  ok('the at-need combined quote hides the Payment Options panel', r.secAfterFh === 'none', r.secAfterFh);
+  ok('cemetery switch back to Pre-Need switches the funeral home too, panel back', r.cemClickPN.cem === false && r.cemClickPN.fh === false && r.secAfterCem !== 'none', r);
+  ok('cemetery At-Need then funeral home Pre-Need: always one type', r.cemClickAN.cem && r.cemClickAN.fh && !r.fhClickPN.cem && !r.fhClickPN.fh, r);
+}
+// A saved pre-need cemetery quote with the Q4 incentive, paired with a saved at-need funeral home
+// quote: it opens at-need, and the incentive (pre-need only) comes off, so the total is right.
+{
+  await setup({});
+  const r = await page.evaluate(async () => {
+    const wait = () => new Promise(res => setTimeout(res, 80));
+    document.getElementById('cemDiscountList').innerHTML = '';
+    cemUpdate(); await wait(); const noPromo = _cemTotal;
+    addCemDiscount();
+    const row = document.querySelector('#cemDiscountList .disc-row');
+    row.querySelector('.disc-mode').value = 'promo_burial';
+    cemDiscModeChange(row.querySelector('.disc-mode'));
+    cemUpdate(); await wait(); cemUpdate(); await wait();
+    const withPromo = _cemTotal, combWithPromo = _combCemTotal;
+    // the funeral home quote arrives at-need (as restoring a saved at-need FH quote sets it)
+    // (the sample FH lines are injected, as in __setup, since fhUpdate rebuilds from the empty FH form)
+    const fl = _combFhLines.slice();
+    document.getElementById('fhTypeAN').checked = true; fhQuoteTypeChange();
+    _fhLines = fl.filter(l => !l.isTax && !l.isDiscount); _fhTotal = renderSummary('fhSummary', _fhLines, 0, '', '');
+    _syncCombinedFuneral(); await wait();
+    return { noPromo, withPromo, combWithPromo, after: _cemTotal, combAfter: _combCemTotal,
+             cem: document.getElementById('cemTypeAN').checked, fh: document.getElementById('fhTypeAN').checked,
+             rows: document.querySelectorAll('#cemDiscountList .disc-row').length, atNeed: bwCombQuoteModel().atNeed };
+  });
+  ok('Q4 incentive pre-need cemetery: the incentive really lowers the total', r.withPromo < r.noPromo - 1 && Math.abs(r.combWithPromo - r.withPromo) < 0.005, r);
+  ok('paired with an at-need FH quote: both open at-need, the incentive comes off, combined total = no-incentive total',
+     r.cem && r.fh && r.atNeed && r.rows === 0 && Math.abs(r.after - r.noPromo) < 0.005 && Math.abs(r.combAfter - r.noPromo) < 0.005, r);
+}
+const allAN = await setup({ cemAN: true, fhAN: true });
+for (const [name, o] of [['saved FH at-need + saved cemetery pre-need', { fhAN: true }], ['saved cemetery at-need + saved FH pre-need', { cemAN: true }]]) {
+  const tot = await setup(o);
   const r = await page.evaluate(async () => {
     const m = bwCombQuoteModel(), t = __p2text(m), pdf = await __pdf(m);
-    return { p1: t.p1, p2: t.p2, sheets: t.sheets, pdfPages: pdf.pages, pdf1: pdf.p1, pdfRest: pdf.rest,
-             sec: document.getElementById('combInsSection').style.display, tog: document.getElementById('combPayTogCard').style.display,
-             fhAn: document.getElementById('combPayFhAtNeed').style.display, cemAn: document.getElementById('combPayCemAtNeed').style.display,
-             grid: _computeCombinedPaymentGrid().error || 'grid', together: !!m.pay.v2.m.together };
+    return { cem: document.getElementById('cemTypeAN').checked, fh: document.getElementById('fhTypeAN').checked,
+             atNeed: m.atNeed, page2: m.hasPage2, sheets: t.sheets, p1: t.p1, pdfPages: pdf.pages, pdf: pdf.p1 + pdf.rest,
+             sec: document.getElementById('combInsSection').style.display,
+             grid: _computeCombinedPaymentGrid().error || 'grid',
+             email: bwQuoteEmailBody('comb', 'ITEMS', 'Sample Family') };
   });
-  ok(name + ': page 1 prints the approved text exactly once (print and PDF)', count(r.p1, TEXT) === 1 && count(r.pdf1, TEXT) === 1 && count(r.p2, TEXT) === 0, [count(r.p1, TEXT), count(r.pdf1, TEXT)]);
-  ok(name + ': no decision-today line; the note points to the ' + pre + ' options', !/decision today/.test(r.p1) && r.p1.includes('A summary of payment options for the ' + pre + ' follows on the next page.'), r.p1.slice(-900, -600));
-  ok(name + ': page 2 has only the ' + pre + ' side, no Together', (pre === 'cemetery' ? (/Pay in full, or at least 10% down/.test(r.p2) && !/Pre-need insurance/.test(r.p2)) : (/Pre-need insurance/.test(r.p2) && !/Pay in full, or at least/.test(r.p2))) && !/One monthly figure/.test(r.p2) && !r.together, r.p2.slice(0, 300));
-  ok(name + ': PDF is 2 pages', r.pdfPages === 2, r.pdfPages);
-  ok(name + ': screen keeps the panel, hides Together, marks the at-need side', r.sec !== 'none' && r.tog === 'none' && (pre === 'cemetery' ? r.fhAn === '' : r.cemAn === ''), r);
-  ok(name + ': the crossed Together grid is withheld', /At-need/.test(r.grid), r.grid);
+  ok(name + ': opens at-need on both sides', r.cem === true && r.fh === true && r.atNeed === true, r);
+  ok(name + ': totals are the all-at-need totals', Math.abs(tot.cem - allAN.cem) < 0.005 && Math.abs(tot.fh - allAN.fh) < 0.005, [tot, allAN]);
+  ok(name + ': prints like all at-need: one page, the approved text once, no payment wording', r.page2 === false && r.sheets === 1 && r.pdfPages === 1
+     && count(r.p1, TEXT) === 1 && count(r.pdf, TEXT) === 1 && !/next page|decision today|Payment Options/i.test(r.p1), r.p1.slice(-700));
+  ok(name + ': no one-side page-1 line', !/A summary of payment options for the/.test(r.p1) && !/A summary of payment options for the/.test(r.pdf));
+  ok(name + ': panel hidden, Together grid withheld', r.sec === 'none' && /paid in full/.test(r.grid), r);
+  ok(name + ': emails the approved at-need email, no cemetery line', !r.email.includes('ITEMS') && !/paid over time/.test(r.email) && r.email.startsWith('Hello Sample Family,'), r.email);
 }
 
 // ── 8. All at-need ─────────────────────────────────────────────────────────────────────────
@@ -365,8 +419,7 @@ console.log('\n9. Emails');
   ok('at-need emails never carry the lock-in line or the itemized text', [r.combAn, r.fhAn, r.cemAn, r.mixFh, r.mixCem].every(b => !b.includes(LOCK) && !b.includes('ITEMS')));
   ok('combined and FH at-need: the approved short email, word for word', r.combAn === APPROVED && r.fhAn === APPROVED, r.combAn);
   ok('no family name: "Hello,"', r.cemAn.startsWith('Hello,\n\n'), r.cemAn.slice(0, 20));
-  ok('at-need FH + pre-need cemetery: adds the approved cemetery line', r.mixFh.includes('The cemetery placement can be paid over time; those options are on page 2.') && r.mixFh.replace('The cemetery placement can be paid over time; those options are on page 2.\n\n', '') === APPROVED, r.mixFh);
-  ok('at-need cemetery + pre-need FH: approved email without the cemetery line', r.mixCem === APPROVED, r.mixCem);
+  ok('old mixed pairs open at-need: the approved email word for word, no extra line', r.mixFh === APPROVED && r.mixCem === APPROVED, [r.mixFh, r.mixCem]);
 }
 
 ok('no page errors', errs.length === 0, errs.slice(0, 3));

@@ -51,6 +51,11 @@ const r = await page.evaluate(async () => {
   // fhQuoteTypeChange() rebuilds _fhLines from the empty FH builder, so the lines go back after.
   const setFh = an => { document.getElementById(an ? 'fhTypeAN' : 'fhTypePN').checked = true; fhQuoteTypeChange();
                         _fhLines = FHL.slice(); _fhTotal = renderSummary('fhSummary', _fhLines, 0, '', ''); };
+  // One need type per combined quote (Martice 2026-12-02): both switches set before either side
+  // recomputes, as the real switch (bwNeedToggle) does.
+  const setBoth = an => { document.getElementById(an ? 'cemTypeAN' : 'cemTypePN').checked = true;
+                          document.getElementById(an ? 'fhTypeAN' : 'fhTypePN').checked = true;
+                          cemQuoteTypeChange(); setFh(an); };
 
   show('cem-quote', null);
   const g = document.getElementById('qGarden');
@@ -74,21 +79,25 @@ const r = await page.evaluate(async () => {
   const syncAll = () => { cemUpdate(); _syncCombinedCemetery(); _syncCombinedFuneral(); };
 
   const out = {};
-  setCem(true);  setFh(true);  syncAll();
+  setBoth(true); syncAll();
   out.cemAn = await look(bwCemQuoteModel()); out.fhAn = await look(bwFhQuoteModel()); out.combAn = await look(bwCombQuoteModel());
   printCemQuote();  out.printCemAn  = { title: captured.typeLabel, atNeed: captured.atNeed };
   printFhQuote();   out.printFhAn   = { title: captured.typeLabel, atNeed: captured.atNeed };
   printCombQuote(); out.printCombAn = { atNeed: captured.atNeed, html: htmlText(captured) };
 
-  setCem(false); setFh(false); syncAll();
+  setBoth(false); syncAll();
   out.cemPre = await look(bwCemQuoteModel()); out.fhPre = await look(bwFhQuoteModel()); out.combPre = await look(bwCombQuoteModel());
   printCemQuote();  out.printCemPre  = { title: captured.typeLabel, atNeed: captured.atNeed };
   printFhQuote();   out.printFhPre   = { title: captured.typeLabel, atNeed: captured.atNeed };
 
-  // Mixed combined: page 2 still carries the pre-need side's options; page 1 prints the at-need note once.
+  // An old mixed pair (one side's saved quote at-need, the other's pre-need) opens at-need: the
+  // combined quote is one need type and prints exactly like the all-at-need case.
   setCem(true); setFh(false); syncAll(); out.combCemOnly = await look(bwCombQuoteModel());
-  setCem(false); setFh(true); syncAll(); out.combFhOnly = await look(bwCombQuoteModel());
-  setCem(false); setFh(false);
+  out.combCemOnly.sw = [document.getElementById('cemTypeAN').checked, document.getElementById('fhTypeAN').checked];
+  setBoth(false); syncAll();
+  setFh(true); syncAll(); out.combFhOnly = await look(bwCombQuoteModel());
+  out.combFhOnly.sw = [document.getElementById('cemTypeAN').checked, document.getElementById('fhTypeAN').checked];
+  setBoth(false);
   return out;
 });
 
@@ -129,13 +138,13 @@ for (const [key, name] of [['cemPre', 'cemetery'], ['fhPre', 'funeral home'], ['
   ok(name + ' pre-need print: "A note" unchanged (decision-today line + next-page line)', q.html.includes(OLD_DECISION) && q.html.includes('A summary of payment options follows on the next page.') && q.page2 === true, { page2: q.page2 });
 }
 ok('pre-need funeral home title unchanged', r.fhPre.title === 'Funeral Home Quote', r.fhPre.title);
-console.log('\nCombined, one side at-need');
+console.log('\nCombined, an old mixed pair (one need type, Martice 2026-12-02)');
 for (const [key, name] of [['combCemOnly', 'cemetery at-need, FH pre-need'], ['combFhOnly', 'FH at-need, cemetery pre-need']]) {
   const q = r[key];
-  // Superseded by Martice's 2026-12-01 ruling (Q4, "one-side at-need PDF prints the approved block
-  // once"): page 1 prints the approved note once and drops the decision-today line; page 2 still
-  // carries the pre-need side's options, so the next-page line stays.
-  ok('combined ' + name + ': the approved at-need note once (print + PDF), page 2 for the pre-need side', q.atNeed === false && q.page2 === true && count(q.html, TEXT) === 1 && count(q.pdf.lines, TEXT) === 1 && q.html.includes(OLD_NEXT) && !q.html.includes(OLD_DECISION), { atNeed: q.atNeed, page2: q.page2, html: count(q.html, TEXT), pdf: count(q.pdf.lines, TEXT) });
+  // Supersedes the 2026-12-01 one-side-at-need page: the pair opens at-need on both sides and
+  // prints exactly like the all-at-need combined quote (one page, approved note once, no next page).
+  ok('combined ' + name + ': opens at-need on both sides', q.sw[0] === true && q.sw[1] === true, q.sw);
+  ok('combined ' + name + ': prints like all at-need (approved note once, print + PDF, one page, no next-page line)', q.atNeed === true && q.page2 === false && count(q.html, TEXT) === 1 && count(q.pdf.lines, TEXT) === 1 && q.pdf.pages === 1 && !q.html.includes(OLD_NEXT) && !q.html.includes(OLD_DECISION), { atNeed: q.atNeed, page2: q.page2, html: count(q.html, TEXT), pdf: count(q.pdf.lines, TEXT) });
 }
 
 // The longer FH at-need title ran off the masthead and widened the printed sheet; the print

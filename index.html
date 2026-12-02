@@ -254,7 +254,6 @@ tr:hover td{background:var(--navy-100);}
 #combInsSection .cpay-banner{background:#fdf1ec;border:1px solid #f4c9b6;border-radius:6px;padding:7px 10px;font-size:12px;color:#7a2e10;margin-bottom:8px;}
 #combInsSection .cpay-err{color:#b42318;font-size:12px;font-weight:600;margin:4px 0 8px;}
 #combInsSection .cpay-hint{color:var(--text-light);font-size:12px;margin:6px 0;}
-#combInsSection .cpay-an{background:var(--cream);border-left:3px solid var(--orange);padding:8px 10px;font-size:12px;margin-bottom:8px;}
 #combInsSection table.cpay-t{width:100%;border-collapse:collapse;font-size:12px;}
 #combInsSection table.cpay-t th{background:var(--navy);color:#fff;padding:5px 7px;font-size:11px;text-align:right;font-weight:700;vertical-align:bottom;}
 #combInsSection table.cpay-t th:first-child,#combInsSection table.cpay-t td:first-child{text-align:left;}
@@ -1467,10 +1466,10 @@ tr:hover td{background:var(--navy-100);}
             <label style="font-size:12px;font-weight:700;color:var(--navy);">Quote Type</label>
             <div style="display:flex;gap:0;border:1.5px solid var(--navy);border-radius:8px;overflow:hidden;flex-shrink:0;">
               <label id="cemTypePNLabel" style="padding:7px 16px;font-size:12px;font-weight:700;background:var(--navy);color:#fff;cursor:pointer;user-select:none;transition:all .15s;">
-                <input type="radio" name="cemQuoteType" id="cemTypePN" value="preneed" onchange="cemQuoteTypeChange()" style="display:none;" checked> Pre-Need
+                <input type="radio" name="cemQuoteType" id="cemTypePN" value="preneed" onchange="bwNeedToggle('cem')" style="display:none;" checked> Pre-Need
               </label>
               <label id="cemTypeANLabel" style="padding:7px 16px;font-size:12px;font-weight:700;background:#fff;color:var(--navy);cursor:pointer;user-select:none;transition:all .15s;">
-                <input type="radio" name="cemQuoteType" id="cemTypeAN" value="atneed" onchange="cemQuoteTypeChange()" style="display:none;"> At-Need
+                <input type="radio" name="cemQuoteType" id="cemTypeAN" value="atneed" onchange="bwNeedToggle('cem')" style="display:none;"> At-Need
               </label>
             </div>
           </div>
@@ -2979,10 +2978,10 @@ tr:hover td{background:var(--navy-100);}
             <label style="font-size:12px;font-weight:700;color:var(--navy);">Quote Type</label>
             <div style="display:flex;gap:0;border:1.5px solid var(--navy);border-radius:8px;overflow:hidden;flex-shrink:0;">
               <label id="fhTypePNLabel" style="padding:7px 16px;font-size:12px;font-weight:700;background:var(--navy);color:#fff;cursor:pointer;user-select:none;transition:all .15s;">
-                <input type="radio" name="fhQuoteType" id="fhTypePN" value="preneed" onchange="fhQuoteTypeChange()" style="display:none;" checked> Pre-Need
+                <input type="radio" name="fhQuoteType" id="fhTypePN" value="preneed" onchange="bwNeedToggle('fh')" style="display:none;" checked> Pre-Need
               </label>
               <label id="fhTypeANLabel" style="padding:7px 16px;font-size:12px;font-weight:700;background:#fff;color:var(--navy);cursor:pointer;user-select:none;transition:all .15s;">
-                <input type="radio" name="fhQuoteType" id="fhTypeAN" value="atneed" onchange="fhQuoteTypeChange()" style="display:none;"> At-Need
+                <input type="radio" name="fhQuoteType" id="fhTypeAN" value="atneed" onchange="bwNeedToggle('fh')" style="display:none;"> At-Need
               </label>
             </div>
           </div>
@@ -4302,7 +4301,6 @@ tr:hover td{background:var(--navy-100);}
       <div class="cpay-card" id="combPayFhCard">
         <div class="cpay-kick">Funeral home</div>
         <div class="cpay-title" id="combPayFhTitle">Pre-need insurance</div>
-        <div id="combPayFhAtNeed" class="cpay-an" style="display:none;"></div>
         <div id="combPayFhInputs">
           <div class="cpay-row">
             <span class="cpay-lab">Age</span><input type="number" id="combFhAge" min="18" max="90" placeholder="—" oninput="combFhInput()" style="width:64px;">
@@ -4320,7 +4318,6 @@ tr:hover td{background:var(--navy-100);}
       <div class="cpay-card" id="combPayCemCard">
         <div class="cpay-kick">Cemetery</div>
         <div class="cpay-title" id="combPayCemTitle">Pay in full or finance</div>
-        <div id="combPayCemAtNeed" class="cpay-an" style="display:none;"></div>
         <div id="combPayCemInputs">
           <div id="combCemBanner" class="cpay-banner" style="display:none;"></div>
           <div class="cpay-row"><span class="cpay-lab">Down</span><span id="combCemDownChips" style="display:contents;"></span>
@@ -10168,30 +10165,21 @@ function exportFhQuote() {
 
 // At-need quote email, approved by Martice 2026-12-01 (scratch/orchestrator/atneed_email_draft_1201.txt,
 // short version). The quote PDF, attached by the counselor, carries the full "Paying for These
-// Arrangements" text. mixedLine: an at-need funeral home with a pre-need cemetery placement.
-function bwAtNeedEmailBody(clientName, mixedLine) {
+// Arrangements" text.
+function bwAtNeedEmailBody(clientName) {
   var a = bwCurrentAdvisor();
   return 'Hello' + (clientName ? ' ' + clientName : '') + ',\n\n'
     + 'Thank you for meeting with us. Your price quote is attached. If you decide to move forward, full payment is due before the first scheduled service; the details are under "Paying for These Arrangements" on the quote.\n\n'
-    + (mixedLine ? 'The cemetery placement can be paid over time; those options are on page 2.\n\n' : '')
     + 'Questions? Just reply' + (a.phone ? ' or call me at ' + a.phone : '') + '.\n\n'
     + a.name + '\nFamily Service Director\nBonney Watson';
 }
 // The body of a quote email, by kind ('cem' | 'fh' | 'comb'). Pre-need: the itemized text and the
-// lock-in line, which goes ONLY when nothing on the quote is at-need (audit T3). Any at-need side:
-// the approved short email, with its cemetery line for an at-need funeral home beside a pre-need
-// cemetery placement (Martice 2026-12-01, Q4/Q6).
+// lock-in line (audit T3). At-need: the approved short email. A combined quote is one need type
+// (Martice 2026-12-02), so it emails exactly like an all-pre-need or all-at-need quote.
 function bwQuoteEmailBody(kind, text, clientName) {
   var name = String(clientName || '').trim();
-  var cemAN = false, fhAN = false, cemPN = false;
-  if (kind === 'cem') cemAN = _bwCemAtNeed();
-  else if (kind === 'fh') fhAN = _bwFhAtNeed();
-  else {
-    var hasCem = ((typeof _combCemTotal !== 'undefined' ? _combCemTotal : 0) || 0) > 0;
-    var hasFh  = ((typeof _combFhTotal  !== 'undefined' ? _combFhTotal  : 0) || 0) > 0;
-    cemAN = hasCem && _bwCemAtNeed(); fhAN = hasFh && _bwFhAtNeed(); cemPN = hasCem && !cemAN;
-  }
-  if (cemAN || fhAN) return bwAtNeedEmailBody(name, fhAN && cemPN);
+  var an = kind === 'cem' ? _bwCemAtNeed() : kind === 'fh' ? _bwFhAtNeed() : _bwCombAtNeed();
+  if (an) return bwAtNeedEmailBody(name);
   return text + '\n\nPre-need contracts lock in today\'s prices against future increases.\nContact: ' + bwAdvisorContactLine();
 }
 function emailCemQuote() {
@@ -10687,6 +10675,42 @@ function fhQuoteType() {
 // At-need quotes never show payment options, on screen or in print (Martice 2026-11-29).
 function _bwCemAtNeed() { return typeof cemQuoteType === 'function' && cemQuoteType() === 'atneed'; }
 function _bwFhAtNeed()  { return typeof fhQuoteType  === 'function' && fhQuoteType()  === 'atneed'; }
+// One need type per combined quote (Martice 2026-12-02: "Drop mixed cases"). Both sides are
+// pre-need or both are at-need. The cemetery and funeral home builders feed the Combined Quote, so
+// their Pre-Need / At-Need switches move together: switching either switches both (bwNeedToggle,
+// the switches' onchange). A pair that still disagrees once both are pulled into the Combined
+// Quote (a saved cemetery quote and a saved funeral home quote of different types opened into the
+// same session) is opened at-need: _bwCombNeedReconcile() switches the pre-need side to at-need,
+// so its total is the at-need total (at-need drops the pre-need incentives).
+function bwNeedToggle(kind) {
+  var an = kind === 'fh' ? _bwFhAtNeed() : _bwCemAtNeed();
+  var other = el((kind === 'fh' ? 'cem' : 'fh') + (an ? 'TypeAN' : 'TypePN'));
+  var otherMoved = !!(other && !other.checked);
+  if (otherMoved) other.checked = true;   // both agree before either side recomputes
+  if (kind === 'fh') fhQuoteTypeChange(); else cemQuoteTypeChange();
+  if (otherMoved) { if (kind === 'fh') cemQuoteTypeChange(); else fhQuoteTypeChange(); }
+}
+// The combined quote's one need: at-need when any pulled side is at-need.
+function _bwCombAtNeed() {
+  var hasCem = ((typeof _combCemTotal !== 'undefined' ? _combCemTotal : 0) || 0) > 0;
+  var hasFh  = ((typeof _combFhTotal  !== 'undefined' ? _combFhTotal  : 0) || 0) > 0;
+  return (hasCem && _bwCemAtNeed()) || (hasFh && _bwFhAtNeed());
+}
+var _bwCombNeedBusy = false;
+function _bwCombNeedReconcile() {
+  if (_bwCombNeedBusy) return;
+  if (!(((_combCemTotal || 0) > 0) && ((_combFhTotal || 0) > 0))) return;
+  if (_bwCemAtNeed() === _bwFhAtNeed()) return;
+  _bwCombNeedBusy = true;
+  try {
+    var c = el('cemTypeAN'), f = el('fhTypeAN');
+    var cemMoved = !!(c && !c.checked), fhMoved = !!(f && !f.checked);
+    if (c) c.checked = true;
+    if (f) f.checked = true;
+    if (cemMoved) cemQuoteTypeChange();
+    if (fhMoved) fhQuoteTypeChange();
+  } finally { _bwCombNeedBusy = false; }
+}
 
 function fhQuoteTypeChange() {
   var isAtNeed = fhQuoteType() === 'atneed';
@@ -11052,11 +11076,11 @@ function _fqBuildModel(opts){
   });
   // At-need is never financed and never shown payment options (Martice 2026-11-29: "should
   // never show payment options on at need quotes"). opts.cemAtNeed / opts.fhAtNeed drop that
-  // side's options; on a combined quote with one side at-need, page 2 carries only the other.
+  // side's options. A combined quote is one need type (Martice 2026-12-02), so both drop together.
   var cemPay=hasCem && !opts.cemAtNeed, fhPay=hasFh && !opts.fhAtNeed;
   var mx=(showPay && !opts.fhAtNeed)?(opts.maxima||null):null;
   var pay={
-    scope:(hasCem&&hasFh)?((cemPay===fhPay)?'combined':(fhPay?'fh':'cem')):(hasFh?'fh':'cem'),
+    scope:(hasCem&&hasFh)?'combined':(hasFh?'fh':'cem'),
     cemBase:(showPay&&cemPay)?cemBase:0,
     fhBase:(showPay&&fhPay)?fhBase:0,
     maxima:mx,
@@ -11065,8 +11089,8 @@ function _fqBuildModel(opts){
     // printed as its own card ahead of the standard tiers. Only when it was priced on this base.
     cemPlan:(showPay&&cemPay&&opts.cemPlan&&Math.abs(opts.cemPlan.downAmt+opts.cemPlan.balance-cemBase)<0.005)?opts.cemPlan:null
   };
-  // Combined quote payment page (Martice 2026-12-01): opts.combPay is combPayModel(), whose at-need
-  // side is already null (Q4). Page 2 prints only the parts ticked under the panel.
+  // Combined quote payment page (Martice 2026-12-01): opts.combPay is combPayModel(), which has no
+  // options at all at need. Page 2 prints only the parts ticked under the panel.
   if(showPay && opts.combPay){
     var cpm=opts.combPay, fl=opts.combPayPdf||{fh:true,cem:true,tog:true,chosen:true};
     var anyPart=(cpm.cem&&fl.cem) || (cpm.fh&&fl.fh&&(cpm.fh.plans.length>0||cpm.fh.covered||(cpm.cem&&fl.cem))) || (cpm.together&&fl.tog);
@@ -11075,14 +11099,8 @@ function _fqBuildModel(opts){
   var hasPage2=opts.combPay ? !!pay.v2 : (pay.cemBase>0 || (mx&&mx.plans&&mx.plans.length>0));
   // At-need print (Martice 2026-11-29): true when every side on this quote is at-need. It switches
   // "A note" to its at-need wording and adds "Paying for these arrangements" (once, even on a
-  // combined quote). A combined quote with only one side at-need keeps the pre-need wording, since
-  // page 2 still carries the other side's payment options.
+  // combined quote, which is always one need type: Martice 2026-12-02, "Drop mixed cases").
   var atNeed=surfaces.length>0 && surfaces.every(function(sf){ return sf.kind==='cem' ? !!opts.cemAtNeed : sf.kind==='fh' ? !!opts.fhAtNeed : false; });
-  // One side at-need (Martice 2026-12-01, Q4: an at-need funeral home cremation with a pre-need
-  // cemetery placement): the approved "Paying for these arrangements" block still prints, once, on
-  // page 1, and page 2 carries only the pre-need side. anyAtNeed covers both cases.
-  var anyAtNeed=surfaces.some(function(sf){ return sf.kind==='cem' ? !!opts.cemAtNeed : sf.kind==='fh' ? !!opts.fhAtNeed : false; });
-  var preNeedSide=cemPay ? 'cemetery' : (fhPay ? 'funeral home' : '');
   return {
     typeLabel:opts.typeLabel,
     scopeLine:opts.scopeLabel+' · '+_fqLongDate(now)+' · Valid through '+_fqShortDate(valid),
@@ -11099,9 +11117,7 @@ function _fqBuildModel(opts){
     maxima:mx,
     pay:pay,
     hasPage2:hasPage2,
-    atNeed:atNeed,
-    anyAtNeed:anyAtNeed,
-    preNeedSide:preNeedSide
+    atNeed:atNeed
   };
 }
 // Page-2 subtitle. On a combined quote the family gets all three figures, because one blended
@@ -11117,9 +11133,6 @@ function _fqPaySubtitle(model, sep){
     return two[0][0] + ' ' + _fqMoney(two[0][1]) + sep + two[1][0] + ' ' + _fqMoney(two[1][1])
          + sep + 'Estimated total ' + _fqMoney(model.grandTotal);
   }
-  // Combined quote with one side at-need: page 2 is the pre-need side only, so name it.
-  if (p.v2) return (p.scope === 'fh' ? 'Funeral Home ' + _fqMoney(p.v2.m.fhTotal) : 'Cemetery ' + _fqMoney(p.v2.m.cemTotal))
-    + sep + 'Estimated total ' + _fqMoney(model.grandTotal);
   return 'Estimated total ' + _fqMoney(model.grandTotal);
 }
 function _fqPickTier(model){
@@ -11301,10 +11314,8 @@ function _fqPay2Blocks(model){
       +' arrangements are paid through two different programs, so each has its own options below.'
       +(showTog?' The last section puts them side by side, so you can see one monthly figure for both.':'');
   } else {
-    var side=cp.cem?'cem':'fh', other=side==='cem'?'fh':'cem';
-    var otherAN=side==='cem'?(cp.fhAtNeed&&cp.fhTotal>0):(cp.cemAtNeed&&cp.cemTotal>0);
-    intro=(otherAN?'Payment for the '+names[other]+' arrangements is explained on the first page. ':'')
-      +'The '+names[side]+' arrangements can be paid in full or over time, as shown below.';
+    var side=cp.cem?'cem':'fh';
+    intro='The '+names[side]+' arrangements can be paid in full or over time, as shown below.';
   }
   B.push({type:'head', kick:'Payment options', title:'Options for paying over time.', intro:intro});
   if(pdf.chosen&&cp.chosen){
@@ -11659,7 +11670,7 @@ function _fqRenderHTML(model){
     +(model.combined?'<div class="recon-note">'+_FQ_COMB_NOTE+'</div>'
       :(model.taxAmount>0?'<div class="recon-note">'+_taxNoteText(model.pay.scope==='fh')+'</div>':''))+'</div>';
   p1+='<div class="note"><div class="kick">A note</div><p>'+_fqEsc(_fqNoteText(model))+'</p></div>';
-  if(model.anyAtNeed) p1+='<div class="note pay"><div class="kick">'+_fqEsc(_FQ_ATNEED_PAY_KICK)+'</div><p>'+_fqEsc(_FQ_ATNEED_PAY_TEXT)+'</p></div>';
+  if(model.atNeed) p1+='<div class="note pay"><div class="kick">'+_fqEsc(_FQ_ATNEED_PAY_KICK)+'</div><p>'+_fqEsc(_FQ_ATNEED_PAY_TEXT)+'</p></div>';
   p1+='</div>'+_fqFooterHTML()+'</div>';
   // PAGE 2 — payment options
   var p2='';
@@ -12184,7 +12195,7 @@ async function _fqBuildPDFBytes(model){
     });
     h += t.recTop + 10.5 + (model.taxAmount>0&&!model.combined?t.row+4:0) + 6 + 11.25 + 4 + 8.6;
     h += t.nGap + 7.9 + 5 + wrap(_fqNoteText(model),sans,t.note,RX-M).length*t.note*1.6;
-    if(model.anyAtNeed) h += t.nGap + 7 + 7.9 + 5 + wrap(_FQ_ATNEED_PAY_TEXT,sans,t.note,RX-M).length*t.note*1.6;
+    if(model.atNeed) h += t.nGap + 7 + 7.9 + 5 + wrap(_FQ_ATNEED_PAY_TEXT,sans,t.note,RX-M).length*t.note*1.6;
     h += t.ftGap;
     return h;
   }
@@ -12299,7 +12310,7 @@ async function _fqBuildPDFBytes(model){
   y -= 5;
   wrap(_fqNoteText(model),sans,tier.note,RX-M).forEach(function(ln){ y -= tier.note*1.6; page.drawText(ln,{x:M,y:y,size:tier.note,font:sans,color:BODYTX}); });
   // At-need: Paying for these arrangements (an orange rule, then the same kicker style as A note)
-  if(model.anyAtNeed){
+  if(model.atNeed){
     y -= tier.nGap;
     page.drawLine({start:{x:M,y:y},end:{x:RX,y:y},thickness:0.75,color:ORANGE});
     y -= 7 + 7.9*0.78;
@@ -12673,9 +12684,6 @@ function _fqNoteText(model){
   // At-need: no "nothing here requires a decision today" (it reads wrong at the time of need) and
   // no payment page to point to; payment terms are in _FQ_ATNEED_PAY_TEXT below it instead.
   if(model.atNeed) return 'This is a price quote, not a contract. Prices are valid for 30 days and subject to change. Please take the time you need; we are here to answer any question, whenever you are ready.';
-  // One side at-need (combined): no decision-today line; page 2 holds only the pre-need side.
-  if(model.anyAtNeed) return 'This is a price quote, not a contract. Prices are valid for 30 days and subject to change. Please take the time you need; we are here to answer any question, whenever you are ready.'
-    + (model.hasPage2 && model.preNeedSide ? ' A summary of payment options for the '+model.preNeedSide+' follows on the next page.' : '');
   return 'This is a price quote, not a contract, and nothing here requires a decision today. Prices are valid for 30 days and subject to change. Please take the time you need; we are here to answer any question, whenever you are ready.'
     + (model.hasPage2 ? ' A summary of payment options follows on the next page.' : '');
 }
@@ -12824,8 +12832,7 @@ function emailCombQuote() {
     var clientName = (val('cemClientName') || val('fhClientName') || '').trim();
     var text = buildCombExportText();
     var subject = encodeURIComponent('Bonney Watson Combined Family Quote' + (clientName ? ' \u2013 ' + clientName : ''));
-    // The lock-in line only when nothing on the quote is at-need. Any at-need side: the approved
-    // short email, plus its cemetery line for an at-need funeral home with a pre-need placement.
+    // Pre-need: the lock-in line. At-need (the whole quote is one need type): the approved short email.
     var body = encodeURIComponent(bwQuoteEmailBody('comb', text, clientName));
     if (typeof bwSuppressUnloadPrompt === 'function') bwSuppressUnloadPrompt();  // deliberate navigation, not a close
     window.location.href = 'mailto:?subject=' + subject + '&body=' + body;
@@ -12860,7 +12867,7 @@ function printCombQuote() {
     clientName: clientName,
     notes:      '',
     showPayment: true,
-    cemAtNeed:  _bwCemAtNeed(), fhAtNeed: _bwFhAtNeed(),
+    cemAtNeed:  _bwCombAtNeed(), fhAtNeed: _bwCombAtNeed(),   // one need type per combined quote
     maxima:     _mxAge>0 ? _fqMaximaPlans(_mxAge, _mxDown, fhTotal) : null,
     combPay:    combPayModelFromScreen(), combPayPdf: combPayPdfFlags(),
     surfaces: [
@@ -13742,6 +13749,8 @@ function pullFuneral() {
 }
 
 function combUpdate() {
+  // One need type per combined quote: a pulled pair that disagrees opens at-need (see bwNeedToggle).
+  _bwCombNeedReconcile();
   var discMode = val('combDiscMode');
   el('combDiscValueRow').style.display = discMode ? 'flex' : 'none';
   var body = el('combSummary');
@@ -26032,7 +26041,7 @@ function fhInsCalc() {
 //       $500 or more; with one, the family picks down + first premium, or just the down, at
 //       signing. "Due today" follows that choice, plus the cemetery down payment.
 //   Q3  the dated special prints its end date; after it, honoring the quote needs management OK.
-//   Q4  mixed need: the at-need side has no options and there is no Together plan.
+//   Q4  (retired 2026-12-02) a combined quote is one need type; at need there are no options.
 //   Q5  the two-year guarantee note on the funeral home plan, and no other GA fine print.
 //   Q7  the side with the larger total goes first.
 // Together pairs only plans of the SAME length (24 months + 2 Pay, 36 + 3 Pay, 60 + 5 Pay): a
@@ -26192,7 +26201,8 @@ function _cpChosen(cem, fh, sel) {
            totalPaid: _cpR2((cc ? cc.totalPaid : 0) + (fp ? fp.totalPaid : 0)) };
 }
 // THE model. o: { cemTotal, fhTotal, cemAtNeed, fhAtNeed, age, fhDown, sel, date }.
-// cem / fh are null for a side that is at-need (Q4) or not on the quote.
+// cem / fh are null at need or for a side not on the quote. combPayModelFromScreen passes the
+// combined quote's one need for both sides (Martice 2026-12-02).
 function combPayModel(o) {
   var sel = o.sel || _combPay, cemT = o.cemTotal || 0, fhT = o.fhTotal || 0;
   var m = { cemTotal: cemT, fhTotal: fhT, grand: _cpR2(cemT + fhT), cemAtNeed: !!o.cemAtNeed, fhAtNeed: !!o.fhAtNeed,
@@ -26209,7 +26219,7 @@ function combPayModelFromScreen(date) {
   return combPayModel({
     cemTotal: (typeof _combCemTotal !== 'undefined' ? _combCemTotal : 0) || 0,
     fhTotal:  (typeof _combFhTotal  !== 'undefined' ? _combFhTotal  : 0) || 0,
-    cemAtNeed: _bwCemAtNeed(), fhAtNeed: _bwFhAtNeed(),
+    cemAtNeed: _bwCombAtNeed(), fhAtNeed: _bwCombAtNeed(),   // one need type per combined quote
     age: parseInt((el('fhInsAge') || {}).value) || 0,
     fhDown: parseFloat((el('fhInsDown') || {}).value) || 0,
     sel: _combPay, date: date
@@ -26225,8 +26235,7 @@ function _computeCombinedPaymentGrid() {
   var cemTotal = (typeof _combCemTotal !== 'undefined') ? _combCemTotal : 0;
   var fhTotal  = (typeof _combFhTotal  !== 'undefined') ? _combFhTotal  : 0;
   if (cemTotal <= 0 || fhTotal <= 0) return { error: 'Pull both a Cemetery quote and a Funeral Home quote to see combined payment options.' };
-  if (_bwCemAtNeed() && _bwFhAtNeed()) return { error: 'At-need quotes are paid in full; payment options are not shown.' };
-  if (_bwCemAtNeed() || _bwFhAtNeed()) return { error: 'At-need on one side: no Together plan; only the pre-need side shows its options.' };
+  if (_bwCombAtNeed()) return { error: 'At-need quotes are paid in full; payment options are not shown.' };
   var m = combPayModelFromScreen();
   if (!m.together) return { error: 'Enter an age to see the funeral home plans and the Together figures.' };
   return { rows: m.together.rows, model: m };
@@ -26272,11 +26281,10 @@ function combInsCalc() {
   var sec = el('combInsSection'); if (!sec) return;
   var cemT = (typeof _combCemTotal !== 'undefined' ? _combCemTotal : 0) || 0;
   var fhT  = (typeof _combFhTotal  !== 'undefined' ? _combFhTotal  : 0) || 0;
-  var cemAN = _bwCemAtNeed(), fhAN = _bwFhAtNeed();
   var hasCem = cemT > 0, hasFh = fhT > 0;
-  // At need there are no payment options anywhere (Martice 2026-11-29): when every side on the
-  // quote is at-need, the whole panel goes, budget box and all (audit T1).
-  var allAN = (hasCem || hasFh) && (!hasCem || cemAN) && (!hasFh || fhAN);
+  // At need there are no payment options anywhere (Martice 2026-11-29): an at-need combined quote
+  // (always one need type, 2026-12-02) loses the whole panel, budget box and all (audit T1).
+  var allAN = (hasCem || hasFh) && _bwCombAtNeed();
   sec.style.display = allAN ? 'none' : '';
   if (allAN) return;
   var empty = el('combPayEmpty'), sides = el('combPaySides'), tog = el('combPayTogCard');
@@ -26299,10 +26307,8 @@ function combInsCalc() {
   if (cc) { cc.style.display = hasCem ? '' : 'none'; cc.style.order = m.order[0] === 'cem' ? '0' : '1'; }
 
   // Funeral home card
-  var fhTitle = el('combPayFhTitle'), fhAnEl = el('combPayFhAtNeed'), fhIn = el('combPayFhInputs'), fhBody = el('combPayFhBody');
-  if (fhTitle) fhTitle.innerHTML = (fhAN ? 'At-need · ' : 'Pre-need insurance · ') + _cpMoney(fhT) + '<span class="cpay-tag">' + (fhAN ? 'paid in full' : 'Global Atlantic (WA Maxima)') + '</span>';
-  if (fhAnEl) { fhAnEl.style.display = fhAN ? '' : 'none'; fhAnEl.innerHTML = 'At-need: paid in full before the first scheduled service. No funeral home payment options; the family PDF prints the approved "Paying for these arrangements" note once, on page 1.'; }
-  if (fhIn) fhIn.style.display = fhAN ? 'none' : '';
+  var fhTitle = el('combPayFhTitle'), fhBody = el('combPayFhBody');
+  if (fhTitle) fhTitle.innerHTML = 'Pre-need insurance · ' + _cpMoney(fhT) + '<span class="cpay-tag">Global Atlantic (WA Maxima)</span>';
   if (fhBody) {
     var h = '';
     if (m.fh) {
@@ -26328,10 +26334,8 @@ function combInsCalc() {
   }
 
   // Cemetery card
-  var cTitle = el('combPayCemTitle'), cAnEl = el('combPayCemAtNeed'), cIn = el('combPayCemInputs'), cBody = el('combPayCemBody');
-  if (cTitle) cTitle.innerHTML = (cemAN ? 'At-need · ' : 'Pay in full or finance · ') + _cpMoney(cemT) + '<span class="cpay-tag">' + (cemAN ? 'paid in full' : 'Washington Memorial Park') + '</span>';
-  if (cAnEl) { cAnEl.style.display = cemAN ? '' : 'none'; cAnEl.innerHTML = 'At-need: paid in full before the first scheduled service. No cemetery payment options; the family PDF prints the approved "Paying for these arrangements" note once, on page 1.'; }
-  if (cIn) cIn.style.display = cemAN ? 'none' : '';
+  var cTitle = el('combPayCemTitle'), cBody = el('combPayCemBody');
+  if (cTitle) cTitle.innerHTML = 'Pay in full or finance · ' + _cpMoney(cemT) + '<span class="cpay-tag">Washington Memorial Park</span>';
   if (m.cem) {
     var bn = el('combCemBanner');
     if (bn) { bn.style.display = m.cem.banner ? '' : 'none'; bn.innerHTML = m.cem.banner ? '<strong>' + m.cem.banner.head + '</strong> ' + m.cem.banner.body + ' Longer terms keep their standard rate.' : ''; }
@@ -26886,7 +26890,7 @@ function bwCombQuoteModel() {
     clientName: (val('cemClientName') || val('fhClientName') || '').trim(),
     notes:      '',
     showPayment: true,
-    cemAtNeed:  _bwCemAtNeed(), fhAtNeed: _bwFhAtNeed(),
+    cemAtNeed:  _bwCombAtNeed(), fhAtNeed: _bwCombAtNeed(),   // one need type per combined quote
     maxima:     _mxAge>0 ? _fqMaximaPlans(_mxAge, _mxDown, fhTotalVal) : null,
     combPay:    combPayModelFromScreen(), combPayPdf: combPayPdfFlags(),
     surfaces: [
