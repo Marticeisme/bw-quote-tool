@@ -217,6 +217,111 @@ console.log('\nR3 on the RIC: the additional right is row 2, ECF included');
   await ctx.close();
 }
 
+// ── RIC rows for picked spaces with their own rights, and the stacked discount note ──────
+// (Acrobat check of d9654d67: a TGMP post's "(1 right)" label tripped the RIC's row-1 test and
+// left rows 1-2 blank; niche rights printed x2 for 1-right posts; the stacked discount note read
+// "15% Prop Disc + -$1,000 Burial O&C".)
+async function ricFor(build, onTab) {
+  const { ctx, page, errs } = await open();
+  await page.evaluate(() => { show('cem-quote', null); cemClientName.value = 'Ruling Twelve Two'; });
+  await build(page);
+  await model(page);
+  const dl = page.waitForEvent('download', { timeout: 90000 });
+  await page.evaluate(() => { show('ric-contract', null); ricImportFromQuote(); ricName.value = 'Ruling Twelve Two'; });
+  if (onTab) await page.evaluate(onTab);
+  const tab = await page.evaluate(() => ({ niche: ricNiche.checked, maus: ricMausoleum.checked, lawn: ricLawnSpace.checked, dev: ricDeveloped.checked }));
+  await page.evaluate(async () => { await generateRICFromTab(); });
+  const d = await dl;
+  const tmp = (process.env.TEMP || '/tmp') + '/bw-ric-1202b-' + process.pid + '-' + Date.now() + '.pdf';
+  await d.saveAs(tmp);
+  const form = (await PDFDocument.load(fs.readFileSync(tmp))).getForm();
+  fs.unlinkSync(tmp);
+  const f = {};
+  for (const x of form.getFields()) { try { if (x.getText) f[x.getName()] = x.getText(); else if (x.isChecked) f[x.getName()] = x.isChecked(); } catch { /* other */ } }
+  await ctx.close();
+  return { f, errs, tab };
+}
+const pickNiche = async (page, building, key, qty) => {
+  await set(page, { qNicheName: building });
+  await page.selectOption('#qNicheSpace', key);
+  if (qty) await set(page, { qNicheQty: qty });
+};
+const row1 = (f) => ({ q: f['Qty 1'], e: f['ECF 1'], t: f['NonTax1'], q2: f['Qty 2'], t2: f['NonTax2'] });
+
+console.log('\nRIC: Memorial Path posts and benches print their rows and their own rights');
+{
+  let { f, errs } = await ricFor((p) => pickNiche(p, 'Terrace Garden Memorial Path', '|Cremation post|Space 1', 3));
+  ok('3 posts: row 1 filled, Qty 3 (1 right each), ECF $2,400, $26,400', f['Qty 1'] === '3' && near(money(f['ECF 1']), 2400) && near(money(f['NonTax1']), 26400), row1(f));
+  ok('3 posts: row 2 stays empty (no additional right sold)', !f['Qty 2'] && !f['NonTax2'], row1(f));
+  ok('no page errors', errs.length === 0, errs);
+  ({ f, errs } = await ricFor((p) => pickNiche(p, 'Terrace Garden Memorial Path', '|Pedestal bench|Bench 1')));
+  ok('$42,000 bench: Qty 4, ECF $4,200, $46,200', f['Qty 1'] === '4' && near(money(f['ECF 1']), 4200) && near(money(f['NonTax1']), 46200), row1(f));
+  ({ f } = await ricFor((p) => pickNiche(p, 'Terrace Garden Memorial Path', '|Pedestal bench|Bench 2')));
+  ok('$24,000 bench: Qty 2, $26,400', f['Qty 1'] === '2' && near(money(f['NonTax1']), 26400), row1(f));
+  ({ f } = await ricFor((p) => pickNiche(p, 'Terrace Garden Memorial Path', '|Double cremation post|Space 18', 2)));
+  ok('2 double posts: Qty 4 (2 rights each), $35,200', f['Qty 1'] === '4' && near(money(f['NonTax1']), 35200), row1(f));
+  ({ f } = await ricFor((p) => pickNiche(p, 'Terrace Garden Memorial Path', '|Birdbath and pedestal|Space 24')));
+  ok('birdbath: Qty 4, $57,200', f['Qty 1'] === '4' && near(money(f['NonTax1']), 57200), row1(f));
+  ({ f } = await ricFor((p) => pickNiche(p, 'Terrace Garden Memorial Path', '|Companion columbarium|Space 5')));
+  ok('companion columbarium: Qty 4, $57,200', f['Qty 1'] === '4' && near(money(f['NonTax1']), 57200), row1(f));
+  // unchanged: an ordinary listed niche (2 rights) and a typed price with no space picked
+  ({ f } = await ricFor((p) => pickNiche(p, 'Crystal Niches', '1|G|9')));
+  ok('picked Crystal niche: still Qty 2', f['Qty 1'] === '2' && near(money(f['NonTax1']), 4394.5), row1(f));
+  ({ f } = await ricFor((p) => set(p, { qNicheName: 'Rock of Ages Columbarium', qNichePrice: 9995, qNicheQty: 2 })));
+  ok('typed price, 2 niches, no space picked: still Qty 4 (niche x 2)', f['Qty 1'] === '4' && near(money(f['NonTax1']), 21989), row1(f));
+  // a known 4-right MVC two-tier niche now prints its 4 rights (its label already said "(4 rights)")
+  ({ f } = await ricFor((p) => pickNiche(p, 'Mountain View Columbarium (Inside)', 'E-INT|ED|2')));
+  ok('MVC two-tier niche E-INT ED-2: Qty 4', f['Qty 1'] === '4', row1(f));
+}
+
+console.log('\nRIC: Family 45-Day + Q4 O&C discount note is the structured form');
+{
+  const addDisc = (page, mode) => page.evaluate((md) => { addCemDiscount(); const s = document.querySelector('#cemDiscountList .disc-row:last-child .disc-mode'); s.value = md; cemDiscModeChange(s); }, mode);
+  const { f, errs } = await ricFor(async (p) => {
+    await set(p, { qGarden: '8|6995|1050', qOCLawnSingle: true });
+    await addDisc(p, 'promo_family45');
+    await addDisc(p, 'promo_burial');
+  });
+  ok('Discount Notes = "15% Prop Disc + $1k O/C Disc"', f['Discount Notes'] === '15% Prop Disc + $1k O/C Disc', f['Discount Notes']);
+  ok('Discount = -$2,049.25', near(money(f['Discount']), -2049.25), f['Discount']);
+  ok('no "+ -" in the note', !/\+\s*-/.test(f['Discount Notes'] || ''), f['Discount Notes']);
+  ok('no page errors', errs.length === 0, errs);
+  const q4 = await ricFor(async (p) => { await set(p, { qGarden: '8|6995|1050', qOCLawnSingle: true }); await addDisc(p, 'promo_burial'); });
+  ok('Q4 row alone unchanged: "10% Prop Disc + $1k O/C Disc"', q4.f['Discount Notes'] === '10% Prop Disc + $1k O/C Disc', q4.f['Discount Notes']);
+}
+
+console.log('\nRIC (No-SSN form): an interest plan prints its finance charge; (a) + (d) = (f)');
+{
+  // The test user is not Martice, so this is the old No-SSN form (RIC_PDF_B64), the one that printed
+  // 0.00 / "0" and the cash price as the total sale price.
+  const plan = (months, rate, down) => new Function(`ricDownAmt.value='${down}'; ricFinMonths.value='${months}'; ricFinRate.value='${rate}';`);
+  const build = (p) => pickNiche(p, 'Terrace Garden Memorial Path', '|Cremation post|Space 1', 3);
+  let { f, errs } = await ricFor(build, plan(36, 4, 2640));
+  const cash = 26400, unpaid = 23760;
+  const fc = money(f['FCAmount']), tp = money(f['TotalPayments']);
+  ok('36 mo at 4%: finance charge (d) > 0 and = total of payments - amount financed', fc > 0 && near(fc, Math.round((tp - unpaid) * 100) / 100), { fc, tp });
+  ok('TIL finance charge = (d)', near(money(f['FCAmount_TIL']), fc), f['FCAmount_TIL']);
+  ok('(f) Total Sales Price = (a) + (d)', near(money(f['Total Sales Price']), cash + fc), f['Total Sales Price']);
+  ok('TIL Total Sale Price = (a) + (d) = down + total of payments', near(money(f['TotalSalesPrice_TIL']), cash + fc) && near(money(f['TotalSalesPrice_TIL']), 2640 + tp), f['TotalSalesPrice_TIL']);
+  ok('no page errors', errs.length === 0, errs);
+  ({ f } = await ricFor(build, plan(24, 0, 2640)));
+  ok('0% plan: finance charge 0.00 on both boxes', f['FCAmount'] === '0.00' && f['FCAmount_TIL'] === '0.00', { a: f['FCAmount'], b: f['FCAmount_TIL'] });
+  ok('0% plan: Total Sales Price = cash price', near(money(f['Total Sales Price']), cash) && near(money(f['TotalSalesPrice_TIL']), cash), { a: f['Total Sales Price'], b: f['TotalSalesPrice_TIL'] });
+}
+
+console.log('\nRIC: the property-type box matches the space');
+{
+  let r = await ricFor((p) => pickNiche(p, 'Crystal Niches', '1|G|9'));
+  ok('niche: tab ticks Niche + Developed, not Lawn Space', r.tab.niche && r.tab.dev && !r.tab.lawn && !r.tab.maus, r.tab);
+  ok('niche: form Niche box (Check Box13) on, Lawn Space (Check Box10) off', r.f['Check Box13'] === true && r.f['Check Box10'] === false && r.f['Check Box4'] === true, { n: r.f['Check Box13'], l: r.f['Check Box10'] });
+  r = await ricFor((p) => pickNiche(p, 'Terrace Garden Memorial Path', '|Pedestal bench|Bench 2'));
+  ok('Memorial Path bench: Niche box on', r.f['Check Box13'] === true && r.f['Check Box10'] === false, r.tab);
+  r = await ricFor((p) => set(p, { qMausName: 'Chapel of Memories', qMausPrice: 12995 }));
+  ok('crypt: Mausoleum box (Check Box12) on, Lawn Space off', r.f['Check Box12'] === true && r.f['Check Box10'] === false && r.f['Check Box13'] === false, r.tab);
+  r = await ricFor((p) => set(p, { qGarden: '8|6995|1050' }));
+  ok('garden space: Lawn Space on as before, Niche/Mausoleum off', r.f['Check Box10'] === true && r.f['Check Box13'] === false && r.f['Check Box12'] === false, r.tab);
+}
+
 console.log('\nR3 on the CIRGAS packet: the additional right goes on Addendum A');
 {
   const { ctx, page, errs } = await open();
@@ -303,6 +408,66 @@ console.log('\nR4. Family 45-Day Certificate + Q4 O&C credit stack');
   await addDisc('promo_crem');
   ds = await discs();
   ok('niche: certificate 15% ($1,199.25) + $500 cremation O&C = $1,699.25', near(ds.reduce((s, l) => s - l.amount, 0), 1699.25), ds);
+  ok('no page errors', errs.length === 0, errs);
+  await ctx.close();
+}
+
+// ═════════════════════════════════════════════════════════════════════════════════════
+console.log('\nFH: plan savings need a Bonney Watson casket or container (staff-only note, 12/02)');
+{
+  const { ctx, page, errs } = await open();
+  const r = await page.evaluate(() => {
+    show('fh-quote', null);
+    const SEL = { burial:'fhBurialPlan', crem:'fhCremPlan', direct:'fhDirectCremPlan', dburial:'fhDirectBurialPlan',
+                  terra:'fhTerraPlan', ship:'fhShipPlan', disinter:'fhDisinterPlan' };
+    const plan = (type, key) => { resetFHQuote(); el(SEL[type]).value = key; fhPlanChange(type); fhUpdate(); };
+    const shown = () => { const n = el('fhPlanCasketNote'); return !!n && n.style.display !== 'none'; };
+    const savings = () => -(_fhLines || []).filter(l => l.isDiscount && / Discount/.test(l.label)).reduce((s, l) => s + l.amount, 0);
+    const o = {};
+    plan('burial', '7220');
+    o.burialNone = { shown: shown(), savings: savings(), text: el('fhPlanCasketNote').textContent };
+    o.familyModel = JSON.stringify(bwFhQuoteModel());
+    o.noPrintClass = el('fhPlanCasketNote').classList.contains('no-print');
+    fhCaskets.push({ name: 'Test Casket', price: 2995, qty: 1 }); fhCasketRender(); fhUpdate();
+    o.burialCasket = { shown: shown(), savings: savings() };
+    plan('dburial', '3780c');
+    o.dburialCustomer = { shown: shown(), savings: savings() };
+    plan('direct', '3055c');
+    o.directCustomer = { shown: shown(), savings: savings() };
+    plan('dburial', '3780b');
+    o.dburialBwNone = shown();
+    fhCaskets.push({ name: 'Test Casket', price: 2995, qty: 1 }); fhUpdate();
+    o.dburialBwCasket = shown();
+    plan('crem', '6725');
+    o.cremNone = { shown: shown(), savings: savings() };
+    const cc = el('fhCremContainer'); cc.value = [...cc.options].find(x => parseFloat(x.value) > 0).value; fhUpdate();
+    o.cremContainer = shown();
+    plan('direct', '3535');
+    o.directTrayview = { shown: shown(), savings: savings() };
+    plan('terra', '7795');
+    o.terra = shown();
+    plan('ship', '4290');
+    o.ship = shown();
+    // rental casket alone is not a purchase
+    plan('crem', '6725');
+    const rc = el('fhRentalCasket'); rc.value = [...rc.options].find(x => parseFloat(x.value) > 0).value; fhUpdate();
+    o.cremRental = shown();
+    return o;
+  });
+  ok('burial plan, no casket: note shown, savings NOT removed', r.burialNone.shown && r.burialNone.savings > 0, r.burialNone);
+  ok('note wording is the ruling', r.burialNone.text === 'Plan savings apply only when the casket (or cremation container) is bought from Bonney Watson. If the family provides their own casket, remove the plan savings.', r.burialNone.text);
+  ok('never on family outputs: not in the FH family quote model', !/Plan savings apply only/.test(r.familyModel));
+  ok('the note is marked no-print', r.noPrintClass);
+  ok('burial plan + BW casket: note hidden, savings unchanged', !r.burialCasket.shown && r.burialCasket.savings === r.burialNone.savings, r.burialCasket);
+  // Exceptions (Martice 12/02): the GPL customer-provided packages keep their savings, no note.
+  ok('Direct Burial (Customer-Provided Casket): no note, savings kept', !r.dburialCustomer.shown && r.dburialCustomer.savings > 0, r.dburialCustomer);
+  ok('Direct Cremation (Customer-Provided Container): no note', !r.directCustomer.shown, r.directCustomer);
+  ok('Direct Burial, BW casket billed separately: shown until a casket is added', r.dburialBwNone && !r.dburialBwCasket, [r.dburialBwNone, r.dburialBwCasket]);
+  ok('cremation plan, no container: shown', r.cremNone.shown && r.cremNone.savings > 0, r.cremNone);
+  ok('cremation plan + BW cremation container: hidden', !r.cremContainer);
+  ok('cremation plan + rental casket only: still shown (a rental is not a purchase)', r.cremRental);
+  ok('Direct Cremation with its Trayview container in the plan: hidden', !r.directTrayview.shown, r.directTrayview);
+  ok('Terramation / Forwarding: never shown', !r.terra && !r.ship, [r.terra, r.ship]);
   ok('no page errors', errs.length === 0, errs);
   await ctx.close();
 }

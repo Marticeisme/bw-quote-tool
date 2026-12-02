@@ -115,7 +115,9 @@ console.log('\n3. Another FSD: today\'s RIC, unchanged');
   const r = await ric(browser, 'randy');
   ok('the switch is hidden', !r.switchShown);
   ok('today\'s form is used', !r.has('City') && r.has('Text3'));
-  ok('today\'s values: FCAmount_TIL "0", no "$", day phone as typed', r.txt('FCAmount_TIL') === '0' && !/\$/.test(r.txt('TotalCP')) && r.txt('Day Telephone No') === '2065550199',
+  // 0% plan here. The TIL finance charge reads 0.00 like (d); it was a bare "0" until 2026-12-02, when
+  // the old form started printing the real finance charge on interest plans (section 5).
+  ok('today\'s values: FCAmount_TIL "0.00", no "$", day phone as typed', r.txt('FCAmount_TIL') === '0.00' && !/\$/.test(r.txt('TotalCP')) && r.txt('Day Telephone No') === '2065550199',
     [r.txt('FCAmount_TIL'), r.txt('TotalCP'), r.txt('Day Telephone No')]);
   ok('no page errors', r.errs.length === 0, r.errs);
 }
@@ -127,6 +129,17 @@ console.log('\n4. Martice, 10% interest plan: the disclosure box adds up');
   ok('finance charge = total of payments - amount financed (> 0)', fc > 0 && Math.abs(fc - (tp - up)) < 0.005, { fc, tp, up });
   ok('total sale price = cash price + finance charge', Math.abs(tsp - (cp + fc)) < 0.005, { tsp, cp, fc });
   ok('the TIL copies match', r.num('FCAmount_TIL') === fc && r.num('TotalSalesPrice_TIL') === tsp);
+  ok('no page errors', r.errs.length === 0, r.errs);
+}
+
+console.log('\n5. Another FSD (today\'s form), 10% interest plan: the disclosure box adds up too (2026-12-02)');
+{
+  const r = await ric(browser, 'randy', { rate: 10 });
+  ok('today\'s form is used', !r.has('City') && r.has('Text3'));
+  const fc = r.num('FCAmount'), tp = r.num('TotalPayments'), up = r.num('UnpaidBalance'), cp = r.num('TotalCP'), tsp = r.num('Total Sales Price');
+  ok('finance charge = total of payments - amount financed (> 0)', fc > 0 && Math.abs(fc - (tp - up)) < 0.005, { fc, tp, up });
+  ok('total sale price = cash price + finance charge', Math.abs(tsp - (cp + fc)) < 0.005, { tsp, cp, fc });
+  ok('the TIL copies match', r.num('FCAmount_TIL') === fc && r.num('TotalSalesPrice_TIL') === tsp, [r.txt('FCAmount_TIL'), r.txt('TotalSalesPrice_TIL')]);
   ok('no page errors', r.errs.length === 0, r.errs);
 }
 

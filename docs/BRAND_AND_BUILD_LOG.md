@@ -3943,3 +3943,36 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
 - Tests: new test-rulings-1202.mjs 61; test-space-dropdowns 72 (1,114 spaces; 4-rights check scoped to MVC);
   test-deed-letter 16. Full run 5485 passed, 1 failed (deed letter list, then fixed and rerun 16/0) across 84
   suites; deed-transfer 412. Syntax 9 blocks 0 errors. Not pushed.
+
+## 2026-12-02: RIC fixes from the Acrobat check of d9654d67 (rulings1202, round 2)
+
+- Memorial Path post RIC rows 1-2 printed blank while the subtotal showed $26,400: the space's location ends
+  "(1 right)" and the RIC's row-1 test /\bRight\b/ excluded it. The "(N right/rights)" suffix is now stripped before
+  that test, like "(uprights)". Other label tests checked: secRight / secECF (need "2nd/Second/Additional Right"),
+  CIRGAS addendum split (isSecondRight only), commission bucket (isSecondRight / "niche"), line categories: none
+  match "(1 right)".
+- RIC rights quantity: a space picked from the MIS list now carries rightsPerUnit (u[5] or 2), and the RIC prints
+  qty x that: post 1, double post 2, $24,000 bench 2, $42,000 bench / birdbath / companion columbarium 4. The MVC
+  two-tier niches (4 rights) now print 4 too. Typed prices, custom names and quotes saved before today keep niche x 2.
+- Discount Notes: a Q4 row stacked with the Family 45-Day Certificate (O&C credit only) uses the structured token:
+  "15% Prop Disc + $1k O/C Disc" (was "15% Prop Disc + -$1,000 Burial O&C").
+- No-SSN RIC (old form, everyone but Martice): an interest plan now prints the finance charge (d), the TIL finance
+  charge and Total Sale Price = (a) + (d), exactly like the rebuilt form. It printed 0.00 / "0" and the cash price.
+  0% plans still print 0.00 and the cash price.
+- RIC tab property-type boxes on import: Developed + the box for the property on the quote. Niche (any Columbarium
+  choice, Memorial Path included) ticks Niche, a crypt ticks Mausoleum; a garden space, or nothing else, ticks Lawn
+  Space as before. It always ticked Lawn Space.
+- Not changed (needs a decision): row 2's printed caption "2nd Right of Interment" for a niche's 3rd right. Row 2 has
+  no text field of its own (Qty 2, ECF 2, NonTax2 only, on both forms); options in the orchestrator report.
+- FH quote (Martice 12/02): a staff-only note under the plan totals when a burial or cremation plan carries
+  savings and no Bonney Watson casket or cremation container is on the quote (a purchased casket, a cremation
+  container, or a priced container row inside the plan; a rental casket or a $0 "customer-provided" / "billed
+  separately" row does not count): "Plan savings apply only when the casket (or cremation container) is bought from
+  Bonney Watson. If the family provides their own casket, remove the plan savings." The savings are not removed
+  automatically. Exceptions (Martice 12/02): the GPL packages Direct Burial (Customer-Provided Casket) and Direct
+  Cremation (Customer-Provided Container) keep their savings and never show it. Not on family outputs (the family quote is built from the lines). Terramation, shipping and
+  disinterment plans never show it.
+- Tests: test-rulings-1202 103 (adds the 3-post RIC with rows filled and Qty 3, the 4-right bench Qty 4, every TGMP
+  kind, Crystal / typed / MVC controls, the stacked note, No-SSN finance charge at 4% and 0%, property boxes, the FH
+  note); test-ric-rebuilt 33 (old form TIL now "0.00" on a 0% plan; new section 5: interest plan on the old form adds
+  up). Full run 5533 passed, 0 failed across 84 suites. Syntax 9 blocks 0 errors. Not pushed.

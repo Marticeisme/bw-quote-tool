@@ -3120,6 +3120,8 @@ tr:hover td{background:var(--navy-100);}
               <span>Plan Price: <strong id="fhPlanNet">$0</strong></span>
             </div>
             <div id="fhPlanSavingsNote" style="display:none;margin-top:6px;font-size:12px;color:var(--red);"></div>
+            <!-- Staff-only (screen panel; family outputs are built from the lines, never from this). Martice 12/02. -->
+            <div id="fhPlanCasketNote" class="no-print" style="display:none;margin-top:6px;padding:6px 8px;font-size:12px;line-height:1.4;color:#7a4b00;background:#fff6e0;border:1px solid #f0c36d;border-radius:6px;" title="Staff note: not printed on the family quote">Plan savings apply only when the casket (or cremation container) is bought from Bonney Watson. If the family provides their own casket, remove the plan savings.</div>
           </div>
         </div>
       </div>
@@ -9398,7 +9400,12 @@ function cemUpdate() {
     _applyArrangeType(BW_NICHE_TYPE[el('qNicheName') ? el('qNicheName').value : ''], BW_NICHE_ROWS);
     if (!nicheOwned) {
       var nicheLbl = (nicheName || 'Niche Space') + (nicheQ > 1 ? ' \xd7' + nicheQ : '') + (nicheLoc ? ' \u2014 ' + nicheLoc : '');
-      lines.push({label: nicheLbl, amount: nicheP * nicheQ, taxable: false, isSpace: true, isNiche: true});
+      // A space picked from the MIS list carries its rights (u[5], else the usual 2) for the RIC's
+      // rights quantity. Typed prices / custom names leave it unset (RIC keeps niche x 2).
+      var nicheUnit = _bwSpaceFind('niche', el('qNicheName') ? el('qNicheName').value : '', el('qNicheSpace') ? el('qNicheSpace').value : '');
+      var nicheLine = {label: nicheLbl, amount: nicheP * nicheQ, taxable: false, isSpace: true, isNiche: true};
+      if (nicheUnit) nicheLine.rightsPerUnit = nicheUnit[5] || 2;
+      lines.push(nicheLine);
       lines.push({label: 'Niche ECF (10%)', amount: nicheEcf * nicheQ, taxable: false, isSpace: true});
     }
     // Additional rights (Martice 2026-12-02): "niches and crypts come with two rights"; each
@@ -13603,6 +13610,26 @@ function fhUpdate() {
   } else {
     el('fhCremContainerQtyRow') && (el('fhCremContainerQtyRow').style.display = 'none');
     setDisp('fhCremContainerDisp', 0);
+  }
+
+  // Staff reminder (Martice 12/02): plan savings apply only when the casket or cremation container is
+  // bought from Bonney Watson. Shown, never acted on (the savings are not removed automatically), when a
+  // burial or cremation plan carries savings and no BW casket / container line is on the quote: a
+  // purchased "Casket:", a "Cremation Container:", or a priced container row inside the plan
+  // (Trayview / Standard Brown). A rental casket is not a purchase; the "(customer-provided)" and
+  // "(billed separately)" plan rows are $0 placeholders, so neither counts.
+  var fhCasketNote = el('fhPlanCasketNote');
+  if (fhCasketNote) {
+    // EXCEPTIONS (Martice 12/02): the GPL's own customer-provided packages, Direct Burial (Customer-
+    // Provided Casket) and Direct Cremation (Customer-Provided Container), keep their savings: no note.
+    var _fhCustomerPkg = (planType === 'dburial' && planKey === '3780c') || (planType === 'direct' && planKey === '3055c');
+    var _fhPlanSaves = !!(planKey && planType && /^(dburial|direct|burial|crem)$/.test(planType) && !_fhCustomerPkg
+      && typeof planDiscount === 'number' && planDiscount > 0);
+    var _fhBwCasket = lines.some(function(l) {
+      return l.amount > 0 && (/^Casket:/i.test(l.label) || /^Cremation Container:/i.test(l.label)
+        || (l.planItem && /\b(casket|container)\b/i.test(l.label)));
+    });
+    fhCasketNote.style.display = (_fhPlanSaves && !_fhBwCasket) ? 'block' : 'none';
   }
 
   qsAt('fh:merch');
@@ -21816,8 +21843,11 @@ async function generateRICContractCore(clientData) {
       // recognized "Interment O&C" and matched the generic "o&c" substring test for ANY
       // O&C-mentioning sentence, so a combined Property + Cremation/Inurnment discount got
       // mislabeled a plain "10% Service Discount" with the $ amount dropped entirely.
-      if (dl.propDiscPct != null) {
-        var parts = [dl.propDiscPct + '% Prop Disc'];
+      // A Q4 row stacked with the Family 45-Day Certificate is O&C credit only (propDiscPct null,
+      // ocDiscAmount/inurnDiscAmount set): same structured tokens, no "% Prop Disc" part, so the
+      // combined note reads "15% Prop Disc + $1k O/C Disc" and fits the No-SSN form.
+      if (dl.propDiscPct != null || dl.ocDiscAmount || dl.inurnDiscAmount) {
+        var parts = dl.propDiscPct != null ? [dl.propDiscPct + '% Prop Disc'] : [];
         if (dl.ocDiscAmount)    parts.push('$' + (dl.ocDiscAmount    >= 1000 ? Math.round(dl.ocDiscAmount/1000)    + 'k' : Math.round(dl.ocDiscAmount))    + ' O/C Disc');
         if (dl.inurnDiscAmount) parts.push('$' + (dl.inurnDiscAmount >= 1000 ? Math.round(dl.inurnDiscAmount/1000) + 'k' : Math.round(dl.inurnDiscAmount)) + ' Inurnment Disc');
         return parts.join(' + ');
@@ -21846,7 +21876,10 @@ async function generateRICContractCore(clientData) {
     // "(Uprights)" is a quote-only garden note (Martice 11/26: contracts show just the location), so
     // drop it before testing — its "rights" tripped the bare /Right/ test and the main space lost row 1
     // while its money stayed in the subtotal. "Right" etc. now match only as whole words.
-    var mainSpace = exemptLines.find(function(l){ var lb = String(l.label || '').replace(/\s*\(?\buprights?\b\)?/ig, ''); return l.isSpace && !/\b(2nd|3rd|Right|Second|Third)\b|ECF/i.test(lb); });
+    // Same trap for a space's own rights count: a picked space's location ends "(1 right)" (a
+    // Terrace Garden Memorial Path post) or "(4 rights)" (MVC two-tier, big TGMP pieces). "(1 right)"
+    // tripped \bRight\b and left RIC rows 1-2 blank (Acrobat check of d9654d67), so strip it too.
+    var mainSpace = exemptLines.find(function(l){ var lb = String(l.label || '').replace(/\s*\(?\buprights?\b\)?/ig, '').replace(/\s*\(\d+\s+rights?\)/ig, ''); return l.isSpace && !/\b(2nd|3rd|Right|Second|Third)\b|ECF/i.test(lb); });
     // ECF is labelled per space type: gardens say "Endowment Care Fund (ECF)" but niches and
     // mausoleums say "Niche ECF (10%)" / "Mausoleum ECF (10%)". Matching only "Endowment Care"
     // dropped those entirely — the amount still landed in exemptSub, so the rows silently failed
@@ -22290,7 +22323,13 @@ async function generateRICContractCore(clientData) {
       var ecf1 = mainECF ? mainECF.amount : 0;
       // A niche holds two and is sold as two interment rights, so a single niche line is qty 2
       // (x2 again if the quote itself carries a niche quantity).
-      var rightsQty = labelQty(mainSpace) * ((mainSpace.isNiche || /niche/i.test(mainSpace.label || '')) ? 2 : 1);
+      // A space picked from the MIS list knows its own rights (rightsPerUnit: a Memorial Path post
+      // holds 1, a double post 2, the big bench / birdbath / companion columbarium 4, the MVC
+      // two-tier niches 4, every other listed niche 2), so print that per unit. A typed price with
+      // no space picked, and any quote saved before 2026-12-02, keep the old niche x 2 rule.
+      var rightsQty = mainSpace.rightsPerUnit > 0
+        ? labelQty(mainSpace) * mainSpace.rightsPerUnit
+        : labelQty(mainSpace) * ((mainSpace.isNiche || /niche/i.test(mainSpace.label || '')) ? 2 : 1);
       setF('Qty 1', String(rightsQty)); setF('ECF 1', fmtC(ecf1)); setF('NonTax1', fmtC(mainSpace.amount + ecf1));
     }
     // Row 2 — 2nd Right
@@ -22500,12 +22539,13 @@ async function generateRICContractCore(clientData) {
     setF('TotalDP',         downAmt ? fmtC(downAmt) : '');
     setF('UnpaidBalance',   fmtC(unpaid));
     setF('Finance Charge',  _finData && _finData.rate ? (_finData.rate * 100).toFixed(2) : '0.00');
-    // Rebuilt RIC only (the old path keeps 0.00 / the cash price): the real finance charge on an interest plan.
-    var fc0 = (_ricNew && finMonths && finRate > 0) ? Math.max(0, Math.round((totPmts - unpaid) * 100) / 100) : 0;
+    // The real finance charge on an interest plan, on BOTH forms (the old No-SSN form printed 0.00 / "0" and
+    // the cash price as the total sale price until 2026-12-02, so (a) + (d) = (f) did not hold there).
+    var fc0 = (finMonths && finRate > 0) ? Math.max(0, Math.round((totPmts - unpaid) * 100) / 100) : 0;
     setF('FCAmount',        fmtC(fc0));
     setF('TotalPayments',   fmtC(totPmts));
     setF('Total Sales Price', fmtC(grandTotal + fc0));
-    setF('FCAmount_TIL',    _ricNew ? fmtC(fc0) : '0');
+    setF('FCAmount_TIL',    fmtC(fc0));
     setF('UnpaidBalance_TIL',   fmtC(unpaid));
     setF('TotalPayments_TIL',   fmtC(totPmts));
     setF('TotalDP_TIL',     downAmt ? fmtC(downAmt) : '');
@@ -22541,12 +22581,12 @@ async function generateRICContractCore(clientData) {
     // Finance charge = what the payments add up to beyond the amount financed (0.00 on a 0% plan);
     // Total Sale Price = (a) cash price + (d) finance charge. Both used to be fixed at 0.00 / the
     // cash price, so an interest plan's disclosure box did not add up.
-    // Rebuilt RIC only; the old path keeps 0.00 / the cash price.
-    var ricFC = (_ricNew && ricMonths && ricRateRaw > 0) ? Math.max(0, Math.round((ricTotPmts - ricUnpaid) * 100) / 100) : 0;
+    // Both forms (the old No-SSN form was left at 0.00 / the cash price until 2026-12-02; Acrobat check).
+    var ricFC = (ricMonths && ricRateRaw > 0) ? Math.max(0, Math.round((ricTotPmts - ricUnpaid) * 100) / 100) : 0;
     setF('FCAmount',        fmtC(ricFC));
     setF('TotalPayments',   fmtC(ricTotPmts));
     setF('Total Sales Price', fmtC(grandTotal + ricFC));
-    setF('FCAmount_TIL',    _ricNew ? fmtC(ricFC) : '0');
+    setF('FCAmount_TIL',    fmtC(ricFC));
     setF('UnpaidBalance_TIL',    fmtC(ricUnpaid));
     setF('TotalPayments_TIL',    fmtC(ricTotPmts));
     setF('TotalDP_TIL',          ricDown ? fmtC(ricDown) : '');
@@ -23036,9 +23076,18 @@ function ricImportFromQuote() {
   if (!el('ricBenefit').value && _ricPricing.clientName)
     el('ricBenefit').value = _ricPricing.clientName;
 
-  // Auto-check Developed + Lawn Space by default
+  // Auto-check Developed + the box for the property on the quote. It always ticked Lawn Space, so a
+  // niche contract printed "Lawn Space" with Niche blank (Acrobat check 2026-12-02). A niche (any
+  // Columbarium choice, the Terrace Garden Memorial Path posts and benches included) ticks Niche, a
+  // crypt ticks Mausoleum; a garden space, or a quote with no niche or crypt, ticks Lawn Space as before.
+  var _ricLns   = _ricPricing.lines || [];
+  var _ricNiche = _ricLns.some(function(l){ return l.isNiche || /^(Niche ECF|Additional Right – Niche ECF)/.test(l.label || ''); }) || chk('qNicheOwned');
+  var _ricMaus  = _ricLns.some(function(l){ return /^(Mausoleum ECF|Additional Right – Mausoleum ECF)/.test(l.label || ''); });
+  var _ricLawn  = !!val('qGarden') || (!_ricNiche && !_ricMaus);
   el('ricDeveloped').checked = true;
-  el('ricLawnSpace').checked = true;
+  el('ricLawnSpace').checked = _ricLawn;
+  if (el('ricNiche'))     el('ricNiche').checked     = _ricNiche;
+  if (el('ricMausoleum')) el('ricMausoleum').checked = _ricMaus;
 
   // Populate payment fields from financing data
   if (_ricPricing.finData) {
