@@ -2890,7 +2890,7 @@ tr:hover td{background:var(--navy-100);}
           <optgroup label="── Other Packages ──">
             <option value="terra|7795|Terramation">Terramation — $7,795</option>
             <option value="ship|4290|Forwarding of Remains">Forwarding of Remains — $4,290</option>
-            <option value="ship|3130|Receiving of Remains">Receiving of Remains — $3,130</option>
+            <option value="ship|3165|Receiving of Remains">Receiving of Remains — $3,165</option>
             <option value="disinter|3540|Disinterment">Disinterment — $3,540</option>
           </optgroup>
         </select>
@@ -3090,7 +3090,7 @@ tr:hover td{background:var(--navy-100);}
               <select id="fhShipPlan" onchange="fhPlanChange('ship')">
                 <option value="">— None —</option>
                 <option value="4290">Forwarding of Remains to Another Funeral Home — $4,290</option>
-                <option value="3130">Receiving of Remains from Another Funeral Home — $3,130</option>
+                <option value="3165">Receiving of Remains from Another Funeral Home — $3,165</option>
               </select>
               <span id="fhShipPlanDisp" class="q-price-disp">—</span>
             </div>
@@ -9188,9 +9188,15 @@ function vbPopulateSizes() {
 // Half ledger 28x34 (granite flat marker only) is in the $900 tier, not $1,600 (ruling 12/02).
 // Saved quotes from before 12/02 hold the old $1,600 option value; restoreFieldState maps it here
 // so a reopened quote keeps the 28x34 selection and reprices at today's figure like any other change.
+// Receiving of Remains moved from $3,130 to the Passare $3,165 package (ruling 12/02), and its
+// option values carry the price: a save holding '3130' reopens on the new plan. Its saved plan
+// rows (basic services + hearse) come back as they were, so the quote keeps its saved $3,130
+// and the slot rule holds the $170 savings off until a utility vehicle is on the quote.
 var BW_SELECT_VALUE_ALIASES = {
   q3pSize:  { '1600|800|250|28″×34″×4″': '900|450|250|Half Ledger 28″×34″×4″' },
-  q3pSize2: { '1600|800|250|28″×34″×4″': '900|450|250|Half Ledger 28″×34″×4″' }
+  q3pSize2: { '1600|800|250|28″×34″×4″': '900|450|250|Half Ledger 28″×34″×4″' },
+  fhShipPlan:  { '3130': '3165' },
+  fhCmpB_plan: { 'ship|3130|Receiving of Remains': 'ship|3165|Receiving of Remains' }
 };
 // Order-level totals: installs summed per piece; one inspection (the highest piece's); one admin.
 function cem3pFees(pieces) {
@@ -12976,16 +12982,19 @@ var FH_PLANS = {
       ['Use of Utility Vehicle',205,false,'VEHICLE'],['Natural Organic Reduction (third-party facility), incl. bathing',4450]
     ]}
   },
-  // GPL p13. Forwarding sums exactly. Receiving = basic services + hearse = $3,130; the GPL's
-  // $3,165 is wrong (Martice, 2026-10-01: "post it as 3130, gpl is wrong"). Passare also lists
-  // $3,165; re-checked 2026-10-26 and Martice confirmed "gpl is wrong" again. Keep $3,130.
+  // GPL p13. Forwarding sums exactly. Receiving matches Passare (Martice, 2026-12-02; 8 of 10 2026
+  // Passare invoices are exactly this): basic services $2,425 + hearse $705 + utility vehicle $205
+  // = $3,335, less a $170 package savings = $3,165 (the GPL p13 figure). Replaces the 10/01 and
+  // 10/26 $3,130 (basic + hearse, no savings). Saves keyed '3130' reopen on this plan through
+  // BW_SELECT_VALUE_ALIASES.fhShipPlan.
   ship: {
     '4290': {name:'Forwarding of Remains to Another Funeral Home', price:4290, items:[
       ['Basic Services of Funeral Director & Staff',2425,false,'BASIC'],['Transfer of Deceased to Funeral Home (within 30 mi.)',715,false,'TRANSFER'],
       ['Embalming',945,false,'PREP'],['Use of Utility Vehicle (to airport or rail station)',205,false,'VEHICLE']
     ]},
-    '3130': {name:'Receiving of Remains from Another Funeral Home', price:3130, items:[
-      ['Basic Services of Funeral Director & Staff',2425,false,'BASIC'],['Use of Hearse',705,false,'VEHICLE']
+    '3165': {name:'Receiving of Remains from Another Funeral Home', price:3165, items:[
+      ['Basic Services of Funeral Director & Staff',2425,false,'BASIC'],['Use of Hearse',705,false,'VEHICLE'],
+      ['Use of Utility Vehicle',205,false,'VEHICLE']
     ]}
   },
   // GPL p13: basic services, additional time with a funeral director (up to 2 hours), hearse.

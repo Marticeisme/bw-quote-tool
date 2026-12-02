@@ -3989,3 +3989,21 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   intact above it; typed remarks kept before it; crypt wording; no note without an additional right or for a garden
   2nd right; lawn crypt box). Full run 5546 passed, 0 failed across 84 suites. Syntax 9 blocks 0 errors. Not
   pushed.
+
+## 2026-12-02: Receiving of Remains matches Passare ($3,165)
+
+- Ruling (Martice 12/02): Receiving of Remains from Another Funeral Home = Basic Services of Funeral Director
+  & Staff $2,425 + Use of Hearse $705 + Use of Utility Vehicle $205 = $3,335, less a $170 package savings =
+  $3,165 (8 of 10 2026 Passare invoices; the GPL p13 figure). Was $3,130 (basic services + hearse, no
+  savings, per the 10/01 and 10/26 "gpl is wrong" rulings, now replaced).
+- FH_PLANS.ship key '3130' -> '3165'; the utility vehicle is a VEHICLE slot (not taxable, like the other two),
+  so the slot rule and the courtesy rule work as on every other plan. Savings line prints as "Receiving of
+  Remains from Another Funeral Home Discount" -$170. Dropdowns (FH builder, Option B compare) read $3,165.
+- Old saves: BW_SELECT_VALUE_ALIASES maps fhShipPlan '3130' -> '3165' and fhCmpB_plan
+  'ship|3130|Receiving of Remains' -> 'ship|3165|...'. A saved $3,130 quote reopens on the new plan with its
+  saved two rows, so it still totals $3,130 and the savings note says the vehicle slot is short; ticking Use
+  of Utility Vehicle makes it the $3,165 package.
+- GA and ClearPoint read the lines unchanged: hearse 705.00, utility vehicle 205.00 on Other Services /
+  Vehicle, the savings on the Other (specify) row -170.00, contract totals = quote total $3,165.
+- Tests: new test-fh-receiving-remains 19; price-index golden updated (two entries 3130 -> 3165). Full run
+  5565 passed, 0 failed across 85 suites. Syntax 9 blocks 0 errors. Not pushed.
