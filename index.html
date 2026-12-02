@@ -11058,22 +11058,59 @@ function _fqDedupeRows(items){
     return {name:r.full, note:'', amount:r.amount};
   });
 }
+// Family-quote disclosures (orchestrator 12/02, wording left to it by Martice; source
+// scratch/orchestrator/research/funeral-rule-check-1202.md S1, S2, S4, S6). Every family output
+// (Print, PDF, Family Packet) reads the model, so each note is set once here and drawn by both
+// renderers. S1 joins "A note" (_fqNoteText); the others are a fine-print line (r.fine / g.fine /
+// discount.fine) under what they explain. The approved at-need payment paragraph is not touched.
+var _FQ_GPL_NOTE = "You'll receive our General Price List to keep, and an itemized statement of the goods and services you select when you make arrangements. You may choose only the items you want.";
+var _FQ_EMBALM_NOTE = 'Embalming is not required by law except in certain special cases. It is included because of the arrangements selected, such as a viewing.';
+var _FQ_PLAN_SAVINGS_NOTE = 'Plan savings apply when the casket or cremation container is purchased from Bonney Watson and no plan items are removed. The plan price includes our full basic services fee.';
+var _FQ_OBC_NOTE = 'Washington Memorial Park requires an outer burial container for casket burials in the ground. This is a cemetery rule; state law does not require one.';
+// S4: the savings line of a burial, cremation, direct cremation or immediate burial plan (fhUpdate
+// names it "<plan name> Discount"). Not the GPL's two customer-provided plans (their savings stand
+// without a BW casket or container: Martice 12/02), and not terramation, forwarding, receiving or
+// disinterment, which have no casket or container to buy.
+function _fqIsPlanSavingsLine(l){
+  if(!l || !l.isDiscount || typeof FH_PLANS==='undefined') return false;
+  var lb=String(l.label||'');
+  return ['burial','crem','direct','dburial'].some(function(t){
+    return Object.keys(FH_PLANS[t]||{}).some(function(k){
+      if((t==='dburial' && k==='3780c') || (t==='direct' && k==='3055c')) return false;
+      return lb.indexOf(FH_PLANS[t][k].name+' Discount')===0;
+    });
+  });
+}
+// S6: a casket burial vault (or its setting) on a cemetery quote; an urn or cremation vault is not one.
+// Matched by name, not by group: a picked "Stainless Steel Triune" has no "vault" in its name.
+function _fqIsCasketVaultLine(l){
+  var t=String(l && l.label || '');
+  return !!l && !l.isDiscount && (l.amount||0)>0 && /burial vault|triune|oversized vault/i.test(t) && !/\burn\b|cremation/i.test(t);
+}
 // Group a surface's raw lines into kicker sections (reusing the existing categorizers) + pull out a
 // single combined discount credit. Zero-amount rows are dropped.
 function _fqSurfaceGroups(lines, kind){
   var sections=(kind==='cem'?categorizeCemLines:categorizeFHLines)(lines);
-  var groups=[], discount=null;
+  var groups=[], discount=null, embalmNoted=false, obcNoted=false;
   sections.forEach(function(sec){
     if(/Discount/i.test(sec.title)){
       var dSum=sec.items.reduce(function(s,l){return s+Math.abs(l.amount);},0);
       if(dSum>0){
         var dName=(sec.items.length===1)?String(sec.items[0].label).replace(/^[\-–—\s]+/,'').trim():'Discounts';
         discount={name:dName, amount:dSum};
+        if(kind==='fh' && sec.items.some(_fqIsPlanSavingsLine)) discount.fine=_FQ_PLAN_SAVINGS_NOTE;   // S4
       }
       return;
     }
     var rows=_fqDedupeRows(sec.items).filter(function(r){return Math.round(r.amount*100)!==0;});
-    if(rows.length) groups.push({kicker:sec.title, rows:rows});
+    if(!rows.length) return;
+    var g={kicker:sec.title, rows:rows};
+    if(kind==='fh' && !embalmNoted){                                                     // S2
+      var er=rows.filter(function(r){ return /\bembalm/i.test(r.name); })[0];
+      if(er){ er.fine=_FQ_EMBALM_NOTE; embalmNoted=true; }
+    }
+    if(kind==='cem' && !obcNoted && sec.items.some(_fqIsCasketVaultLine)){ g.fine=_FQ_OBC_NOTE; obcNoted=true; }   // S6
+    groups.push(g);
   });
   return {groups:groups, discount:discount};
 }
@@ -11526,10 +11563,11 @@ function _fqPay2HTML(model){
   });
   return h;
 }
+function _fqFineHTML(txt){ return txt ? '<div class="fine">'+_fqEsc(txt)+'</div>' : ''; }
 function _fqRowHTML(r){
   return '<div class="row"><div class="row-n">'+_fqEsc(r.name)
     +(r.note?'<span class="row-note">'+_fqEsc(r.note)+'</span>':'')
-    +'</div><div class="row-a">'+_fqMoney(r.amount)+'</div></div>';
+    +'</div><div class="row-a">'+_fqMoney(r.amount)+'</div></div>'+_fqFineHTML(r.fine);
 }
 // Combined quotes only: the band's fine line names both halves so the family sees the split up top.
 function _fqSplitText(model){
@@ -11542,12 +11580,12 @@ function _fqSurfaceHTML(sf, combined){
   sf.groups.forEach(function(g){
     h+='<div class="grp"><div class="kick">'+_fqEsc(g.kicker)+'</div>';
     g.rows.forEach(function(r){ h+=_fqRowHTML(r); });
-    h+='</div>';
+    h+=_fqFineHTML(g.fine)+'</div>';
   });
   if(sf.discount){
     h+='<div class="row disc-row"><div class="row-n">'+_fqEsc(sf.discount.name)
       +'<span class="row-note">discount applied</span></div>'
-      +'<div class="row-a">-'+_fqMoney(sf.discount.amount)+'</div></div>';
+      +'<div class="row-a">-'+_fqMoney(sf.discount.amount)+'</div></div>'+_fqFineHTML(sf.discount.fine);
   }
   if(combined){
     // subtotal / its own sales tax / its own total; no tax means subtotal IS the total.
@@ -11637,6 +11675,7 @@ function _fqSheetCSS(){
   +'min-width:80pt;text-align:right;}'
   +'.recon-note{text-align:right;font-size:8.6pt;color:'+F.subtle+';margin-top:2pt;}'
   // a note
+  +'.fine{font-size:calc(var(--sub) * 0.92);line-height:1.35;color:'+F.grey+';padding:2.5pt 0 3pt;}'
   +'.note{margin-top:var(--ngap);}'
   +'.note .kick{font-size:7.9pt;letter-spacing:.22em;}'
   +'.note p{font-size:var(--note);line-height:1.6;color:'+F.bodytx+';margin:5pt 0 0;}'
@@ -12036,7 +12075,8 @@ function _fqRenderCompareHTML(model){
     + (model.options.some(function(o){ return !!o.pay; }) ? (model.options.some(function(o){ return o.pay && o.pay.rate; })
         ? ' Monthly figures assume 10% down over 60 months at ' + finRatePct(model.options.filter(function(o){ return o.pay; })[0].pay.rate) + ' APR; other terms are available, including 0% terms with automatic (ACH) bank withdrawal.'
         : ' Monthly figures assume 10% down over 60 months at 0% with automatic (ACH) bank withdrawal; terms over 60 months are available and carry a finance charge.') : '')
-    + ' Please take the time you need; we’re here to answer any question, whenever you’re ready.</p>'
+    + ' Please take the time you need; we’re here to answer any question, whenever you’re ready.'
+    + (model.kind === 'fh' ? ' ' + _fqEsc(_FQ_GPL_NOTE) : '') + '</p>'
     + (model.options.some(function(o){ return o.tax > 0; }) ? '<div style="font-size:12px;color:' + _FQ.m3 + ';margin-top:8px;">' + _taxNoteText(model.kind === 'fh') + '</div>' : '')
     + '</div>';
   p += _fqFooterHTML();
@@ -12260,6 +12300,17 @@ async function _fqBuildPDFBytes(model){
     rt('16445 International Blvd, SeaTac, WA 98188  \xb7  Available 24 hours', RX, 26, sans, 9, CONTACTB);
   }
 
+  // Fine-print lines (the 12/02 disclosures) under a row, a group or the savings: same estimate
+  // and drawing, so the tier choice accounts for them.
+  var FINE_K=0.92;
+  function fineLines(txt,t){ return wrap(txt,sans,t.sub*FINE_K,RX-M); }
+  function fineH(txt,t){ return txt ? 2.5 + fineLines(txt,t).length*t.sub*FINE_K*1.35 + 3 : 0; }
+  function drawFine(txt){
+    if(!txt) return;
+    var fs=tier.sub*FINE_K; y -= 2.5;
+    fineLines(txt,tier).forEach(function(ln){ y -= fs*1.35; page.drawText(ln,{x:M,y:y,size:fs,font:sans,color:GREY}); });
+    y -= 3;
+  }
   // ── choose density tier so page 1 always fits one Letter sheet ──
   function estimateH(t){
     var h=0;
@@ -12267,8 +12318,9 @@ async function _fqBuildPDFBytes(model){
     h += 18 + 81 + 4.5;                                     // total band (fixed)
     model.surfaces.forEach(function(sf){
       h += t.sTop + 16.5 + 6 + 1.5;                         // section head + rule
-      sf.groups.forEach(function(g){ h += t.gGap + t.cat + 1.5 + g.rows.length*(t.row+t.rowPad*2+1); });
-      if(sf.discount) h += t.row+t.rowPad*2+1;
+      sf.groups.forEach(function(g){ h += t.gGap + t.cat + 1.5 + g.rows.length*(t.row+t.rowPad*2+1) + fineH(g.fine,t);
+        g.rows.forEach(function(r){ h += fineH(r.fine,t); }); });
+      if(sf.discount) h += t.row+t.rowPad*2+1 + fineH(sf.discount.fine,t);
       if(model.surfaces.length>1) h += t.row+t.rowPad*2+6;  // subtotal (combined only)
       if(model.combined && sf.tax>0) h += 2*(t.row*0.95+2);  // own sales tax + own total
     });
@@ -12328,7 +12380,9 @@ async function _fqBuildPDFBytes(model){
         rt(_fqMoney(r.amount), RX, y, sansB, tier.row, SLATE);
         y -= tier.rowPad*0.6;
         page.drawLine({start:{x:M,y:y},end:{x:RX,y:y},thickness:0.5,color:LINE});
+        drawFine(r.fine);
       });
+      drawFine(g.fine);
     });
     if(sf.discount){
       y -= tier.rowPad + tier.row*0.78;
@@ -12338,6 +12392,7 @@ async function _fqBuildPDFBytes(model){
       rt('-'+_fqMoney(sf.discount.amount), RX, y, sansB, tier.row, GREEN);
       y -= tier.rowPad*0.6;
       page.drawLine({start:{x:M,y:y},end:{x:RX,y:y},thickness:0.5,color:LINE});
+      drawFine(sf.discount.fine);
     }
     if(model.combined){
       // Mirror of _fqSurfaceHTML's combined close: subtotal / own sales tax / own total.
@@ -12760,11 +12815,13 @@ async function _fqBuildPDFBytes(model){
   return await doc.save();
 }
 function _fqNoteText(model){
+  // S1 (12/02): any quote with a funeral home side, pre-need and at-need, ends with the GPL sentence.
+  var gpl=(model.surfaces||[]).some(function(sf){ return sf.kind==='fh'; }) ? ' '+_FQ_GPL_NOTE : '';
   // At-need: no "nothing here requires a decision today" (it reads wrong at the time of need) and
   // no payment page to point to; payment terms are in _FQ_ATNEED_PAY_TEXT below it instead.
-  if(model.atNeed) return 'This is a price quote, not a contract. Prices are valid for 30 days and subject to change. Please take the time you need; we are here to answer any question, whenever you are ready.';
+  if(model.atNeed) return 'This is a price quote, not a contract. Prices are valid for 30 days and subject to change. Please take the time you need; we are here to answer any question, whenever you are ready.'+gpl;
   return 'This is a price quote, not a contract, and nothing here requires a decision today. Prices are valid for 30 days and subject to change. Please take the time you need; we are here to answer any question, whenever you are ready.'
-    + (model.hasPage2 ? ' A summary of payment options follows on the next page.' : '');
+    + (model.hasPage2 ? ' A summary of payment options follows on the next page.' : '') + gpl;
 }
 // At-need payment note, approved word for word by Martice 2026-11-29. Cemetery, funeral home and
 // combined at-need prints only (printed once on combined). It is a quote, not a contract: no

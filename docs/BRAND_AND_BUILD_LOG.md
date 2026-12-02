@@ -4007,3 +4007,31 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   Vehicle, the savings on the Other (specify) row -170.00, contract totals = quote total $3,165.
 - Tests: new test-fh-receiving-remains 19; price-index golden updated (two entries 3130 -> 3165). Full run
   5565 passed, 0 failed across 85 suites. Syntax 9 blocks 0 errors. Not pushed.
+
+## 2026-12-02: Family-quote disclosures (Funeral Rule check S1, S2, S4, S6)
+
+- Wording set by the orchestrator (Martice left it to the orchestrator); source
+  scratch/orchestrator/research/funeral-rule-check-1202.md. No em dashes. Print page, PDF and the Family Packet's
+  quote pages all read the one model, so each note shows in every family output. Emails carry no quote note, so
+  no email changed. S3 (single-price display) not done, as instructed.
+- S1, funeral home and combined quotes, pre-need and at-need: "A note" ends with "You'll receive our General
+  Price List to keep, and an itemized statement of the goods and services you select when you make
+  arrangements. You may choose only the items you want." Also on the funeral home comparison sheet. Not on
+  cemetery-only quotes.
+- S2, an embalming line on the funeral home side: a fine-print line under it, "Embalming is not required by law
+  except in certain special cases. It is included because of the arrangements selected, such as a viewing."
+- S4, funeral home plan savings print (burial, cremation, direct cremation, immediate burial plans; not the two
+  customer-provided plans, and not terramation, forwarding, receiving or disinterment, which have no casket or
+  container): a fine-print line under the savings, "Plan savings apply when the casket or cremation container
+  is purchased from Bonney Watson and no plan items are removed. The plan price includes our full basic
+  services fee." No savings line (slot rule, courtesy discount): no note.
+- S6, cemetery or combined quote with a casket burial vault or its setting (by name, so a picked Stainless Steel
+  Triune counts; urn and cremation vaults do not): a fine-print line under that group, "Washington Memorial Park
+  requires an outer burial container for casket burials in the ground. This is a cemetery rule; state law does
+  not require one."
+- The approved at-need payment paragraph is untouched (test compares it to main byte for byte). Page 1 stays one
+  page: the PDF height estimate counts the fine lines; the heaviest sample (Garden 18 burial + Viewing & Funeral
+  combined) was already shrunk to fit on main and now shrinks a little more; the payment page is still one page.
+- Tests: new test-fq-disclosures 32 (each note present and absent by condition, HTML and PDF, at-need, combined,
+  print fit, comparison). Full run 5596 passed, 1 failed across 86 suites: test-pcm-catalog "pressing Print ..."
+  failed once and passed alone 409/0 (passed in the run before too). Syntax 9 blocks 0 errors. Not pushed.
