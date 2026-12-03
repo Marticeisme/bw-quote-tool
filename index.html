@@ -1247,7 +1247,7 @@ tr:hover td{background:var(--navy-100);}
           <option value="lawn_crypt|14000|2100">Garden 21 – Lawn Crypt $14,000</option>
           <option value="lake_urn|5495|825">Lake Urn Garden $5,495</option>
           <option value="rose_urn|4395|660">Rose Urn Garden $4,395</option>
-          <option value="23|6995|1050">Garden 23 – Gethsemane $6,995</option>
+          <option value="23|7995|1200">Garden 23 – Gethsemane $7,995</option>
           <option value="23_uprights|11995|1800">Garden 23 – Gethsemane Uprights $11,995</option>
           <option value="vets|5995|900">Veterans Garden $5,995</option>
           <optgroup label="── Private Family Estates ──">
@@ -1529,7 +1529,7 @@ tr:hover td{background:var(--navy-100);}
                 <option value="lake_urn|5495|825">Lake Urn Garden — $5,495</option>
                 <option value="rose_urn|4395|660">Rose Urn Garden (Sec. 18, in/out perimeter) — $4,395</option>
                 <option value="coh_cremorial|4395|660">Court of Honor – Comp. Cremorial Space — $4,395</option>
-                <option value="23|6995|1050">Garden 23 – Garden of Gethsemane $6,995</option>
+                <option value="23|7995|1200">Garden 23 – Garden of Gethsemane $7,995</option>
                 <option value="23_uprights|11995|1800">Garden 23 – Gethsemane (Uprights) $11,995</option>
                 <option value="verses_burial|325|50">Garden of Verses – Burial $325</option>
                 <option value="verses_niches|325|50">Garden of Verses – Niches $325</option>
@@ -2362,9 +2362,9 @@ tr:hover td{background:var(--navy-100);}
       </div>
 
       <!-- Vase Blocks -->
-      <!-- PCM Ceramic Steel Portrait -->
+      <!-- PCM Portraits: Ceramic Steel (flush markers, niche fronts) and Porcelain (uprights, crypt fronts, no frame) -->
       <div class="q-panel" data-qs="cem:portrait">
-        <div class="q-panel-header"><span class="ph-ic"><span data-lc="image" data-lc-sz="17"></span></span>Ceramic Steel Portrait<span class="tax-pill tax-taxable">Taxable</span></div>
+        <div class="q-panel-header"><span class="ph-ic"><span data-lc="image" data-lc-sz="17"></span></span>Portraits<span class="tax-pill tax-taxable">Taxable</span></div>
         <div class="q-panel-body">
           <div class="q-group">
             <div class="q-group-label">Shape</div>
@@ -2372,13 +2372,23 @@ tr:hover td{background:var(--navy-100);}
               <label>Shape</label>
               <select id="qPortraitShape" onchange="populatePortraitSizes(); cemUpdateD()">
                 <option value="">— None —</option>
+                <optgroup label="Ceramic Steel (flush markers, niche fronts)">
                 <option value="rectangle">Rectangle</option>
                 <option value="oval">Oval</option>
                 <option value="circle">Circle</option>
                 <option value="heart">Heart</option>
                 <option value="square">Square</option>
+                </optgroup>
+                <optgroup label="Porcelain, no frame (uprights, crypt fronts)">
+                <option value="porc_oval">Porcelain Oval</option>
+                <option value="porc_rect">Porcelain Rectangle</option>
+                <option value="porc_square">Porcelain Square</option>
+                <option value="porc_round">Porcelain Round</option>
+                <option value="porc_heart">Porcelain Heart</option>
+                </optgroup>
               </select>
             </div>
+            <div id="portraitPorcNote" style="display:none;font-size:11px;color:var(--text-light);line-height:1.5;margin:2px 0 6px;">Porcelain: uprights, crypt fronts and shutters only. No frame, so not on flat markers or with a monobar. Indoor COM crypts need a framed photo; PCM has not released framed pricing yet.</div>
             <div class="q-row" id="portraitSizeRow" style="display:none;">
               <label>Size</label>
               <select id="qPortraitSize" onchange="cemUpdateD()">
@@ -2392,6 +2402,9 @@ tr:hover td{background:var(--navy-100);}
                 <option value="bw">Black &amp; White</option>
               </select>
               <span id="disp_portrait" class="q-price-disp">—</span>
+            </div>
+            <div class="q-row" id="portraitRecessRow" style="display:none;">
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="qPortraitRecess" onchange="cemUpdateD()"> Set into granite (sandblast) +$450</label>
             </div>
             <div class="q-row" id="qty_portrait_row" style="display:none;">
               <label style="color:var(--text-light);font-size:11px;">Qty</label>
@@ -8366,7 +8379,7 @@ var SEARCH_INDEX = [
   {terms:['bronze marker','bronze memorial','government bronze','ns-7','standard marker','expression'], id:'bronze-standard', label:'Standard Markers'},
   {terms:['bronze add-on','bronze extras','scroll','corner plaque','step sign','niche sign','bronze accessories'], id:'bronze-extras', label:'Bronze Add-Ons & Extras'},
   {terms:['inscription','engrave','engraving','lettering','re-engrave','shutter','shutter inscription'], id:'inscriptions', label:'Inscriptions'},
-  {terms:['portrait','ceramic portrait','ceramic steel','oval portrait','photo'], id:'portraits', label:'Portraits'},
+  {terms:['portrait','ceramic portrait','ceramic steel','oval portrait','photo','porcelain','porcelain portrait','paradise'], id:'portraits', label:'Portraits'},
   {terms:['crypt frame','photo frame','crypt-front','mausoleum frame'], id:'crypt-frames', label:'Crypt-Front Frames'},
   {terms:['veteran memorial','veterans memorial','veteran marker','va marker','veteran plaque','veteran bronze'], id:'veterans', label:'Veterans Memorials'},
   {terms:['3rd party','third party','outside vendor','hold harmless','outside granite','non-pcm'], id:'third-party', label:'3rd Party Memorialization'},
@@ -8960,12 +8973,14 @@ const SLANT_SIZES = [
   ['30\"x10\"x16\"',2860,3430,4880,5625,7660,9190,795],
   ['36\"x10\"x16\"',3055,3665,5885,6725,9090,10905,795],
 ];
+// Pillows Group 4 Tariffed corrected in the PCM Markers Price Book UPDATED 12/2/2026 (Pillows!I8 and
+// I12): 24x12x6/4 was $3,055, now $4,820; 28x16x6/4 was $4,045 (below its Non-Tariffed $4,815), now $5,775.
 const PILLOW_SIZES = [
-  ['24\"x12\"x6/4\"',1485,1780,1760,2545,4015,3055,795],
+  ['24\"x12\"x6/4\"',1485,1780,1760,2545,4015,4820,795],
   ['24\"x12\"x8/6\"',1555,1865,1910,2790,4430,5315,795],
   ['36\"x12\"x6/4\"',1955,2345,2615,3245,4660,5590,795],
   ['36\"x12\"x8/6\"',2200,2640,3095,3920,5680,6815,795],
-  ['28\"x16\"x6/4\"',2035,2440,2710,3370,4815,4045,795],
+  ['28\"x16\"x6/4\"',2035,2440,2710,3370,4815,5775,795],
   ['32\"x20\"x6/4\"',2790,3345,3880,4815,6905,8285,795],
 ];
 // Granite benches (all polished). Source: BW Cemetery Price List For Review 11-18-2026, Section 9,
@@ -9125,8 +9140,57 @@ var PORTRAIT_DATA = {
   ],
   square: [
     {label:'4" x 4"',     color:990,  bw:495},
+  ],
+  // Porcelain portraits, no frame: uprights, crypt fronts and shutters (PCM Markers Price Book UPDATED
+  // 12/2/2026, Photos!A59:O84, ordered through Paradise). Not for flat markers. Setting one into granite
+  // adds $450 for sandblasting (PORTRAIT_RECESS). Rectangle sizes follow the part number and the actual
+  // size: the book's Sizes column for the rectangles from p11x15rm down repeats the oval list
+  // (p11x15rm reads 4x5" but measures 4.331x5.906"), so those labels come from the matching ovals.
+  porc_oval: [
+    {label:'2" x 2.75" (p5x7om)',     color:281, bw:215},
+    {label:'2.25" x 3" (p6x8om)',     color:300, bw:225},
+    {label:'2.75" x 3.5" (p7x9om)',   color:315, bw:240},
+    {label:'3" x 4" (p8x10om)',       color:330, bw:250},
+    {label:'3.5" x 4.75" (p9x12om)',  color:350, bw:260},
+    {label:'4" x 5" (p10x13om)',      color:370, bw:280},
+    {label:'4.25" x 6" (p11x15om)',   color:380, bw:290},
+    {label:'5" x 7" (p13x18om)',      color:450, bw:350},
+    {label:'6" x 7.75" (p15x20om)',   color:580, bw:400},
+    {label:'7" x 9.5" (p18x24om)',    color:700, bw:450},
+  ],
+  porc_rect: [
+    {label:'2" x 2.75" (p5x7rm)',     color:281, bw:215},
+    {label:'2.25" x 3" (p6x8rm)',     color:300, bw:225},
+    {label:'2.75" x 3.5" (p7x9rm)',   color:315, bw:240},
+    {label:'3" x 4" (p8x10rm)',       color:330, bw:250},
+    {label:'3.5" x 4.75" (p9x12rm)',  color:350, bw:260},
+    {label:'4.25" x 6" (p11x15rm)',   color:380, bw:290},
+    {label:'5" x 7" (p13x18rm)',      color:450, bw:350},
+    {label:'6" x 7.75" (p15x20rm)',   color:580, bw:400},
+    {label:'7" x 9.5" (p18x24rm)',    color:700, bw:450},
+  ],
+  porc_square: [
+    {label:'2.25" x 2.25" (p6sq)',    color:300, bw:225},
+    {label:'4" x 4" (p10sq)',         color:350, bw:260},
+    {label:'6" x 6" (p15sq)',         color:429, bw:330},
+    {label:'7" x 7" (p18sq)',         color:660, bw:415},
+  ],
+  porc_round: [
+    {label:'3" (p7rnd)',              color:300, bw:215},
+    {label:'4" (p10rnd)',             color:330, bw:250},
+    {label:'6" (p15rnd)',             color:450, bw:350},
+    {label:'8" (p20rnd)',             color:595, bw:430},
+  ],
+  porc_heart: [
+    {label:'4" x 4" (p10hrt)',        color:360, bw:280},
+    {label:'4.75" x 4.75" (p12hrt)',  color:400, bw:315},
+    {label:'6" x 6" (p15hrt)',        color:450, bw:350},
+    {label:'8" x 8" (p20hrt)',        color:515, bw:370},
   ]
 };
+var PORTRAIT_RECESS = 450;   // "If being put in granite add for sandblasting" (Photos!G61:G84, O61:O77)
+var PORTRAIT_SHAPE_NAMES = {porc_oval:'Porcelain Oval', porc_rect:'Porcelain Rectangle', porc_square:'Porcelain Square', porc_round:'Porcelain Round', porc_heart:'Porcelain Heart'};
+function isPorcelainShape(shape) { return /^porc_/.test(shape || ''); }
 
 function populatePortraitSizes() {
   var shape = val('qPortraitShape');
@@ -9135,6 +9199,10 @@ function populatePortraitSizes() {
   var finishRow = el('portraitFinishRow');
   sizeEl.innerHTML = '<option value="">-- Select size --</option>';
   setDisp('disp_portrait', 0);
+  var porc = isPorcelainShape(shape);
+  if (el('portraitPorcNote')) el('portraitPorcNote').style.display = porc ? 'block' : 'none';
+  if (el('portraitRecessRow')) el('portraitRecessRow').style.display = 'none';
+  if (!porc && el('qPortraitRecess')) el('qPortraitRecess').checked = false;
   if (!shape) {
     sizeRow.style.display = 'none';
     finishRow.style.display = 'none';
@@ -9158,7 +9226,11 @@ function getPortraitPrice() {
   var p = sizes[parseInt(idx)];
   if (!p) return null;
   el('portraitFinishRow').style.display = 'flex';
-  return finish === 'bw' ? p.bw : p.color;
+  var porc = isPorcelainShape(shape);
+  if (el('portraitRecessRow')) el('portraitRecessRow').style.display = porc ? 'flex' : 'none';
+  var price = finish === 'bw' ? p.bw : p.color;
+  if (porc && chk('qPortraitRecess')) price += PORTRAIT_RECESS;
+  return price;
 }
 
 
@@ -9192,7 +9264,12 @@ function vbPopulateSizes() {
 // option values carry the price: a save holding '3130' reopens on the new plan. Its saved plan
 // rows (basic services + hearse) come back as they were, so the quote keeps its saved $3,130
 // and the slot rule holds the $170 savings off until a utility vehicle is on the quote.
+// Garden 23 (Gethsemane) went from $6,995 + $1,050 ECF to $7,995 + $1,200 ECF on 12/1/2026 (Ray,
+// "Price Increase for Garden 23", 11/18). A save holding the old value reopens on the new option, the
+// same way as the half ledger and Receiving of Remains above.
 var BW_SELECT_VALUE_ALIASES = {
+  qGarden:      { '23|6995|1050': '23|7995|1200' },
+  cmpB_garden:  { '23|6995|1050': '23|7995|1200' },
   q3pSize:  { '1600|800|250|28″×34″×4″': '900|450|250|Half Ledger 28″×34″×4″' },
   q3pSize2: { '1600|800|250|28″×34″×4″': '900|450|250|Half Ledger 28″×34″×4″' },
   fhShipPlan:  { '3130': '3165' },
@@ -10905,7 +10982,7 @@ function resetCemQuote() {
    'qReHighOnsiteAdd','qLithoColor','qArtisan','qCustom2Elem','qCustom1Elem','qFamilyCrest',
    'qExtraSurface','qSpecialEmblem','qArtworkCollage','qBronzeRefIndiv','qBronzeRefComp',
    'qBreakOldFound','qCrateMarker','qCrateMonument','qPcmReengrave','qPcmInurnment',
-   'qFamilyWitness','qTakeRubbing','qCleanMarker','qOrnateBorder','qCustomStencil','qVeilingMonument'
+   'qFamilyWitness','qTakeRubbing','qCleanMarker','qOrnateBorder','qCustomStencil','qVeilingMonument','qPortraitRecess'
   ].forEach(function(id){ var e=el(id); if(e) e.checked=false; });
   // Restore scatter defaults
   if (el('qScatterRecording')) el('qScatterRecording').checked = true;
@@ -10933,7 +11010,7 @@ function resetCemQuote() {
   _cemLines = []; _cemTotal = 0;
   // Hide all conditional rows/panels
   ['markerSizeRow','markerColorRow','markerInstallRow','qty_marker_row','benchNote','qEstateNote','qCc2ndRow',
-   'qty_foundation_row','qty_portrait_row','portraitSizeRow','portraitFinishRow',
+   'qty_foundation_row','qty_portrait_row','portraitSizeRow','portraitFinishRow','portraitRecessRow','portraitPorcNote',
    'qty_crypt_oval_row','qty_crypt_original_row','qty_crypt_slim_row','qty_vase_row',
    'vbSizeGroup','vbInstallRow','qty_vb_row',
    'qGardenQtyRow','qEcfRow','q2ndRightRow','q3rdRightRow','qSpaceOwnedRow',
@@ -14375,7 +14452,8 @@ function portraitAdd() {
   var sLbl   = sEl && sEl.value ? sEl.options[sEl.selectedIndex].text : '';
   var finish = val('qPortraitFinish');
   var q = parseInt(el('qty_portrait') ? el('qty_portrait').value : 1) || 1;
-  var name = (shape.charAt(0).toUpperCase()+shape.slice(1)) + (sLbl ? ' ' + sLbl : '') + (finish === 'bw' ? ' B&W' : ' Color');
+  var name = (PORTRAIT_SHAPE_NAMES[shape] || (shape.charAt(0).toUpperCase()+shape.slice(1))) + (sLbl ? ' ' + sLbl : '') + (finish === 'bw' ? ' B&W' : ' Color')
+    + (isPorcelainShape(shape) && chk('qPortraitRecess') ? ', set into granite' : '');
   portraitItems.push({name:name, price:price, qty:q});
   portraitRender(); cemUpdate();
 }

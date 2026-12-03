@@ -734,7 +734,8 @@ console.log('\n21. Owned spaces earn nothing; O&C credit needs a matching new sp
   // CEM15 exactly: Garden 23 owned, 2nd + 3rd right, Family 45-Day.
   const c15 = await page.evaluate(() => __T.build({ garden: true, gardenKey: '23', mode: 'promo_family45', own: ['qSpaceOwned'], check: ['q2ndRight', 'q3rdRight'] }));
   ok('CEM15: owned space + rights only, Family 45-Day gives nothing', !c15.disc, c15.disc);
-  ok('CEM15: the rights are still priced (2 x $3,497.50)', near(c15.rightsSum, 6995), c15.rightsSum);
+  // Garden 23 is $7,995 from 12/1/2026 (Ray 11/18), so each right is $3,997.50.
+  ok('CEM15: the rights are still priced (2 x $3,997.50)', near(c15.rightsSum, 7995), c15.rightsSum);
   ok('CEM15: the owned space itself is not on the quote', c15.spaceSum === 0, c15.spaceSum);
   for (const mode of ['promo_burial', 'promo_crem', 'promo_property']) {
     const r = await page.evaluate(m => __T.build({ garden: true, gardenKey: '23', mode: m, own: ['qSpaceOwned'], check: ['q2ndRight'] }), mode);
@@ -756,7 +757,7 @@ console.log('\n21. Owned spaces earn nothing; O&C credit needs a matching new sp
   ok('owned space + new niche, Family 45-Day: 15% of the niche only', !!mix.disc && near(-mix.disc.amount, 1500), mix.disc);
   // A new space is still discounted as before (the regression guard).
   const nw = await page.evaluate(() => __T.build({ garden: true, gardenKey: '23', mode: 'promo_family45' }));
-  ok('a NEW Garden 23 space still takes 15%', !!nw.disc && near(-nw.disc.amount, 6995 * 0.15), nw.disc);
+  ok('a NEW Garden 23 space still takes 15%', !!nw.disc && near(-nw.disc.amount, 7995 * 0.15), nw.disc);
 
   // O&C with no new space at all: used to earn one credit from a floor of 1.
   const bOnly = await page.evaluate(() => __T.build({ mode: 'promo_burial', check: ['qOCLawnSingle'] }));
@@ -814,7 +815,7 @@ console.log('\n21. Owned spaces earn nothing; O&C credit needs a matching new sp
     return out;
   });
   ok('Compare B: owned space, no discount on any promo', cb.promo_family45 === 0 && cb.promo_burial === 0 && cb.promo_crem === 0 && cb.promo_property === 0, cb);
-  ok('Compare B: a new space still takes Family 45-Day 15%', near(cb.newSpace, 6995 * 0.15), cb.newSpace);
+  ok('Compare B: a new space still takes Family 45-Day 15%', near(cb.newSpace, 7995 * 0.15), cb.newSpace);
 }
 
 // ── 22. One vault setting per vault, whatever the click order (2026-11-29) ──

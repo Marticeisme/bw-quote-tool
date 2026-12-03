@@ -4071,3 +4071,30 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
 - Looked at: GA page 1 and ClearPoint page 3 rasterized (PyMuPDF), V&F + $1,000 courtesy: the combined label
   prints small on one line on GA and wraps to two small lines on ClearPoint, inside the box, -1,715.00.
   Not pushed.
+
+## 2026-12-02: PCM Markers Price Book UPDATED 12/2/2026 + Garden 23 at $7,995 (pcm1202)
+
+- Source: PCM_Markers_Price_Book_UPDATED_12.2.2026.xlsx (Vanessa, on Core 12/2), diffed cell by cell
+  against the tool (329 marker-table cells + foundations, garden bench, ceramic steel portraits) and
+  against the 3/1/2026 book. Full table: scratch/pcm1202/DIFF.md.
+- Pillows, Group 4 Tariffed: 24x12x6/4 $3,055 -> $4,820 (Pillows!I8); 28x16x6/4 $4,045 -> $5,775
+  (Pillows!I12). Everything else in the marker tables already matched.
+- Slant base 28x16x4 G1 Tariffed $485 -> $1,485 (Slants!E18): the tool has no slant/pillow base rows,
+  so only the app changes (Prices ID 746).
+- Porcelain portraits, no frame (uprights, crypt fronts, shutters; ordered through Paradise): the
+  Portraits panel (was "Ceramic Steel Portrait") gets five porcelain shapes, 31 sizes at the book's
+  Color / B&W prices (Photos!A61:O84), and a "Set into granite (sandblast) +$450" box. Staff note:
+  not for flat markers or monobars; indoor COM crypts need a frame and PCM has not released framed
+  pricing, so no framed prices were added. Rectangle labels from p11x15rm on follow the part number
+  and actual size (the book's Sizes column there repeats the oval list). Ceramic steel unchanged.
+- Garden 23 (Ray, 11/18, eff. 12/1): $6,995 + $1,050 ECF -> $7,995 + $1,200 (15% rounded up to the
+  next $5, the pattern every garden option follows). Quote, Compare B, deed transfer letter. A save
+  holding 23|6995|1050 reopens on the new option (BW_SELECT_VALUE_ALIASES). Uprights $11,995 unchanged.
+- Not changed, needs Martice: Misty Pink. Vanessa's 12/1 email says it is tariffed, but the updated
+  book still lists it under Group 1 Non-Tariffed on all six tabs. Morning Rose is now Group 4
+  Non-Tariffed only (the tool never names it).
+- Tests: new test-pcm1202-prices (22/0): pillow and slant tables vs the book, pillow G4T lines, every
+  porcelain size/finish/recess price, line label, show/hide and reset, ceramic unchanged, Garden 23
+  options, ECF rule on every lawn garden, second right, old-value restore, deed letter.
+  test-september-promo: Garden 23 expectations to $7,995. Golden price index unchanged (portrait
+  sizes are built on pick, like the ceramic ones). Full run 5608 passed, 0 failed across 86 suites (run before the new suite existed; it ran on its own, 22/0). Syntax 9 blocks 0 errors. Not pushed.
