@@ -4120,3 +4120,9 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   'dashboard' untouched. New rules published 12/03 (apartments, apartments_meta, apartments_test).
 - Tests: tests/test-dashboard-homes.mjs 86/0 (74 fake-Firebase + 12 real apartments_test, 0 dashboard
   writes). Syntax 2 blocks 0 errors. Daily 10 AM listing check = local scheduled task (not in repo).
+
+## 2026-12-03: Dashboard: Casket Ordered/Delivered moves to Preproom
+- Chloe checklists (Cremation + Burial): 'Casket Ordered/Delivered' moved from Service Details to the end of
+  Preproom for new cases. migrateCasketItem() moves it on existing cases at load (keeps done / N/A / date),
+  idempotent; it is saved back on the next normal save. Martice's request.
+- Tests: test-dashboard-homes 74/0 (fake Firebase, all tabs render), migration unit check; syntax 2 blocks 0 errors.

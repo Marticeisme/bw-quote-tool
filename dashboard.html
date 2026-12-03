@@ -1342,6 +1342,7 @@ html[data-theme="dark"] .hm-act.on-down{background:#361E24;color:#F58A9C;border-
 // STATE
 // ═══════════════════════════════════════
 let cases   = JSON.parse(localStorage.getItem('bw:cases4')||'[]');
+migrateCasketItem(cases);
 let tasks   = JSON.parse(localStorage.getItem('bw:tasks') ||'[]');
 let meals   = JSON.parse(localStorage.getItem('bw:meals') ||'{}');
 let events  = JSON.parse(localStorage.getItem('bw:events')||'[]');
@@ -1370,15 +1371,15 @@ const FUNERAL_QUOTE_CATEGORIES=['Professional Services / Funeral Package','Caske
 const CHLOE_CHECKLISTS={
   Cremation:{
     'Death Certificates & Permits':['DC Worksheet Signed & Uploaded','Admin Tagged for DC Wkst & KCME DA','Vitals Entered Into WHALES','DC Approved','DCs Ordered','Burial Transit Permit Uploaded','DCs Released to Family'],
-    Preproom:['Care Team Packet Uploaded/Tagged','Arranger Instructions Uploaded','Degree of Care Signed & Uploaded','First Call Signed & Uploaded','Clothing Received',"Arrangements/Add'l PEI Uploaded",'Embalmed/Min Prep','ID View Complete / Photo Uploaded'],
+    Preproom:['Care Team Packet Uploaded/Tagged','Arranger Instructions Uploaded','Degree of Care Signed & Uploaded','First Call Signed & Uploaded','Clothing Received',"Arrangements/Add'l PEI Uploaded",'Embalmed/Min Prep','ID View Complete / Photo Uploaded','Casket Ordered/Delivered'],
     Cremation:['Cremation Auth Signed & Uploaded','Cremation Packet Uploaded/Tagged','Witness Cremation Scheduled','Fingerprints Needed?','LegacyTouch Pamphlet to Family','Lock(s) of Hair Released to Family','Urn Ordered','Keepsakes Ordered','Family Notified of Cremation Date','Urn/Keepsakes Released'],
-    'Service Details':['Service(s) Scheduled/OMS','Arrangement Recap in Passare','Follow-Up Email to Family','Officiant Confirmed','Check Request Form(s) Uploaded','Obituary - BW Website','Obituary - Newspaper','Casket Ordered/Delivered','Messenger Order Uploaded/Tagged','Livestream Set Up','Tribute Slideshow Test-Run'],
+    'Service Details':['Service(s) Scheduled/OMS','Arrangement Recap in Passare','Follow-Up Email to Family','Officiant Confirmed','Check Request Form(s) Uploaded','Obituary - BW Website','Obituary - Newspaper','Messenger Order Uploaded/Tagged','Livestream Set Up','Tribute Slideshow Test-Run'],
     'Contract & Payment':['PN Research Complete','PN>AN Worksheet Complete/Uploaded','Claim Forms Signed/Uploaded','Contract Signed/Uploaded','Contract Signed in Passare','PIF or Insurance Verification','Payment Options Uploaded','Receipt(s) Uploaded']
   },
   Burial:{
     'Death Certificates & Permits':['DC Worksheet Signed & Uploaded','Admin Tagged for DC Wkst & KCME DA','Vitals Entered Into WHALES','DC Approved','DCs Ordered','Burial Transit Permit Uploaded','DCs Released to Family'],
-    Preproom:['Care Team Packet Uploaded/Tagged','Arranger Instructions Uploaded','Degree of Care Signed & Uploaded','First Call Signed & Uploaded','Clothing Received',"Arrangements/Add'l PEI Uploaded",'Embalmed/Fully Prepped','Dressed & Casketed'],
-    'Service Details':['Service(s) Scheduled/OMS','Arrangement Recap in Passare','Follow-Up Email to Family','Officiant Confirmed','Check Request Form(s) Uploaded','Obituary - BW Website','Obituary - Newspaper','Casket Ordered/Delivered','Property in Safe?','PEI Released to Family','Flowers Ordered/Confirmed','Catering Ordered/Confirmed','Cemetery Notified/Scheduled','Escorts Requested/Confirmed','Bagpipes/Butterflies/Doves','Musicians Confirmed','Messenger Order Uploaded/Tagged','Livestream Set Up','Tribute Slideshow Test-Run'],
+    Preproom:['Care Team Packet Uploaded/Tagged','Arranger Instructions Uploaded','Degree of Care Signed & Uploaded','First Call Signed & Uploaded','Clothing Received',"Arrangements/Add'l PEI Uploaded",'Embalmed/Fully Prepped','Dressed & Casketed','Casket Ordered/Delivered'],
+    'Service Details':['Service(s) Scheduled/OMS','Arrangement Recap in Passare','Follow-Up Email to Family','Officiant Confirmed','Check Request Form(s) Uploaded','Obituary - BW Website','Obituary - Newspaper','Property in Safe?','PEI Released to Family','Flowers Ordered/Confirmed','Catering Ordered/Confirmed','Cemetery Notified/Scheduled','Escorts Requested/Confirmed','Bagpipes/Butterflies/Doves','Musicians Confirmed','Messenger Order Uploaded/Tagged','Livestream Set Up','Tribute Slideshow Test-Run'],
     'Contract & Payment':['PN Research Complete','PN>AN Worksheet Complete/Uploaded','Claim Forms Signed/Uploaded','Contract Signed/Uploaded','Contract Signed in Passare','PIF or Insurance Verification','Payment Options Uploaded','Receipt(s) Uploaded']
   }
 };
@@ -1469,6 +1470,7 @@ function initFirebase(){
       if(fbWriting){ return; } // ignore our own write echo
       // Merge incoming data
       cases  = data.cases  || cases;
+      migrateCasketItem(cases);
       tasks  = data.tasks  || tasks;
       meals  = data.meals ? normalizeMeals(data.meals) : meals;
       events = data.events || events;
@@ -1492,6 +1494,21 @@ function initFirebase(){
       }
     }, err=>{ console.warn('Firebase read error',err); setSyncStatus('offline'); fbReady=true; });
   }catch(e){ console.warn('Firebase init failed',e); setSyncStatus('offline'); fbReady=true; }
+}
+// 12/03: "Casket Ordered/Delivered" moved from Service Details to Preproom (Chloe checklists). Moves the existing item
+// (keeps done / N/A / date) on cases already saved. Idempotent; saved back on the next normal save.
+function migrateCasketItem(cs){
+  if(!Array.isArray(cs)) return cs;
+  cs.forEach(function(c){
+    var cl=c&&c.checklist; if(!cl||typeof cl!=='object') return;
+    var sd=cl['Service Details'], pr=cl['Preproom'];
+    if(!Array.isArray(sd)||!Array.isArray(pr)) return;
+    var i=sd.findIndex(function(it){return it&&it.text==='Casket Ordered/Delivered';});
+    if(i<0) return;
+    var item=sd.splice(i,1)[0];
+    if(!pr.some(function(it){return it&&it.text==='Casket Ordered/Delivered';})) pr.push(item);
+  });
+  return cs;
 }
 function safeFBCases(cs){
   return cs.map(function(c){
