@@ -4126,3 +4126,12 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   Preproom for new cases. migrateCasketItem() moves it on existing cases at load (keeps done / N/A / date),
   idempotent; it is saved back on the next normal save. Martice's request.
 - Tests: test-dashboard-homes 74/0 (fake Firebase, all tabs render), migration unit check; syntax 2 blocks 0 errors.
+
+## 2026-12-03: Dashboard Homes: layout + per-person votes
+- Compact summary line + 'Voting as' (Martice / Chloe), one sticky filter bar (tier switch, Gym / Garage /
+  Distance 5-10-15 mi / Votes, New only, Sort: Closest to BW / Lowest total / Best match / Newest / Both like
+  first), Cards/List toggle (sortable list columns). Uniform cards: photo or placeholder, big total, miles pill,
+  specs, tags, highlights, move-in, both people's votes, actions pinned.
+- Votes per person in feedback/martice and feedback/chloe; Both like / Split / One passed / Both passed (to
+  Removed); old shared vote moved to its person on load (unnamed kept as 'earlier').
+- Tests: test-dashboard-homes 156/0 (143 fake + 13 live apartments_test round trips); syntax 2 blocks 0 errors.
