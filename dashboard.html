@@ -527,49 +527,80 @@ html[data-theme="dark"] .t-ok{--pill-bg:#17301F;--pill-fg:#5FC98C}
 /* ═══ HOMES (apartment / townhome search) ═══ */
 .hm-test-banner{background:#FDF1E0;color:#9A5B00;border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:700;margin-bottom:12px}
 html[data-theme="dark"] .hm-test-banner{background:#382C1A;color:#E9AE5E}
-.hm-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-.hm-top .spacer{flex:1}
-.hm-who{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--text-2)}
-.hm-who .seg{min-width:170px;flex-direction:row}
-.hm-who .seg-btn{font-size:12.5px;padding:6px 10px}
+/* Top: one summary line + who is voting, then ONE sticky filter bar, so homes start above the fold */
+.hm-top{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin-bottom:8px}
+.hm-sum{display:flex;align-items:center;gap:2px 12px;flex-wrap:wrap;font-size:12.5px;color:var(--text-2);flex:1 1 360px;min-width:0}
+.hm-sum>span,.hm-sum>button{white-space:nowrap}
+.hm-sum b{color:var(--text);font-weight:800;font-variant-numeric:tabular-nums;margin-left:4px}
+.hm-sum .new b{color:var(--accent)}
+.hm-sum .both b{color:var(--ok)}
+.hm-sum-btn{background:none;border:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:var(--border-strong);text-underline-offset:3px}
+.hm-sum-btn:hover{color:var(--text)}
+.hm-lastrun{color:var(--text-3);font-variant-numeric:tabular-nums}
+.hm-who{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--text-2)}
+.hm-who .seg{flex-direction:row}
+.hm-who .seg-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;padding:5px 11px 5px 6px;white-space:nowrap}
 .hm-who.need .seg{outline:2px solid var(--warn);outline-offset:2px}
-.hm-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:8px}
-.hm-stats .stat-card{padding:14px 16px}
-.hm-stats .stat-value{font-size:24px;margin-bottom:4px}
-.hm-stats .stat-note{font-size:12px}
-.hm-lastrun{font-size:12px;color:var(--text-3);margin-bottom:14px;font-variant-numeric:tabular-nums}
-.hm-filters{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
-.hm-frow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.hm-flabel{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--text-3);min-width:62px}
-.hm-frow .filter-chip{padding:5px 11px;font-size:12.5px}
-.hm-group{margin-bottom:22px}
+.hm-who-l{white-space:nowrap}
+.hm-av{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;font-size:10.5px;font-weight:800;flex-shrink:0;line-height:1;background:var(--track);color:var(--text-2)}
+.hm-av.m{background:var(--owner-m-bg);color:var(--owner-m-fg)}
+.hm-av.c{background:var(--owner-c-bg);color:var(--owner-c-fg)}
+.hm-av.lg{width:26px;height:26px;font-size:12px}
+.hm-bar{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--bg);padding:8px 0;margin-bottom:4px;border-bottom:1px solid var(--border)}
+.hm-bar .seg{flex-direction:row;flex-shrink:0}
+.hm-bar .seg-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;white-space:nowrap}
+.hm-bar .seg-btn .n{color:var(--text-3);font-weight:700;font-variant-numeric:tabular-nums}
+.hm-bar .seg-btn.active .n{color:var(--accent)}
+.hm-fx{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hm-sel{appearance:none;-webkit-appearance:none;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238E8EA6' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 8px center/13px;border:1px solid var(--border-strong);border-radius:9px;padding:6px 27px 6px 10px;font-family:inherit;font-size:12.5px;font-weight:600;color:var(--text-2);cursor:pointer;min-height:34px;max-width:100%}
+.hm-sel.on{border-color:var(--accent);color:var(--accent);background-color:var(--accent-soft)}
+.hm-sel.sort{color:var(--text);font-weight:700}
+.hm-bar .filter-chip{padding:6px 11px;font-size:12.5px;min-height:34px}
+.hm-bar .spacer{flex:1}
+.hm-fbtn{display:none}
+.hm-fbtn .n{background:var(--accent);color:var(--on-accent);border-radius:99px;padding:0 6px;font-size:11px;margin-left:2px}
+.hm-group{margin:14px 0 22px}
 .hm-group-head{display:flex;align-items:baseline;gap:4px 10px;margin-bottom:10px;flex-wrap:wrap}
-.hm-group-title{white-space:nowrap;font-size:16px;font-weight:800;letter-spacing:-.3px;color:var(--text)}
+.hm-group-title{display:inline-flex;align-items:baseline;gap:8px;white-space:nowrap;font-size:17px;font-weight:800;letter-spacing:-.3px;color:var(--text)}
+.hm-group-title .hm-count{font-size:13px;font-weight:600;letter-spacing:0;color:var(--text-3);font-variant-numeric:tabular-nums}
 .hm-group-sub{font-size:12.5px;color:var(--text-2);text-wrap:pretty}
-.hm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
-.hm-card{background:var(--surface);border-radius:14px;box-shadow:var(--shadow-1);border:1px solid var(--border);padding:15px 16px 13px;display:flex;flex-direction:column;gap:8px;min-width:0}
-.hm-card.up{border-color:var(--ok)}
-.hm-card.gone{opacity:.62}
-.hm-photo{width:calc(100% + 32px);margin:-15px -16px 2px;height:150px;object-fit:cover;border-radius:14px 14px 0 0;display:block;background:var(--surface-sunk)}
-.hm-badges{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.hm-badge{border-radius:7px;padding:2px 8px;font-size:11px;font-weight:800;letter-spacing:.03em;white-space:nowrap}
+/* Cards: same skeleton every time. Photo area, cost, where, facts, tags, highlights, move-in, votes, actions pinned to the bottom. */
+.hm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px;align-items:stretch}
+.hm-card{background:var(--surface);border-radius:14px;box-shadow:var(--shadow-1);border:1px solid var(--border);display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.hm-card.both{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok)}
+.hm-card.gone,.hm-card.pass1{opacity:.66}
+.hm-card.gone:hover,.hm-card.pass1:hover,.hm-card.pass1:focus-within{opacity:1}
+.hm-media{position:relative;height:132px;flex-shrink:0;background:var(--surface-sunk);border-bottom:1px solid var(--border)}
+.hm-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;z-index:1}
+.hm-ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--text-3);font-size:12px;font-weight:700}
+.hm-ph .icon{width:28px;height:28px;stroke-width:1.5}
+.hm-mbadges{position:absolute;z-index:2;top:8px;left:8px;right:8px;display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.hm-src{margin-left:auto;font-size:11px;font-weight:700;color:var(--text-2);background:var(--surface);border-radius:7px;padding:2px 7px;box-shadow:var(--shadow-1)}
+.hm-badge{display:inline-flex;align-items:center;gap:4px;border-radius:7px;padding:2px 8px;font-size:11px;font-weight:800;letter-spacing:.03em;white-space:nowrap}
+.hm-badge .icon{width:12px;height:12px;stroke-width:2.2}
 .hm-badge.new{background:var(--accent);color:var(--on-accent)}
 .hm-badge.gone{background:var(--track);color:var(--text-2)}
 .hm-badge.tier{background:var(--accent-soft);color:var(--accent)}
 .hm-badge.over{background:#FBE9EC;color:#C7304B}
+.hm-badge.both{background:#E9F5EE;color:#0F7A45}
+.hm-badge.split{background:#FDF1E0;color:#9A5B00}
+.hm-badge.pass1{background:var(--surface);color:var(--text-2);box-shadow:var(--shadow-1)}
 html[data-theme="dark"] .hm-badge.over{background:#361E24;color:#F58A9C}
-.hm-badge.liked{background:#E9F5EE;color:#0F7A45}
-html[data-theme="dark"] .hm-badge.liked{background:#17301F;color:#5FC98C}
-.hm-src{margin-left:auto;font-size:11.5px;font-weight:600;color:var(--text-3)}
-.hm-cost{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+html[data-theme="dark"] .hm-badge.both{background:#17301F;color:#5FC98C}
+html[data-theme="dark"] .hm-badge.split{background:#382C1A;color:#E9AE5E}
+html[data-theme="dark"] .hm-badge.pass1{border:1px solid var(--border-strong)}
+.hm-body{padding:12px 15px 10px;display:flex;flex-direction:column;gap:7px;flex:1;min-width:0}
+.hm-cost{display:flex;align-items:baseline;gap:4px 8px;flex-wrap:wrap}
 .hm-total{font-size:28px;font-weight:800;letter-spacing:-.9px;line-height:1.05;color:var(--text);font-variant-numeric:tabular-nums}
 .hm-total.over{color:var(--urgent)}
-.hm-total-l{font-size:12.5px;font-weight:700;color:var(--text-2)}
-.hm-break{font-size:12px;color:var(--text-2);font-variant-numeric:tabular-nums;text-wrap:pretty;line-height:1.45}
+.hm-total-l{font-size:12px;font-weight:700;color:var(--text-2)}
+.hm-cost .hm-badge{align-self:center}
+.hm-break{font-size:11.5px;color:var(--text-2);font-variant-numeric:tabular-nums;text-wrap:pretty;line-height:1.4;margin-top:2px}
 .hm-break .unk{color:var(--warn);font-weight:700}
-.hm-movein{font-size:12.5px;color:var(--text);font-weight:600;font-variant-numeric:tabular-nums;text-wrap:pretty}
-.hm-movein span{color:var(--text-2);font-weight:500}
-.hm-addr{font-size:14px;font-weight:700;color:var(--text);letter-spacing:-.2px;overflow-wrap:anywhere}
+.hm-addr{font-size:14px;font-weight:700;color:var(--text);letter-spacing:-.2px;overflow-wrap:anywhere;line-height:1.3}
+.hm-where{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap;font-size:12.5px;color:var(--text-2);margin-top:2px}
+.hm-mi{display:inline-flex;align-items:center;gap:4px;border-radius:7px;padding:1px 8px;font-size:12px;font-weight:800;background:var(--accent-soft);color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums}
+.hm-mi .icon{width:13px;height:13px;stroke-width:2.2}
 .hm-facts{font-size:12.5px;color:var(--text-2);font-variant-numeric:tabular-nums}
 .hm-tags{display:flex;gap:6px;flex-wrap:wrap}
 .hm-tag{display:inline-flex;align-items:center;gap:5px;border-radius:8px;padding:3px 9px;font-size:11.5px;font-weight:700;background:var(--surface-sunk);color:var(--text-2);border:1px solid var(--border)}
@@ -577,52 +608,107 @@ html[data-theme="dark"] .hm-badge.liked{background:#17301F;color:#5FC98C}
 .hm-tag.meh{background:#FDF1E0;color:#9A5B00;border-color:transparent}
 html[data-theme="dark"] .hm-tag.good{background:#17301F;color:#5FC98C}
 html[data-theme="dark"] .hm-tag.meh{background:#382C1A;color:#E9AE5E}
-.hm-hl{display:flex;gap:5px;flex-wrap:wrap}
-.hm-hl .chip{font-weight:600;white-space:normal}
-.hm-avail{font-size:12px;color:var(--text-2)}
-.hm-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;border-top:1px solid var(--divider);padding-top:10px;margin-top:2px}
-.hm-act{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;min-width:40px;border-radius:9px;padding:6px 10px;cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:700;border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);text-decoration:none;white-space:nowrap}
+.hm-hl{display:flex;align-items:baseline;gap:6px;min-width:0;font-size:12px;color:var(--text-2)}
+.hm-hl-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-hl.open .hm-hl-t{white-space:normal}
+.hm-more{flex-shrink:0;background:none;border:none;color:var(--accent);font-weight:700;font-size:12px;cursor:pointer;padding:2px 0;font-family:inherit;white-space:nowrap}
+.hm-movein{font-size:11.5px;color:var(--text-2);font-variant-numeric:tabular-nums;text-wrap:pretty;line-height:1.4}
+.hm-movein b{color:var(--text);font-weight:700}
+.hm-votes{display:flex;flex-direction:column;gap:5px;margin-top:auto;padding-top:4px}
+.hm-vrow{display:flex;gap:6px;flex-wrap:wrap}
+.hm-vchip{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:2px 10px 2px 2px;font-size:12px;font-weight:700;border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);white-space:nowrap}
+.hm-vchip .icon{width:14px;height:14px}
+.hm-vchip.none{border-style:dashed;color:var(--text-3);font-weight:600}
+.hm-vchip.up{background:#E9F5EE;color:#0F7A45;border-color:transparent}
+.hm-vchip.down{background:#FBE9EC;color:#C7304B;border-color:transparent}
+html[data-theme="dark"] .hm-vchip.up{background:#17301F;color:#5FC98C}
+html[data-theme="dark"] .hm-vchip.down{background:#361E24;color:#F58A9C}
+.hm-vnote{font-size:11.5px;color:var(--text-2);line-height:1.4;overflow-wrap:anywhere}
+.hm-vnote b{color:var(--text);font-weight:700}
+.hm-actions{display:flex;align-items:center;gap:6px;border-top:1px solid var(--divider);padding:9px 12px 10px}
+.hm-act{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;min-width:38px;border-radius:9px;padding:6px 9px;cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:700;border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);text-decoration:none;white-space:nowrap}
 .hm-act:hover{color:var(--text);background:var(--surface-sunk)}
 .hm-act .icon{width:15px;height:15px}
 .hm-act.on-up{background:#E9F5EE;color:#0F7A45;border-color:#0F7A45}
 .hm-act.on-down{background:#FBE9EC;color:#C7304B;border-color:#C7304B}
 html[data-theme="dark"] .hm-act.on-up{background:#17301F;color:#5FC98C;border-color:#5FC98C}
 html[data-theme="dark"] .hm-act.on-down{background:#361E24;color:#F58A9C;border-color:#F58A9C}
-.hm-act.link{margin-left:auto;color:var(--accent);border-color:var(--accent-soft);background:var(--accent-soft)}
-.hm-voted{font-size:11.5px;color:var(--text-3)}
+.hm-act.link{margin-left:auto;color:var(--accent);border-color:var(--accent-soft);background:var(--accent-soft);min-width:0;overflow:hidden}
+.hm-act.link span{overflow:hidden;text-overflow:ellipsis}
+.hm-act .cnt{font-size:11.5px}
+.hm-card{container-type:inline-size}
+@container (max-width:340px){.hm-act.link span{display:none}.hm-act{min-width:36px;padding:6px 8px}}
+.hm-table .bb-m{display:none}
+.hm-myvote{display:flex;align-items:center;gap:6px}
 .hm-reasons{display:flex;flex-direction:column;gap:8px;background:var(--surface-sunk);border-radius:10px;padding:10px}
-.hm-reasons-t{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--text-3)}
+.hm-reasons-t{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--text-3)}
 .hm-rchips{display:flex;gap:5px;flex-wrap:wrap}
 .hm-rchip{border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);border-radius:99px;padding:5px 10px;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;min-height:32px}
 .hm-rchip.on{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
 .hm-note{display:flex;gap:6px}
 .hm-note input{flex:1;min-width:0;background:var(--surface);border:1px solid var(--border-strong);border-radius:9px;padding:7px 10px;color:var(--text);font-family:inherit;font-size:13px}
 .hm-rbtns{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+/* List view: one row per home for quick comparison */
+.hm-tablewrap{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-1);overflow-x:auto}
+.hm-table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+.hm-table th{text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);font-weight:700;padding:8px 10px;background:var(--table-head);border-bottom:1px solid var(--border);white-space:nowrap}
+.hm-th{background:none;border:none;padding:0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:3px}
+.hm-th:hover{color:var(--text)}
+.hm-th.on{color:var(--accent)}
+.hm-th .icon{width:12px;height:12px}
+.hm-table td{padding:8px 10px;border-bottom:1px solid var(--row-divider);vertical-align:middle;color:var(--text-2)}
+.hm-table tr:last-child td{border-bottom:none}
+.hm-table td.tot{font-weight:800;color:var(--text);font-size:14px;white-space:nowrap}
+.hm-table td.tot.over{color:var(--urgent)}
+.hm-table td.mi{font-weight:800;color:var(--accent);white-space:nowrap}
+.hm-table .addr{color:var(--text);font-weight:700}
+.hm-table .sub{font-size:11.5px;color:var(--text-3)}
+.hm-table tr.pass1 td,.hm-table tr.gone td{opacity:.62}
+.hm-table tr.both td:first-child{box-shadow:inset 3px 0 0 var(--ok)}
+.hm-mv{display:inline-flex;align-items:center;gap:2px;margin-right:6px;white-space:nowrap}
+.hm-mv .icon{width:13px;height:13px}
+.hm-mv.up{color:var(--ok)}
+.hm-mv.down{color:var(--urgent)}
+.hm-mv.none .icon{opacity:.35}
+.hm-table .hm-act{min-height:30px;padding:4px 8px}
 .hm-removed{margin-top:8px;border-top:1px solid var(--divider);padding-top:14px}
 .hm-removed-toggle{display:flex;align-items:center;gap:8px;background:transparent;border:none;cursor:pointer;font-family:inherit;font-size:14px;font-weight:800;color:var(--text-2);padding:4px 0}
 .hm-removed-toggle .icon{transition:transform .15s}
 .hm-removed-toggle[aria-expanded="true"] .icon{transform:rotate(180deg)}
 .hm-removed-body{margin-top:10px}
 .hm-empty{background:var(--surface);border:1px dashed var(--border-strong);border-radius:14px;padding:22px;text-align:center;color:var(--text-2);font-size:13px}
+.hm-bar>.hm-tiers{order:0}.hm-fbtn{order:1}.hm-fx{order:2}.hm-bar .spacer{order:3}.hm-sortw{order:4;display:flex}.hm-view{order:5}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hm-top .btn-primary{display:inline-flex;align-items:center;gap:6px}
 .hm-fees-row{display:grid;grid-template-columns:1fr 110px 34px;gap:6px;margin-bottom:6px}
 .hm-fees-row input{width:100%;background:var(--surface-sunk);border:1px solid var(--border-strong);border-radius:9px;padding:7px 10px;color:var(--text);font-family:inherit;font-size:13px}
 .hm-check{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text);margin-bottom:10px}
 .hm-check input{width:auto}
 .hm-formnote{font-size:12px;color:var(--text-2);margin:-4px 0 12px;text-wrap:pretty}
-@media(max-width:900px){.hm-stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.hm-table .c-sq,.hm-table .c-gar,.hm-table .c-gym{display:none}}
+@media(max-width:560px){.hm-table .c-bb,.hm-table .c-link{display:none}.hm-table .bb-m{display:inline}.hm-table th,.hm-table td{padding:8px 7px}.hm-table .addr .hm-badge{display:none}}
 @media(max-width:560px){
   body.homes-on .content{padding:16px 12px 24px}
   body.homes-on .page-title{font-size:22px}
-  .hm-card{padding:13px 13px 11px}
-  .hm-photo{width:calc(100% + 26px);margin:-13px -13px 2px}
-  .hm-stats{gap:8px}
-  .hm-stats .stat-card{padding:11px 12px}
-  .hm-stats .stat-head{margin-bottom:6px}
-  .hm-stats .stat-tile{display:none}
-  .hm-flabel{min-width:0;width:100%}
-  .hm-who{width:100%}
+  .hm-top{gap:8px}
+  .hm-sum{flex-basis:100%;gap:2px 10px}
+  .hm-who{flex:1;min-width:0}
+  .hm-who-l{display:none}
   .hm-who .seg{flex:1}
-  .hm-act.link{margin-left:0}
+  .hm-who .seg-btn{flex:1}
+  .hm-bar{margin:0 -12px 4px;padding:8px 12px}
+  .hm-bar .seg-btn{padding:6px 9px}
+  .hm-bar .seg-btn .w,.hm-bar .seg-btn .n{display:none}
+  .hm-fbtn{display:inline-flex}
+  .hm-fx{display:none;flex-basis:100%}
+  .hm-bar.open .hm-fx{display:flex}
+  .hm-fx .hm-sel{flex:1 1 130px}
+  .hm-view .seg-btn .t{display:none}
+  .hm-bar .spacer{order:2}.hm-view{order:3}.hm-sortw{order:4;flex-basis:100%}.hm-sortw .hm-sel{flex:1}.hm-fx{order:5}
+  .hm-media{height:120px}
+  .hm-body{padding:11px 13px 9px}
+  .hm-actions{padding:8px 10px;flex-wrap:wrap}
+  .hm-act.link{max-width:100%}
   .field-row.hm-3{grid-template-columns:1fr 1fr}
 }
 .field-row.hm-3{grid-template-columns:1fr 1fr 1fr}
@@ -675,6 +761,10 @@ html[data-theme="dark"] .hm-act.on-down{background:#361E24;color:#F58A9C;border-
 <symbol id="i-external-link" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
 <symbol id="i-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
 <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
+<symbol id="i-layout-grid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+<symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
 </defs></svg>
 
 <div class="app">
@@ -1577,7 +1667,7 @@ const TAB_META={
   meals:{title:'Meals',sub:'Dinner plan for the week.'},
   calendar:{title:'Calendar',sub:'Upcoming events first, past events below.'},
   school:{title:'School',sub:"Chloe's coursework, sorted by due date."},
-  homes:{title:'Homes',sub:'Places for the move. Biggest number on each card is the estimated total per month.'}
+  homes:{title:'Homes',sub:'Places for the move: 2+ bedrooms within 15 miles of BW SeaTac, $1,800 to $2,800 rent. The big number on each card is the est. total per month.'}
 };
 function caseSubtitle(){ return view().sub; }
 function poolForUser(){ return activeUser==='all' ? cases : cases.filter(c=>c.owner===activeUser); }
@@ -3298,8 +3388,13 @@ const HM_TIER_SUB={1:'Townhome with an attached garage',2:'Townhome without a ga
 // Signals Martice liked in the 12/03 example. Listings that mention them score higher.
 const HM_LIKED=['attached garage','direct garage','end unit','no stairs','single level','washer','greenbelt','view','fireplace','deck','patio','stainless','walk-in','guest parking','quiet','wooded','light rail','squat rack','power rack'];
 let homes={}, homesMeta={}, homesLoaded=false, homesErr='';
-let hmFilter={tier:'all',gym:'all',garage:'all',newOnly:false};
-let hmShowRemoved=false, hmPanel={}, hmStaged={}, hmNoteDraft={}, hmMore={}, hmPrevVisit=0, hmVisitStamped=false, hmRT=0;
+let hmFilter={tier:'all',gym:'all',garage:'all',votes:'all',dist:'all',newOnly:false};
+let hmShowRemoved=false, hmPanel={}, hmStaged={}, hmNoteDraft={}, hmMore={}, hmPrevVisit=0, hmVisitStamped=false, hmRT=0, hmFxOpen=false;
+const HM_PEOPLE=['martice','chloe'];
+// Sort choice and Cards/List view are remembered per device.
+const HM_SORTS=[['match','Best match'],['miles','Closest to BW'],['total','Lowest total'],['newest','Newest'],['both','Both like first'],['sqft','Most space']];
+let hmSortBy=(function(){const v=hmLS('bw:homesSort');return HM_SORTS.some(s=>s[0]===v)?v:'match';})();
+let hmView=hmLS('bw:homesView')==='list'?'list':'cards';
 
 function hmEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function hmUrlOk(u){return typeof u==='string'&&/^https?:\/\//i.test(u.trim());}
@@ -3308,6 +3403,8 @@ function hmNum(v){if(v==null||v==='')return null;const n=Number(String(v).replac
 function hmLS(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){}return null;}
 function hmVoter(){const v=hmLS('bw:homesVoter');return v==='martice'||v==='chloe'?v:'';}
 function hmVoterName(v){return v==='chloe'?'Chloe':v==='martice'?'Martice':'';}
+function hmOther(p){return p==='martice'?'chloe':'martice';}
+function hmAv(p,lg){return '<span class="hm-av'+(p==='chloe'?' c':p==='martice'?' m':'')+(lg?' lg':'')+'" aria-hidden="true">'+(p==='chloe'?'C':p==='martice'?'M':'?')+'</span>';}
 function hmMiles(lat,lng){
   const R=3958.8,toR=Math.PI/180,dLat=(lat-HM_BW.lat)*toR,dLng=(lng-HM_BW.lng)*toR;
   const a=Math.sin(dLat/2)**2+Math.cos(HM_BW.lat*toR)*Math.cos(lat*toR)*Math.sin(dLng/2)**2;
@@ -3322,12 +3419,44 @@ function hmNormalize(id,v){
   h.id=id;
   h.highlights=hmArr(h.highlights).filter(x=>typeof x==='string'&&x.trim());
   h.fees=hmArr(h.fees).filter(f=>f&&typeof f==='object'&&f.name!=null);
-  const fb=Object.assign({vote:null,reasons:[],note:'',by:'',at:''},h.feedback||{});
-  fb.reasons=hmArr(fb.reasons);
-  h.feedback=fb;
+  h.feedback=hmFeedback(h.feedback);
   h.removed=!!h.removed;
   delete h._secret;
   return h;
+}
+// ── Votes: one slot per person ──
+// feedback/martice and feedback/chloe, each {vote:'up'|'down'|null, reasons[], note, at}.
+// Before 12/03 there was ONE shared slot {vote, by, reasons, note, at}. On read it moves into the
+// voter's own slot ('earlier' if no name was saved, never a guess); the next vote on that listing
+// writes the move for real and clears the old fields, so nothing is lost.
+function hmSlot(x){
+  const s=x&&typeof x==='object'?x:{};
+  return {vote:s.vote==='up'||s.vote==='down'?s.vote:null,
+    reasons:hmArr(s.reasons).filter(r=>typeof r==='string'&&r),
+    note:typeof s.note==='string'?s.note:'', at:s.at||''};
+}
+function hmSlotUsed(s){return !!(s&&(s.vote||s.reasons.length||s.note));}
+function hmSlotOut(s){return {vote:s.vote||null,reasons:s.reasons&&s.reasons.length?s.reasons.slice():null,note:s.note||null,at:s.at||null};}
+function hmFeedback(raw){
+  raw=raw&&typeof raw==='object'?raw:{};
+  const fb={martice:hmSlot(raw.martice),chloe:hmSlot(raw.chloe),earlier:null,legacy:false};
+  if(raw.earlier&&typeof raw.earlier==='object'){fb.earlier=hmSlot(raw.earlier);fb.earlier.by=typeof raw.earlier.by==='string'?raw.earlier.by:'';}
+  if(['vote','by','reasons','note','at'].some(k=>raw[k]!=null)){
+    fb.legacy=true;
+    const old=hmSlot(raw), who=raw.by==='martice'||raw.by==='chloe'?raw.by:'';
+    if(hmSlotUsed(old)){
+      if(who&&!hmSlotUsed(fb[who])&&!(raw[who]&&raw[who].at)) fb[who]=old;
+      else if(!fb.earlier){fb.earlier=old;fb.earlier.by=who;}
+    }
+  }
+  return fb;
+}
+// Both like / split / one passed / both passed, plus a rank for sorting (higher first).
+function hmVotes(h){
+  const m=h.feedback.martice.vote, c=h.feedback.chloe.vote;
+  const ups=(m==='up')+(c==='up'), downs=(m==='down')+(c==='down');
+  const state=ups===2?'both-up':downs===2?'both-down':(ups&&downs)?'split':downs?'one-down':ups?'one-up':'none';
+  return {m:m,c:c,ups:ups,downs:downs,state:state,rank:{'both-up':5,'one-up':4,'none':3,'split':2,'one-down':1,'both-down':0}[state]};
 }
 
 // ── Cost: the overall monthly number is the headline on every card ──
@@ -3365,13 +3494,13 @@ function hmIsNew(h){
 }
 function hmLikedSignals(){
   const extra=[];
-  Object.values(homes).forEach(h=>{ if(h.feedback.vote==='up') h.highlights.forEach(x=>extra.push(x.toLowerCase())); });
+  Object.values(homes).forEach(h=>{ if(hmVotes(h).ups) h.highlights.forEach(x=>extra.push(x.toLowerCase())); });
   return HM_LIKED.concat(extra);
 }
-// Higher is better: closer, cheaper all in, more room, matches what they liked.
+// Higher is better: closer (distance from BW weighs most), cheaper all in, more room, matches what they liked.
 function hmScore(h,liked){
   let s=0;
-  const mi=Number(h.milesFromBW); if(h.milesFromBW!=null&&isFinite(mi)) s+=(HM_MAX_MILES-Math.min(mi,30))*2;
+  const mi=Number(h.milesFromBW); if(h.milesFromBW!=null&&h.milesFromBW!==''&&isFinite(mi)) s+=(HM_MAX_MILES-Math.min(mi,30))*3;
   const m=hmMonthly(h); if(m) s+=(HM_BUDGET_MAX-m)/50;
   const sq=Number(h.sqft); if(sq) s+=(sq-900)/50;
   const text=(h.highlights.join(' | ')+' '+(h.title||'')).toLowerCase();
@@ -3380,16 +3509,26 @@ function hmScore(h,liked){
   if(h.gymSpace==='Garage'||h.gymSpace==='Fits a rack'||h.gymSpace==='Complex gym w/ squat rack') s+=3;
   return s;
 }
-function hmSort(list){
+function hmMi(h,dflt){const n=Number(h.milesFromBW);return h.milesFromBW!=null&&h.milesFromBW!==''&&isFinite(n)?n:dflt;}
+// Gone listings always sink to the bottom; then the chosen sort; ties go to the best match.
+function hmSort(list,by){
+  by=by||hmSortBy;
   const liked=hmLikedSignals();
-  const sc={}; list.forEach(h=>{sc[h.id]=hmScore(h,liked);});
+  const sc={}, vr={}; list.forEach(h=>{sc[h.id]=hmScore(h,liked);vr[h.id]=hmVotes(h).rank;});
   const seenT=h=>{const t=Date.parse(h.firstSeen);return isNaN(t)?0:t;};
-  return list.slice().sort((a,b)=>
-    ((a.status==='gone')-(b.status==='gone')) ||
-    ((b.feedback.vote==='up')-(a.feedback.vote==='up')) ||
-    (sc[b.id]-sc[a.id]) ||
-    (seenT(b)-seenT(a)));
+  const tot=h=>{const m=hmMonthly(h);return m==null?1e9:m;};
+  const sq=h=>{const n=Number(h.sqft);return h.sqft&&isFinite(n)?n:-1;};
+  const cmp={
+    match:(a,b)=>(vr[b.id]-vr[a.id])||(sc[b.id]-sc[a.id]),
+    miles:(a,b)=>hmMi(a,1e9)-hmMi(b,1e9),
+    total:(a,b)=>tot(a)-tot(b),
+    newest:(a,b)=>seenT(b)-seenT(a),
+    both:(a,b)=>(vr[b.id]-vr[a.id])||(hmMi(a,1e9)-hmMi(b,1e9)),
+    sqft:(a,b)=>sq(b)-sq(a)
+  }[by]||((a,b)=>0);
+  return list.slice().sort((a,b)=>((a.status==='gone')-(b.status==='gone'))||cmp(a,b)||(sc[b.id]-sc[a.id])||(seenT(b)-seenT(a)));
 }
+function hmSetSort(v){ if(!HM_SORTS.some(s=>s[0]===v)) return; hmSortBy=v; hmLS('bw:homesSort',v); renderHomes(); }
 
 // ── Firebase ──
 function hmReadErr(e){console.warn('Homes read error',e);homesErr='Could not load homes. Check the connection and reload.';homesLoaded=true;hmRerender();}
@@ -3448,54 +3587,84 @@ function hmCreate(rec){
     console.warn('Homes add failed',e); delete homes[id]; hmRerender(true); showToast('Could not add that place.',false); return false;
   });
 }
-// Feedback summary the daily check reads, so it can stop adding places like the ones they passed on.
+// Feedback summary the daily check reads, so it can learn from BOTH people: totals across both,
+// plus byPerson.martice / byPerson.chloe (reasons, likes, passes, notes).
 function hmWriteMeta(){
   if(!fbDB) return;
-  const up={}, down={}; let liked=0, removed=0;
+  const up={}, down={}, per={}; let liked=0, bothLiked=0, split=0, removed=0;
+  HM_PEOPLE.forEach(p=>{per[p]={reasonsUp:{},reasonsDown:{},liked:0,passed:0,notes:[]};});
+  const okKey=r=>typeof r==='string'&&r&&!/[.#$\/\[\]]/.test(r);
   Object.values(homes).forEach(h=>{
-    const fb=h.feedback; if(fb.vote==='up') liked++; if(h.removed) removed++;
-    const bucket=fb.vote==='up'?up:fb.vote==='down'?down:null;
-    if(bucket) fb.reasons.forEach(r=>{ if(typeof r==='string'&&!/[.#$\/\[\]]/.test(r)) bucket[r]=(bucket[r]||0)+1; });
+    const v=hmVotes(h);
+    if(v.ups) liked++; if(v.state==='both-up') bothLiked++; if(v.state==='split') split++; if(h.removed) removed++;
+    HM_PEOPLE.forEach(p=>{
+      const s=h.feedback[p], P=per[p];
+      if(s.vote==='up') P.liked++; if(s.vote==='down') P.passed++;
+      const b=s.vote==='up'?'reasonsUp':s.vote==='down'?'reasonsDown':'';
+      if(b) s.reasons.forEach(r=>{ if(okKey(r)){ P[b][r]=(P[b][r]||0)+1; const all=b==='reasonsUp'?up:down; all[r]=(all[r]||0)+1; } });
+      if(s.note&&P.notes.length<50) P.notes.push({id:h.id,vote:s.vote||'none',note:s.note.slice(0,300)});
+    });
   });
-  const notes=Object.values(homes).filter(h=>h.feedback.vote==='down'&&h.feedback.note).map(h=>h.feedback.note).slice(0,50);
-  const patch={feedback:{reasonsUp:up,reasonsDown:down,liked:liked,removed:removed,downNotes:notes,updatedAt:Date.now()},_secret:HM_SECRET};
+  const downNotes=[]; HM_PEOPLE.forEach(p=>per[p].notes.forEach(n=>{ if(n.vote==='down') downNotes.push(hmVoterName(p)+': '+n.note); }));
+  const patch={feedback:{reasonsUp:up,reasonsDown:down,liked:liked,bothLiked:bothLiked,split:split,removed:removed,downNotes:downNotes.slice(0,50),byPerson:per,updatedAt:Date.now()},_secret:HM_SECRET};
   fbDB.ref(HM_META).update(patch).catch(e=>console.warn('Homes summary write failed',e));
 }
 
-// ── Actions ──
+// ── Actions: every vote, reason and note goes into the CURRENT voter's own slot only ──
 function hmNeedVoter(){
   if(hmVoter()) return false;
-  showToast('Pick Martice or Chloe at the top first.',false);
+  showToast('Pick who is voting, Martice or Chloe, at the top first.',false);
   const w=document.getElementById('hmWho'); if(w){w.classList.add('need');w.scrollIntoView({block:'center',behavior:'smooth'});}
   return true;
 }
-function hmSetVoter(v){hmLS('bw:homesVoter',v);renderHomes();}
+function hmSetVoter(v){hmLS('bw:homesVoter',v);hmPanel={};hmStaged={};hmNoteDraft={};renderHomes();}
+function hmMyWrite(id,mine,extra){
+  const h=homes[id], me=hmVoter(), fb=h.feedback;
+  const patch=Object.assign({},extra||{});
+  patch['feedback/'+me]=hmSlotOut(Object.assign({},fb[me],mine,{at:new Date().toISOString()}));
+  if(fb.legacy){
+    // One-time move of the old shared slot (see hmFeedback): keep the other person's and any unnamed vote.
+    ['vote','by','reasons','note','at'].forEach(k=>{patch['feedback/'+k]=null;});
+    const o=hmOther(me); if(hmSlotUsed(fb[o])) patch['feedback/'+o]=hmSlotOut(fb[o]);
+    if(fb.earlier&&hmSlotUsed(fb.earlier)) patch['feedback/earlier']=Object.assign(hmSlotOut(fb.earlier),{by:fb.earlier.by||null});
+  }
+  return hmWrite(id,patch);
+}
 function hmVote(id,vote){
   const h=homes[id]; if(!h||hmNeedVoter()) return;
+  const me=hmVoter(), mine=h.feedback[me];
   if(vote==='up'){
-    if(h.feedback.vote==='up'){ hmWrite(id,{'feedback/vote':null,'feedback/by':hmVoter(),'feedback/at':new Date().toISOString()}); hmPanel[id]=null; return; }
+    if(mine.vote==='up'){ hmPanel[id]=null; hmMyWrite(id,{vote:null}); return; }
     hmPanel[id]='edit';
-    hmWrite(id,{'feedback/vote':'up','feedback/by':hmVoter(),'feedback/at':new Date().toISOString(),removed:false});
+    hmMyWrite(id,{vote:'up'},{removed:false});
     return;
   }
-  // Thumbs down asks why first, then moves the card to Removed.
-  hmStaged[id]=h.feedback.reasons.slice();
+  // Thumbs down asks why first. It only becomes a pass when they press Pass.
+  hmStaged[id]=mine.vote==='down'?mine.reasons.slice():[];
   hmPanel[id]=hmPanel[id]==='down'?null:'down';
   renderHomes();
 }
-function hmConfirmRemove(id){
+// One pass dims the card and keeps it. When both have passed it moves to Removed.
+function hmConfirmPass(id){
   const h=homes[id]; if(!h||hmNeedVoter()) return;
+  const me=hmVoter(), o=hmOther(me);
   const noteEl=document.getElementById('hmNote-'+id);
-  const note=noteEl?noteEl.value.trim():(hmNoteDraft[id]||h.feedback.note||'');
-  hmPanel[id]=null; delete hmNoteDraft[id];
-  hmWrite(id,{'feedback/vote':'down','feedback/reasons':(hmStaged[id]||[]).slice(),'feedback/note':note||null,'feedback/by':hmVoter(),'feedback/at':new Date().toISOString(),removed:true})
-    .then(ok=>{ if(ok) showToast('Moved to Removed. Restore it any time.'); });
-  delete hmStaged[id];
+  const note=noteEl?noteEl.value.trim():(hmNoteDraft[id]!=null?hmNoteDraft[id]:h.feedback[me].note);
+  const both=h.feedback[o].vote==='down';
+  const reasons=(hmStaged[id]||[]).slice();
+  hmPanel[id]=null; delete hmNoteDraft[id]; delete hmStaged[id];
+  hmMyWrite(id,{vote:'down',reasons:reasons,note:note},{removed:both}).then(ok=>{ if(ok) showToast(both
+    ?'You both passed, so it moved to Removed. Restore it any time.'
+    :'Pass saved for '+hmVoterName(me)+'. It stays on the list until '+hmVoterName(o)+' votes.'); });
+}
+function hmClearVote(id){
+  const h=homes[id]; if(!h||hmNeedVoter()) return;
+  hmPanel[id]=null; delete hmStaged[id]; delete hmNoteDraft[id];
+  hmMyWrite(id,{vote:null,reasons:[]},{removed:false}).then(ok=>{ if(ok) showToast('Your vote was cleared.'); });
 }
 function hmRestore(id){
   const h=homes[id]; if(!h||hmNeedVoter()) return;
-  hmWrite(id,{removed:false,'feedback/vote':null,'feedback/by':hmVoter(),'feedback/at':new Date().toISOString()})
-    .then(ok=>{ if(ok) showToast('Restored.'); });
+  hmMyWrite(id,{vote:null},{removed:false}).then(ok=>{ if(ok) showToast('Restored. Your pass was cleared.'); });
 }
 function hmToggleReason(id,r){
   const h=homes[id]; if(!h) return;
@@ -3504,14 +3673,14 @@ function hmToggleReason(id,r){
     renderHomes(); return;
   }
   if(hmNeedVoter()) return;
-  const list=h.feedback.reasons.slice(); const i=list.indexOf(r); if(i>=0) list.splice(i,1); else list.push(r);
-  hmWrite(id,{'feedback/reasons':list.length?list:null,'feedback/by':hmVoter(),'feedback/at':new Date().toISOString()});
+  const list=h.feedback[hmVoter()].reasons.slice(); const i=list.indexOf(r); if(i>=0) list.splice(i,1); else list.push(r);
+  hmMyWrite(id,{reasons:list});
 }
 function hmSaveNote(id){
   const h=homes[id]; if(!h||hmNeedVoter()) return;
   const el=document.getElementById('hmNote-'+id); const note=el?el.value.trim():'';
   delete hmNoteDraft[id];
-  hmWrite(id,{'feedback/note':note||null,'feedback/by':hmVoter(),'feedback/at':new Date().toISOString()}).then(ok=>{ if(ok) showToast('Note saved.'); });
+  hmMyWrite(id,{note:note}).then(ok=>{ if(ok) showToast('Note saved.'); });
 }
 
 // ── Add / edit form ──
@@ -3603,7 +3772,7 @@ function hmSaveForm(){
   const dup=homes[id]||(url&&Object.values(homes).find(h=>h.url===url));
   if(dup){showToast('That place is already on the list.',false);closeModal('homeModal');hmOpenEdit(dup.id);return;}
   const now=new Date().toISOString();
-  Object.assign(rec,{id:id,source:rec.source||(url?hmSourceFromUrl(url):'')||('Added by '+hmVoterName(hmVoter())),firstSeen:now,lastSeen:now,status:'active',addedBy:hmVoter(),removed:false,feedback:{vote:null}});
+  Object.assign(rec,{id:id,source:rec.source||(url?hmSourceFromUrl(url):'')||('Added by '+hmVoterName(hmVoter())),firstSeen:now,lastSeen:now,status:'active',addedBy:hmVoter(),removed:false});
   Object.keys(rec).forEach(k=>{ if(rec[k]==null||(Array.isArray(rec[k])&&!rec[k].length)) delete rec[k]; });
   hmCreate(rec).then(ok=>{ if(ok){closeModal('homeModal');showToast('Added.');} });
 }
@@ -3621,6 +3790,14 @@ function hmPasses(h){
   if(f.gym!=='all'&&(h.gymSpace||'Unknown')!==f.gym) return false;
   if(f.garage!=='all'&&(h.garage||'unknown')!==f.garage) return false;
   if(f.newOnly&&!hmIsNew(h)) return false;
+  if(f.dist!=='all'&&hmMi(h,1e9)>Number(f.dist)) return false;
+  if(f.votes!=='all'){
+    const v=hmVotes(h), me=hmVoter();
+    if(f.votes==='both'&&v.state!=='both-up') return false;
+    if(f.votes==='split'&&v.state!=='split') return false;
+    if(f.votes==='pass1'&&v.state!=='one-down') return false;
+    if(f.votes==='needs'&&(me?!!h.feedback[me].vote:!!(v.m&&v.c))) return false;
+  }
   return true;
 }
 function hmSetFilter(k,v){
@@ -3629,17 +3806,33 @@ function hmSetFilter(k,v){
   else hmFilter[k]=v;
   renderHomes();
 }
+function hmAddr(h){return hmEsc(h.address||h.title||'Address not listed')+(h.unit?', Unit '+hmEsc(h.unit):'');}
+function hmTown(h){return [h.city,h.zip].filter(Boolean).map(hmEsc).join(' ');}
+function hmFactsTxt(h){return [h.beds!=null?hmEsc(h.beds)+' bd':'', h.baths!=null?hmEsc(h.baths)+' ba':'', h.sqft?Number(h.sqft).toLocaleString('en-US')+' sq ft':'', HM_TYPE_LABEL[h.type]||hmEsc(h.type||'')].filter(Boolean).join(' · ');}
+function hmLink(h,compact){
+  if(!hmUrlOk(h.url)) return '';
+  const src=h.source&&hmKnownSource(h.url)===h.source?h.source:'';
+  const label=src?'Open listing on '+src:'Find listing';
+  return '<a class="hm-act link" href="'+hmEsc(h.url)+'" target="_blank" rel="noopener noreferrer" aria-label="'+hmEsc(label)+' (opens in a new tab)" title="'+hmEsc(label)+'">'+
+    (compact?'':'<span>'+hmEsc(src||'Find listing')+'</span>')+ICO('external-link')+'</a>';
+}
+// Every card has the same skeleton, top to bottom: photo area, total per month, where, facts,
+// garage + gym, highlights, move-in, both people's votes, then the actions pinned to the bottom.
 function hmCard(h,inRemoved){
-  const id=hmEsc(h.id), fb=h.feedback, tier=hmTier(h), m=hmMonthly(h), gone=h.status==='gone';
-  const over=m!=null&&m>HM_BUDGET_MAX;
+  const id=hmEsc(h.id), fb=h.feedback, tier=hmTier(h), m=hmMonthly(h), gone=h.status==='gone', v=hmVotes(h), me=hmVoter();
+  const over=m!=null&&m>HM_BUDGET_MAX, addr=hmAddr(h), typeLbl=HM_TYPE_LABEL[h.type]||h.type||'Home';
+  // Photo area: the listing's own photo, or a plain placeholder. Never a stand-in photo.
   const b=[];
   if(hmIsNew(h)) b.push('<span class="hm-badge new">NEW</span>');
   if(gone) b.push('<span class="hm-badge gone">Gone</span>');
-  b.push('<span class="hm-badge tier">Tier '+tier+'</span>');
-  if(over) b.push('<span class="hm-badge over">Over budget</span>');
-  if(fb.vote==='up') b.push('<span class="hm-badge liked">Liked</span>');
-  const src=h.source?'<span class="hm-src">'+hmEsc(h.source)+'</span>':'';
-  // Cost: big monthly total, then the breakdown, then move-in.
+  if(inRemoved) b.push('<span class="hm-badge tier">Tier '+tier+'</span>');
+  if(v.state==='both-up') b.push('<span class="hm-badge both">'+ICO('thumbs-up')+'Both like</span>');
+  else if(v.state==='split') b.push('<span class="hm-badge split">Split</span>');
+  else if(v.state==='one-down') b.push('<span class="hm-badge pass1">'+hmVoterName(v.m==='down'?'martice':'chloe')+' passed</span>');
+  const media='<div class="hm-media">'+(hmUrlOk(h.photoUrl)?'<img src="'+hmEsc(h.photoUrl)+'" alt="Photo of '+addr+'" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"/>':'')+
+    '<div class="hm-ph" aria-hidden="true">'+ICO('home')+'<span>'+hmEsc(typeLbl)+(h.beds!=null?' · '+hmEsc(h.beds)+' bd':'')+'</span></div>'+
+    '<div class="hm-mbadges">'+b.join('')+(h.source?'<span class="hm-src">'+hmEsc(h.source)+'</span>':'')+'</div></div>';
+  // Cost: big monthly total, then the breakdown.
   const rent=Number(h.rent)||0;
   let brk;
   if(rent){
@@ -3648,96 +3841,139 @@ function hmCard(h,inRemoved){
     else if(h.fees.length&&!h.feesKnown) brk+=', <span class="unk">other fees may apply</span>';
     else if(!h.fees.length) brk+=', no other monthly fees';
   } else brk='<span class="unk">Rent not listed</span>';
-  const mv=hmMoveIn(h);
-  let moveIn='';
-  if(mv.parts.length){
-    moveIn='Est. move-in '+hmMoney(mv.total)+(mv.missing.length?'+':'')+' <span>('+mv.parts.map(p=>p[0]+' '+hmMoney(p[1])).join(' + ')+
-      (mv.missing.length?'; '+mv.missing.join(' and ')+' not listed':'')+')</span>';
-  }
-  const addr=hmEsc(h.address||h.title||'Address not listed')+(h.unit?', Unit '+hmEsc(h.unit):'');
-  const where=[[h.city,h.zip].filter(Boolean).map(hmEsc).join(' '), h.milesFromBW!=null&&h.milesFromBW!==''?hmEsc(h.milesFromBW)+' mi from BW':''].filter(Boolean).join(' · ');
-  const facts=[h.beds!=null?hmEsc(h.beds)+' bd':'', h.baths!=null?hmEsc(h.baths)+' ba':'', h.sqft?Number(h.sqft).toLocaleString('en-US')+' sq ft':'', HM_TYPE_LABEL[h.type]||hmEsc(h.type||'')].filter(Boolean).join(' · ');
+  const cost='<div><div class="hm-cost"><span class="hm-total'+(over?' over':'')+'">'+(m!=null?hmMoney(m):'Price not listed')+'</span>'+
+    (m!=null?'<span class="hm-total-l">per month, est. total</span>':'')+(over?'<span class="hm-badge over">Over budget</span>':'')+'</div>'+
+    '<div class="hm-break">'+brk+'</div></div>';
+  const town=hmTown(h), mi=hmMi(h,null);
+  const where='<div><div class="hm-addr">'+addr+'</div><div class="hm-where">'+(town?'<span>'+town+'</span>':'')+
+    '<span class="hm-mi">'+ICO('map-pin')+(mi!=null?hmEsc(h.milesFromBW)+' mi from BW':'Miles from BW not listed')+'</span></div></div>';
+  const facts=hmFactsTxt(h);
   const g=h.garage||'unknown', gy=h.gymSpace||'Unknown';
   const gCls=(g==='attached'||g==='private')?' good':g==='carport/none'?' meh':'';
   const gyCls=(gy==='Garage'||gy==='Fits a rack'||gy==='Complex gym w/ squat rack')?' good':gy==='Gym: rack unknown'?' meh':'';
   const tags='<div class="hm-tags"><span class="hm-tag'+gCls+'">'+hmEsc(HM_GARAGE_LABEL[g]||g)+'</span><span class="hm-tag'+gyCls+'">'+hmEsc(HM_GYM_LABEL[gy]||gy)+'</span></div>';
-  const hl=h.highlights, showAll=!!hmMore[h.id], cut=showAll?hl:hl.slice(0,6);
-  const hlHTML=hl.length?'<div class="hm-hl">'+cut.map(x=>'<span class="chip">'+hmEsc(x)+'</span>').join('')+
-    (hl.length>6?'<button class="hm-rchip" data-hm="more" data-id="'+id+'">'+(showAll?'Show less':'+'+(hl.length-6)+' more')+'</button>':'')+'</div>':'';
-  const avail=h.availableDate?'<div class="hm-avail">'+(/^available/i.test(h.availableDate)?'':'Available ')+hmEsc(/^\d{4}-\d{2}-\d{2}/.test(h.availableDate)?hmFmtDate(h.availableDate+'T12:00:00'):h.availableDate)+'</div>':'';
-  const photo=hmUrlOk(h.photoUrl)?'<img class="hm-photo" src="'+hmEsc(h.photoUrl)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"/>':'';
-  // Who voted
-  let voted='';
-  if(fb.vote||fb.reasons.length||fb.note){
-    const who=hmVoterName(fb.by), when=hmFmtDate(fb.at);
-    const verb=fb.vote==='up'?'Liked':fb.vote==='down'?'Passed':'Last change';
-    voted='<div class="hm-voted">'+verb+(who?' by '+who:'')+(when?', '+when:'')+(fb.reasons.length?': '+fb.reasons.map(hmEsc).join(', '):'')+
-      (fb.note?'<br/>Note: '+hmEsc(fb.note):'')+'</div>';
-  }
-  // Reasons panel
+  const hl=h.highlights, open=!!hmMore[h.id];
+  const hlHTML=hl.length?'<div class="hm-hl'+(open?' open':'')+'"><span class="hm-hl-t" title="'+hmEsc(hl.join(' · '))+'">'+(open?hl:hl.slice(0,3)).map(hmEsc).join(' · ')+'</span>'+
+    (hl.length>3?'<button class="hm-more" data-hm="more" data-id="'+id+'" aria-expanded="'+open+'">'+(open?'Show less':'+'+(hl.length-3)+' more')+'</button>':'')+'</div>':'';
+  // Move-in and availability: small print.
+  const mv=hmMoveIn(h), small=[];
+  if(mv.parts.length) small.push('<b>Est. move-in '+hmMoney(mv.total)+(mv.missing.length?'+':'')+'</b> ('+mv.parts.map(p=>p[0]+' '+hmMoney(p[1])).join(' + ')+
+    (mv.missing.length?'; '+mv.missing.join(' and ')+' not listed':'')+')');
+  if(h.availableDate) small.push((/^available/i.test(h.availableDate)?'':'Available ')+hmEsc(/^\d{4}-\d{2}-\d{2}/.test(h.availableDate)?hmFmtDate(h.availableDate+'T12:00:00'):h.availableDate));
+  const movein=small.length?'<div class="hm-movein">'+small.join('. ')+'</div>':'';
+  // Both people's votes, each in their own colour, with their own reasons and notes.
+  const vchip=p=>{const s=fb[p], n=hmVoterName(p);
+    if(s.vote==='up') return '<span class="hm-vchip up">'+hmAv(p)+n+' likes'+ICO('thumbs-up')+'</span>';
+    if(s.vote==='down') return '<span class="hm-vchip down">'+hmAv(p)+n+' passed'+ICO('thumbs-down')+'</span>';
+    return '<span class="hm-vchip none">'+hmAv(p)+n+': not voted</span>';};
+  const vnote=(label,s)=>(s.reasons.length||s.note)?'<div class="hm-vnote"><b>'+label+':</b> '+(s.reasons.length?s.reasons.map(hmEsc).join(', ')+(s.note?'. ':''):'')+(s.note?'Note: '+hmEsc(s.note):'')+'</div>':'';
+  let votes='<div class="hm-votes"><div class="hm-vrow">'+vchip('martice')+vchip('chloe')+'</div>'+vnote('Martice',fb.martice)+vnote('Chloe',fb.chloe);
+  if(fb.earlier&&hmSlotUsed(fb.earlier)) votes+=vnote('Earlier vote'+(fb.earlier.by?' by '+hmEsc(hmVoterName(fb.earlier.by)||fb.earlier.by):', name not saved')+(fb.earlier.vote==='up'?' (liked)':fb.earlier.vote==='down'?' (passed)':''),
+    fb.earlier.reasons.length||fb.earlier.note?fb.earlier:{reasons:[fb.earlier.vote==='up'?'Liked':'Passed'],note:''});
+  votes+='</div>';
+  // My reasons panel (only ever edits the current voter's slot)
   let panel='';
-  const mode=hmPanel[h.id];
+  const mode=me?hmPanel[h.id]:null;
   if(mode){
-    const sel=mode==='down'?(hmStaged[h.id]||[]):fb.reasons;
-    const draft=hmNoteDraft[h.id]!=null?hmNoteDraft[h.id]:(fb.note||'');
-    panel='<div class="hm-reasons" data-panel="'+mode+'"><div class="hm-reasons-t">'+(mode==='down'?'Why pass on this one?':'Reasons')+'</div>'+
+    const mine=fb[me], who=hmVoterName(me);
+    const sel=mode==='down'?(hmStaged[h.id]||[]):mine.reasons;
+    const draft=hmNoteDraft[h.id]!=null?hmNoteDraft[h.id]:mine.note;
+    panel='<div class="hm-reasons" data-panel="'+mode+'"><div class="hm-reasons-t">'+hmAv(me)+(mode==='down'?'Why pass, '+who+'?':who+'\'s reasons')+'</div>'+
       '<div class="hm-rchips">'+HM_REASONS.map(r=>'<button class="hm-rchip'+(sel.indexOf(r)>=0?' on':'')+'" aria-pressed="'+(sel.indexOf(r)>=0)+'" data-hm="reason" data-id="'+id+'" data-r="'+hmEsc(r)+'">'+hmEsc(r)+'</button>').join('')+'</div>'+
-      '<div class="hm-note"><input type="text" id="hmNote-'+id+'" data-id="'+id+'" placeholder="Other reason or a note" aria-label="Note" value="'+hmEsc(draft)+'"/>'+
+      '<div class="hm-note"><input type="text" id="hmNote-'+id+'" data-id="'+id+'" placeholder="Other reason or a note" aria-label="'+who+'\'s note" value="'+hmEsc(draft)+'"/>'+
       (mode==='down'?'':'<button class="hm-act" data-hm="note" data-id="'+id+'">Save note</button>')+'</div>'+
       '<div class="hm-rbtns">'+(mode==='down'
-        ?'<button class="hm-act" data-hm="cancel" data-id="'+id+'">Cancel</button><button class="hm-act on-down" data-hm="remove" data-id="'+id+'">'+ICO('thumbs-down')+'Remove it</button>'
+        ?(mine.vote==='down'?'<button class="hm-act" data-hm="clear" data-id="'+id+'">Clear my vote</button>':'')+
+          '<button class="hm-act" data-hm="cancel" data-id="'+id+'">Cancel</button><button class="hm-act on-down" data-hm="pass" data-id="'+id+'">'+ICO('thumbs-down')+'Pass</button>'
         :'<button class="hm-act" data-hm="cancel" data-id="'+id+'">Done</button>')+'</div></div>';
   }
-  const nR=fb.reasons.length;
-  const link=hmUrlOk(h.url)?'<a class="hm-act link" href="'+hmEsc(h.url)+'" target="_blank" rel="noopener noreferrer">'+(h.source&&hmKnownSource(h.url)===h.source?'Open on '+hmEsc(h.source):'Find listing')+ICO('external-link')+'</a>':'';
+  const who=hmVoterName(me), mine=me?fb[me]:null;
+  const nR=mine?mine.reasons.length+(mine.note?1:0):0;
+  const reasonsBtn='<button class="hm-act" data-hm="reasons" data-id="'+id+'" aria-expanded="'+(mode==='edit')+'" aria-label="'+(who?who+'\'s reasons and note':'Reasons and note')+'" title="'+(who?who+'\'s reasons and note':'Reasons and note')+'">'+ICO('message-square')+(nR?'<span class="cnt">'+nR+'</span>':'')+'</button>';
+  const as=who?' as '+who:'';
   const acts=inRemoved
-    ?'<button class="hm-act" data-hm="restore" data-id="'+id+'">'+ICO('rotate-ccw')+'Restore</button>'+
-      '<button class="hm-act" data-hm="reasons" data-id="'+id+'" aria-expanded="'+(mode==='edit')+'">Reasons'+(nR?' ('+nR+')':'')+'</button>'+link
-    :'<button class="hm-act'+(fb.vote==='up'?' on-up':'')+'" data-hm="up" data-id="'+id+'" aria-pressed="'+(fb.vote==='up')+'" aria-label="Thumbs up" title="Thumbs up">'+ICO('thumbs-up')+'</button>'+
-      '<button class="hm-act'+(mode==='down'?' on-down':'')+'" data-hm="down" data-id="'+id+'" aria-label="Thumbs down" title="Thumbs down">'+ICO('thumbs-down')+'</button>'+
-      '<button class="hm-act" data-hm="reasons" data-id="'+id+'" aria-expanded="'+(mode==='edit')+'">Reasons'+(nR?' ('+nR+')':'')+'</button>'+
-      '<button class="hm-act" data-hm="edit" data-id="'+id+'" aria-label="Edit" title="Edit">'+ICO('pencil')+'</button>'+link;
-  return '<article class="hm-card'+(fb.vote==='up'?' up':'')+(gone?' gone':'')+'" data-home="'+id+'">'+photo+
-    '<div class="hm-badges">'+b.join('')+src+'</div>'+
-    '<div><div class="hm-cost"><span class="hm-total'+(over?' over':'')+'">'+(m!=null?hmMoney(m):'Price not listed')+'</span>'+(m!=null?'<span class="hm-total-l">per month, est. total</span>':'')+'</div>'+
-    '<div class="hm-break">'+brk+'</div></div>'+
-    (moveIn?'<div class="hm-movein">'+moveIn+'</div>':'')+
-    '<div><div class="hm-addr">'+addr+'</div>'+(where?'<div class="hm-facts">'+where+'</div>':'')+(facts?'<div class="hm-facts">'+facts+'</div>':'')+'</div>'+
-    tags+hlHTML+avail+voted+panel+
+    ?'<button class="hm-act" data-hm="restore" data-id="'+id+'">'+ICO('rotate-ccw')+'Restore</button>'+reasonsBtn+hmLink(h)
+    :'<span class="hm-myvote" role="group" aria-label="'+(who?'Your vote, '+who:'Your vote')+'" title="'+(who?'Voting as '+who:'Pick who is voting at the top')+'">'+hmAv(me,true)+
+      '<button class="hm-act'+(mine&&mine.vote==='up'?' on-up':'')+'" data-hm="up" data-id="'+id+'" aria-pressed="'+(!!mine&&mine.vote==='up')+'" aria-label="Thumbs up'+as+'" title="Thumbs up'+as+'">'+ICO('thumbs-up')+'</button>'+
+      '<button class="hm-act'+((mine&&mine.vote==='down')||mode==='down'?' on-down':'')+'" data-hm="down" data-id="'+id+'" aria-pressed="'+(!!mine&&mine.vote==='down')+'" aria-label="Thumbs down'+as+'" title="Thumbs down'+as+'">'+ICO('thumbs-down')+'</button></span>'+
+      reasonsBtn+'<button class="hm-act" data-hm="edit" data-id="'+id+'" aria-label="Edit details" title="Edit details">'+ICO('pencil')+'</button>'+hmLink(h);
+  return '<article class="hm-card'+(v.state==='both-up'?' both':'')+(v.state==='one-down'&&!inRemoved?' pass1':'')+(gone?' gone':'')+'" data-home="'+id+'">'+media+
+    '<div class="hm-body">'+cost+where+(facts?'<div class="hm-facts">'+facts+'</div>':'')+tags+hlHTML+movein+votes+panel+'</div>'+
     '<div class="hm-actions">'+acts+'</div></article>';
+}
+// List view: one row per home for quick comparison. Headers sort.
+function hmTableHead(){
+  const th=(label,key,cls)=>{
+    const on=key&&hmSortBy===key;
+    const dir=key==='sqft'||key==='newest'?'descending':'ascending';
+    return '<th'+(cls?' class="'+cls+'"':'')+(key?' aria-sort="'+(on&&key!=='both'?dir:'none')+'"':'')+' scope="col">'+
+      (key?'<button class="hm-th'+(on?' on':'')+'" data-hm="sort" data-v="'+key+'" title="Sort by '+label.toLowerCase()+'">'+label+(on?ICO('chevron-down'):'')+'</button>':label)+'</th>';};
+  return '<tr>'+th('Total','total')+th('Address','')+th('Miles','miles')+th('Bd / ba','','c-bb')+th('Sq ft','sqft','c-sq')+th('Garage','','c-gar')+th('Gym','','c-gym')+th('Votes','both')+'<th scope="col" class="c-link"><span class="sr-only">Listing</span></th></tr>';
+}
+function hmRow(h){
+  const id=hmEsc(h.id), m=hmMonthly(h), over=m!=null&&m>HM_BUDGET_MAX, v=hmVotes(h), gone=h.status==='gone', mi=hmMi(h,null);
+  const mv=p=>{const s=h.feedback[p].vote, n=hmVoterName(p), t=n+': '+(s==='up'?'likes':s==='down'?'passed':'not voted');
+    return '<span class="hm-mv '+(s||'none')+'" role="img" aria-label="'+t+'" title="'+t+'">'+hmAv(p)+ICO(s==='down'?'thumbs-down':'thumbs-up')+'</span>';};
+  const g=h.garage||'unknown', gy=h.gymSpace||'Unknown';
+  const bb=[h.beds!=null?hmEsc(h.beds):'?',h.baths!=null?hmEsc(h.baths):'?'].join(' / ');
+  return '<tr class="hm-row'+(v.state==='both-up'?' both':'')+(v.state==='one-down'?' pass1':'')+(gone?' gone':'')+'" data-row="'+id+'">'+
+    '<td class="tot'+(over?' over':'')+'">'+(m!=null?hmMoney(m):'Not listed')+'</td>'+
+    '<td><div class="addr">'+hmAddr(h)+(hmIsNew(h)?' <span class="hm-badge new">NEW</span>':'')+(gone?' <span class="hm-badge gone">Gone</span>':'')+'</div><div class="sub">'+hmTown(h)+'<span class="bb-m"> · '+bb+'</span></div></td>'+
+    '<td class="mi">'+(mi!=null?hmEsc(h.milesFromBW)+' mi':'?')+'</td>'+
+    '<td class="c-bb">'+bb+'</td>'+
+    '<td class="c-sq">'+(h.sqft?Number(h.sqft).toLocaleString('en-US'):'?')+'</td>'+
+    '<td class="c-gar">'+hmEsc((HM_GARAGE_LABEL[g]||g).replace(/ garage$/,'').replace(/^Garage unknown$/,'Unknown'))+'</td>'+
+    '<td class="c-gym">'+hmEsc(gy==='Complex gym w/ squat rack'?'Complex gym, rack':gy)+'</td>'+
+    '<td>'+mv('martice')+mv('chloe')+'</td><td class="c-link">'+hmLink(h,true)+'</td></tr>';
 }
 function renderHomes(){
   const root=document.getElementById('homesRoot'); if(!root) return;
-  const ae=document.activeElement, focusId=ae&&ae.id&&root.contains(ae)?ae.id:'';
+  // Keep keyboard focus on the same control across the re-render.
+  const ae=document.activeElement; let focusSel='';
+  if(ae&&root.contains(ae)){
+    if(ae.id) focusSel='#'+CSS.escape(ae.id);
+    else if(ae.dataset&&ae.dataset.hm) focusSel='[data-hm="'+ae.dataset.hm+'"]'+['k','v','id','r'].filter(k=>ae.dataset[k]!=null).map(k=>'[data-'+k+'="'+CSS.escape(ae.dataset[k])+'"]').join('');
+  }
   const all=Object.values(homes);
   const active=all.filter(h=>!h.removed), removed=all.filter(h=>h.removed);
   const live=active.filter(h=>h.status!=='gone');
   const tc={1:0,2:0,3:0}; live.forEach(h=>{tc[hmTier(h)]++;});
-  const newN=active.filter(hmIsNew).length;
-  const voter=hmVoter();
+  const newN=active.filter(hmIsNew).length, bothN=live.filter(h=>hmVotes(h).state==='both-up').length;
+  const voter=hmVoter(), needN=voter?live.filter(h=>!h.feedback[voter].vote).length:0;
   let html='';
   if(HM_TEST) html+='<div class="hm-test-banner">Test data ('+HM_NODE+'). Nothing here is the real list.</div>';
-  html+='<div class="hm-top"><div class="hm-who" id="hmWho"><span>I am</span><div class="seg" role="group" aria-label="Who is voting">'+
-    '<button class="seg-btn'+(voter==='martice'?' active':'')+'" aria-pressed="'+(voter==='martice')+'" data-hm="who" data-v="martice">Martice</button>'+
-    '<button class="seg-btn'+(voter==='chloe'?' active':'')+'" aria-pressed="'+(voter==='chloe')+'" data-hm="who" data-v="chloe">Chloe</button></div></div>'+
-    '<span class="spacer"></span><button class="btn-primary" data-hm="add">'+ICO('plus')+' Add a place</button></div>';
-  const stat=(label,val,note,tile,icon)=>'<div class="stat-card"><div class="stat-head"><div class="stat-tile'+(tile?' '+tile:'')+'">'+ICO(icon)+'</div><div class="stat-label">'+label+'</div></div><div class="stat-value">'+val+'</div><div class="stat-note">'+note+'</div></div>';
-  html+='<div class="hm-stats" id="hmStats">'+
-    stat('Tier 1',tc[1],'Townhome with attached garage','','home')+
-    stat('Tier 2',tc[2],'Townhome, or apartment with garage','','home')+
-    stat('Tier 3',tc[3],'Everything else that fits','','home')+
-    stat('New',newN,newN?'Since your last visit':'Nothing new since your last visit',newN?'warn':'','clock')+'</div>';
+  // One summary line + who is voting on this device
   const lr=homesMeta&&homesMeta.lastRun;
-  html+='<div class="hm-lastrun" id="hmLastRun">'+(lr?'Daily check last ran '+hmEsc(hmFmtWhen(lr)):'The daily check has not run yet.')+
-    ' Looking for 2+ bedrooms within '+HM_MAX_MILES+' miles of BW SeaTac, '+hmMoney(HM_BUDGET_MIN)+' to '+hmMoney(HM_BUDGET_MAX)+' a month.</div>';
-  // Filters
-  const chip=(k,v,label)=>{const on=k==='newOnly'?hmFilter.newOnly:k==='showRemoved'?hmShowRemoved:hmFilter[k]===v;
-    return '<button class="filter-chip'+(on?' active':'')+'" aria-pressed="'+on+'" data-hm="filter" data-k="'+k+'" data-v="'+hmEsc(v)+'">'+label+'</button>';};
-  html+='<div class="hm-filters" id="hmFilters">'+
-    '<div class="hm-frow"><span class="hm-flabel">Tier</span>'+chip('tier','all','All')+chip('tier','1','Tier 1')+chip('tier','2','Tier 2')+chip('tier','3','Tier 3')+'</div>'+
-    '<div class="hm-frow"><span class="hm-flabel">Gym</span>'+chip('gym','all','All')+HM_GYM.map(g=>chip('gym',g,hmEsc(g==='Complex gym w/ squat rack'?'Complex gym with rack':g==='Gym: rack unknown'?'Rack unknown':g))).join('')+'</div>'+
-    '<div class="hm-frow"><span class="hm-flabel">Garage</span>'+chip('garage','all','All')+chip('garage','attached','Attached')+chip('garage','private','Private')+chip('garage','carport/none','None')+chip('garage','unknown','Unknown')+'</div>'+
-    '<div class="hm-frow"><span class="hm-flabel">Show</span>'+chip('newOnly','1','New only')+chip('showRemoved','1','Removed ('+removed.length+')')+'</div></div>';
+  html+='<div class="hm-top"><div class="hm-sum" id="hmStats">'+
+    '<span>Tier 1 <b>'+tc[1]+'</b></span><span>Tier 2 <b>'+tc[2]+'</b></span><span>Tier 3 <b>'+tc[3]+'</b></span>'+
+    '<span class="new">New <b>'+newN+'</b></span>'+
+    '<button class="hm-sum-btn both" data-hm="quick" data-v="both" aria-pressed="'+(hmFilter.votes==='both')+'">Both like <b>'+bothN+'</b></button>'+
+    (voter?'<button class="hm-sum-btn" data-hm="quick" data-v="needs" aria-pressed="'+(hmFilter.votes==='needs')+'">Needs your vote <b>'+needN+'</b></button>':'')+
+    '<button class="hm-sum-btn" data-hm="removed">Removed <b>'+removed.length+'</b></button>'+
+    '<span class="hm-lastrun" id="hmLastRun">'+(lr?'Daily check ran '+hmEsc(hmFmtWhen(lr)):'Daily check has not run yet')+'</span></div>'+
+    '<div class="hm-who'+(voter?'':' need')+'" id="hmWho"><span class="hm-who-l">'+(voter?'Voting as':'Who is voting?')+'</span>'+
+    '<div class="seg" role="group" aria-label="Who is voting on this device">'+
+    HM_PEOPLE.map(p=>'<button class="seg-btn'+(voter===p?' active':'')+'" aria-pressed="'+(voter===p)+'" data-hm="who" data-v="'+p+'">'+hmAv(p)+hmVoterName(p)+'</button>').join('')+'</div></div>'+
+    '<button class="btn-primary compact" data-hm="add">'+ICO('plus')+' Add a place</button></div>';
+  // One filter bar: tier, then compact dropdowns, sort, and the Cards / List view
+  const tierBtn=(v,label,n,aria)=>'<button class="seg-btn'+(hmFilter.tier===v?' active':'')+'" aria-pressed="'+(hmFilter.tier===v)+'" aria-label="'+aria+', '+n+(n===1?' home':' homes')+'" data-hm="filter" data-k="tier" data-v="'+v+'">'+label+'<span class="n">'+n+'</span></button>';
+  const sel=(id,k,opts,label)=>'<select class="hm-sel'+(hmFilter[k]!=='all'?' on':'')+'" id="'+id+'" data-hm-sel="'+k+'" aria-label="'+label+'">'+
+    opts.map(o=>'<option value="'+hmEsc(o[0])+'"'+(hmFilter[k]===o[0]?' selected':'')+'>'+hmEsc(o[1])+'</option>').join('')+'</select>';
+  const nF=['gym','garage','votes','dist'].filter(k=>hmFilter[k]!=='all').length+(hmFilter.newOnly?1:0);
+  const viewBtn=(v,label,icon)=>'<button class="seg-btn'+(hmView===v?' active':'')+'" aria-pressed="'+(hmView===v)+'" aria-label="'+label+' view" title="'+label+' view" data-hm="view" data-v="'+v+'">'+ICO(icon)+'<span class="t">'+label+'</span></button>';
+  html+='<div class="hm-bar'+(hmFxOpen?' open':'')+'" id="hmFilters" role="group" aria-label="Filter and sort homes">'+
+    '<div class="seg hm-tiers" role="group" aria-label="Tier">'+tierBtn('all','All',live.length,'All tiers')+
+      [1,2,3].map(t=>tierBtn(String(t),'<span class="w">Tier </span>'+t,tc[t],'Tier '+t)).join('')+'</div>'+
+    '<button class="filter-chip hm-fbtn'+(nF?' active':'')+'" data-hm="fx" aria-expanded="'+hmFxOpen+'" aria-controls="hmFx" aria-label="More filters'+(nF?', '+nF+' on':'')+'" title="More filters">'+ICO('sliders')+(nF?'<span class="n">'+nF+'</span>':'')+'</button>'+
+    '<div class="hm-fx" id="hmFx">'+
+      sel('hmGymSel','gym',[['all','Gym: any'],['Garage','Gym: garage'],['Fits a rack','Gym: fits a rack'],['Complex gym w/ squat rack','Gym: complex, rack'],['Gym: rack unknown','Gym: rack unknown'],['Unknown','Gym: unknown']],'Gym space')+
+      sel('hmGarageSel','garage',[['all','Garage: any'],['attached','Garage: attached'],['private','Garage: private'],['carport/none','Garage: none'],['unknown','Garage: unknown']],'Garage')+
+      sel('hmDistSel','dist',[['all','Any distance'],['5','Within 5 mi'],['10','Within 10 mi'],['15','Within 15 mi']],'Distance from BW')+
+      sel('hmVotesSel','votes',[['all','Votes: all'],['both','Both like'],['needs','Needs your vote'],['split','Split'],['pass1','One passed']],'Votes')+
+      '<button class="filter-chip'+(hmFilter.newOnly?' active':'')+'" aria-pressed="'+hmFilter.newOnly+'" data-hm="filter" data-k="newOnly" data-v="1">New only</button>'+
+    '</div><span class="spacer"></span>'+
+    '<div class="hm-sortw"><select class="hm-sel sort" id="hmSortSel" aria-label="Sort homes">'+HM_SORTS.map(s=>'<option value="'+s[0]+'"'+(hmSortBy===s[0]?' selected':'')+'>Sort: '+s[1]+'</option>').join('')+'</select></div>'+
+    '<div class="seg hm-view" role="group" aria-label="View">'+viewBtn('cards','Cards','layout-grid')+viewBtn('list','List','list')+'</div></div>';
   if(homesErr) html+='<div class="hm-empty">'+hmEsc(homesErr)+'</div>';
   else if(!homesLoaded) html+='<div class="hm-empty">Loading places…</div>';
   else {
@@ -3745,35 +3981,47 @@ function renderHomes(){
     [1,2,3].forEach(t=>{
       if(hmFilter.tier!=='all'&&hmFilter.tier!==String(t)) return;
       const list=hmSort(filtered.filter(h=>hmTier(h)===t));
-      html+='<section class="hm-group" data-tier="'+t+'"><div class="hm-group-head"><div class="hm-group-title">Tier '+t+' <span class="nav-count">'+list.length+'</span></div><div class="hm-group-sub">'+HM_TIER_SUB[t]+'</div></div>';
-      html+=list.length?'<div class="hm-grid">'+list.map(h=>hmCard(h,false)).join('')+'</div>'
-        :'<div class="hm-empty">'+(active.length?'No places here match these filters.':'Nothing here yet. The daily check adds places, or use Add a place.')+'</div>';
+      html+='<section class="hm-group" data-tier="'+t+'" aria-labelledby="hmTier'+t+'"><div class="hm-group-head"><h2 class="hm-group-title" id="hmTier'+t+'">Tier '+t+' <span class="hm-count">'+list.length+(list.length===1?' home':' homes')+'</span></h2><div class="hm-group-sub">'+HM_TIER_SUB[t]+'</div></div>';
+      if(!list.length) html+='<div class="hm-empty">'+(active.length?'No places here match these filters.':'Nothing here yet. The daily check adds places, or use Add a place.')+'</div>';
+      else if(hmView==='list') html+='<div class="hm-tablewrap"><table class="hm-table"><thead>'+hmTableHead()+'</thead><tbody>'+list.map(hmRow).join('')+'</tbody></table></div>';
+      else html+='<div class="hm-grid">'+list.map(h=>hmCard(h,false)).join('')+'</div>';
       html+='</section>';
     });
-    const rem=removed.slice().sort((a,b)=>(Date.parse(b.feedback.at)||0)-(Date.parse(a.feedback.at)||0));
+    const rem=removed.slice().sort((a,b)=>{const at=h=>Math.max(Date.parse(h.feedback.martice.at)||0,Date.parse(h.feedback.chloe.at)||0);return at(b)-at(a);});
     html+='<section class="hm-removed" id="hmRemoved"><button class="hm-removed-toggle" data-hm="filter" data-k="showRemoved" aria-expanded="'+hmShowRemoved+'">Removed ('+rem.length+') '+ICO('chevron-down')+'</button>'+
-      (hmShowRemoved?'<div class="hm-removed-body">'+(rem.length?'<div class="hm-grid">'+rem.map(h=>hmCard(h,true)).join('')+'</div>':'<div class="hm-empty">Nothing removed.</div>')+'</div>':'')+'</section>';
+      (hmShowRemoved?'<div class="hm-removed-body">'+(rem.length?'<div class="hm-grid">'+rem.map(h=>hmCard(h,true)).join('')+'</div>':'<div class="hm-empty">Nothing removed. A place moves here when you both pass on it.</div>')+'</div>':'')+'</section>';
   }
   root.innerHTML=html;
-  if(focusId){const el=document.getElementById(focusId); if(el){try{el.focus();if(el.setSelectionRange&&el.value)el.setSelectionRange(el.value.length,el.value.length);}catch(e){}}}
+  if(focusSel){const el=root.querySelector(focusSel); if(el){try{el.focus();if(el.setSelectionRange&&el.value)el.setSelectionRange(el.value.length,el.value.length);}catch(e){}}}
 }
 // One delegated handler for every Homes button, so listing ids never go inside onclick strings.
 document.addEventListener('click',function(e){
-  const t=e.target.closest&&e.target.closest('#homesRoot [data-hm]'); if(!t) return;
+  const t=e.target.closest&&e.target.closest('#homesRoot [data-hm]'); if(!t||t.tagName==='SELECT') return;
   const a=t.dataset.hm, id=t.dataset.id;
   if(a==='who') return hmSetVoter(t.dataset.v);
   if(a==='add') return hmNeedVoter()?null:hmOpenAdd();
-  if(a==='filter'){ const k=t.dataset.k; return hmSetFilter(k,k==='tier'||k==='gym'||k==='garage'?t.dataset.v:null); }
+  if(a==='filter'){ const k=t.dataset.k; return hmSetFilter(k,k==='tier'?t.dataset.v:null); }
+  if(a==='quick'){ hmFilter.votes=hmFilter.votes===t.dataset.v?'all':t.dataset.v; return renderHomes(); }
+  if(a==='removed'){ hmShowRemoved=true; renderHomes(); const r=document.getElementById('hmRemoved'); if(r) r.scrollIntoView({block:'start',behavior:'smooth'}); return; }
+  if(a==='fx'){ hmFxOpen=!hmFxOpen; return renderHomes(); }
+  if(a==='view'){ hmView=t.dataset.v==='list'?'list':'cards'; hmLS('bw:homesView',hmView); return renderHomes(); }
+  if(a==='sort') return hmSetSort(t.dataset.v);
   if(a==='up') return hmVote(id,'up');
   if(a==='down') return hmVote(id,'down');
-  if(a==='reasons'){ hmPanel[id]=hmPanel[id]==='edit'?null:'edit'; return renderHomes(); }
+  if(a==='reasons'){ hmPanel[id]=hmPanel[id]==='edit'?null:'edit'; if(hmPanel[id]&&hmNeedVoter()){hmPanel[id]=null;return;} return renderHomes(); }
   if(a==='reason') return hmToggleReason(id,t.dataset.r);
   if(a==='note') return hmSaveNote(id);
-  if(a==='remove') return hmConfirmRemove(id);
+  if(a==='pass') return hmConfirmPass(id);
+  if(a==='clear') return hmClearVote(id);
   if(a==='cancel'){ hmPanel[id]=null; delete hmStaged[id]; delete hmNoteDraft[id]; return renderHomes(); }
   if(a==='restore') return hmRestore(id);
   if(a==='edit') return hmOpenEdit(id);
   if(a==='more'){ hmMore[id]=!hmMore[id]; return renderHomes(); }
+});
+document.addEventListener('change',function(e){
+  const t=e.target; if(!t||!t.closest||!t.closest('#homesRoot')) return;
+  if(t.id==='hmSortSel') return hmSetSort(t.value);
+  const k=t.dataset&&t.dataset.hmSel; if(k&&k in hmFilter){ hmFilter[k]=t.value; renderHomes(); }
 });
 document.addEventListener('input',function(e){
   const t=e.target; if(t&&t.id&&t.id.indexOf('hmNote-')===0) hmNoteDraft[t.dataset.id]=t.value;
@@ -3781,7 +4029,7 @@ document.addEventListener('input',function(e){
 document.addEventListener('keydown',function(e){
   const t=e.target; if(e.key!=='Enter'||!t||!t.id||t.id.indexOf('hmNote-')!==0) return;
   e.preventDefault(); const id=t.dataset.id;
-  if(hmPanel[id]==='down') hmConfirmRemove(id); else hmSaveNote(id);
+  if(hmPanel[id]==='down') hmConfirmPass(id); else hmSaveNote(id);
 });
 
 // ═══════════════════════════════════════
