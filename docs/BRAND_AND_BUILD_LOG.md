@@ -4050,3 +4050,24 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
 - Tests: test-family-packet section 6 (+11: nothing, cemetery only, FH, back to cemetery, combined, staff untick
   sticks, hand tick kept). Red on the old code (3 fail), green on the new. Full run 5608 passed, 0 failed across
   86 suites. Syntax 9 blocks 0 errors. Not pushed.
+
+## 2026-12-02: FH courtesy, infant and clergy discounts stack with the package savings (reverses 12/01)
+
+- Martice (12/02, FINAL, reverses his 12/01 rule and 16939237): on funeral home quotes a courtesy, infant or
+  clergy discount is ADDED ON TOP of the plan (package) savings. They stack, always. Both lines apply.
+- fhUpdate: the courtesy detector (_fhCourtesyDiscKind) is gone; only the slot rule removes the savings, with
+  its same "Package savings removed: nothing on the quote covers ..." note. The "<Kind> discount replaces the
+  package savings." note is gone. The label box still suggests Courtesy / Infant / Clergy Discount; its hint
+  now says the discount is added on top of the package savings.
+- Example: Graveside Service Plan, $480 savings, $4,931.20 total. Add a $250 courtesy: both lines (-$480 plan
+  savings, -$250 courtesy), total $4,681.20. GA and ClearPoint print both on their one combined discount row
+  ("Graveside Service Plan (Burial) Discount + Courtesy Discount", -730.00), contract total = quote total.
+  Family quote: one "Discounts" credit of $730 with the S4 plan-savings note under it.
+- Tests: test-fh-courtesy-replaces-package renamed to test-fh-courtesy-stacks-package and rewritten, 24/0
+  (17 fail on main as expected): both lines, totals, infant/clergy/wording, two people, slot rule with a
+  courtesy, state round trip, family model S4, combined, export text, ClearPoint import, GA and ClearPoint
+  PDFs read back. test-ga-cp-multi-discount section 6 now expects the package + courtesy combined row, 24/0.
+  Full run 5608 passed, 0 failed across 86 suites. Syntax 9 blocks 0 errors.
+- Looked at: GA page 1 and ClearPoint page 3 rasterized (PyMuPDF), V&F + $1,000 courtesy: the combined label
+  prints small on one line on GA and wraps to two small lines on ClearPoint, inside the box, -1,715.00.
+  Not pushed.

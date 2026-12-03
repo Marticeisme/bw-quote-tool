@@ -1,6 +1,6 @@
 // GA and ClearPoint contracts carry EVERY FH discount line - 12/01/2026.
 //
-// Found while testing the courtesy rule (16939237): the GA contract read only the FIRST FH
+// Found while testing the (since reversed) courtesy rule 16939237: the GA contract read only the FIRST FH
 // discount line. An FH pre-need quote with the package savings plus a promotion discount (Martice:
 // "GA can sometimes carry a second discount if there is a certain promotion we are running") printed
 // a GA total too high by the promotion. Infant and clergy discounts never reach GA (at-need only);
@@ -234,16 +234,17 @@ console.log('\n5. No discount at all (package savings held off by the slot rule)
   ok('ClearPoint plan total equals the quote total; no discount row', same(money(c.total), q.quoteTotal) && !c.left[0][0], c);
 }
 
-console.log('\n6. Courtesy discount (replaces the package savings): one row, as in 16939237');
+console.log('\n6. Courtesy discount stacks with the package savings (Martice 12/02): both on the one row');
 {
   const spec = { plan: V_AND_F, discounts: [{ label: 'Courtesy Discount', amount: 1000 }] };
   const q = await buildFH(spec);
   const g = await ga(spec, '6 courtesy');
-  ok('one discount line on the quote, the courtesy', q.discs.length === 1 && q.discs[0].label === 'Courtesy Discount', q.discs);
-  ok('GA grand total equals the quote total; Courtesy Discount -1,000.00 on row 1',
-    same(money(g.grand), q.quoteTotal) && g.left[0][0] === 'Courtesy Discount' && money(g.left[0][1]) === -1000 && !g.left[1][0], g);
+  const pkgLbl = q.discs[0] && q.discs[0].label, both = Math.abs((q.discs[0] || {}).amount || 0) + 1000;
+  ok('two discount lines on the quote: the package savings and the courtesy', q.discs.length === 2 && / Discount$/.test(pkgLbl) && q.discs[1].label === 'Courtesy Discount', q.discs);
+  ok('GA grand total equals the quote total; "<package> + Courtesy Discount" -(savings + 1,000) on row 1',
+    same(money(g.grand), q.quoteTotal) && g.left[0][0] === pkgLbl + ' + Courtesy Discount' && money(g.left[0][1]) === -both && !g.left[1][0], g);
   const c = await cp(spec, '6 courtesy');
-  ok('ClearPoint plan total equals the quote total; Courtesy Discount row', same(money(c.total), q.quoteTotal) && c.left[0][0] === 'Courtesy Discount', c);
+  ok('ClearPoint plan total equals the quote total; the same combined row', same(money(c.total), q.quoteTotal) && c.left[0][0] === pkgLbl + ' + Courtesy Discount' && money(c.left[0][1]) === -both, c);
 }
 
 await page.evaluate(() => { show('fh-quote', null); resetFHQuote(); });
