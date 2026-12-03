@@ -4109,3 +4109,14 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   updated (90e43512). The tool still pre-fills months and APR from its own settings (FIN_SPECIALS).
 - Tests (served from the branch): ric-rebuilt 33/0, ric-financing 31/0, remarks-fit 28/0, line-qty
   26/0, woicik-round 53/0, cp-ric-pricing-guard 39/0. Syntax 9 blocks 0 errors. Pushed live.
+
+## 2026-12-03: Dashboard: Homes tab (private, Martice + Chloe move)
+- New sidebar tab Homes in dashboard.html: places for the move grouped Tier 1 (townhome with attached
+  garage) / Tier 2 (townhome without, or apartment with garage) / Tier 3 (rest); 2+ bd, $1,800-2,800,
+  within 15 mi of BW SeaTac. Big number = est. total per month (rent + fees, breakdown), est. move-in,
+  Over budget over $2,800 total. Gym tag (garage / fits a rack / complex gym with a full squat rack /
+  rack unknown). Votes with reasons, Removed list + Restore, add/edit form, filters, phone layout.
+- Data in its own Firebase node 'apartments' (one write per listing, never set() on the node);
+  'dashboard' untouched. New rules published 12/03 (apartments, apartments_meta, apartments_test).
+- Tests: tests/test-dashboard-homes.mjs 86/0 (74 fake-Firebase + 12 real apartments_test, 0 dashboard
+  writes). Syntax 2 blocks 0 errors. Daily 10 AM listing check = local scheduled task (not in repo).
