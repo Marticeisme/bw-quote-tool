@@ -4098,3 +4098,14 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   options, ECF rule on every lawn garden, second right, old-value restore, deed letter.
   test-september-promo: Garden 23 expectations to $7,995. Golden price index unchanged (portrait
   sizes are built on pick, like the ceramic ones). Full run 5608 passed, 0 failed across 86 suites (run before the new suite existed; it ran on its own, 22/0). Syntax 9 blocks 0 errors. Not pushed.
+
+## 2026-12-03: RIC template: no rate grid in the form scripts (open financing)
+- Martice 12/03: the RIC no longer holds promotion rate tables; the FSD types the term and APR and the
+  form calculates. The fillables in Downloads were rebuilt the same day (Payment Plan Minimums, APR
+  warning over 12%, plan reminder on Check Contract; Acrobat e2e 86/86 each).
+- Tool: pdf-templates/embedded/RIC_REBUILT_PDF.pdf had an older grid in 16 field scripts (10% down,
+  60 months = 0% with no end date) that refused off-grid Terms picks in Acrobat and overwrote the APR
+  the tool filled in. Grid removed, scripts only: no field, text or render changes. manifest.json sha
+  updated (90e43512). The tool still pre-fills months and APR from its own settings (FIN_SPECIALS).
+- Tests (served from the branch): ric-rebuilt 33/0, ric-financing 31/0, remarks-fit 28/0, line-qty
+  26/0, woicik-round 53/0, cp-ric-pricing-guard 39/0. Syntax 9 blocks 0 errors. Pushed live.
