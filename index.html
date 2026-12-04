@@ -1431,8 +1431,10 @@ tr:hover td{background:var(--navy-100);}
           <div style="display:flex;gap:6px;margin-bottom:10px;">
             <select id="cmpB_discType" onchange="calcBTotal()" style="flex:1;padding:6px 8px;border:1px solid var(--gray-mid);border-radius:6px;font-size:12px;">
               <option value="">— None —</option>
-              <option value="pct_all">% — All Items</option>
-              <option value="flat_all">$ — All Items</option>
+              <option value="pct_svc">% — Exempt Only (services)</option>
+              <option value="flat_svc">$ — Exempt Only (services)</option>
+              <option value="pct_merch">% — Taxable Only (merchandise)</option>
+              <option value="flat_merch">$ — Taxable Only (merchandise)</option>
               <option value="promo_burial">Q4 Incentive — Burial (10% property + $1,000 O&C)</option>
               <option value="promo_crem">Q4 Incentive — Cremation (20% property + $500 O&C)</option>
               <option value="promo_property">Q4 Incentive — Property Only (10% burial / 20% cremation)</option>
@@ -2972,8 +2974,10 @@ tr:hover td{background:var(--navy-100);}
         <div style="display:flex;gap:6px;margin-bottom:10px;">
           <select id="fhCmpB_discType" onchange="calcFhBTotal()" style="flex:1;padding:6px 8px;border:1px solid var(--gray-mid);border-radius:6px;font-size:12px;">
             <option value="">— None —</option>
-            <option value="pct_all">% — All Items</option>
-            <option value="flat_all">$ — All Items</option>
+            <option value="pct_svc">% — Exempt Only (services)</option>
+            <option value="flat_svc">$ — Exempt Only (services)</option>
+            <option value="pct_merch">% — Taxable Only (merchandise)</option>
+            <option value="flat_merch">$ — Taxable Only (merchandise)</option>
             <option value="pct10_svc">10% off Services</option>
             <option value="pct10_merch">10% off Merchandise</option>
           </select>
@@ -4302,8 +4306,14 @@ tr:hover td{background:var(--navy-100);}
             <label>Mode</label>
             <select id="combDiscMode" onchange="combUpdate()">
               <option value="">— None —</option>
-              <option value="percent">Percent (%)</option>
-              <option value="flat">Flat ($)</option>
+              <option value="percent_exempt">% — Exempt Only (services)</option>
+              <option value="flat_exempt">$ — Exempt Only (services)</option>
+              <option value="percent_taxable">% — Taxable Only (merchandise)</option>
+              <option value="flat_taxable">$ — Taxable Only (merchandise)</option>
+              <!-- No All Items discount (Martice 12/04/2026). Kept hidden + disabled so the old
+                   modes still figure exactly as before if set; staff cannot pick them. -->
+              <option value="percent" disabled hidden>(old) % — All Items</option>
+              <option value="flat" disabled hidden>(old) $ — All Items</option>
             </select>
           </div>
           <div class="q-row" id="combDiscValueRow" style="display:none;">
@@ -9886,6 +9896,7 @@ function cemUpdate() {
   el('cemDiscountList').querySelectorAll('.disc-row .disc-mode').forEach(function(s) { if (s.value === 'promo_family45') hasFamily45Row = true; });
   el('cemDiscountList').querySelectorAll('.disc-row').forEach(function(row) {
     var mode = row.querySelector('.disc-mode').value;
+    _bwDiscPickHint(row, !mode);
     if (!mode) return;
     var isPromo = mode.indexOf('promo_') === 0;
     // The Veteran Space Credit rides the promo_ prefix so the manual amount/label inputs stay
@@ -10208,19 +10219,42 @@ function pcmToggle(headerId) {
   }
 }
 
+// No "All Items" discount (Martice, 12/04/2026): "we can't do all items, they'd have to choose
+// exempt or non exempt." A manual discount is either on taxable merchandise or on exempt
+// services/property. The old 'percent' / 'flat' all-items modes stay as hidden, disabled options
+// at the end so a SAVED quote that carries one restores, shows "(old) … All Items" and totals
+// exactly as before (cemUpdate still figures them); staff can no longer pick them.
+// A new row starts on "% — Exempt Only", a real choice, and the blank "— Type —" can no longer be
+// picked (a typed amount on a blank row used to subtract nothing, silently). A saved row with no
+// type still restores blank and still figures nothing, exactly as before.
+// A discount row with no type subtracts nothing (only an old saved row can be blank now). Say so on
+// the row once an amount is typed, instead of leaving the counselor to wonder. Display only.
+function _bwDiscPickHint(row, blank) {
+  var amtEl = row.querySelector('.disc-amt');
+  var want = blank && amtEl && (parseFloat(amtEl.value) || 0) > 0;
+  var h = row.querySelector('.disc-pick-hint');
+  if (!want) { if (h) h.remove(); return; }
+  if (h) return;
+  h = document.createElement('span');
+  h.className = 'disc-pick-hint';
+  h.style.cssText = 'flex-basis:100%;font-size:11px;font-weight:600;color:#c0392b;';
+  h.textContent = "Pick what it's taken off (Exempt Only or Taxable Only). Nothing is subtracted until you do.";
+  row.appendChild(h);
+}
+
 function addCemDiscount() {
   var div = document.createElement('div');
   div.className = 'disc-row';
   div.innerHTML = '<select class="disc-mode" onchange="cemDiscModeChange(this);cemUpdate()">'
-    + '<option value="">— Type —</option>'
-    + '<optgroup label="All Items"><option value="percent">% — All Items</option><option value="flat">$ — All Items</option></optgroup>'
+    + '<option value="" disabled hidden>— Type —</option>'
     + '<optgroup label="Taxable Only"><option value="percent_taxable">% — Taxable Only</option><option value="flat_taxable">$ — Taxable Only</option></optgroup>'
-    + '<optgroup label="Exempt Only"><option value="percent_exempt">% — Exempt Only</option><option value="flat_exempt">$ — Exempt Only</option></optgroup>'
+    + '<optgroup label="Exempt Only"><option value="percent_exempt" selected>% — Exempt Only</option><option value="flat_exempt">$ — Exempt Only</option></optgroup>'
     + '<optgroup label="🏷️ Q4 2026 Incentives, Oct 1 – Dec 31 (New Property PN)"><option value="promo_burial">Q4 Incentive — Burial/Crypt Placement (10% property + $1,000 O&C)</option><option value="promo_crem">Q4 Incentive — Cremation/Inurnment Placement (20% property + $500 O&C)</option><option value="promo_property">Q4 Incentive — Property Only (10% burial / 20% cremation, excl. rights)</option></optgroup>'
     + '<optgroup label="🎟️ Family Certificate"><option value="promo_family45">Family 45-Day Certificate — 15% off pre-need property (excl. ECF, 2nd rights)</option></optgroup>'
     + '<optgroup label="🎖️ Veteran"><option value="promo_veteran">Veteran Space Credit — $5,995 off one space (DD-214 required)</option></optgroup>'
+    + '<option value="percent" disabled hidden>(old) % — All Items</option><option value="flat" disabled hidden>(old) $ — All Items</option>'
     + '</select>'
-    + '<div class="disc-val-wrap">'
+    + '<div class="disc-val-wrap show">'
     + '<input type="number" class="disc-amt" min="0" step="0.01" placeholder="Amount" oninput="cemUpdate()" style="width:80px;">'
     + '<input type="text" class="disc-note" placeholder="Label" oninput="cemUpdate()">'
     + '</div>'
@@ -10238,14 +10272,20 @@ function cemDiscModeChange(sel) {
   wrap.className = 'disc-val-wrap' + (isPromo ? '' : ' show');
 }
 
+// No "All" discount here either (Martice, 12/04/2026): a discount is on exempt services or on
+// taxable merchandise. 'all' stays as a hidden, disabled option so a SAVED quote that carries it
+// restores, shows "(old) All Items" and totals exactly as before (fhUpdate still figures it).
+// A new row starts on "Exempt Only", a real choice, and the blank "— Applies To —" can no longer
+// be picked: fhUpdate skips a blank row, so a typed amount used to subtract nothing, silently.
+// A saved row with no type still restores blank and still figures nothing, exactly as before.
 function addFhDiscount() {
   var div = document.createElement('div');
   div.className = 'disc-row';
   div.innerHTML = '<select class="disc-applies" onchange="fhUpdate()">'
-    + '<option value="">— Applies To —</option>'
-    + '<option value="all">All Services</option>'
-    + '<option value="exempt">Exempt Only</option>'
+    + '<option value="" disabled hidden>— Applies To —</option>'
+    + '<option value="exempt" selected>Exempt Only</option>'
     + '<option value="taxable">Taxable Only</option>'
+    + '<option value="all" disabled hidden>(old) All Items</option>'
     + '</select>'
     + '<select class="disc-mode-fh" onchange="fhUpdate()">'
     + '<option value="percent">%</option>'
@@ -10679,6 +10719,11 @@ function calcBTotal() {
       var bGardenSp = (bGardenVal && !bSpaceOwned) ? (parseFloat(bGardenVal.split('|')[1])||0) : 0;
       if      (bDiscType === 'pct_all')      { bDiscAmt = bAll     * (bDiscVal/100); bDiscLbl = bDiscVal + '% off all items'; }
       else if (bDiscType === 'flat_all')     { bDiscAmt = Math.min(bDiscVal, bAll);  bDiscLbl = 'Discount'; }
+      // No All Items choice any more (Martice 12/04/2026): exempt services or taxable merchandise only.
+      else if (bDiscType === 'pct_svc')      { bDiscAmt = bExempt  * (bDiscVal/100); bDiscLbl = bDiscVal + '% off Services'; }
+      else if (bDiscType === 'flat_svc')     { bDiscAmt = Math.min(bDiscVal, bExempt);  bDiscLbl = 'Discount (services)'; }
+      else if (bDiscType === 'pct_merch')    { bDiscAmt = bTaxable * (bDiscVal/100); bDiscLbl = bDiscVal + '% off Merchandise'; }
+      else if (bDiscType === 'flat_merch')   { bDiscAmt = Math.min(bDiscVal, bTaxable); bDiscLbl = 'Discount (merchandise)'; }
       else if (bDiscType === 'promo_burial') {
         var bSpV = bGardenVal ? bGardenSp : bMausP;
         // An urn-garden space is cremation property on every Q4 row: 20% + the $500 cremation O&C.
@@ -10710,7 +10755,7 @@ function calcBTotal() {
       } else if (bDiscType === 'pct10_svc')  { bDiscAmt = bExempt  * 0.10; bDiscLbl = '10% off Services'; }
       else if   (bDiscType === 'pct10_merch'){ bDiscAmt = bTaxable * 0.10; bDiscLbl = '10% off Merchandise'; }
       if (bDiscAmt > 0) {
-        var isTaxDisc = bDiscType === 'pct10_merch';
+        var isTaxDisc = bDiscType === 'pct10_merch' || bDiscType === 'pct_merch' || bDiscType === 'flat_merch';
         lines.push({label: bDiscLbl, amount: -bDiscAmt, taxable: false, isDiscount: true, taxableDiscount: isTaxDisc});
       }
     }
@@ -13810,6 +13855,7 @@ function fhUpdate() {
   var fhDiscLabels = [];
   el('fhDiscountList').querySelectorAll('.disc-row').forEach(function(row) {
     var applies = row.querySelector('.disc-applies').value;
+    _bwDiscPickHint(row, !applies);
     if (!applies) return;
     var dMode = row.querySelector('.disc-mode-fh').value;
     var dVal  = parseFloat(row.querySelector('.disc-amt').value) || 0;
@@ -14021,6 +14067,24 @@ function combUpdate() {
     // tax itself), and taken off services first like every other all-items discount; only a
     // discount bigger than the combined services reaches merchandise and lowers the tax.
     var preTax = grandTotal - taxTotal;
+    if (discMode !== 'percent' && discMode !== 'flat') {
+      // Exempt Only / Taxable Only (Martice 12/04/2026: no All Items discount; a discount is on
+      // exempt services or on taxable merchandise). Figured on that side's pre-tax net, capped
+      // at it, so it never spills to the other side. A merchandise discount lowers the tax.
+      var cb0 = _bwLineBuckets([].concat(hasCem ? _combCemLines : [], hasFh ? _combFhLines : [], customLines));
+      var onMerch = discMode === 'percent_taxable' || discMode === 'flat_taxable';
+      var isPct = discMode === 'percent_taxable' || discMode === 'percent_exempt';
+      var dBase = onMerch ? cb0.taxable : cb0.exempt;
+      discAmt = isPct ? Math.round(dBase * (dv/100) * 100) / 100 : Math.min(dv, dBase);
+      discLabel = dn + (isPct ? ' (' + dv + '% ' + (onMerch ? 'taxable' : 'exempt') + ')' : (onMerch ? ' (taxable only)' : ' (exempt only)'));
+      if (discAmt > 0) {
+        var cb1 = _bwNetBuckets(cb0.taxable, cb0.exempt, [{ amount: discAmt, taxableDiscount: onMerch }]);
+        var mTaxCut = Math.round((Math.round(cb0.taxable * TAX * 100) - Math.round(cb1.taxable * TAX * 100))) / 100;
+        if (mTaxCut > 0) { taxTotal -= mTaxCut; grandTotal -= mTaxCut; }
+        split += _sumSplitRow(discLabel, '-' + fmt(discAmt), 's-split-disc'); grandTotal -= discAmt;
+      }
+    } else {
+    // Legacy all-items modes ('percent' / 'flat'): no longer offered, figured exactly as before.
     discAmt = discMode === 'percent' ? Math.round(preTax * (dv/100) * 100) / 100 : Math.min(dv, preTax);
     discLabel = dn + (discMode === 'percent' ? ' (' + dv + '%)' : '');
     if (discAmt > 0) {
@@ -14030,6 +14094,7 @@ function combUpdate() {
       // Only the overflow case moves the tax; otherwise taxCut is 0 and nothing else changes.
       if (cb.exempt < discAmt && taxCut > 0) { taxTotal -= taxCut; grandTotal -= taxCut; }
       split += _sumSplitRow(discLabel, '-' + fmt(discAmt), 's-split-disc'); grandTotal -= discAmt;
+    }
     }
   }
   split += _sumSplitRow('Sales tax (10.4% \u00b7 merchandise only)', fmt(taxTotal), 's-split-tax');
@@ -15293,6 +15358,11 @@ function restoreDiscountRows(containerId, rows) {
     addFn();
     var discRows = container.querySelectorAll('.disc-row');
     var row = discRows[discRows.length - 1]; if (!row) return;
+    // A new row now starts on a real choice (Exempt Only). A restored row must not inherit that:
+    // start it blank, as rows were when this record was saved, so a record without a saved type
+    // stays inert and the money never changes on load.
+    var blankType = row.querySelector(isCem ? '.disc-mode' : '.disc-applies');
+    if (blankType) blankType.value = '';
     // Handle old plain-string format (saved as just the select value)
     if (typeof r === 'string') {
       var modeEl = row.querySelector('.disc-mode');
@@ -21783,10 +21853,15 @@ function calcFhBTotal() {
     var bDiscAmt = 0, bDiscLbl = '';
     if (bDiscType === 'pct_all')      { bDiscAmt = bAll * (bDiscVal/100); bDiscLbl = bDiscVal + '% off all items'; }
     else if (bDiscType === 'flat_all'){ bDiscAmt = Math.min(bDiscVal, bAll); bDiscLbl = 'Discount'; }
+    // No All Items choice any more (Martice 12/04/2026): exempt services or taxable merchandise only.
+    else if (bDiscType === 'pct_svc')    { bDiscAmt = bExempt * (bDiscVal/100); bDiscLbl = bDiscVal + '% off Services'; }
+    else if (bDiscType === 'flat_svc')   { bDiscAmt = Math.min(bDiscVal, bExempt); bDiscLbl = 'Discount (services)'; }
+    else if (bDiscType === 'pct_merch')  { bDiscAmt = bTaxable * (bDiscVal/100); bDiscLbl = bDiscVal + '% off Merchandise'; }
+    else if (bDiscType === 'flat_merch') { bDiscAmt = Math.min(bDiscVal, bTaxable); bDiscLbl = 'Discount (merchandise)'; }
     else if (bDiscType === 'pct10_svc')   { bDiscAmt = bExempt * 0.10; bDiscLbl = '10% off Services'; }
     else if (bDiscType === 'pct10_merch') { bDiscAmt = bTaxable * 0.10; bDiscLbl = '10% off Merchandise'; }
     if (bDiscAmt > 0) {
-      lines.push({label: bDiscLbl, amount: -bDiscAmt, taxable: false, isDiscount: true, taxableDiscount: bDiscType === 'pct10_merch'});
+      lines.push({label: bDiscLbl, amount: -bDiscAmt, taxable: false, isDiscount: true, taxableDiscount: bDiscType === 'pct10_merch' || bDiscType === 'pct_merch' || bDiscType === 'flat_merch'});
     }
   }
 
