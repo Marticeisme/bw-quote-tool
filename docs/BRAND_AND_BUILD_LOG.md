@@ -4135,3 +4135,13 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
 - Votes per person in feedback/martice and feedback/chloe; Both like / Split / One passed / Both passed (to
   Removed); old shared vote moved to its person on load (unnamed kept as 'earlier').
 - Tests: test-dashboard-homes 156/0 (143 fake + 13 live apartments_test round trips); syntax 2 blocks 0 errors.
+
+## 2026-12-04: Discounts: no "All Items"; every discount is taxable or exempt
+- Martice ruling 12/04: a discount must come off taxable merchandise or tax-exempt services, never all items.
+  Cemetery + FH discount rows, Compare Option B and Combined discount no longer offer All Items (Compare B
+  and Combined got taxable/exempt % and $ math). New rows default to Exempt; a blank row with an amount shows
+  "Pick what it's taken off" (fixes the FH row that silently subtracted nothing). Saved quotes with old
+  All Items values load and total exactly as before (hidden "(old)" options).
+- Tests: test-no-all-items-discount 41/0; 11 discount/payment suites pass (atneed-commission, clearpoint,
+  combined-payment, compare-print, discount-buckets, family-quote-subtotal, fh courtesy/slot/plan-tax/receiving,
+  fin-custom-term); 13/13 sample saved quotes same totals old vs new; syntax 9 blocks 0 errors.
