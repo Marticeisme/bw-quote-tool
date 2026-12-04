@@ -1121,9 +1121,9 @@ tr:hover td{background:var(--navy-100);}
             <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-light);margin-bottom:6px;">Recording &amp; Setting</div>
             <div style="font-size:12px;line-height:2;">
               Recording Fee: <strong><span data-fee="RECORDING:all"></span></strong><br>
-              Burial Vault Setting: <strong>$685</strong><br>
-              Crem Vault Setting: <strong>$575</strong><br>
-              Vault Setting (Maus): <strong>$685</strong>
+              Burial Vault Setting: <strong><span data-item-price="setting:burial"></span></strong><br>
+              Crem Vault Setting: <strong><span data-item-price="setting:crem"></span></strong><br>
+              Vault Setting (Maus): <strong><span data-item-price="setting:burial"></span></strong>
             </div>
           </div>
           <div style="flex:1;min-width:140px;">
@@ -1287,13 +1287,13 @@ tr:hover td{background:var(--navy-100);}
           <!-- Standard Burial -->
           <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;margin-bottom:6px;padding:7px 10px;border:1px solid var(--gray-mid);border-radius:6px;">
             <input type="checkbox" id="cmpB_stdBurial" onchange="calcBTotal()" style="accent-color:var(--navy);">
-            <div><span style="font-weight:600;">Standard Burial</span><span style="color:var(--muted);margin-left:6px;">Monticello Vault $2,305 · Setting $685 · Recording <span data-fee="RECORDING:all"></span> · Lawn Interment <span data-fee="OC:lawn_single"></span></span></div>
+            <div><span style="font-weight:600;">Standard Burial</span><span style="color:var(--muted);margin-left:6px;">Monticello Vault <span data-item-price="vault:Monticello Burial Vault"></span> · Setting <span data-item-price="setting:burial"></span> · Recording <span data-fee="RECORDING:all"></span> · Lawn Interment <span data-fee="OC:lawn_single"></span></span></div>
           </label>
 
           <!-- Standard Urn Burial -->
           <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;margin-bottom:6px;padding:7px 10px;border:1px solid var(--gray-mid);border-radius:6px;">
             <input type="checkbox" id="cmpB_stdUrn" onchange="calcBTotal()" style="accent-color:var(--navy);">
-            <div><span style="font-weight:600;">Standard Urn Burial</span><span style="color:var(--muted);margin-left:6px;">Urn Vault $935 · Setting $575 · Recording <span data-fee="RECORDING:all"></span> · Ground Inurnment <span data-fee="OC:ground_inurnment_vault"></span> (urn garden <span data-fee="OC:ground_inurnment"></span>)</span></div>
+            <div><span style="font-weight:600;">Standard Urn Burial</span><span style="color:var(--muted);margin-left:6px;">Urn Vault <span data-item-price="vault:Monticello Urn Vault"></span> · Setting <span data-item-price="setting:crem"></span> · Recording <span data-fee="RECORDING:all"></span> · Ground Inurnment <span data-fee="OC:ground_inurnment_vault"></span> (urn garden <span data-fee="OC:ground_inurnment"></span>)</span></div>
           </label>
 
           <!-- Glass Front Niche -->
@@ -1311,7 +1311,7 @@ tr:hover td{background:var(--navy-100);}
           <!-- Indoor Mausoleum -->
           <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;margin-bottom:6px;padding:7px 10px;border:1px solid var(--gray-mid);border-radius:6px;">
             <input type="checkbox" id="cmpB_indoorMaus" onchange="calcBTotal()" style="accent-color:var(--navy);">
-            <div><span style="font-weight:600;">Indoor Mausoleum</span><span style="color:var(--muted);margin-left:6px;">Recording <span data-fee="RECORDING:all"></span> · Entombment O&amp;C <span data-fee="OC:mausoleum_entombment"></span> · Monobar Memorial <span data-fee="MONOBAR:crypt"></span> · Monobar Install $225</span></div>
+            <div><span style="font-weight:600;">Indoor Mausoleum</span><span style="color:var(--muted);margin-left:6px;">Recording <span data-fee="RECORDING:all"></span> · Entombment O&amp;C <span data-fee="OC:mausoleum_entombment"></span> · Monobar Memorial <span data-fee="MONOBAR:crypt"></span> · Monobar Install <span data-item-price="monobar_install"></span></span></div>
           </label>
 
           <!-- Outdoor Mausoleum -->
@@ -1605,8 +1605,8 @@ tr:hover td{background:var(--navy-100);}
                 <span id="qBurialArrangeDisp" class="q-price-disp" style="color:var(--navy);">—</span>
               </div>
               <div style="font-size:10px;color:var(--text-light);line-height:1.9;margin-left:22px;">
-                <label style="display:block;cursor:pointer;"><input type="checkbox" id="qBAItemVault" checked onchange="cemUpdateD()" style="width:12px;height:12px;accent-color:var(--navy);vertical-align:-2px;"> Monticello Burial Vault $2,305</label>
-                <label style="display:block;cursor:pointer;"><input type="checkbox" id="qBAItemSetting" checked onchange="cemUpdateD()" style="width:12px;height:12px;accent-color:var(--navy);vertical-align:-2px;"> Burial Vault Setting $685</label>
+                <label style="display:block;cursor:pointer;"><input type="checkbox" id="qBAItemVault" checked onchange="cemUpdateD()" style="width:12px;height:12px;accent-color:var(--navy);vertical-align:-2px;"> Monticello Burial Vault <span data-item-price="vault:Monticello Burial Vault"></span></label>
+                <label style="display:block;cursor:pointer;"><input type="checkbox" id="qBAItemSetting" checked onchange="cemUpdateD()" style="width:12px;height:12px;accent-color:var(--navy);vertical-align:-2px;"> Burial Vault Setting <span data-item-price="setting:burial"></span></label>
                 <label style="display:block;cursor:pointer;"><input type="checkbox" id="qBAItemRecording" checked onchange="cemUpdateD()" style="width:12px;height:12px;accent-color:var(--navy);vertical-align:-2px;"> Recording Fee <span data-fee="RECORDING:all"></span></label>
                 <label style="display:block;cursor:pointer;"><input type="checkbox" id="qBAItemOC" checked onchange="cemUpdateD()" style="width:12px;height:12px;accent-color:var(--navy);vertical-align:-2px;"> Lawn Interment Single Depth <span data-fee="OC:lawn_single"></span></label>
               </div>
@@ -1621,8 +1621,8 @@ tr:hover td{background:var(--navy-100);}
                 <span id="qUrnArrangeDisp" class="q-price-disp" style="color:var(--navy);">—</span>
               </div>
               <div style="font-size:10px;color:var(--text-light);line-height:1.9;margin-left:22px;">
-                <label style="display:block;cursor:pointer;"><input type="checkbox" id="qUAItemVault" checked onchange="cemUpdateD()" style="width:12px;height:12px;accent-color:var(--navy);vertical-align:-2px;"> Monticello Urn Vault $935</label>
-                <label style="display:block;cursor:pointer;"><input type="checkbox" id="qUAItemSetting" checked onchange="cemUpdateD()" style="width:12px;height:12px;accent-color:var(--navy);vertical-align:-2px;"> Cremation Vault Setting $575</label>
+                <label style="display:block;cursor:pointer;"><input type="checkbox" id="qUAItemVault" checked onchange="cemUpdateD()" style="width:12px;height:12px;accent-color:var(--navy);vertical-align:-2px;"> Monticello Urn Vault <span data-item-price="vault:Monticello Urn Vault"></span></label>
+                <label style="display:block;cursor:pointer;"><input type="checkbox" id="qUAItemSetting" checked onchange="cemUpdateD()" style="width:12px;height:12px;accent-color:var(--navy);vertical-align:-2px;"> Cremation Vault Setting <span data-item-price="setting:crem"></span></label>
                 <label style="display:block;cursor:pointer;"><input type="checkbox" id="qUAItemRecording" checked onchange="cemUpdateD()" style="width:12px;height:12px;accent-color:var(--navy);vertical-align:-2px;"> Recording Fee <span data-fee="RECORDING:all"></span></label>
                 <label style="display:block;cursor:pointer;"><input type="checkbox" id="qUAItemOC" checked onchange="cemUpdateD()" style="width:12px;height:12px;accent-color:var(--navy);vertical-align:-2px;"> Ground Inurnment <span id="qUAItemOCFee" data-fee="OC:ground_inurnment_vault"></span></label>
               </div>
@@ -1717,7 +1717,7 @@ tr:hover td{background:var(--navy-100);}
                   <label style="display:block;cursor:pointer;"><input type="checkbox" id="qNGrItemRecording" checked onchange="cemUpdateD()" style="width:12px;height:12px;accent-color:var(--navy);vertical-align:-2px;"> Recording Fee <span data-fee="RECORDING:all"></span></label>
                   <label style="display:block;cursor:pointer;"><input type="checkbox" id="qNGrItemOC" checked onchange="cemUpdateD()" style="width:12px;height:12px;accent-color:var(--navy);vertical-align:-2px;"> Niche Inurnment O&amp;C <span data-fee="OC:niche_inurnment"></span></label>
                   <label style="display:block;cursor:pointer;"><input type="checkbox" id="qNGrItemInscription" checked onchange="cemUpdateD()" style="width:12px;height:12px;accent-color:var(--navy);vertical-align:-2px;"> Shutter Inscription (In-shop) <span data-fee="INSCRIPTION:all"></span></label>
-                  <label id="qNGrItemInterludeRow" style="display:none;cursor:pointer;"><input type="checkbox" id="qNGrItemInterlude" checked onchange="cemUpdateD()" style="width:12px;height:12px;accent-color:var(--navy);vertical-align:-2px;"> Interlude Urn $665 <span style="color:var(--navy);font-weight:700;">(required in Garden of Meditation)</span></label>
+                  <label id="qNGrItemInterludeRow" style="display:none;cursor:pointer;"><input type="checkbox" id="qNGrItemInterlude" checked onchange="cemUpdateD()" style="width:12px;height:12px;accent-color:var(--navy);vertical-align:-2px;"> Interlude Urn <span data-item-price="urn:Interlude Urn"></span> <span style="color:var(--navy);font-weight:700;">(required in Garden of Meditation)</span></label>
                 </div>
               </div>
             </div>
@@ -1775,7 +1775,7 @@ tr:hover td{background:var(--navy-100);}
                   <input type="number" id="qMausIndoorQty" min="1" max="10" value="1" oninput="cemUpdateD()" style="width:52px;margin-left:4px;">
                   <span id="qMausIndoorDisp" class="q-price-disp" style="color:var(--navy);">—</span>
                 </div>
-                <div style="font-size:10px;color:var(--text-light);line-height:1.6;margin-left:22px;">Recording Fee <span data-fee="RECORDING:all"></span> · Mausoleum Entombment O&amp;C <span data-fee="OC:mausoleum_entombment"></span> · Monobar Indoor Crypt Memorial <span data-fee="MONOBAR:crypt"></span> · Monobar Indoor Crypt Install $225</div>
+                <div style="font-size:10px;color:var(--text-light);line-height:1.6;margin-left:22px;">Recording Fee <span data-fee="RECORDING:all"></span> · Mausoleum Entombment O&amp;C <span data-fee="OC:mausoleum_entombment"></span> · Monobar Indoor Crypt Memorial <span data-fee="MONOBAR:crypt"></span> · Monobar Indoor Crypt Install <span data-item-price="monobar_install"></span></div>
               </div>
               <div id="qMausOutdoorRow" style="padding:10px 12px;background:rgba(27,42,74,.05);border:1px solid var(--navy);border-radius:8px;">
                 <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--navy);margin-bottom:6px;">Outdoor Mausoleum Arrangement</div>
@@ -8331,6 +8331,79 @@ var URN_DATA = [
   {n:"Granville 3-Day Shipping",i:"",p:45,l:"Granville 3-Day Shipping — $45.00"},
 ];
 
+// ── Cemetery bundle merchandise: priced from where the tool sells each item ───────────────
+// Martice, 2026-12-04 (before the 1/1/2027 price list). The Standard Burial / Standard Urn
+// Burial bundles, the standalone vault-setting rows, the Garden of Meditation Interlude Urn and
+// the comparison panel's quick arrangements carried these prices as literals ($2,305 / $935 /
+// $685 / $575 / $665). A price-list update to the vault list or the setting rows then left
+// every bundle on the old price. Each now reads the one place the item is sold on its own:
+//   vault    the #qVault <option> with that exact product name ("Monticello Burial Vault
+//            $2,305"); its value is what the Burial Vault panel charges for the same vault
+//   setting  the #qSettingBurial / #qSettingCrem label ("Burial Vault Setting — $685"), which
+//            buildPriceIndex() lists and the standalone Setting rows charge
+//   urn      URN_DATA, the urn catalog the FH builder sells the Interlude Urn from
+// None of these are in data/prices.json (it has no merchandise schema; see docs/PRICE_UPDATE.md),
+// so this is the source a price-list update edits. A missing item is a build error, as in
+// bwFee(): banner + throw, never a silent $0 line in a family's bundle.
+// tests/test-bundle-prices-from-data.mjs holds today's money to the pre-change baseline.
+function _bwItemMissing(what) {
+  _bwPriceProblem('Price for "' + what + '" is missing from this build (it is read from the item’s own row). Restore the row before quoting.');
+  throw new Error('bwItemPrice: no price for ' + what);
+}
+function _bwPriceOfText(t) {
+  var m = /\$\s*([\d,]+(?:\.\d{1,2})?)\s*$/.exec(String(t || '').trim());
+  return m ? parseFloat(m[1].replace(/,/g, '')) : NaN;
+}
+function bwVaultPrice(name) {
+  var sel = document.getElementById('qVault');
+  var opts = sel ? sel.options : [];
+  for (var i = 0; i < opts.length; i++) {
+    var o = opts[i];
+    if (o.disabled || (o.classList && o.classList.contains('bw-retired-option'))) continue;
+    if (o.text.replace(/\s*[—–-]?\s*\$[\d,.]+\s*$/, '').trim() !== name) continue;
+    var v = parseFloat(o.value);
+    if (v > 0) return v;
+  }
+  return _bwItemMissing(name);
+}
+var BW_SETTING_ROW = { burial: 'qSettingBurial', crem: 'qSettingCrem' };
+function bwSettingPrice(kind) {
+  var lab = BW_SETTING_ROW[kind] && document.querySelector('label[for="' + BW_SETTING_ROW[kind] + '"]');
+  var v = lab ? _bwPriceOfText(lab.textContent) : NaN;
+  return v > 0 ? v : _bwItemMissing((kind === 'crem' ? 'Cremation' : 'Burial') + ' Vault Setting');
+}
+function bwUrnPrice(name) {
+  for (var i = 0; i < URN_DATA.length; i++) if (URN_DATA[i].n === name && URN_DATA[i].p > 0) return URN_DATA[i].p;
+  return _bwItemMissing(name);
+}
+// Indoor-crypt monobar installation. STILL A LITERAL, deliberately, and now in one place instead
+// of three: prices.json says 215, the tool has always quoted 225, and only MIS can settle it
+// (see "DELIBERATELY NOT SOURCED" above BW_FEES). Nothing else in the tool sells it on its own.
+var BW_MONOBAR_INSTALL = 225;
+// <span data-item-price="vault:Monticello Burial Vault" | "setting:burial" | "urn:Interlude Urn"
+// | "monobar_install"> shows the same figure the bundle charges ("$2,305", the bwFeeText form).
+function bwItemPrice(spec) {
+  var i = String(spec).indexOf(':'), kind = i < 0 ? spec : spec.slice(0, i), arg = i < 0 ? '' : spec.slice(i + 1);
+  if (kind === 'vault') return bwVaultPrice(arg);
+  if (kind === 'setting') return bwSettingPrice(arg);
+  if (kind === 'urn') return bwUrnPrice(arg);
+  if (kind === 'monobar_install') return BW_MONOBAR_INSTALL;
+  return _bwItemMissing(spec);
+}
+function bwApplyItemPriceLabels() {
+  var nodes = document.querySelectorAll('[data-item-price]');
+  for (var i = 0; i < nodes.length; i++) {
+    try { nodes[i].textContent = '$' + bwItemPrice(nodes[i].getAttribute('data-item-price')).toLocaleString('en-US'); }
+    catch (e) { nodes[i].textContent = '—'; }
+  }
+  return nodes.length;
+}
+window.bwVaultPrice = bwVaultPrice; window.bwSettingPrice = bwSettingPrice; window.bwUrnPrice = bwUrnPrice;
+window.bwItemPrice = bwItemPrice; window.bwApplyItemPriceLabels = bwApplyItemPriceLabels;
+// Same timing as bwApplyFeeLabels(): this <script> sits below every section, so the rows these
+// read have parsed, and URN_DATA (just above) is assigned.
+bwApplyItemPriceLabels();
+
 
 // ═══════════════════════════════════════════════════════════════
 // CONSTANTS & UTILITIES
@@ -9425,8 +9498,8 @@ function cemUpdate() {
     if (el('qBurialArrange') && chk('qBurialArrange') && scatterPlaques[gardenKey] === undefined) {
       var baQty = qty('qBurialArrangeQty') || 1;
       var baTotal = 0;
-      if (pkgItem('qBAItemVault'))     { baTotal += 2305 * baQty; lines.push({label: 'Monticello Burial Vault' + (baQty > 1 ? ' ×' + baQty : ''), amount: 2305 * baQty, taxable: true}); }
-      if (pkgItem('qBAItemSetting'))   { baTotal += 685 * baQty;  lines.push({label: 'Burial Vault Setting' + (baQty > 1 ? ' ×' + baQty : ''), amount: 685 * baQty, taxable: true}); }
+      if (pkgItem('qBAItemVault'))     { var baV = bwVaultPrice('Monticello Burial Vault'); baTotal += baV * baQty; lines.push({label: 'Monticello Burial Vault' + (baQty > 1 ? ' ×' + baQty : ''), amount: baV * baQty, taxable: true}); }
+      if (pkgItem('qBAItemSetting'))   { var baS = bwSettingPrice('burial'); baTotal += baS * baQty;  lines.push({label: 'Burial Vault Setting' + (baQty > 1 ? ' ×' + baQty : ''), amount: baS * baQty, taxable: true}); }
       if (pkgItem('qBAItemRecording')) { baTotal += bwFee('RECORDING:all') * baQty; lines.push({label: 'Recording Fee' + (baQty > 1 ? ' ×' + baQty : ''), amount: bwFee('RECORDING:all') * baQty, taxable: false}); }
       if (pkgItem('qBAItemOC'))        { baTotal += bwFee('OC:lawn_single') * baQty; lines.push({label: 'Lawn Interment – Single Depth' + (baQty > 1 ? ' ×' + baQty : ''), amount: bwFee('OC:lawn_single') * baQty, taxable: false}); }
       setDisp('qBurialArrangeDisp', baTotal);
@@ -9435,8 +9508,8 @@ function cemUpdate() {
     if (el('qUrnArrange') && chk('qUrnArrange') && scatterPlaques[gardenKey] === undefined) {
       var uaQty = qty('qUrnArrangeQty') || 1;
       var uaTotal = 0;
-      if (pkgItem('qUAItemVault'))     { uaTotal += 935 * uaQty; lines.push({label: 'Monticello Urn Vault' + (uaQty > 1 ? ' ×' + uaQty : ''), amount: 935 * uaQty, taxable: true}); }
-      if (pkgItem('qUAItemSetting'))   { uaTotal += 575 * uaQty; lines.push({label: 'Cremation Vault Setting' + (uaQty > 1 ? ' ×' + uaQty : ''), amount: 575 * uaQty, taxable: true}); }
+      if (pkgItem('qUAItemVault'))     { var uaV = bwVaultPrice('Monticello Urn Vault'); uaTotal += uaV * uaQty; lines.push({label: 'Monticello Urn Vault' + (uaQty > 1 ? ' ×' + uaQty : ''), amount: uaV * uaQty, taxable: true}); }
+      if (pkgItem('qUAItemSetting'))   { var uaS = bwSettingPrice('crem'); uaTotal += uaS * uaQty; lines.push({label: 'Cremation Vault Setting' + (uaQty > 1 ? ' ×' + uaQty : ''), amount: uaS * uaQty, taxable: true}); }
       if (pkgItem('qUAItemRecording')) { uaTotal += bwFee('RECORDING:all') * uaQty; lines.push({label: 'Recording Fee' + (uaQty > 1 ? ' ×' + uaQty : ''), amount: bwFee('RECORDING:all') * uaQty, taxable: false}); }
       if (pkgItem('qUAItemOC'))        { uaTotal += bwFee('OC:ground_inurnment') * uaQty; lines.push({label: 'Ground Inurnment' + (uaQty > 1 ? ' ×' + uaQty : ''), amount: bwFee('OC:ground_inurnment') * uaQty, taxable: false, groundOC: 'combo', groundQty: uaQty, groundSrc: 'ua'}); }
       setDisp('qUrnArrangeDisp', uaTotal);
@@ -9519,7 +9592,8 @@ function cemUpdate() {
       lines.push({label: 'Additional Right – Niche ECF' + naSfx, amount: naEcf, taxable: false, isSpace: true, isSecondRight: true});
     } else { setDisp('qNicheAddRightDisp', 0); }
     // The Interlude Urn is REQUIRED in the Garden of Meditation Niches only — merchandise,
-    // $665 each (was $655; Martice 2026-11-18, matches Passare + URN_DATA), taxable
+    // $665 each (was $655; Martice 2026-11-18, matches Passare + URN_DATA; priced FROM URN_DATA
+    // since 2026-12-04, bwUrnPrice), taxable
     // (operator, 2026-08-07). The row only exists in the granite box
     // because that columbarium classifies granite (BW_NICHE_TYPE).
     var medNiche = nicheName === 'Garden of Meditation Niches';
@@ -9541,7 +9615,7 @@ function cemUpdate() {
       if (pkgItemN('qNGrItemRecording'))   { ngrTotal += bwFee('RECORDING:all') * ngrQ; lines.push({label: 'Recording Fee – Inurnment' + (ngrQ > 1 ? ' \xd7' + ngrQ : ''), amount: bwFee('RECORDING:all') * ngrQ, taxable: false}); }
       if (pkgItemN('qNGrItemOC'))          { ngrTotal += bwFee('OC:niche_inurnment') * ngrQ; lines.push({label: 'Niche Inurnment O&C' + (ngrQ > 1 ? ' \xd7' + ngrQ : ''), amount: bwFee('OC:niche_inurnment') * ngrQ, taxable: false}); }
       if (pkgItemN('qNGrItemInscription')) { ngrTotal += bwFee('INSCRIPTION:all') * ngrQ; lines.push({label: 'Shutter Inscription – In-shop' + (ngrQ > 1 ? ' \xd7' + ngrQ : ''), amount: bwFee('INSCRIPTION:all') * ngrQ, taxable: true}); }
-      if (medNiche && pkgItemN('qNGrItemInterlude')) { ngrTotal += 665 * ngrQ; lines.push({label: 'Interlude Urn' + (ngrQ > 1 ? ' \xd7' + ngrQ : ''), amount: 665 * ngrQ, taxable: true}); }
+      if (medNiche && pkgItemN('qNGrItemInterlude')) { var ngrU = bwUrnPrice('Interlude Urn'); ngrTotal += ngrU * ngrQ; lines.push({label: 'Interlude Urn' + (ngrQ > 1 ? ' \xd7' + ngrQ : ''), amount: ngrU * ngrQ, taxable: true}); }
       setDisp('qNicheGraniteDisp', ngrTotal);
     } else { setDisp('qNicheGraniteDisp', 0); }
   } else {
@@ -9583,12 +9657,12 @@ function cemUpdate() {
     // Indoor Mausoleum Arrangement
     if (chk('qMausIndoor')) {
       var miQ = qty('qMausIndoorQty');
-      var miTotal = (bwFee('RECORDING:all') + bwFee('OC:mausoleum_entombment') + bwFee('MONOBAR:crypt') + 225) * miQ;
+      var miTotal = (bwFee('RECORDING:all') + bwFee('OC:mausoleum_entombment') + bwFee('MONOBAR:crypt') + BW_MONOBAR_INSTALL) * miQ;
       setDisp('qMausIndoorDisp', miTotal);
       lines.push({label: 'Recording Fee – Entombment' + (miQ > 1 ? ' \xd7' + miQ : ''), amount: bwFee('RECORDING:all') * miQ, taxable: false});
       lines.push({label: 'Mausoleum Entombment O&C' + (miQ > 1 ? ' \xd7' + miQ : ''), amount: bwFee('OC:mausoleum_entombment') * miQ, taxable: false});
       lines.push({label: 'Monobar Indoor Crypt – Memorial' + (miQ > 1 ? ' \xd7' + miQ : ''), amount: bwFee('MONOBAR:crypt') * miQ, taxable: true});
-      lines.push({label: 'Monobar Indoor Crypt – Install' + (miQ > 1 ? ' \xd7' + miQ : ''), amount: 225 * miQ, taxable: true});
+      lines.push({label: 'Monobar Indoor Crypt – Install' + (miQ > 1 ? ' \xd7' + miQ : ''), amount: BW_MONOBAR_INSTALL * miQ, taxable: true});
     } else { setDisp('qMausIndoorDisp', 0); }
     // Outdoor Mausoleum Arrangement
     if (chk('qMausOutdoor')) {
@@ -9656,8 +9730,8 @@ function cemUpdate() {
   // the auto-ticked setting and bill it twice (the package's own setting now sets that vault).
   _bwResyncAutoSettings();
   // Setting (taxable)
-  if (chk('qSettingBurial')) { var q=qty('qSettingBurialQty'); lines.push({label:'Burial Vault Setting'+(q>1?' ×'+q:''), amount:685*q, taxable:true}); }
-  if (chk('qSettingCrem'))   { var q=qty('qSettingCremQty');   lines.push({label:'Cremation Vault Setting'+(q>1?' ×'+q:''), amount:575*q, taxable:true}); }
+  if (chk('qSettingBurial')) { var q=qty('qSettingBurialQty'); lines.push({label:'Burial Vault Setting'+(q>1?' ×'+q:''), amount:bwSettingPrice('burial')*q, taxable:true}); }
+  if (chk('qSettingCrem'))   { var q=qty('qSettingCremQty');   lines.push({label:'Cremation Vault Setting'+(q>1?' ×'+q:''), amount:bwSettingPrice('crem')*q, taxable:true}); }
   // Wilbert Way set-up — 11/04/2026 price list. Taxed like the vault settings above.
   var wwSel = el('qWWSetup');
   if (wwSel && wwSel.value) { var wwOpt = wwSel.options[wwSel.selectedIndex]; lines.push({label:'Wilbert Way Set-Up – ' + wwOpt.text.replace(/\s*\$[\d,]+$/, ''), amount: parseFloat(wwSel.value) || 0, taxable:true}); }
@@ -10605,15 +10679,15 @@ function calcBTotal() {
 
     // Standard Burial Arrangement
     if (chk('cmpB_stdBurial')) {
-      lines.push({label: 'Monticello Burial Vault', amount: 2305, taxable: true});
-      lines.push({label: 'Burial Vault Setting', amount: 685, taxable: true});
+      lines.push({label: 'Monticello Burial Vault', amount: bwVaultPrice('Monticello Burial Vault'), taxable: true});
+      lines.push({label: 'Burial Vault Setting', amount: bwSettingPrice('burial'), taxable: true});
       lines.push({label: 'Recording Fee – Interment', amount: bwFee('RECORDING:all'), taxable: false});
       lines.push({label: 'Lawn Interment – Single Depth', amount: bwFee('OC:lawn_single'), taxable: false});
     }
     // Standard Urn Burial Arrangement
     if (chk('cmpB_stdUrn')) {
-      lines.push({label: 'Monticello Urn Vault', amount: 935, taxable: true});
-      lines.push({label: 'Cremation Vault Setting', amount: 575, taxable: true});
+      lines.push({label: 'Monticello Urn Vault', amount: bwVaultPrice('Monticello Urn Vault'), taxable: true});
+      lines.push({label: 'Cremation Vault Setting', amount: bwSettingPrice('crem'), taxable: true});
       lines.push({label: 'Recording Fee – Inurnment', amount: bwFee('RECORDING:all'), taxable: false});
       // It always includes the Monticello urn vault, so $985 in a lawn space, $875 in an urn garden.
       var bUrnGarden = bwIsUrnGardenKey((bGardenVal || '').split('|')[0]);
@@ -10635,7 +10709,7 @@ function calcBTotal() {
       lines.push({label: 'Recording Fee – Entombment', amount: bwFee('RECORDING:all'), taxable: false});
       lines.push({label: 'Mausoleum Entombment O&C', amount: bwFee('OC:mausoleum_entombment'), taxable: false});
       lines.push({label: 'Monobar Indoor Crypt – Memorial', amount: bwFee('MONOBAR:crypt'), taxable: true});
-      lines.push({label: 'Monobar Indoor Crypt – Install', amount: 225, taxable: true});
+      lines.push({label: 'Monobar Indoor Crypt – Install', amount: BW_MONOBAR_INSTALL, taxable: true});
     }
     // Outdoor Mausoleum
     if (chk('cmpB_outdoorMaus')) {

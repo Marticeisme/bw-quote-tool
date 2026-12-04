@@ -25,6 +25,22 @@ Everything else the tool prices — caskets, urns, vaults, markers, funeral-home
 inscription and vase menus, garden space prices — is still typed into `index.html` and is out
 of scope here. `prices.json` has no schema for them and no source behind them.
 
+**The bundles follow the item rows (2026-12-04).** The Standard Burial / Urn Burial bundles,
+the standalone setting rows, the Garden of Meditation Interlude Urn and the comparison panel's
+quick arrangements no longer carry their own copies of these prices. Change the item where it
+is sold on its own and every bundle follows:
+
+| Item | Change it here |
+|---|---|
+| Monticello Burial Vault, Monticello Urn Vault | the `#qVault` `<option>` (value and text) |
+| Burial / Cremation Vault Setting | the `<label for="qSettingBurial">` / `qSettingCrem` text |
+| Interlude Urn | its `URN_DATA` entry |
+
+Still separate copies, update them by hand: the comparison panel's "Additional Vault" list
+(`cmpB_vault`), the At-Need CIRGAS quick-fill vault list, and the $225 monobar install
+(`BW_MONOBAR_INSTALL`, open with MIS: the file says 215). `tests/test-bundle-prices-from-data.mjs`
+holds today's bundle money to a recorded baseline; on a real price change it goes red by design.
+
 ## The update path
 
 **Step 1 — change the price at the source and rebuild.**
