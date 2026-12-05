@@ -35,6 +35,17 @@
 //      credit leaves its discount line with the O&C it was taken against.
 //   c. The fixture is as recorded at 520fa2d5; nothing in it was amended.
 //
+// AMENDED 2026-12-05, urn burial by section (Martice's binding rulings; tests/test-urn-burial-by-
+// section.mjs owns the rule). The baseline's "urn garden" bundle is the Lake Urn Garden, which is
+// now a SINGLE space: ONE Batesville cultured marble single urn at $395 instead of the Monticello
+// urn vault. Setting, recording and the $875 O&C are unchanged. The intended differences:
+//   d. urnGarden (28 quotes) and cmp/stdUrnGarden (10 comparisons) leave the identity checks. With
+//      no discount they must equal the recording line for line, except that the Monticello urn
+//      vault line is the marble urn line at $395 per urn (and the total moves by that, with tax).
+//   e. The 4 urnGarden states SAVED under the old code reload with exactly one line missing, the
+//      Monticello urn vault (the vintage banner names it as taken off by the section rule), the
+//      marble urn in its place, and every other line identical.
+//
 // Fake Firebase only; production is never contacted. Nothing here saves or persists: the
 // "saved quotes" are state objects read from the fixture and restored in memory.
 import { chromium } from 'playwright';
@@ -214,6 +225,14 @@ console.log('\n0. The lookups exist and read today\'s list');
   ok('every displayed item price is filled from the same source', shown.length >= 8 && shown.every((s) => /=\$[\d,]+$/.test(s)), shown);
 }
 
+// (d)/(e) above: the Lake Urn Garden single carries the $395 marble single urn, not the Monticello.
+const LUG_URN = 'Batesville Cultured Marble Urn (single)';
+// The garden option was split the same day: the one "Lake Urn Garden" option is now its single.
+const lugSwap = (label) => label.replace(/^Monticello Urn Vault(?= ×\d|$)/, LUG_URN)
+  .replace(/^Lake Urn Garden —$/, 'Lake Urn Garden – Single (Granite, Bronze or Williamsburg) —')
+  .replace(/^Lake Urn Garden$/, 'Lake Urn Garden – Single');
+const lugAmt = (label, amt) => { const m = /^Monticello Urn Vault(?: ×(\d+))?$/.exec(label); return m ? 395 * (Number(m[1]) || 1) : amt; };
+const lugNone = [];
 console.log('\n1. Every bundle total is identical to the pre-change baseline (' + cases.length + ' quotes)');
 {
   const bad = [];
@@ -221,6 +240,7 @@ console.log('\n1. Every bundle total is identical to the pre-change baseline (' 
   const groups = {};
   for (const c of cases) {
     if (c.b === 'mausIndoor') continue;   // (a) above
+    if (c.b === 'urnGarden') { if (c.p === 'none') lugNone.push(c); continue; }   // (d) above
     const r = await build(c, false);
     const want = FIXD.quotes[key(c)];
     n++;
@@ -231,6 +251,15 @@ console.log('\n1. Every bundle total is identical to the pre-change baseline (' 
   }
   for (const [g, s] of Object.entries(groups)) ok(g + ': ' + s.n + ' quotes (qty 1/2, pre/at-need, 7 promo states) match line for line', s.bad === 0, bad.filter((b) => b.case.startsWith(g + '/')).slice(0, 2));
   ok('all ' + n + ' quotes matched', bad.length === 0, bad.slice(0, 1));
+  // (d) the Lake Urn Garden bundle, no discount: the recording with the vault line swapped.
+  const lugBad = [];
+  for (const c of lugNone) {
+    const r = await build(c, false), want = FIXD.quotes[key(c)];
+    const wantLines = want.lines.map((l) => ({ ...l, label: lugSwap(l.label), amount: lugAmt(l.label, l.amount) }));
+    const wantTotal = Math.round((want.total - (935 - 395) * c.q * 1.104) * 100) / 100;
+    if (!same(r.lines, wantLines) || Math.abs(r.total - wantTotal) > 0.011) lugBad.push({ case: key(c), got: r, wantLines, wantTotal });
+  }
+  ok('urnGarden (Lake Urn Garden single), ' + lugNone.length + ' no-discount quotes: the recording line for line, Monticello urn vault -> $395 marble single urn', lugNone.length === 4 && lugBad.length === 0, lugBad.slice(0, 1));
   // The cases that matter to Martice by name, as plain numbers.
   const t = (k) => FIXD.quotes[k] && FIXD.quotes[k].disp;
   ok('baseline sanity: Standard Burial bundle was $4,760 at qty 1', /4,760/.test(t('burial/1/preneed/none')), t('burial/1/preneed/none'));
@@ -243,6 +272,14 @@ console.log('\n2. Comparison panel quick arrangements are identical (' + cmpCase
   const bad = [];
   for (const c of cmpCases) {
     if (c.k === 'indoorMaus') continue;   // (a) above
+    if (c.k === 'stdUrnGarden') {         // (d) above
+      if (c.d) continue;
+      const r = await cmp(c), want = FIXD.compare[cmpKey(c)];
+      const wantLines = want.lines.map((l) => ({ ...l, label: lugSwap(l.label), amount: lugAmt(l.label, l.amount) }));
+      const wantTotal = Math.round((want.total - (935 - 395) * 1.104) * 100) / 100;
+      ok('comparison Standard Urn, Lake Urn Garden single (' + c.need + '): the recording with the $395 marble single urn for the Monticello', same(r.lines, wantLines) && Math.abs(r.total - wantTotal) < 0.011, { got: r, wantLines, wantTotal });
+      continue;
+    }
     const r = await cmp(c);
     const want = FIXD.compare[cmpKey(c)];
     if (!want || !same(r, want)) bad.push({ case: cmpKey(c), got: r, want });
@@ -252,7 +289,7 @@ console.log('\n2. Comparison panel quick arrangements are identical (' + cmpCase
 
 console.log('\n3. Quotes saved under the old code reload with the same money (' + SAVED.length + ' states)');
 {
-  const bad = [], mausOld = [];
+  const bad = [], mausOld = [], lugOld = [];
   ok('the fixture holds every saved state this suite reloads', SAVED.every((k) => FIXD.saved[k]), SAVED.filter((k) => !FIXD.saved[k]));
   for (const [k, state] of Object.entries(FIXD.saved).filter(([k]) => SAVED.includes(k))) {
     const r = await page.evaluate((s) => {
@@ -279,10 +316,19 @@ console.log('\n3. Quotes saved under the old code reload with the same money (' 
       mausOld.push(k);
       continue;
     }
+    if (k.startsWith('urnGarden/')) {
+      // (e) above: the Monticello urn vault is the one line missing; the marble urn is in its place.
+      const missing = (r.v.missing || []).map((l) => l.label);
+      const wantLive = want.map((l) => [lugSwap(l[0]), lugAmt(l[0], l[1])]);
+      if (missing.join() !== 'Monticello Urn Vault ×2' || (r.v.changed || []).length || !same(r.lines.filter((l) => !/discount|promo|credit|incentive|−/i.test(l[0])), wantLive.filter((l) => !/discount|promo|credit|incentive|−/i.test(l[0])))) bad.push({ k, got: r, wantLive, step: 'lug reload' });
+      lugOld.push(k);
+      continue;
+    }
     if (r.total !== Math.round(state.total * 100) / 100 || !same(r.lines, want) || !unchanged) bad.push({ k, got: r, wantTotal: state.total });
   }
   ok('every saved state rebuilds to its saved lines and total, and the vintage check sees no change', bad.length === 0, bad.slice(0, 1));
   ok('the ' + mausOld.length + ' old indoor-crypt saved states reload asking for the kind, with exactly the bundle\'s 4 lines "could not be rebuilt"', mausOld.length === 4 && bad.length === 0, mausOld);
+  ok('the ' + lugOld.length + ' old Lake Urn Garden saved states reload with the marble single urn, only the Monticello urn vault missing', lugOld.length === 4 && bad.length === 0, lugOld);
 }
 
 console.log('\n4. Changing the source price changes the bundle line');

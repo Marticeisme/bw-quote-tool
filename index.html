@@ -1245,8 +1245,11 @@ tr:hover td{background:var(--navy-100);}
           <option value="20|7995|1200">Garden 20 – Garden of Light $7,995</option>
           <option value="21|6995|1050">Garden 21 – Garden of Prayer $6,995</option>
           <option value="lawn_crypt|14000|2100">Garden 21 – Lawn Crypt $14,000</option>
-          <option value="lake_urn|5495|825">Lake Urn Garden $5,495</option>
+          <option value="lake_urn|5495|825">Lake Urn Garden – Single $5,495</option>
+          <option value="lake_urn_tf|5495|825">Lake Urn Garden – Together Forever $5,495</option>
           <option value="rose_urn|4395|660">Rose Urn Garden $4,395</option>
+          <option value="coh_cremorial|4395|660">Court of Honor – Comp. Cremorial $4,395</option>
+          <option value="verses_burial|325|50">Garden of Verses – Burial $325</option>
           <option value="23|7995|1200">Garden 23 – Gethsemane $7,995</option>
           <option value="23_uprights|11995|1800">Garden 23 – Gethsemane Uprights $11,995</option>
           <option value="vets|5995|900">Veterans Garden $5,995</option>
@@ -1293,7 +1296,7 @@ tr:hover td{background:var(--navy-100);}
           <!-- Standard Urn Burial -->
           <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;margin-bottom:6px;padding:7px 10px;border:1px solid var(--gray-mid);border-radius:6px;">
             <input type="checkbox" id="cmpB_stdUrn" onchange="calcBTotal()" style="accent-color:var(--navy);">
-            <div><span style="font-weight:600;">Standard Urn Burial</span><span style="color:var(--muted);margin-left:6px;">Urn Vault <span data-item-price="vault:Monticello Urn Vault"></span> · Setting <span data-item-price="setting:crem"></span> · Recording <span data-fee="RECORDING:all"></span> · Ground Inurnment <span data-fee="OC:ground_inurnment_vault"></span> (urn garden <span data-fee="OC:ground_inurnment"></span>)</span></div>
+            <div><span style="font-weight:600;">Standard Urn Burial</span><span style="color:var(--muted);margin-left:6px;">Urn Vault <span data-item-price="vault:Monticello Urn Vault"></span> · Setting <span data-item-price="setting:crem"></span> · Recording <span data-fee="RECORDING:all"></span> · Ground Inurnment <span data-fee="OC:ground_inurnment_vault"></span> (urn garden <span data-fee="OC:ground_inurnment"></span>)</span><div id="cmpB_stdUrnNote" style="display:none;font-size:10px;color:var(--navy);margin-top:2px;"></div></div>
           </label>
 
           <!-- Glass Front Niche -->
@@ -1537,7 +1540,8 @@ tr:hover td{background:var(--navy-100);}
                 <option value="20|7995|1200">Garden 20 – Garden of Light $7,995</option>
                 <option value="21|6995|1050">Garden 21 – Garden of Prayer $6,995</option>
                 <option value="lawn_crypt|14000|2100">Garden 21 – Lawn Crypt — $14,000</option>
-                <option value="lake_urn|5495|825">Lake Urn Garden — $5,495</option>
+                <option value="lake_urn|5495|825">Lake Urn Garden – Single (Granite, Bronze or Williamsburg) — $5,495</option>
+                <option value="lake_urn_tf|5495|825">Lake Urn Garden – Together Forever Companion Cremorial — $5,495</option>
                 <option value="rose_urn|4395|660">Rose Urn Garden (Sec. 18, in/out perimeter) — $4,395</option>
                 <option value="coh_cremorial|4395|660">Court of Honor – Comp. Cremorial Space — $4,395</option>
                 <option value="23|7995|1200">Garden 23 – Garden of Gethsemane $7,995</option>
@@ -1622,7 +1626,7 @@ tr:hover td{background:var(--navy-100);}
             </div>
             <div id="qUrnArrangeRow" style="display:none;margin-top:8px;padding:10px 12px;background:rgba(27,42,74,.05);border:1px solid var(--navy);border-radius:8px;">
               <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--navy);margin-bottom:8px;">Standard Urn Burial Arrangement</div>
-              <div class="q-row" style="margin-bottom:4px;">
+              <div class="q-row" id="qUrnArrangeIncRow" style="margin-bottom:4px;">
                 <input type="checkbox" id="qUrnArrange" onchange="cemUpdateD()" style="width:15px;height:15px;accent-color:var(--navy);">
                 <label for="qUrnArrange" style="font-size:12px;font-weight:600;cursor:pointer;">Include standard urn burial items</label>
                 <label style="font-size:11px;color:var(--text-light);margin-left:10px;">Qty</label>
@@ -1630,11 +1634,12 @@ tr:hover td{background:var(--navy-100);}
                 <span id="qUrnArrangeDisp" class="q-price-disp" style="color:var(--navy);">—</span>
               </div>
               <div style="font-size:10px;color:var(--text-light);line-height:1.9;margin-left:22px;">
-                <label style="display:block;cursor:pointer;"><input type="checkbox" id="qUAItemVault" checked onchange="cemUpdateD()" style="width:12px;height:12px;accent-color:var(--navy);vertical-align:-2px;"> Monticello Urn Vault <span data-item-price="vault:Monticello Urn Vault"></span></label>
-                <label style="display:block;cursor:pointer;"><input type="checkbox" id="qUAItemSetting" checked onchange="cemUpdateD()" style="width:12px;height:12px;accent-color:var(--navy);vertical-align:-2px;"> Cremation Vault Setting <span data-item-price="setting:crem"></span></label>
-                <label style="display:block;cursor:pointer;"><input type="checkbox" id="qUAItemRecording" checked onchange="cemUpdateD()" style="width:12px;height:12px;accent-color:var(--navy);vertical-align:-2px;"> Recording Fee <span data-fee="RECORDING:all"></span></label>
-                <label style="display:block;cursor:pointer;"><input type="checkbox" id="qUAItemOC" checked onchange="cemUpdateD()" style="width:12px;height:12px;accent-color:var(--navy);vertical-align:-2px;"> Ground Inurnment <span id="qUAItemOCFee" data-fee="OC:ground_inurnment_vault"></span></label>
+                <label id="qUAItemVaultLbl" style="display:block;cursor:pointer;"><input type="checkbox" id="qUAItemVault" checked onchange="cemUpdateD()" style="width:12px;height:12px;accent-color:var(--navy);vertical-align:-2px;"> <span id="qUAItemVaultName">Monticello Urn Vault</span> <span id="qUAItemVaultPrice" data-item-price="vault:Monticello Urn Vault"></span></label>
+                <label id="qUAItemSettingLbl" style="display:block;cursor:pointer;"><input type="checkbox" id="qUAItemSetting" checked onchange="cemUpdateD()" style="width:12px;height:12px;accent-color:var(--navy);vertical-align:-2px;"> Cremation Vault Setting <span data-item-price="setting:crem"></span></label>
+                <label id="qUAItemRecordingLbl" style="display:block;cursor:pointer;"><input type="checkbox" id="qUAItemRecording" checked onchange="cemUpdateD()" style="width:12px;height:12px;accent-color:var(--navy);vertical-align:-2px;"> Recording Fee <span data-fee="RECORDING:all"></span></label>
+                <label id="qUAItemOCLbl" style="display:block;cursor:pointer;"><input type="checkbox" id="qUAItemOC" checked onchange="cemUpdateD()" style="width:12px;height:12px;accent-color:var(--navy);vertical-align:-2px;"> Ground Inurnment <span id="qUAItemOCFee" data-fee="OC:ground_inurnment_vault"></span></label>
               </div>
+              <div id="qUrnArrangeNote" style="display:none;font-size:10.5px;color:var(--navy);line-height:1.5;margin:4px 0 0 22px;"></div>
             </div>
           </div>
           <div class="q-group">
@@ -7716,6 +7721,8 @@ window.bwFeeText = bwFeeText;
 //     O&C line, only "no setting fee applies to the Marbleon combination urn/vault")
 // Sprint-09 (2026-07-31) moved the one key to $875 for every ground inurnment, which quoted
 // every lawn space with a separate urn vault $110 low until this split.
+// Since 12/05/2026 the Standard Urn Burial package itself carries no O&C in Garden of Verses
+// (see bwUrnBurialMode below); a hand-ticked O&C box there still prices at the urn-garden rate.
 function bwIsUrnGardenKey(k) { return /^(lake_urn|rose_urn|coh_|verses_)/.test(k || ''); }
 // Cremation PROPERTY for the Q4 incentive: an urn-only ground space (the urn gardens above) or a
 // scattering garden. Sales Policies: property built for full-body interment is non-cremation
@@ -7756,6 +7763,97 @@ function bwGroundOCLow(lines, gardenKey, locText) {
   return (lines || []).some(function(l) { return /ground inurnment/i.test(l.label || '') && !/lawn space/i.test(l.label || '') && Math.round(l.amount / (l.groundQty || (/×\s*(\d+)/.exec(l.label) || [0, 1])[1])) === 875; });
 }
 window.bwResolveGroundOC = bwResolveGroundOC; window.bwGroundOCLow = bwGroundOCLow;
+
+// ── Urn burial by section (Martice, BINDING rulings 12/05/2026) ─────────────────────────
+// What the Standard Urn Burial package carries depends on the section the urn goes in. Until
+// 12/05 it added the Monticello urn vault + $575 setting in every non-scatter garden.
+//   lawn        Gardens, Veterans, Lawn Crypt, estates: Monticello urn vault + $575 setting +
+//               recording + O&C ($985 with the vault, $875 for a combination urn; bwResolveGroundOC)
+//   lug_single  Lake Urn Garden single spaces (granite single, bronze single, Williamsburg on its
+//               concrete foundation): ONE Batesville cultured marble SINGLE urn at the $395 single
+//               price ("its always going to be the single 395 ones never a monticello vault"),
+//               never a Monticello vault; $575 setting + $875 O&C + recording stay
+//   cremorial   companion cremorial units: Rose Urn Garden (in/out perimeter), Court of Honor,
+//               Lake Urn Garden "Together Forever": the urn goes in the unit, so NO urn vault and
+//               NO setting ("Right, neither"); $875 O&C + recording
+//   verses      Garden of Verses (infant): the space only. No vault, no setting, no O&C, no
+//               recording; the Loved and Cherished casket is bought on the funeral home side
+//   scatter     scattering gardens: the package does not apply (unchanged)
+// Lake Urn Garden boulders have no garden option here (their $1,425 O&C is its own box): unchanged.
+function bwUrnBurialMode(k) {
+  k = String(k || '');
+  if (/^scatter_/.test(k)) return 'scatter';
+  if (/^verses_/.test(k)) return 'verses';
+  if (/^(rose_urn|coh_|lake_urn_tf)/.test(k)) return 'cremorial';
+  if (/^lake_urn/.test(k)) return 'lug_single';
+  return 'lawn';
+}
+// The items each section's package carries. container: 'vault' (Monticello), 'lug_urn' (the
+// marble single urn) or null.
+function bwUrnBurialItems(mode) {
+  return {
+    container: mode === 'lawn' ? 'vault' : (mode === 'lug_single' ? 'lug_urn' : null),
+    setting:   mode === 'lawn' || mode === 'lug_single',
+    recording: mode === 'lawn' || mode === 'lug_single' || mode === 'cremorial',
+    oc:        mode === 'lawn' || mode === 'lug_single' || mode === 'cremorial'
+  };
+}
+// The Lake Urn Garden urn: Batesville "Synthetic Marble Urn" singles (Alpine White #184607, Navy
+// #238320, Rose #238322 ...), all one price in URN_DATA ($395); NOT the $595 companions, NOT the
+// $250 Stone-Tone Catalina. Priced from the catalog row; the family picks the colour.
+var BW_LUG_URN_LABEL = 'Batesville Cultured Marble Urn (single)';
+var BW_LUG_URN_PRICE_FROM = 'Alpine White Synthetic Marble Urn';
+function bwLugUrnPrice() { return bwUrnPrice(BW_LUG_URN_PRICE_FROM); }
+// One section's package lines. on(item) says whether the counselor left that item ticked
+// ('vault' = the container, 'setting', 'recording', 'oc'). The O&C line is tagged for
+// bwResolveGroundOC, which settles $985 / $875 once every vault on the quote is known.
+function bwUrnBurialLines(gardenKey, qty, on) {
+  var inc = bwUrnBurialItems(bwUrnBurialMode(gardenKey)), q = qty || 1, sfx = q > 1 ? ' ×' + q : '', out = [];
+  on = on || function() { return true; };
+  if (inc.container === 'vault' && on('vault'))   out.push({label: 'Monticello Urn Vault' + sfx, amount: bwVaultPrice('Monticello Urn Vault') * q, taxable: true, uaPkg: 'vault'});
+  if (inc.container === 'lug_urn' && on('vault')) out.push({label: BW_LUG_URN_LABEL + sfx, amount: bwLugUrnPrice() * q, taxable: true, uaPkg: 'vault'});
+  if (inc.setting && on('setting'))     out.push({label: 'Cremation Vault Setting' + sfx, amount: bwSettingPrice('crem') * q, taxable: true, uaPkg: 'setting'});
+  if (inc.recording && on('recording')) out.push({label: 'Recording Fee' + sfx, amount: bwFee('RECORDING:all') * q, taxable: false, uaPkg: 'recording'});
+  if (inc.oc && on('oc'))               out.push({label: 'Ground Inurnment' + sfx, amount: bwFee('OC:ground_inurnment') * q, taxable: false, groundOC: 'combo', groundQty: q, groundSrc: 'ua', uaPkg: 'oc'});
+  return out;
+}
+// What staff are told under the package, per section ('' for a lawn space: the items say it).
+function bwUrnBurialNote(mode) {
+  if (mode === 'lug_single') return 'Lake Urn Garden single space: one Batesville cultured marble single urn (' + bwFeeText0(bwLugUrnPrice()) + ', the family picks the colour), never a Monticello urn vault.';
+  if (mode === 'cremorial') return 'Companion cremorial unit: the urn goes in the unit, so no urn vault and no vault setting.';
+  if (mode === 'verses') return 'Garden of Verses: the space only. No urn vault, setting, opening and closing or recording charge. The Loved and Cherished casket is on the funeral home side.';
+  return '';
+}
+function bwFeeText0(n) { return '$' + Number(n || 0).toLocaleString('en-US'); }
+// Show / hide / relabel the package's item checkboxes for the garden picked. Checkbox states are
+// never changed, so switching back to a lawn space brings the same ticks back.
+function bwUrnBurialItemsUI(gardenKey) {
+  var mode = bwUrnBurialMode(gardenKey), inc = bwUrnBurialItems(mode);
+  var show = function(id, on) { var e = el(id); if (e) e.style.display = on ? '' : 'none'; };
+  show('qUAItemVaultLbl', !!inc.container);
+  show('qUAItemSettingLbl', inc.setting);
+  show('qUAItemRecordingLbl', inc.recording);
+  show('qUAItemOCLbl', inc.oc);
+  show('qUrnArrangeIncRow', mode !== 'verses');
+  var nm = el('qUAItemVaultName'), pr = el('qUAItemVaultPrice');
+  var lug = inc.container === 'lug_urn', spec = lug ? 'urn:' + BW_LUG_URN_PRICE_FROM : 'vault:Monticello Urn Vault';
+  if (nm) nm.textContent = lug ? BW_LUG_URN_LABEL : 'Monticello Urn Vault';
+  if (pr && pr.getAttribute('data-item-price') !== spec) {
+    pr.setAttribute('data-item-price', spec);
+    try { pr.textContent = '$' + bwItemPrice(spec).toLocaleString('en-US'); } catch (e) { pr.textContent = '—'; }
+  }
+  var note = el('qUrnArrangeNote'), txt = bwUrnBurialNote(mode);
+  if (note) { note.textContent = txt; note.style.display = txt ? '' : 'none'; }
+  return mode;
+}
+// Comparison panel: the same note under its Standard Urn Burial box, for Option B's garden.
+function bwUrnBurialCmpNote(bKey) {
+  var n = el('cmpB_stdUrnNote'); if (!n) return;
+  var txt = bKey ? bwUrnBurialNote(bwUrnBurialMode(bKey)) : '';
+  n.textContent = txt; n.style.display = txt ? '' : 'none';
+}
+window.bwUrnBurialMode = bwUrnBurialMode; window.bwUrnBurialItems = bwUrnBurialItems;
+window.bwUrnBurialLines = bwUrnBurialLines; window.bwLugUrnPrice = bwLugUrnPrice;
 
 // Fill every <span data-fee="…"> with its amount. Called synchronously at the end of this
 // script block — by then the whole <body> has parsed — so no label is ever momentarily blank
@@ -8614,6 +8712,9 @@ var _PL_CAT_CEM = [
   // The ground inurnment O&C labels name the container ("…Separate Urn Vault"), so this goes
   // ahead of the urn-vault rule or both O&C fees would file under Urn Vaults.
   [/ground inurnment/, 'Opening & Closing'],
+  // The Lake Urn Garden space options (split 12/05/2026) name their memorial ("Granite, Bronze or
+  // Williamsburg", "Companion Cremorial"), which would file the SPACE under Bronze Markers.
+  [/^ lake urn garden – (single|together forever)/, 'Plots & Spaces'],
   // 11/04/2026 additions: "Disinterment … Upright Monument Section" would otherwise file under
   // Uprights, "Memorial Unveiling" under Bronze (memorial), the boulder cap under Uprights and
   // the Court O niche monobars under Plots & Spaces.
@@ -9613,14 +9714,16 @@ function cemUpdate() {
       if (pkgItem('qBAItemOC'))        { baTotal += bwFee('OC:lawn_single') * baQty; lines.push({label: 'Lawn Interment – Single Depth' + (baQty > 1 ? ' ×' + baQty : ''), amount: bwFee('OC:lawn_single') * baQty, taxable: false}); }
       setDisp('qBurialArrangeDisp', baTotal);
     } else if (el('qBurialArrangeDisp')) { setDisp('qBurialArrangeDisp', 0); }
-    // Standard Urn Burial Arrangement — same per-item rule.
+    // Standard Urn Burial Arrangement — same per-item rule, and what it carries depends on the
+    // section (Martice 12/05/2026, bwUrnBurialMode): lawn = Monticello urn vault + setting; Lake Urn
+    // Garden single = the $395 marble single urn + setting; companion cremorial = no vault, no
+    // setting; Garden of Verses = nothing (the space only). The item boxes follow the garden.
+    bwUrnBurialItemsUI(gardenKey);
     if (el('qUrnArrange') && chk('qUrnArrange') && scatterPlaques[gardenKey] === undefined) {
       var uaQty = qty('qUrnArrangeQty') || 1;
       var uaTotal = 0;
-      if (pkgItem('qUAItemVault'))     { var uaV = bwVaultPrice('Monticello Urn Vault'); uaTotal += uaV * uaQty; lines.push({label: 'Monticello Urn Vault' + (uaQty > 1 ? ' ×' + uaQty : ''), amount: uaV * uaQty, taxable: true}); }
-      if (pkgItem('qUAItemSetting'))   { var uaS = bwSettingPrice('crem'); uaTotal += uaS * uaQty; lines.push({label: 'Cremation Vault Setting' + (uaQty > 1 ? ' ×' + uaQty : ''), amount: uaS * uaQty, taxable: true}); }
-      if (pkgItem('qUAItemRecording')) { uaTotal += bwFee('RECORDING:all') * uaQty; lines.push({label: 'Recording Fee' + (uaQty > 1 ? ' ×' + uaQty : ''), amount: bwFee('RECORDING:all') * uaQty, taxable: false}); }
-      if (pkgItem('qUAItemOC'))        { uaTotal += bwFee('OC:ground_inurnment') * uaQty; lines.push({label: 'Ground Inurnment' + (uaQty > 1 ? ' ×' + uaQty : ''), amount: bwFee('OC:ground_inurnment') * uaQty, taxable: false, groundOC: 'combo', groundQty: uaQty, groundSrc: 'ua'}); }
+      var uaIds = { vault: 'qUAItemVault', setting: 'qUAItemSetting', recording: 'qUAItemRecording', oc: 'qUAItemOC' };
+      bwUrnBurialLines(gardenKey, uaQty, function(it) { return pkgItem(uaIds[it]); }).forEach(function(l) { uaTotal += l.amount; lines.push(l); });
       setDisp('qUrnArrangeDisp', uaTotal);
     } else if (el('qUrnArrangeDisp')) { setDisp('qUrnArrangeDisp', 0); }
     // Second Right
@@ -10791,10 +10894,21 @@ function calcBTotal() {
   }
 
   // ── Mirror mode: copy all non-space lines from Option A ──────
+  // The Standard Urn Burial package is rebuilt for B's own garden (urn burial by section,
+  // 12/05/2026), from Option A's package ticks and qty: a Rose Urn Garden B must not inherit a
+  // lawn A's Monticello urn vault and setting, and a lawn B gets them back from a cremorial A.
+  var bKey = (bGardenVal || '').split('|')[0];
+  bwUrnBurialCmpNote(bKey);
   if (isMirror && _cemLines && _cemLines.length) {
     _cemLines.forEach(function(l) {
-      if (!l.isSpace) lines.push({label: l.label, amount: l.amount, taxable: l.taxable, isDiscount: l.isDiscount, taxableDiscount: l.taxableDiscount});
+      if (!l.isSpace && !l.uaPkg) lines.push({label: l.label, amount: l.amount, taxable: l.taxable, isDiscount: l.isDiscount, taxableDiscount: l.taxableDiscount});
     });
+    if (chk('qUrnArrange') && !/^scatter_/.test((val('qGarden') || '').split('|')[0])) {
+      var mIds = { vault: 'qUAItemVault', setting: 'qUAItemSetting', recording: 'qUAItemRecording', oc: 'qUAItemOC' };
+      var mOn = function(it) { var e = el(mIds[it]); return !e || e.checked; };
+      bwUrnBurialLines(bKey, parseInt(val('qUrnArrangeQty'), 10) || 1, mOn).forEach(function(l) { lines.push(l); });
+      bwResolveGroundOC(lines, bKey, val('cmpB_loc'));
+    }
   } else {
     // ── Manual mode: quick arrangements + vault + discount + custom ──
 
@@ -10806,13 +10920,13 @@ function calcBTotal() {
       lines.push({label: 'Lawn Interment – Single Depth', amount: bwFee('OC:lawn_single'), taxable: false});
     }
     // Standard Urn Burial Arrangement
+    // What it carries follows B's garden (bwUrnBurialMode): a lawn space keeps the Monticello urn
+    // vault, so $985; the urn gardens are $875, with the marble single urn in a Lake Urn Garden
+    // single, nothing but O&C + recording in a cremorial unit, nothing at all in Garden of Verses.
     if (chk('cmpB_stdUrn')) {
-      lines.push({label: 'Monticello Urn Vault', amount: bwVaultPrice('Monticello Urn Vault'), taxable: true});
-      lines.push({label: 'Cremation Vault Setting', amount: bwSettingPrice('crem'), taxable: true});
-      lines.push({label: 'Recording Fee – Inurnment', amount: bwFee('RECORDING:all'), taxable: false});
-      // It always includes the Monticello urn vault, so $985 in a lawn space, $875 in an urn garden.
-      var bUrnGarden = bwIsUrnGardenKey((bGardenVal || '').split('|')[0]);
-      lines.push({label: bUrnGarden ? 'Ground Inurnment' : 'Ground Inurnment – Lawn Space', amount: bwFee(bUrnGarden ? 'OC:ground_inurnment' : 'OC:ground_inurnment_vault'), taxable: false});
+      var bUa = bwUrnBurialLines(bKey, 1);
+      bwResolveGroundOC(bUa, bKey, val('cmpB_loc'));
+      bUa.forEach(function(l) { if (l.uaPkg === 'recording') l.label = 'Recording Fee – Inurnment'; lines.push(l); });
     }
     // Glass Front Niche
     if (chk('cmpB_glassNiche')) {
@@ -14639,6 +14753,9 @@ function _pkgSpareSettings(kind) {
   var on = function(id){ var e = el(id); return !e || e.checked; };   // missing item = included, as cemUpdate() reads it
   var arr = kind === 'urn' ? ['qUrnArrange','qUAItemVault','qUAItemSetting','qUrnArrangeQty'] : ['qBurialArrange','qBAItemVault','qBAItemSetting','qBurialArrangeQty'];
   if (!el(arr[0]) || !el(arr[0]).checked || on(arr[1]) || !on(arr[2])) return 0;
+  // The urn package carries no setting in a cremorial unit, Garden of Verses or a scattering
+  // garden (bwUrnBurialMode, 12/05/2026), so it has no spare setting to lend a list vault there.
+  if (kind === 'urn' && !bwUrnBurialItems(bwUrnBurialMode((val('qGarden') || '').split('|')[0])).setting) return 0;
   return parseInt((el(arr[3]) || {}).value, 10) || 1;
 }
 // Standalone settings the list vaults still need after the package's spare settings.
@@ -21323,6 +21440,9 @@ function _bwLineKey(l) {
   // Indoor-crypt monobar lines name the crypt kind since 12/04 ("… – Memorial (Deluxe Companion: …)").
   // Key them like the old untyped line, so the same count re-picked shows as repriced (or unchanged).
   s = s.replace(/^(Monobar Indoor Crypt – Memorial) \([^)]*\)/, '$1');
+  // The Lake Urn Garden option was split on 12/05/2026 (urn burial by section): the old one-option
+  // "Lake Urn Garden —" is today's single-space option, the same space at the same price.
+  s = s.replace(/(^|– )Lake Urn Garden —/, '$1Lake Urn Garden – Single (Granite, Bronze or Williamsburg) —');
   return s.toLowerCase();
 }
 
@@ -21340,6 +21460,30 @@ function bwCompareQuoteVintage(savedLines, savedTotal, liveLines, liveTotal) {
   return { missing: missing, changed: changed, savedTotal: savedTotal || 0, liveTotal: liveTotal || 0 };
 }
 
+// Urn burial by section (12/05/2026): a saved urn-garden quote's Standard Urn Burial package lines
+// that today's rule leaves out (the Monticello urn vault in a Lake Urn Garden single; vault and
+// setting in a cremorial unit; everything in Garden of Verses) are not "could not be rebuilt": the
+// rule took them off. Moves them from cmp.missing to cmp.urnRule, with the section's note, so the
+// banner says why and the counselor is not told to re-pick them. Reads the live builder state
+// (call it right after the saved quote was restored and cemUpdate() ran).
+function bwUrnRuleVintageSplit(cmp) {
+  if (!cmp || !cmp.missing || !cmp.missing.length || !chk('qUrnArrange')) return cmp;
+  var key = (val('qGarden') || '').split('|')[0], mode = bwUrnBurialMode(key), inc = bwUrnBurialItems(mode);
+  if (mode === 'lawn' || mode === 'scatter') return cmp;
+  var gone = function(lb) {
+    lb = String(lb || '').replace(/\s+×\s*\d+\s*$/, '');
+    if (lb === 'Monticello Urn Vault') return inc.container !== 'vault';
+    if (lb === 'Cremation Vault Setting') return !inc.setting;
+    if (lb === 'Recording Fee') return !inc.recording;
+    if (/^Ground Inurnment( – Lawn Space)?$/.test(lb)) return !inc.oc;
+    return false;
+  };
+  cmp.urnRule = cmp.missing.filter(function(l) { return gone(l.label); });
+  cmp.missing = cmp.missing.filter(function(l) { return !gone(l.label); });
+  cmp.urnRuleNote = bwUrnBurialNote(mode);
+  return cmp;
+}
+
 function bwHideVintageBanner() {
   var b = document.getElementById('bwVintageBanner');
   if (b && b.parentNode) b.parentNode.removeChild(b);
@@ -21353,7 +21497,7 @@ function bwShowVintageBanner(sectionId, savedDate, cmp) {
   // banner" never has to mean two different things.
   var sec = document.getElementById('section-' + sectionId); if (!sec) return;
   var hasIssue = cmp.missing.length > 0;
-  var hasDelta = cmp.changed.length > 0 || Math.abs(diff) > 0.005;
+  var hasDelta = cmp.changed.length > 0 || (cmp.urnRule && cmp.urnRule.length > 0) || Math.abs(diff) > 0.005;
 
   var bg = hasIssue ? 'var(--orange-tint)' : (hasDelta ? 'var(--cream)' : 'var(--blue-light)');
   var bd = hasIssue ? 'var(--orange)' : (hasDelta ? 'var(--warm-border)' : 'var(--blue)');
@@ -21373,6 +21517,13 @@ function bwShowVintageBanner(sectionId, savedDate, cmp) {
       + ' — the price changed since this was saved, so the original selection no longer exists. '
       + 'The amounts below are what was quoted; re-pick them to include them in today\'s total.<br>'
       + cmp.missing.map(function(l){ return '• ' + _ceEsc(l.label) + ' — ' + fmt(l.amount || 0); }).join('<br>')
+      + '</div>';
+  }
+  if (cmp.urnRule && cmp.urnRule.length) {
+    html += '<div style="margin-top:8px;font-size:12.5px;color:var(--navy);line-height:1.6;">'
+      + '<strong>Urn burial by section (12/05/2026): ' + cmp.urnRule.length + ' saved line' + (cmp.urnRule.length === 1 ? ' is' : 's are') + ' no longer part of this urn burial.</strong> '
+      + _ceEsc(cmp.urnRuleNote || '') + ' What was quoted:<br>'
+      + cmp.urnRule.map(function(l){ return '• ' + _ceEsc(l.label) + ' — ' + fmt(l.amount || 0); }).join('<br>')
       + '</div>';
   }
   if (cmp.changed.length) {
@@ -21423,7 +21574,7 @@ function loadSavedCemQuote(id) {
   // show nothing rather than implying the quote is unchanged.
   if (s.lines && s.lines.length) {
     bwShowVintageBanner('cem-quote', snap.date,
-      bwCompareQuoteVintage(s.lines, s.total, _cemLines, _cemTotal));
+      bwUrnRuleVintageSplit(bwCompareQuoteVintage(s.lines, s.total, _cemLines, _cemTotal)));
   } else { bwHideVintageBanner(); }
   bwRestoreLinkFor('cem', snap);
 }
@@ -21559,7 +21710,7 @@ function _bwRepriceSnap(type, snap) {
   var s = snap.state, r;
   if (type === 'cem') {
     _bwRestoreCemState(s); cemUpdate();
-    r = bwCompareQuoteVintage(s.lines, s.total, _cemLines, _cemTotal);
+    r = bwUrnRuleVintageSplit(bwCompareQuoteVintage(s.lines, s.total, _cemLines, _cemTotal));
     resetCemQuote(); cemUpdate();
   } else {
     _bwRestoreFhState(s); fhUpdate();
@@ -27774,6 +27925,9 @@ function categorizeCemLines(lines) {
     if (l.isSpace)    return 'Cemetery Property';
     if (/Endowment Care|ECF/i.test(l.label)) return 'Cemetery Property';
     if (/Interment|Opening|Closing|Inurnment|Entombment|Recording/i.test(l.label)) return 'Cemetery Services';
+    // The urn burial package's container: in a Lake Urn Garden single that is the marble single
+    // urn (12/05/2026), which sits with its setting, not under Other Merchandise.
+    if (l.uaPkg === 'vault') return 'Outer Burial Container';
     if (/Vault|Container|Andura|Novato|Hadley|Clifton/i.test(l.label) && !l.isDiscount) return 'Outer Burial Container';
     if (/Flush|Marker|Monument|Upright|Slant|Granite|Plaque|Bronze|Vase| — Memorial| — Base| — Install/i.test(l.label)) return 'Memorialization';
     if (!l.taxable) return 'Cemetery Services';

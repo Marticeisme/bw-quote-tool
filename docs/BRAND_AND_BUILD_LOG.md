@@ -4180,3 +4180,22 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   payment line under $50. Financing math unchanged.
 - Tests: test-ach-and-min50 36/0; fin-custom-term 74/0, combined-payment 95/0, family-quote-subtotal 41/0 + 10
   more suites; syntax 9 blocks 0 errors.
+
+## 2026-12-05: Standard Urn Burial follows the section (Martice's binding rulings 12/05)
+- Was: the package added the Monticello urn vault $935 + $575 setting in every non-scatter garden. Now
+  (bwUrnBurialMode): lawn gardens unchanged (Monticello + setting + recording + $985; combination urn $875);
+  Lake Urn Garden single (granite, bronze, Williamsburg) = ONE Batesville cultured marble single urn $395 (read
+  from URN_DATA, all "Synthetic Marble Urn" singles) + setting + recording + $875, never a Monticello; companion
+  cremorial units (Rose Urn Garden, Court of Honor, Lake Urn Garden Together Forever) = recording + $875 only;
+  Garden of Verses = the space only (no vault, setting, O&C or recording). Scattering and boulders unchanged.
+- The Lake Urn Garden option is split into "Single (Granite, Bronze or Williamsburg)" (old value, so saved
+  quotes keep it) and "Together Forever Companion Cremorial" (new lake_urn_tf). Package item boxes hide /
+  relabel per garden with a one-line note; ticks are kept across garden switches. Compare panel Option B: same
+  rule in manual and mirror mode (B rebuilds A's package for B's garden); B list gained LUG Together Forever,
+  Court of Honor and Garden of Verses; deed-transfer-letter.html's garden list mirrors the split. Old saved quotes reopen at today's rule; the vintage banner lists the
+  lines the section rule took off with their quoted amounts (not "could not be rebuilt").
+- Cross-check: Rose Urn Garden companion cremorial, one urn = $6,165.00, no tax (SharePoint r42 U1); an old Rose
+  quote reopens $7,832.04 -> $6,165.00. Contract generators and the At-Need tab (no urn package) untouched.
+- Tests: new test-urn-burial-by-section 75/0; bundle-prices 46/0 (LUG cases amended: Monticello -> $395 urn),
+  ground-inurnment-oc 46/0 (LUG package $2,080), price-index golden regenerated (LUG option split) 6/0, plus 20
+  related suites green; syntax 9 blocks 0 errors.

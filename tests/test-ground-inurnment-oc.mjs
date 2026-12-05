@@ -135,7 +135,9 @@ console.log('\n4. Standard Urn Burial Arrangement (it includes a Monticello urn 
   r = await quote({ garden: LAKE, arrange: true });
   ok('Lake Urn Garden: the arrangement O&C is $875', amts(r).join() === '875', r.ground);
   ok('the item label shows $875', r.uaFee === '$875', r.uaFee);
-  ok('the arrangement total is $2,620', /2,620/.test(r.uaDisp), r.uaDisp);
+  // 12/05/2026 (urn burial by section, tests/test-urn-burial-by-section.mjs): a Lake Urn Garden
+  // single carries the $395 marble single urn, not the $935 Monticello: 395 + 575 + 235 + 875.
+  ok('the arrangement total is $2,080 (marble single urn, not the Monticello)', /2,080/.test(r.uaDisp), r.uaDisp);
 }
 
 console.log('\n5. Comparison panel, Standard Urn Burial');
