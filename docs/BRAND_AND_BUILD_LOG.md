@@ -4155,3 +4155,16 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
 - Tests: test-bundle-prices-from-data 43/0 (420 quotes + 70 comparisons identical to the old code, 60 saved
   quotes reload with the same money, a source price change flows through); discount/compare/combined suites pass;
   syntax 9 blocks 0 errors.
+
+## 2026-12-04: Indoor crypt arrangement priced by crypt kind; crypt vase $195
+- From the official crypt sheet (E.C.F. 10%, Recording $235, O&C $1,205, Monobar #6031 Single & Tandem
+  Companion $1,535, Deluxe Companion #6033 + #6239 $1,445, install $225 each, Vase incl. installation $195)
+  and Ray's list 3A package rows. Staff pick the crypt kind; bars + installs fill per crypt, count editable:
+  Single (row 30) 1 x #6031 = $3,200; Tandem (row 33) 2 x #6031 = $6,400; Deluxe companion (row 24)
+  #6033 + 2 x #6239 = $7,890; Hidden companion (row 29) 2 bars @ $1,535 = $6,400 (memorial + O&C/recording,
+  before ECF; match Ray to the cent; ECF exact per the 11/07 rule). No silent default: printing blocked until
+  picked. Old saved indoor quotes reopen asking for the kind. Was: always one deluxe bar ($90 short for #6031,
+  ~$3,340 short for deluxe companion). prices.json: monobar install 225 (was 215), crypt vase 195 (was 415),
+  MONOBAR split by type. Not changed: MAPS/COM_CryptMap.html; the map's build-prices.py needs these records.
+- Tests: test-crypt-monobar-vase 65/0; bundle-prices 43/0, niche-maus-type 89/0, compare-print 112/0,
+  discount-buckets 35/0; syntax 9 blocks 0 errors.
