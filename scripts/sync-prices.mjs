@@ -14,8 +14,8 @@
 // actually asks for — no more (a constant nobody reads looks authoritative and isn't) and no
 // fewer (a call with no price throws at runtime, so this catches it at build time instead).
 //
-// prices.json holds a few keys the tool deliberately does not source — MONOBAR_INSTALL, the
-// two VASE keys, the 70 ROAC niche prices, the ECF/TAX rates. Those are reported below as
+// prices.json holds a few keys the tool deliberately does not source — the two VASE keys,
+// the 70 ROAC niche prices, the ECF/TAX rates. (MONOBAR_INSTALL is read since 2026-12-04.) Those are reported below as
 // "not used by the tool" rather than silently emitted; the reasons are in index.html's price
 // block and in docs/PRICE_UPDATE.md.
 import fs from 'fs';

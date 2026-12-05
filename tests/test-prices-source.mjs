@@ -8,10 +8,11 @@
 //    constant this file also imports — a test that reads the price from the same place the
 //    code does passes forever and proves nothing.
 //
-// 2. THE UNSOURCED KEYS. prices.json carries three fee keys the tool deliberately does not
-//    read, for reasons recorded in index.html's price block and docs/PRICE_UPDATE.md. They are
-//    pinned here so a fourth cannot appear unnoticed, and so the day MONOBAR_INSTALL is
-//    settled in MIS this suite says so instead of staying quiet.
+// 2. THE UNSOURCED KEYS. prices.json carries two fee keys the tool deliberately does not
+//    read (the vases), for reasons recorded in index.html's price block and
+//    docs/PRICE_UPDATE.md. They are pinned here so a third cannot appear unnoticed.
+//    MONOBAR_INSTALL left this list on 12/04: the official crypt sheet and Ray's list both say
+//    $225, the file had said 225 since 07-26, and the tool now reads it.
 //
 // 3. SCRAPE FORMAT. buildPriceIndex() regex-scrapes rendered label text: an item enters the
 //    Price List and the top-bar search only if its label reads `Name — $1,234`. Change the
@@ -31,8 +32,7 @@ const FEES = PRICES.current.fees;
 
 // The fee keys the tool does not source, and why. Each must still be ABSENT from BW_FEES.
 const UNSOURCED = {
-  'MONOBAR_INSTALL:crypt': 'RESOLVED 2026-07-26: the file was corrected to 225 and now agrees. Still not READ - the tool hardcodes it in an option value and a literal',
-  'VASE:crypt': 'the file has one vase per structure; the tool sells three distinct vase SKUs',
+  'VASE:crypt': 'the file has one vase per structure; the tool sells three distinct vase SKUs. $195 since 12/04, the same as the tool\'s Plastic Vase #5516 option (tests/test-crypt-monobar-vase.mjs holds them equal)',
   'VASE:niche': 'same — "Niche Vase (ROAC)" is $275 here, not the file\'s $260',
 };
 
@@ -99,7 +99,7 @@ console.log('\n2. The runtime price-file check runs and finds no drift');
 }
 
 // 3. The keys prices.json has that the tool deliberately does not read.
-console.log('\n3. The unsourced keys are still unsourced, and still the same three');
+console.log('\n3. The unsourced keys are still unsourced, and still the same two (the vases)');
 {
   const { ctx, page } = await open(browser);
   const fees = await page.evaluate(() => window.BW_FEES);
@@ -116,18 +116,18 @@ console.log('\n3. The unsourced keys are still unsourced, and still the same thr
   ok('and every key the page quotes really exists in the file',
     inPage.every((k) => typeof FEES[k] === 'number'), inPage.filter((k) => typeof FEES[k] !== 'number'));
 
-  // The known disagreement. When MIS settles it this assertion is what tells us to act:
-  // if the tool ever quotes 215 the message below stops being true and the suite fails.
+  // The old 215/225 disagreement is closed (12/04): the tool reads MONOBAR_INSTALL:crypt.
   const monobar = await page.evaluate(async () => {
     show('cem-quote', null);
     document.getElementById('qMausPrice').value = '10000';
     document.getElementById('qMausIndoor').checked = true;
+    document.getElementById('qMausIndoorMonobar').value = 'deluxe';
     cemUpdateD();
     await new Promise((r) => setTimeout(r, 250));
     const l = (_cemLines || []).find((x) => /Monobar.*Install/i.test(x.label));
     return l ? l.amount : null;
   });
-  ok('monobar install: the file was corrected to 225, and file and tool now agree',
+  ok('monobar install: the tool quotes MONOBAR_INSTALL:crypt, $225',
     monobar === 225 && FEES['MONOBAR_INSTALL:crypt'] === 225,
     { toolQuotes: monobar, fileSays: FEES['MONOBAR_INSTALL:crypt'] });
   ok('the ten garden ECF amounts are present and every one is a number',
@@ -186,6 +186,7 @@ console.log('\n5. The niche and mausoleum bundles equal the file');
     ['qNicheGlass', 'qNicheGranite', 'qMausIndoor', 'qMausOutdoor'].forEach((id) => {
       const e = document.getElementById(id); if (e) e.checked = true;
     });
+    document.getElementById('qMausIndoorMonobar').value = 'single_tandem';
     cemUpdateD();
     await new Promise((r) => setTimeout(r, 300));
     const sum = {};
@@ -203,12 +204,14 @@ console.log('\n5. The niche and mausoleum bundles equal the file');
     (r.glass || '').indexOf(money(FEES['RECORDING:all'] + FEES['OC:niche_inurnment'])) > -1, r.glass);
   ok('granite-front niche bundle adds the inscription',
     (r.granite || '').indexOf(money(FEES['RECORDING:all'] + FEES['OC:niche_inurnment'] + FEES['INSCRIPTION:all'])) > -1, r.granite);
-  ok('indoor mausoleum bundle = recording + entombment + monobar + the unsourced 225 install',
-    (r.indoor || '').indexOf(money(FEES['RECORDING:all'] + FEES['OC:mausoleum_entombment'] + FEES['MONOBAR:crypt'] + 225)) > -1, r.indoor);
+  ok('indoor mausoleum bundle = recording + entombment + single/tandem monobar + install',
+    (r.indoor || '').indexOf(money(FEES['RECORDING:all'] + FEES['OC:mausoleum_entombment'] + FEES['MONOBAR:crypt_single_tandem'] + FEES['MONOBAR_INSTALL:crypt'])) > -1, r.indoor);
   ok('outdoor mausoleum bundle = recording + entombment + inscription',
     (r.outdoor || '').indexOf(money(FEES['RECORDING:all'] + FEES['OC:mausoleum_entombment'] + FEES['INSCRIPTION:all'])) > -1, r.outdoor);
-  ok('the monobar memorial line equals MONOBAR:crypt',
-    r.sum['Monobar Indoor Crypt – Memorial'] === FEES['MONOBAR:crypt'], r.sum['Monobar Indoor Crypt – Memorial']);
+  ok('the monobar memorial line equals MONOBAR:crypt_single_tandem',
+    r.sum['Monobar Indoor Crypt – Memorial (Single & Tandem Companion)'] === FEES['MONOBAR:crypt_single_tandem'], r.sum);
+  ok('the monobar install line equals MONOBAR_INSTALL:crypt',
+    r.sum['Monobar Indoor Crypt – Install'] === FEES['MONOBAR_INSTALL:crypt'], r.sum['Monobar Indoor Crypt – Install']);
   ok('the shutter inscription line equals INSCRIPTION:all',
     r.sum['Shutter Inscription – In-shop'] === FEES['INSCRIPTION:all'], r.sum['Shutter Inscription – In-shop']);
   await ctx.close();
@@ -375,7 +378,11 @@ console.log('\n9. The sourced amounts are what the operator says they are');
     'OC:niche_non_inurnment': 375,       // unchanged
     'RECORDING:all': 235,
     'INSCRIPTION:all': 660,              // the 2026-07-31 regression landed exactly here
-    'MONOBAR:crypt': 1445,
+    // Martice's official crypt price sheet, 12/04 (Ray's list 3A agrees):
+    'MONOBAR:crypt_single_tandem': 1535, // #6031 / Ct "O" #5015 & #5103
+    'MONOBAR:crypt_deluxe': 1445,        // #6033 + #6239 / Ct "O" #5104
+    'MONOBAR_INSTALL:crypt': 225,        // every monobar
+    'VASE:crypt': 195,                   // includes installation (was the 01-2025 workbook's 415)
   };
   Object.keys(PINNED).forEach((k) => {
     ok(k + ' is $' + PINNED[k].toLocaleString(), FEES[k] === PINNED[k], { got: FEES[k], want: PINNED[k] });

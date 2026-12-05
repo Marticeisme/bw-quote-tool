@@ -22,6 +22,18 @@
 //    comparison lines and the displayed item prices all follow.
 // 4. A missing source item is a visible error, never a silent $0 bundle line.
 //
+// AMENDED 2026-12-04, the indoor-crypt monobar (tests/test-crypt-monobar-vase.mjs owns it). The
+// indoor bundle used to charge every crypt the deluxe $1,445 monobar; it now charges the monobar
+// the counselor picks and nothing until one is picked. Three intended differences, no others:
+//   a. The matrix picks "deluxe" for mausIndoor and the comparison's Indoor Mausoleum, so the
+//      money is the recorded money. The memorial line's label gained the type, "Monobar Indoor
+//      Crypt – Memorial (Deluxe Companion)"; the fixture's quotes/compare entries were amended
+//      for exactly that label (amounts, totals and displays untouched; see fixture "amended").
+//   b. The 4 mausIndoor states SAVED under the old code carry no monobar pick. They reload with
+//      the two monobar lines reported as "could not be rebuilt" and everything else identical;
+//      once "deluxe" is picked they rebuild to their saved lines and total exactly.
+//   c. The saved states themselves are NOT amended: they are the old code's real output.
+//
 // Fake Firebase only; production is never contacted. Nothing here saves or persists: the
 // "saved quotes" are state objects read from the fixture and restored in memory.
 import { chromium } from 'playwright';
@@ -63,7 +75,7 @@ const BUNDLES = {
   nicheGlass:    { niche: ['Crystal Niches', 3995], check: 'qNicheGlass', qtyId: 'qNicheGlassQty', disp: 'qNicheGlassDisp' },
   nicheGranite:  { niche: ['Court of Honor Niches', 4395], check: 'qNicheGranite', qtyId: 'qNicheGraniteQty', disp: 'qNicheGraniteDisp' },
   nicheMeditate: { niche: ['Garden of Meditation Niches', 5995], check: 'qNicheGranite', qtyId: 'qNicheGraniteQty', disp: 'qNicheGraniteDisp' },
-  mausIndoor:    { maus: ['Chapel of Memories', 14995], check: 'qMausIndoor', qtyId: 'qMausIndoorQty', disp: 'qMausIndoorDisp' },
+  mausIndoor:    { maus: ['Chapel of Memories', 14995], check: 'qMausIndoor', qtyId: 'qMausIndoorQty', disp: 'qMausIndoorDisp', monobar: 'deluxe' },
   mausOutdoor:   { maus: ['Garden Court Mausoleum', 12995], check: 'qMausOutdoor', qtyId: 'qMausOutdoorQty', disp: 'qMausOutdoorDisp' },
   scatterRose:   { garden: 'scatter_rose|545|85', qtyId: 'qGardenQty' },
   scatterEternal:{ garden: 'scatter_eternal|435|70', qtyId: 'qGardenQty' },
@@ -108,6 +120,7 @@ async function build(c, saveState) {
     }
     (spec.untick || []).forEach((id) => { $(id).checked = false; });
     if (spec.check) $(spec.check).checked = true;
+    if (spec.monobar) $('qMausIndoorMonobar').value = spec.monobar;
     if (spec.qtyId) $(spec.qtyId).value = String(c.q);
     if (promo) {
       addCemDiscount();
@@ -152,6 +165,7 @@ async function cmp(c) {
     if (/Maus/.test(box)) $('cmpB_maus').value = '12995';
     if (/Niche/.test(box)) $('cmpB_niche').value = '4395';
     $(box).checked = true;
+    if (box === 'cmpB_indoorMaus') $('cmpB_indoorMausMonobar').value = 'deluxe';
     $('cmpB_discType').value = c.d;
     const r = calcBTotal();
     return { lines: r.lines.map((l) => ({ label: l.label, amount: Math.round(l.amount * 100) / 100, taxable: !!l.taxable })), total: Math.round(r.total * 100) / 100 };
@@ -237,7 +251,7 @@ console.log('\n2. Comparison panel quick arrangements are identical (' + cmpCase
 
 console.log('\n3. Quotes saved under the old code reload with the same money (' + SAVED.length + ' states)');
 {
-  const bad = [];
+  const bad = [], mausOld = [];
   ok('the fixture holds every saved state this suite reloads', SAVED.every((k) => FIXD.saved[k]), SAVED.filter((k) => !FIXD.saved[k]));
   for (const [k, state] of Object.entries(FIXD.saved).filter(([k]) => SAVED.includes(k))) {
     const r = await page.evaluate((s) => {
@@ -250,9 +264,28 @@ console.log('\n3. Quotes saved under the old code reload with the same money (' 
     }, state);
     const want = state.lines.map((l) => [l.label, Math.round(l.amount * 100) / 100]);
     const unchanged = r.v && !(r.v.changed || []).length && !(r.v.missing || []).length && !(r.v.added || []).length;
+    if (k.startsWith('mausIndoor/')) {
+      // (b) above: saved before the monobar choice existed. Nothing but the two monobar lines may
+      // be missing, nothing may be repriced, and the rest of the quote must be the saved lines.
+      const isMb = (l) => /^Monobar Indoor Crypt – (Memorial|Install)/.test(l[0]);
+      const missing = (r.v.missing || []).map((l) => l.label).sort();
+      const wantMissing = want.filter(isMb).map((l) => l[0]).sort();
+      if (!same(missing, wantMissing) || wantMissing.length !== 2 || (r.v.changed || []).length || !same(r.lines, want.filter((l) => !isMb(l)))) bad.push({ k, got: r, step: 'reload' });
+      mausOld.push(k);
+      // Pick the deluxe monobar the old code charged: the quote is the saved quote again.
+      const r2 = await page.evaluate(() => {
+        document.getElementById('qMausIndoorMonobar').value = 'deluxe';
+        cemUpdate();
+        return { total: Math.round(_cemTotal * 100) / 100, lines: _cemLines.map((l) => [l.label, Math.round(l.amount * 100) / 100]) };
+      });
+      const v2 = await page.evaluate((s) => bwCompareQuoteVintage(s.lines, s.total, _cemLines, _cemTotal), state);
+      if (r2.total !== Math.round(state.total * 100) / 100 || (v2.changed || []).length || (v2.missing || []).length) bad.push({ k, got: r2, v2, step: 'after picking deluxe' });
+      continue;
+    }
     if (r.total !== Math.round(state.total * 100) / 100 || !same(r.lines, want) || !unchanged) bad.push({ k, got: r, wantTotal: state.total });
   }
   ok('every saved state rebuilds to its saved lines and total, and the vintage check sees no change', bad.length === 0, bad.slice(0, 1));
+  ok('the ' + mausOld.length + ' old indoor-crypt saved states reload with only the 2 monobar lines "could not be rebuilt", and match exactly once the deluxe monobar is picked', mausOld.length === 4 && bad.length === 0, mausOld);
 }
 
 console.log('\n4. Changing the source price changes the bundle line');

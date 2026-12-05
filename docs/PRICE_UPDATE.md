@@ -1,10 +1,10 @@
 # Changing a cemetery fee
 
-Twelve cemetery service fees have exactly one source: **`data/prices.json`**. This page is how
+Fifteen cemetery service fees have exactly one source: **`data/prices.json`**. This page is how
 you change one, what is *not* covered, and the one thing that still has to be fixed before the
 path works end to end for opening & closing.
 
-## The twelve
+## The fifteen
 
 | Key in `prices.json` | Today | Where it shows up in the tool |
 |---|---|---|
@@ -12,6 +12,7 @@ path works end to end for opening & closing.
 | `OC:lawn_double_1st` | 2,085 | O&C checkbox |
 | `OC:lawn_double_2nd` | 1,535 | O&C checkbox |
 | `OC:mausoleum_entombment` | 1,205 | O&C checkbox, both mausoleum bundles, comparison panel |
+| `OC:mausoleum_inurnment` | 985 | O&C checkbox (urn in a crypt) |
 | `OC:ground_inurnment` | 875 | Urn garden, or a lawn space with a combination urn vault: O&C checkbox, Standard Urn bundle in an urn garden, comparison panel, At-Need quick-fill |
 | `OC:ground_inurnment_vault` | 985 | Lawn space with a separate urn vault or vault setting: O&C checkbox, Standard Urn bundle in a lawn space, comparison panel, At-Need quick-fill |
 | `OC:boulder_inurnment` | 1,425 | O&C checkbox |
@@ -19,7 +20,9 @@ path works end to end for opening & closing.
 | `OC:niche_non_inurnment` | 375 | O&C checkbox |
 | `RECORDING:all` | 235 | recording checkboxes, every bundle, scattering package, comparison panel |
 | `INSCRIPTION:all` | 660 | granite-niche and outdoor-mausoleum bundles, comparison panel |
-| `MONOBAR:crypt` | 1,445 | indoor-mausoleum bundle, comparison panel |
+| `MONOBAR:crypt_single_tandem` | 1,535 | indoor-mausoleum bundle and comparison panel, when "Single & Tandem Companion (#6031 / #5015 / #5103)" is picked |
+| `MONOBAR:crypt_deluxe` | 1,445 | the same, when "Deluxe Companion (#6033 + #6239 / #5104)" is picked |
+| `MONOBAR_INSTALL:crypt` | 225 | every monobar install line (indoor-mausoleum bundle, comparison panel) |
 
 Everything else the tool prices — caskets, urns, vaults, markers, funeral-home packages, the
 inscription and vase menus, garden space prices — is still typed into `index.html` and is out
@@ -37,9 +40,20 @@ is sold on its own and every bundle follows:
 | Interlude Urn | its `URN_DATA` entry |
 
 Still separate copies, update them by hand: the comparison panel's "Additional Vault" list
-(`cmpB_vault`), the At-Need CIRGAS quick-fill vault list, and the $225 monobar install
-(`BW_MONOBAR_INSTALL`, open with MIS: the file says 215). `tests/test-bundle-prices-from-data.mjs`
+(`cmpB_vault`) and the At-Need CIRGAS quick-fill vault list. The $225 monobar install is read
+from `MONOBAR_INSTALL:crypt` since 2026-12-04. `tests/test-bundle-prices-from-data.mjs`
 holds today's bundle money to a recorded baseline; on a real price change it goes red by design.
+
+**The indoor-crypt monobar is a choice (2026-12-04).** Martice's official crypt price sheet:
+Single & Tandem Companion #6031 $1,535, Deluxe Companion #6033 + #6239 $1,445, install $225
+each, vase $195 including installation (Ray's list, sheet 3A, adds Garden Court Ct "O" #5015 /
+#5103 $1,535 and #5104 $1,445). The bundle used to charge every crypt $1,445, $90 short on a
+single or tandem crypt. The tool cannot tell the crypt kind (MIS's space list carries none), so
+the counselor picks it on the Indoor Mausoleum Arrangement and on the comparison's Indoor
+Mausoleum. An unpicked monobar is priced at neither figure: the row asks, and the cemetery,
+combined and comparison prints refuse until it is picked. A quote saved before 12/04 reloads
+with no pick; the "quoted then vs today" banner lists its two monobar lines as "could not be
+rebuilt", and picking Deluxe gives back exactly the saved quote. `tests/test-crypt-monobar-vase.mjs`.
 
 ## The update path
 
@@ -157,6 +171,14 @@ Step 1 would rebuild `prices.json` by reading the old amount straight back out o
 The other three (`RECORDING`, `INSCRIPTION`, `MONOBAR`) come from workbooks and
 `MAPS/MVC_NewGlassFront_NicheMap_1.html` and are unaffected.
 
+**Open map-side, 2026-12-04.** This repo's `prices.json` was edited directly for the crypt
+sheet: `MONOBAR:crypt` became `MONOBAR:crypt_single_tandem` (1,535) and
+`MONOBAR:crypt_deluxe` (1,445), and `VASE:crypt` went 415 → 195, each as an appended dated
+record. The map's `build-prices.py` does not know any of that yet. Before its next run, add the
+three records to its `CORRECTIONS` (copy them from this file's `fees` list) and stop it
+emitting the old `MONOBAR:crypt` key, or the rebuild puts 1,445 for every crypt and the $415
+vase back and `sync-prices` will refuse (the tool asks for the two new keys).
+
 **The fix** is about twenty lines, map-side, in `build-prices.py`: replace `quote_tool_oc()`'s
 scrape with an explicit table of the eight amounts, keeping the same `label`, `product`,
 `effective: null` and `source` strings so the emitted file stays byte-identical. `prices.json`
@@ -169,8 +191,7 @@ workbooks from `E:/Documents/CEMETERY MAPS`.
 
 | Key | Situation |
 |---|---|
-| `MONOBAR_INSTALL:crypt` | `prices.json` says **215**; the tool quotes **225**. A real disagreement, sourced from the Eternal Light workbook on one side and the tool on the other. Neither was moved. The tool keeps 225 and a test pins that, so when MIS settles it the suite says so. |
-| `VASE:crypt` (415), `VASE:niche` (260) | The file carries one vase per structure. The tool sells three distinct vase SKUs — Niche Vase w/ Ring $375, Niche Vase (ROAC) $275, Crypt Vase $195. Not confidently the same item, so not wired up. |
+| `VASE:crypt` (195), `VASE:niche` (260) | The file carries one vase per structure. The tool sells three distinct vase SKUs — Niche Vase w/ Ring $375, Niche Vase (ROAC) $275, Crypt Vase #5516 $195. `VASE:crypt` is $195 since 2026-12-04 (the crypt sheet's "Vase (includes installation)"), the same as the tool's option, and a test holds them equal; the option is still a literal. `VASE:niche` is not the tool's $275 ROAC vase. |
 | `ROAC:*` — 70 niche prices | The tool has **no per-niche price at all**: the counselor types the niche price into the Price/Niche box. There is nothing to reconcile yet; wiring these up would be a new feature (pick a wall and level, get a price), not a de-duplication. |
 | `ECF` 10%, `TAX` 10.4% | The file says ECF is 10% of "all property". The tool uses 10% for niches and crypts and **15% for garden spaces**, baked into each garden `<option>`, and its own reference card says 15%. The file cannot express that, so the rates are not sourced. |
 
