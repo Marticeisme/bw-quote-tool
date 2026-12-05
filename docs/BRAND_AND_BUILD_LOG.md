@@ -4168,3 +4168,15 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   MONOBAR split by type. Not changed: MAPS/COM_CryptMap.html; the map's build-prices.py needs these records.
 - Tests: test-crypt-monobar-vase 65/0; bundle-prices 43/0, niche-maus-type 89/0, compare-print 112/0,
   discount-buckets 35/0; syntax 9 blocks 0 errors.
+
+## 2026-12-04: Customer quotes: ACH sentence on discounted pre-need; plans under $50/mo flagged
+- Binding rule (discount and 0% require ACH): pre-need quotes with a cemetery discount now print the RIC's exact
+  sentence "ACH bank withdrawals required to receive 0 percent financing and discount if applicable." in A note
+  (cemetery print/PDF, combined print/PDF, Family Packet, compare sheet). At-need and FH-only discounts: no.
+  RIC and contract code untouched.
+- $50 minimum: on-screen tables, the Est. payment hint and Compare panels strike plans under $50/mo with "Below
+  $50 minimum"; customer PDFs leave them out of the tier cards (one line says so; no payment page if none
+  qualify); typed terms under $50 get the min-only error and never print; the text-message quote drops the
+  payment line under $50. Financing math unchanged.
+- Tests: test-ach-and-min50 36/0; fin-custom-term 74/0, combined-payment 95/0, family-quote-subtotal 41/0 + 10
+  more suites; syntax 9 blocks 0 errors.
