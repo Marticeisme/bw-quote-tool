@@ -1311,13 +1311,15 @@ tr:hover td{background:var(--navy-100);}
           <!-- Indoor Mausoleum -->
           <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;margin-bottom:6px;padding:7px 10px;border:1px solid var(--gray-mid);border-radius:6px;">
             <input type="checkbox" id="cmpB_indoorMaus" onchange="calcBTotal()" style="accent-color:var(--navy);">
-            <div><span style="font-weight:600;">Indoor Mausoleum</span><span style="color:var(--muted);margin-left:6px;">Recording <span data-fee="RECORDING:all"></span> · Entombment O&amp;C <span data-fee="OC:mausoleum_entombment"></span> · Monobar Memorial (choose below) · Monobar Install <span data-item-price="monobar_install"></span></span></div>
+            <div><span style="font-weight:600;">Indoor Mausoleum</span><span style="color:var(--muted);margin-left:6px;">Recording <span data-fee="RECORDING:all"></span> · Entombment O&amp;C <span data-fee="OC:mausoleum_entombment"></span> · Monobars by crypt kind (choose below) · Monobar Install <span data-item-price="monobar_install"></span></span></div>
           </label>
           <div style="margin:-2px 0 6px 28px;">
-            <select id="cmpB_indoorMausMonobar" onchange="calcBTotal()" aria-label="Indoor mausoleum monobar" style="width:100%;padding:5px 8px;border:1px solid var(--gray-mid);border-radius:6px;font-size:12px;">
-              <option value="">Monobar: choose one if Indoor Mausoleum is checked</option>
-              <option value="single_tandem" data-fee-option="MONOBAR:crypt_single_tandem" data-fee-base="Single &amp; Tandem Companion (#6031 / #5015 / #5103)">Single &amp; Tandem Companion (#6031 / #5015 / #5103), $1,535</option>
-              <option value="deluxe" data-fee-option="MONOBAR:crypt_deluxe" data-fee-base="Deluxe Companion (#6033 + #6239 / #5104)">Deluxe Companion (#6033 + #6239 / #5104), $1,445</option>
+            <select id="cmpB_indoorMausKind" onchange="calcBTotal()" aria-label="Indoor mausoleum crypt kind" style="width:100%;padding:5px 8px;border:1px solid var(--gray-mid);border-radius:6px;font-size:12px;">
+              <option value="">Crypt kind: choose one if Indoor Mausoleum is checked</option>
+              <option value="single">Single: 1 entombment, 1 monobar #6031</option>
+              <option value="tandem">Tandem companion: 2 entombments, 2 monobars #6031</option>
+              <option value="deluxe" title="#6033 surname + 2 × #6239 first name &amp; years">Deluxe companion: 2 entombments, 3 monobars</option>
+              <option value="hidden">Hidden companion: 2 entombments, 2 monobars</option>
             </select>
           </div>
 
@@ -1778,20 +1780,25 @@ tr:hover td{background:var(--navy-100);}
                 <div class="q-row" style="margin-bottom:4px;">
                   <input type="checkbox" id="qMausIndoor" onchange="cemUpdateD()" style="width:15px;height:15px;accent-color:var(--navy);">
                   <label for="qMausIndoor" style="font-size:12px;font-weight:600;cursor:pointer;">Include standard indoor items</label>
-                  <label style="font-size:11px;color:var(--text-light);margin-left:10px;">Qty</label>
+                  <label style="font-size:11px;color:var(--text-light);margin-left:10px;" title="Crypts, not entombments: a tandem or companion crypt is one crypt with two entombments.">Crypts</label>
                   <input type="number" id="qMausIndoorQty" min="1" max="10" value="1" oninput="cemUpdateD()" style="width:52px;margin-left:4px;">
                   <span id="qMausIndoorDisp" class="q-price-disp" style="color:var(--navy);">—</span>
                 </div>
                 <div class="q-row" style="margin:0 0 4px 22px;">
-                  <label for="qMausIndoorMonobar" style="font-size:11px;color:var(--text-light);">Monobar</label>
-                  <select id="qMausIndoorMonobar" onchange="cemUpdateD()" style="flex:1;padding:5px 8px;border:1px solid var(--gray-mid);border-radius:6px;font-size:12px;">
-                    <option value="">Choose the monobar for this crypt</option>
-                    <option value="single_tandem" data-fee-option="MONOBAR:crypt_single_tandem" data-fee-base="Single &amp; Tandem Companion (#6031 / #5015 / #5103)">Single &amp; Tandem Companion (#6031 / #5015 / #5103), $1,535</option>
-                    <option value="deluxe" data-fee-option="MONOBAR:crypt_deluxe" data-fee-base="Deluxe Companion (#6033 + #6239 / #5104)">Deluxe Companion (#6033 + #6239 / #5104), $1,445</option>
+                  <label for="qMausIndoorKind" style="font-size:11px;color:var(--text-light);">Crypt</label>
+                  <select id="qMausIndoorKind" onchange="bwMausKindChanged()" style="flex:1;padding:5px 8px;border:1px solid var(--gray-mid);border-radius:6px;font-size:12px;">
+                    <option value="">Choose the crypt kind</option>
+                    <option value="single">Single: 1 entombment, 1 monobar #6031</option>
+                    <option value="tandem">Tandem companion: 2 entombments, 2 monobars #6031</option>
+                    <option value="deluxe" title="#6033 surname + 2 × #6239 first name &amp; years">Deluxe companion: 2 entombments, 3 monobars</option>
+                    <option value="hidden">Hidden companion: 2 entombments, 2 monobars</option>
                   </select>
+                  <label for="qMausIndoorBars" style="font-size:11px;color:var(--text-light);" title="Monobars per crypt. Filled from the crypt kind (Ray's packages); change it only for an exception.">Monobars</label>
+                  <input type="number" id="qMausIndoorBars" min="0" max="9" placeholder="—" oninput="cemUpdateD()" style="width:56px;">
                 </div>
-                <div id="qMausIndoorMonobarNote" style="display:none;font-size:11px;font-weight:600;color:#b03a2e;margin:0 0 4px 22px;">Choose the monobar. It is not on the quote until you do, and the quote will not print without it.</div>
-                <div style="font-size:10px;color:var(--text-light);line-height:1.6;margin-left:22px;">Recording Fee <span data-fee="RECORDING:all"></span> · Mausoleum Entombment O&amp;C <span data-fee="OC:mausoleum_entombment"></span> · Monobar Memorial: Single &amp; Tandem Companion <span data-fee="MONOBAR:crypt_single_tandem"></span>, Deluxe Companion <span data-fee="MONOBAR:crypt_deluxe"></span> · Monobar Install <span data-item-price="monobar_install"></span></div>
+                <div id="qMausIndoorBarsNote" style="display:none;font-size:10px;color:var(--orange-dark);margin:0 0 4px 22px;"></div>
+                <div id="qMausIndoorKindNote" style="display:none;font-size:11px;font-weight:600;color:#b03a2e;margin:0 0 4px 22px;">Choose the crypt kind. The arrangement is not on the quote until you do, and the quote will not print without it.</div>
+                <div style="font-size:10px;color:var(--text-light);line-height:1.6;margin-left:22px;">Per entombment: Recording Fee <span data-fee="RECORDING:all"></span> · Mausoleum Entombment O&amp;C <span data-fee="OC:mausoleum_entombment"></span>. Per monobar: Single / Tandem / Hidden companion <span data-fee="MONOBAR:crypt_single_tandem"></span>, Deluxe companion <span data-fee="MONOBAR:crypt_deluxe"></span> · Install <span data-item-price="monobar_install"></span></div>
               </div>
               <div id="qMausOutdoorRow" style="padding:10px 12px;background:rgba(27,42,74,.05);border:1px solid var(--navy);border-radius:8px;">
                 <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--navy);margin-bottom:6px;">Outdoor Mausoleum Arrangement</div>
@@ -7438,7 +7445,7 @@ function bwPrefetchTemplates(moduleType) {
 // MONOBAR_INSTALL:crypt (225) IS read now (12/04): the official crypt sheet and Ray's list both
 // say $225, which the file has carried since 2026-07-26, so the old disagreement is closed.
 // The monobar is two prices since 12/04, MONOBAR:crypt_single_tandem ($1,535, #6031 / #5015 /
-// #5103) and MONOBAR:crypt_deluxe ($1,445, #6033 + #6239 / #5104); see bwMonobarPrice().
+// #5103) and MONOBAR:crypt_deluxe ($1,445, #6033 + #6239 / #5104); see BW_CRYPT_KINDS.
 //   ROAC:* (70 niche prices) the tool has no per-niche price to reconcile — the counselor
 //                           types the niche price into qNichePrice by hand.
 //   ECF / TAX rates         the file says ECF is 10% of "all property"; this tool uses 10% for
@@ -7758,12 +7765,6 @@ function bwApplyFeeLabels() {
   for (var i = 0; i < nodes.length; i++) {
     nodes[i].textContent = bwFeeText(nodes[i].getAttribute('data-fee'));
     n++;
-  }
-  // <option data-fee-option="KEY" data-fee-base="Name"> reads "Name, $1,535". A comma, not a
-  // dash, so buildPriceIndex() does not list a bundle choice as an item of its own.
-  var opts = document.querySelectorAll('option[data-fee-option]');
-  for (var j = 0; j < opts.length; j++) {
-    opts[j].textContent = opts[j].getAttribute('data-fee-base') + ', ' + bwFeeText(opts[j].getAttribute('data-fee-option'));
   }
   return n;
 }
@@ -8411,33 +8412,80 @@ function bwUrnPrice(name) {
 // still carried the workbook's 215.
 var BW_MONOBAR_INSTALL = bwFee('MONOBAR_INSTALL:crypt');
 // Indoor-crypt monobar: two prices since 12/04 (Martice's official crypt price sheet; Ray's
-// list 11-18-2026, sheet 3A). Matthews, OBW Goldlight Color G.
-//   single_tandem  Single & Tandem Companion #6031 (name & years), Garden Court Ct "O" #5015 / #5103   $1,535
-//   deluxe         Deluxe Companion #6033 (surname only) + #6239 (first name & years), Ct "O" #5104  $1,445
-// Until 12/04 every crypt was charged the deluxe $1,445, so a single or tandem crypt was $90 short
-// per monobar. The quote cannot tell a single/tandem crypt from a deluxe companion (MIS's space
-// list carries no crypt kind), so the counselor picks; an unpicked monobar is NOT priced at
-// either figure, the row says so, and the family print refuses (bwMonobarPendingMsg).
-var BW_MONOBAR_NAME = { single_tandem: 'Single & Tandem Companion', deluxe: 'Deluxe Companion' };
+// list 11-18-2026, sheet 3A rows 10-14). Matthews, OBW Goldlight Color G.
+//   single_tandem  #6031 (name & years), Garden Court Ct "O" #5015 / #5103            $1,535
+//   deluxe         #6033 (surname only) / #6239 (first name & years), Ct "O" #5104     $1,445
 function bwMonobarPrice(type) {
   // Literal keys on purpose: sync-prices finds the keys the app needs by reading its bwFee calls.
   if (type === 'single_tandem') return bwFee('MONOBAR:crypt_single_tandem');
   if (type === 'deluxe') return bwFee('MONOBAR:crypt_deluxe');
   return null;
 }
-// Show / clear the "choose the monobar" prompt on a monobar <select>.
+// THE CRYPT KIND decides the arrangement (Martice 12/04: the count follows Ray's packages, the
+// price list wins). Ray's 3A package rows, "Package includes: space + 10% ECF + memorial +
+// opening & closing and recording for each placement":
+//   Single            1 placement   Memorial $1,760 = 1 x ($1,535 + $225)   (e.g. I30, J30 $1,440)
+//   Tandem            2 placements  Memorial $3,520 = 2 x ($1,535 + $225)   (e.g. I33, J33 $2,880)
+//   Deluxe companion  2 placements  Memorial $5,010 = 3 x ($1,445 + $225)   (e.g. I24, J24 $2,880)
+//   Hidden companion  2 placements  Memorial $3,520 = 2 x ($1,535 + $225)   (e.g. I29, J29 $2,880)
+// The deluxe three bars are the surname bar #6033 and a #6239 first-name-and-years bar for each
+// of the two (the price sheet's "#6033 (Surname Only) + #6239 (First Name & Years)"); Ray's
+// sheet gives the count and the price, not the bar numbers. The hidden companion's bar number is
+// not on either sheet; it is priced at $1,535 because Ray's memorial is $3,520.
+// The tool cannot tell the kind (MIS's space list carries none), so the counselor picks it. No
+// kind = no arrangement lines at all (entombments, monobars, everything depends on it), the row
+// asks, and the family prints refuse (bwMonobarPendingMsg). The monobar count per crypt is
+// filled from the kind and stays editable for an exception.
+var BW_CRYPT_KINDS = {
+  single: { name: 'Single',           placements: 1, bars: 1, bar: 'single_tandem', barText: '#6031' },
+  tandem: { name: 'Tandem Companion', placements: 2, bars: 2, bar: 'single_tandem', barText: '2 \xd7 #6031' },
+  deluxe: { name: 'Deluxe Companion', placements: 2, bars: 3, bar: 'deluxe',        barText: '#6033 + 2 \xd7 #6239' },
+  hidden: { name: 'Hidden Companion', placements: 2, bars: 2, bar: 'single_tandem', barText: '' }
+};
+// Monobars per crypt: the counselor's number if one is typed (0-9), else the kind's.
+function bwCryptBars(kind, typed) {
+  var t = String(typed == null ? '' : typed).trim();
+  if (t === '' || !/^\d+$/.test(t)) return kind.bars;
+  return Math.min(9, parseInt(t, 10));
+}
+// The arrangement lines for `crypts` crypts of `kindKey`. null when no kind is picked.
+function bwCryptKindLines(kindKey, typedBars, crypts) {
+  var k = BW_CRYPT_KINDS[kindKey];
+  if (!k) return null;
+  var n = Math.max(1, crypts || 1), bars = bwCryptBars(k, typedBars), bar = bwMonobarPrice(k.bar);
+  var ent = k.placements * n, nb = bars * n;
+  var sx = function(c) { return c > 1 ? ' \xd7' + c : ''; };
+  var what = k.name + (bars === k.bars && k.barText ? ': ' + k.barText : '') + (n > 1 && bars > 0 ? ' per crypt' : '');
+  var lines = [
+    {label: 'Recording Fee – Entombment' + sx(ent), amount: bwFee('RECORDING:all') * ent, taxable: false},
+    {label: 'Mausoleum Entombment O&C' + sx(ent), amount: bwFee('OC:mausoleum_entombment') * ent, taxable: false}
+  ];
+  if (nb > 0) {
+    lines.push({label: 'Monobar Indoor Crypt – Memorial (' + what + ')' + sx(nb), amount: bar * nb, taxable: true});
+    lines.push({label: 'Monobar Indoor Crypt – Install' + sx(nb), amount: BW_MONOBAR_INSTALL * nb, taxable: true});
+  }
+  var total = 0; lines.forEach(function(l) { total += l.amount; });
+  return { kind: k, bars: bars, edited: bars !== k.bars, lines: lines, total: total };
+}
+// Picking a kind on the builder fills its monobar count (a typed exception is replaced).
+function bwMausKindChanged() {
+  var k = BW_CRYPT_KINDS[val('qMausIndoorKind')], b = el('qMausIndoorBars');
+  if (b) b.value = k ? String(k.bars) : '';
+  cemUpdateD();
+}
+// Show / clear the "choose the crypt kind" prompt on a kind <select>.
 function bwMonobarPrompt(selId, noteId, pending) {
   var s = el(selId), n = noteId ? el(noteId) : null;
   if (s) { s.style.borderColor = pending ? '#b03a2e' : ''; s.style.boxShadow = pending ? '0 0 0 1px #b03a2e' : ''; }
   if (n) n.style.display = pending ? 'block' : 'none';
 }
-// What still needs a monobar choice before a family document can print. `which`: 'quote' (the
+// What still needs a crypt kind before a family document can print. `which`: 'quote' (the
 // builder's Indoor Mausoleum Arrangement), 'compare' (Option B's Indoor Mausoleum), or both.
 function bwMonobarPendingMsg(which) {
   var miss = [];
-  if (which !== 'compare' && chk('qMausIndoor') && num('qMausPrice') > 0 && bwMonobarPrice(val('qMausIndoorMonobar')) === null) miss.push('the Indoor Mausoleum Arrangement');
-  if (which !== 'quote' && chk('cmpB_indoorMaus') && !chk('cmpB_mirror') && bwMonobarPrice(val('cmpB_indoorMausMonobar')) === null) miss.push('Option B’s Indoor Mausoleum');
-  return miss.length ? 'Choose the monobar (Single & Tandem Companion or Deluxe Companion) for ' + miss.join(' and ') + ' before printing. It is not on the quote until you do.' : '';
+  if (which !== 'compare' && chk('qMausIndoor') && num('qMausPrice') > 0 && !BW_CRYPT_KINDS[val('qMausIndoorKind')]) miss.push('the Indoor Mausoleum Arrangement');
+  if (which !== 'quote' && chk('cmpB_indoorMaus') && !chk('cmpB_mirror') && !BW_CRYPT_KINDS[val('cmpB_indoorMausKind')]) miss.push('Option B’s Indoor Mausoleum');
+  return miss.length ? 'Choose the crypt kind (Single, Tandem companion, Deluxe companion or Hidden companion) for ' + miss.join(' and ') + ' before printing. Its entombments and monobars are not on the quote until you do.' : '';
 }
 // <span data-item-price="vault:Monticello Burial Vault" | "setting:burial" | "urn:Interlude Urn"
 // | "monobar_install"> shows the same figure the bundle charges ("$2,305", the bwFeeText form).
@@ -9714,23 +9762,26 @@ function cemUpdate() {
       lines.push({label: 'Additional Right – Mausoleum ECF' + maSfx, amount: maEcf, taxable: false, isSpace: true, isSecondRight: true});
     } else { setDisp('qMausAddRightDisp', 0); }
     // Indoor Mausoleum Arrangement
-    // The monobar is the one the counselor picks (12/04): Single & Tandem Companion $1,535 or
-    // Deluxe Companion $1,445, plus $225 install, one of each per bundle qty. Unpicked = not
-    // priced at all (bwMonobarPrice returns null), and the row asks for it.
+    // The crypt kind decides entombments and monobars (12/04, Ray's packages); see BW_CRYPT_KINDS.
+    // Qty is CRYPTS. No kind = no arrangement lines, and the row asks for one.
     if (chk('qMausIndoor')) {
-      var miQ = qty('qMausIndoorQty'), miSfx = miQ > 1 ? ' \xd7' + miQ : '';
-      var miType = val('qMausIndoorMonobar'), miBar = bwMonobarPrice(miType);
-      bwMonobarPrompt('qMausIndoorMonobar', 'qMausIndoorMonobarNote', miBar === null);
-      lines.push({label: 'Recording Fee – Entombment' + miSfx, amount: bwFee('RECORDING:all') * miQ, taxable: false});
-      lines.push({label: 'Mausoleum Entombment O&C' + miSfx, amount: bwFee('OC:mausoleum_entombment') * miQ, taxable: false});
-      if (miBar !== null) {
-        lines.push({label: 'Monobar Indoor Crypt – Memorial (' + BW_MONOBAR_NAME[miType] + ')' + miSfx, amount: miBar * miQ, taxable: true});
-        lines.push({label: 'Monobar Indoor Crypt – Install' + miSfx, amount: BW_MONOBAR_INSTALL * miQ, taxable: true});
-        setDisp('qMausIndoorDisp', (bwFee('RECORDING:all') + bwFee('OC:mausoleum_entombment') + miBar + BW_MONOBAR_INSTALL) * miQ);
+      var miQ = qty('qMausIndoorQty');
+      var miB = el('qMausIndoorBars'), miK = BW_CRYPT_KINDS[val('qMausIndoorKind')];
+      if (miK && miB && miB.value.trim() === '') miB.value = String(miK.bars);
+      var mi = bwCryptKindLines(val('qMausIndoorKind'), miB ? miB.value : '', miQ);
+      bwMonobarPrompt('qMausIndoorKind', 'qMausIndoorKindNote', !mi);
+      var miNote = el('qMausIndoorBarsNote');
+      if (miNote) { miNote.style.display = mi && mi.edited ? 'block' : 'none'; miNote.textContent = mi && mi.edited ? 'Exception: ' + mi.bars + ' monobar' + (mi.bars === 1 ? '' : 's') + ' per crypt; the ' + mi.kind.name + ' package has ' + mi.kind.bars + '.' : ''; }
+      if (mi) {
+        mi.lines.forEach(function(l) { lines.push(l); });
+        setDisp('qMausIndoorDisp', mi.total);
       } else if (el('qMausIndoorDisp')) {
-        el('qMausIndoorDisp').textContent = 'Choose monobar';
+        el('qMausIndoorDisp').textContent = 'Choose crypt kind';
       }
-    } else { setDisp('qMausIndoorDisp', 0); bwMonobarPrompt('qMausIndoorMonobar', 'qMausIndoorMonobarNote', false); }
+    } else {
+      setDisp('qMausIndoorDisp', 0); bwMonobarPrompt('qMausIndoorKind', 'qMausIndoorKindNote', false);
+      if (el('qMausIndoorBarsNote')) el('qMausIndoorBarsNote').style.display = 'none';
+    }
     // Outdoor Mausoleum Arrangement
     if (chk('qMausOutdoor')) {
       var moQ = qty('qMausOutdoorQty');
@@ -10621,7 +10672,7 @@ function cmpBPopulateMarkerSizes() {
 }
 
 function resetOptionB() {
-  ['cmpB_garden','cmpB_niche','cmpB_maus','cmpB_loc','cmpB_indoorMausMonobar'].forEach(function(id) { if (el(id)) el(id).value = ''; });
+  ['cmpB_garden','cmpB_niche','cmpB_maus','cmpB_loc','cmpB_indoorMausKind'].forEach(function(id) { if (el(id)) el(id).value = ''; });
   if (el('cmpB_gardenQty')) el('cmpB_gardenQty').value = '1';
   if (el('cmpB_2ndRight'))  el('cmpB_2ndRight').checked = false;
   if (el('cmpB_3rdRight'))  el('cmpB_3rdRight').checked = false;
@@ -10773,17 +10824,10 @@ function calcBTotal() {
       lines.push({label: 'Shutter Inscription – In-shop', amount: bwFee('INSCRIPTION:all'), taxable: true});
     }
     // Indoor Mausoleum
-    // Same monobar choice as the builder's bundle; unpicked = not priced, the select is flagged.
-    var bMbType = val('cmpB_indoorMausMonobar'), bMb = bwMonobarPrice(bMbType);
-    bwMonobarPrompt('cmpB_indoorMausMonobar', null, chk('cmpB_indoorMaus') && bMb === null);
-    if (chk('cmpB_indoorMaus')) {
-      lines.push({label: 'Recording Fee – Entombment', amount: bwFee('RECORDING:all'), taxable: false});
-      lines.push({label: 'Mausoleum Entombment O&C', amount: bwFee('OC:mausoleum_entombment'), taxable: false});
-      if (bMb !== null) {
-        lines.push({label: 'Monobar Indoor Crypt – Memorial (' + BW_MONOBAR_NAME[bMbType] + ')', amount: bMb, taxable: true});
-        lines.push({label: 'Monobar Indoor Crypt – Install', amount: BW_MONOBAR_INSTALL, taxable: true});
-      }
-    }
+    // Same crypt-kind choice as the builder (one crypt, the kind's own monobar count).
+    var bMi = bwCryptKindLines(val('cmpB_indoorMausKind'), '', 1);
+    bwMonobarPrompt('cmpB_indoorMausKind', null, chk('cmpB_indoorMaus') && !bMi);
+    if (chk('cmpB_indoorMaus') && bMi) bMi.lines.forEach(function(l) { lines.push(l); });
     // Outdoor Mausoleum
     if (chk('cmpB_outdoorMaus')) {
       lines.push({label: 'Recording Fee – Entombment', amount: bwFee('RECORDING:all'), taxable: false});
@@ -11110,7 +11154,7 @@ function resetCemQuote() {
   // Close and reset compare panel
   if (el('comparePanel')) el('comparePanel').style.display = 'none';
   if (el('compareToggleBtn')) el('compareToggleBtn').textContent = 'Compare Options';
-  ['cmpB_garden','cmpB_vault','cmpB_discType','cmpB_indoorMausMonobar'].forEach(function(id){ var e=el(id); if(e) e.value=''; });
+  ['cmpB_garden','cmpB_vault','cmpB_discType','cmpB_indoorMausKind'].forEach(function(id){ var e=el(id); if(e) e.value=''; });
   ['cmpB_niche','cmpB_maus','cmpB_discAmt'].forEach(function(id){ var e=el(id); if(e) e.value=''; });
   if (el('cmpB_loc'))    el('cmpB_loc').value = '';
   if (el('cmpB_mirror')) el('cmpB_mirror').checked = false;
@@ -11125,7 +11169,7 @@ function resetCemQuote() {
   ['qGarden','qVault','qMarkerType','qMarkerSize','qMarkerColor','qFoundation','qBronze',
    'qInscType','qDiscMode','qPortraitShape','qPortraitSize','qPortraitFinish',
    'qCryptOval','qCryptOriginal','qCryptSlim','qVase','qVBGroup','qVBSize','q3pSize','q3pSize2',
-   'qReHighlight','qMonuSeal','qNicheName','qMausName','qWWSetup','qMausIndoorMonobar'
+   'qReHighlight','qMonuSeal','qNicheName','qMausName','qWWSetup','qMausIndoorKind','qMausIndoorBars'
   ].forEach(function(id) { var e = el(id); if (e) e.value = ''; });
   ['qNicheNameOther','qMausNameOther'].forEach(function(id){ var e = el(id); if (e) e.value = ''; });
   ['niche','maus'].forEach(function(k){ var s = el(BW_SPACE_UI[k].space); if (s) { delete s.dataset.filledPrice; delete s.dataset.filledLoc; } bwFillSpaceSelect(k, ''); });
@@ -21207,9 +21251,9 @@ function _bwLineKey(l) {
   // Same lines, new wording: key them alike so they show as repriced, not "could not be rebuilt".
   s = s.replace(/^3rd Party — 28″×34″×4″/, '3rd Party — Half Ledger 28″×34″×4″');
   s = s.replace(/^3rd Party — Inspection\/Design Review \(\d+ pieces\)$/, '3rd Party — Inspection/Design Review (one per order)');
-  // Indoor-crypt monobar lines name their type since 12/04 ("… – Memorial (Deluxe Companion)").
-  // Key them like the old untyped line, so a re-picked monobar shows as repriced (or unchanged).
-  s = s.replace(/^(Monobar Indoor Crypt – Memorial) \((?:Single & Tandem Companion|Deluxe Companion)\)/, '$1');
+  // Indoor-crypt monobar lines name the crypt kind since 12/04 ("… – Memorial (Deluxe Companion: …)").
+  // Key them like the old untyped line, so the same count re-picked shows as repriced (or unchanged).
+  s = s.replace(/^(Monobar Indoor Crypt – Memorial) \([^)]*\)/, '$1');
   return s.toLowerCase();
 }
 

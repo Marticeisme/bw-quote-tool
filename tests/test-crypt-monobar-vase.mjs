@@ -1,27 +1,25 @@
-// Indoor-crypt monobar and crypt vase, against Martice's official crypt price sheet (12/04) and
-// Ray's list (BW Cemetery Price List - For Review (11-18-2026).xlsx, sheet 3A Crypts):
-//   Monobar (each)  Single & Tandem Companion #6031 (Name & Years)                 $1,535
-//                   Deluxe Companion #6033 (Surname Only) + #6239 (First Name & Years) $1,445
-//                   Ray: Garden Court Ct "O" #5015 & #5103 $1,535, #5104 $1,445
-//   Monobar Install Fee (each)                                                       $225
-//   Vase (includes installation)                                                     $195
-//   Recording $235 · Open & Closing $1,205 · E.C.F. 10%, not included in the property price
+// Indoor-crypt arrangement by CRYPT KIND, and the crypt vase, against Ray's packages and
+// Martice's official crypt price sheet (12/04). The price list wins (Martice 12/04).
 //
-// Until 12/04 the Indoor Mausoleum Arrangement charged every crypt the deluxe $1,445, so a single
-// or tandem crypt was $90 short per monobar. The tool cannot tell the crypt kind (MIS's space list
-// carries none), so the counselor picks, and an unpicked monobar is priced at NEITHER figure.
+// Ray's list: D:\Property Cards\out\review\price_lists\ray_2026-11-06\
+//   BW Cemetery Price List - For Review (11-18-2026).xlsx, sheet "3A Crypts" (values, no formulas)
+//   D7  Entombment O&C, per placement $1,205     D9  Recording fee, per placement $235
+//   D10 Monobar #6031 (single & tandem companion) $1,535
+//   D11 Monobar #6033 / #6239, each (deluxe companion) $1,445     D14 Monobar install, each $225
+//   D15 Crypt vase #5516, includes installation $195
+//   Package rows (F space, G ECF, I memorial, J O&C + recording, K package total):
+//   row 30 COM G 194,197  Single            1 placement  F 16,995 G 1,700 I 1,760 J 1,440 K 21,895
+//   row 33 COM G 112,113  Tandem            2 placements F 22,995 G 2,300 I 3,520 J 2,880 K 31,695
+//   row 24 COM G 116...   Deluxe companion  2 placements F 45,990 G 4,600 I 5,010 J 2,880 K 58,480
+//   row 29 COM G 118-121  Hidden companion  2 placements F 45,990 G 4,600 I 3,520 J 2,880 K 56,990
+//   row 94 ELM Isl 4 N E  Tandem            2 placements F 17,595 G 1,760 I 3,520 J 2,880 K 25,755
+// So: Single = 1 bar at $1,535 (+$225), Tandem and Hidden = 2 bars at $1,535, Deluxe = 3 bars at
+// $1,445 (5,010 = 3 x 1,670); recording + O&C once per placement.
 //
-//  1. The file and the page carry the sheet's numbers; the choice reads them.
-//  2. Both monobar types at bundle qty 1 and 2: lines, display, install $225 each.
-//  3. No pick: no monobar money, the row asks, the family prints refuse.
-//  4. Before vs after, against tests/fixtures/bundle-prices-baseline.json (recorded from the code
-//     BEFORE this change): Deluxe = the old money exactly; Single & Tandem = the old money + $90 per
-//     monobar on the memorial line and nothing else.
-//  5. The comparison panel's Indoor Mausoleum follows the same choice.
-//  6. The crypt vase is $195 with no separate install line.
-//  7. Saved quotes: an old indoor-crypt quote reloads with the two monobar lines flagged by the
-//     "quoted then vs today" banner; a new one reloads with its pick.
-//  8. Recording / O&C / ECF for these crypts match the sheet.
+// Ray's G column is 10% of F rounded to the nearest $10 (16,995 -> 1,700; 45,990 -> 4,600); the
+// tool's ECF is exactly 10% (1,699.50; 4,599.00) and was NOT changed here. So I and J match to
+// the cent, and K matches to the cent once Ray's rounded G is swapped for the tool's exact ECF.
+// That difference (50c to $1 per crypt) is asserted below so it cannot drift unnoticed.
 //
 // Fake Firebase only. Nothing here saves, persists, stamps or prints: the print gates are driven
 // only down their refusal path, which returns before anything is recorded.
@@ -33,15 +31,22 @@ const FAKE = fs.readFileSync('tests/fake-firebase.js', 'utf8');
 const PRICES = JSON.parse(fs.readFileSync('data/prices.json', 'utf8'));
 const FEES = PRICES.current.fees;
 const FIXD = JSON.parse(fs.readFileSync('tests/fixtures/bundle-prices-baseline.json', 'utf8'));
-const SHEET = { single: 1535, deluxe: 1445, install: 225, vase: 195, recording: 235, oc: 1205, ecf: 0.10 };
-const MEM = 'Monobar Indoor Crypt – Memorial';
+const TAX = PRICES.current.rates.TAX;
+const RAY = [
+  { cell: 'row 30', kind: 'single', maus: 'Chapel of Memories', F: 16995, G: 1700, I: 1760, J: 1440, K: 21895, ent: 1, bars: 1, bar: 1535 },
+  { cell: 'row 33', kind: 'tandem', maus: 'Chapel of Memories', F: 22995, G: 2300, I: 3520, J: 2880, K: 31695, ent: 2, bars: 2, bar: 1535 },
+  { cell: 'row 24', kind: 'deluxe', maus: 'Chapel of Memories', F: 45990, G: 4600, I: 5010, J: 2880, K: 58480, ent: 2, bars: 3, bar: 1445 },
+  { cell: 'row 29', kind: 'hidden', maus: 'Chapel of Memories', F: 45990, G: 4600, I: 3520, J: 2880, K: 56990, ent: 2, bars: 2, bar: 1535 },
+  { cell: 'row 94', kind: 'tandem', maus: 'Eternal Light Mausoleum', F: 17595, G: 1760, I: 3520, J: 2880, K: 25755, ent: 2, bars: 2, bar: 1535 },
+];
+const MEM = /^Monobar Indoor Crypt – Memorial/, INST = /^Monobar Indoor Crypt – Install/;
 
 let pass = 0, fail = 0;
 const ok = (n, c, x) => {
   if (c) { pass++; console.log('  PASS  ' + n); }
   else { fail++; console.log('  FAIL  ' + n + (x !== undefined ? '\n        ' + JSON.stringify(x).slice(0, 1500) : '')); }
 };
-const r2 = (n) => Math.round(n * 100) / 100;
+const c2 = (n) => Math.round(n * 100) / 100;
 
 const browser = await chromium.launch();
 const ctx = await browser.newContext();
@@ -58,7 +63,8 @@ await page.evaluate(() => _fbAuth.signInWithEmailAndPassword('t@bwquote.local', 
 await page.waitForFunction(() => window._fbQuotesReady === true, { timeout: 20000 });
 await page.waitForTimeout(250);
 
-// One indoor-crypt quote on a clean form (the bundle suite's build, promo-free).
+// One indoor-crypt quote on a clean form. The kind is picked through its onchange handler, as a
+// counselor would; `bars` (optional) is then typed over the filled count.
 const build = (o) => page.evaluate((o) => {
   const $ = (id) => document.getElementById(id);
   show('cem-quote', null);
@@ -69,69 +75,102 @@ const build = (o) => page.evaluate((o) => {
   $('qMausPrice').value = String(o.price || 14995);
   $('qMausIndoor').checked = true;
   $('qMausIndoorQty').value = String(o.q || 1);
-  if (o.mb != null) $('qMausIndoorMonobar').value = o.mb;
+  cemUpdate();
+  if (o.kind != null) { $('qMausIndoorKind').value = o.kind; bwMausKindChanged(); }
+  if (o.bars != null) $('qMausIndoorBars').value = String(o.bars);
   if (o.vase) { $('qVase').value = o.vase; $('qty_vase').value = String(o.vaseQty || 1); }
   cemUpdate(); cemUpdate();
+  const lines = (_cemLines || []).map((l) => ({ label: l.label, amount: Math.round(l.amount * 100) / 100, taxable: !!l.taxable }));
   return {
-    lines: (_cemLines || []).map((l) => ({ label: l.label, amount: Math.round(l.amount * 100) / 100, taxable: !!l.taxable, isDiscount: !!l.isDiscount })),
+    lines,
+    pretax: Math.round(lines.filter((l) => !/discount/i.test(l.label)).reduce((a, l) => a + l.amount, 0) * 100) / 100,
     total: Math.round((_cemTotal || 0) * 100) / 100,
     disp: $('qMausIndoorDisp').textContent,
-    note: getComputedStyle($('qMausIndoorMonobarNote')).display !== 'none',
-    sel: $('qMausIndoorMonobar').value,
+    kindNote: getComputedStyle($('qMausIndoorKindNote')).display !== 'none',
+    barsNote: getComputedStyle($('qMausIndoorBarsNote')).display !== 'none' ? $('qMausIndoorBarsNote').textContent : '',
+    kind: $('qMausIndoorKind').value, bars: $('qMausIndoorBars').value,
   };
 }, o);
-const amt = (r, label) => { const l = r.lines.find((x) => x.label === label); return l ? l.amount : null; };
+const sumOf = (r, re) => c2(r.lines.filter((l) => re.test(l.label)).reduce((a, l) => a + l.amount, 0));
+const lineOf = (r, re) => r.lines.find((l) => re.test(l.label));
 
 console.log('\n1. The file and the page carry the sheet\'s numbers');
 {
-  ok('prices.json: MONOBAR:crypt_single_tandem $1,535', FEES['MONOBAR:crypt_single_tandem'] === SHEET.single, FEES['MONOBAR:crypt_single_tandem']);
-  ok('prices.json: MONOBAR:crypt_deluxe $1,445', FEES['MONOBAR:crypt_deluxe'] === SHEET.deluxe, FEES['MONOBAR:crypt_deluxe']);
-  ok('prices.json: MONOBAR_INSTALL:crypt $225', FEES['MONOBAR_INSTALL:crypt'] === SHEET.install, FEES['MONOBAR_INSTALL:crypt']);
-  ok('prices.json: VASE:crypt $195 (was the 01-2025 workbook\'s $415)', FEES['VASE:crypt'] === SHEET.vase, FEES['VASE:crypt']);
-  ok('prices.json: the single MONOBAR:crypt key is gone (split in two)', !('MONOBAR:crypt' in FEES));
-  const p = await page.evaluate(() => {
-    const opt = (id) => [...document.getElementById(id).options].map((o) => [o.value, o.textContent]);
-    buildPriceIndex();
-    return {
-      fees: { st: BW_FEES['MONOBAR:crypt_single_tandem'], dx: BW_FEES['MONOBAR:crypt_deluxe'], inst: BW_FEES['MONOBAR_INSTALL:crypt'], old: BW_FEES['MONOBAR:crypt'] },
-      install: BW_MONOBAR_INSTALL, item: bwItemPrice('monobar_install'),
-      q: opt('qMausIndoorMonobar'), c: opt('cmpB_indoorMausMonobar'),
-      indexed: PRICE_INDEX.filter((it) => /Companion \(#60/.test(it.name)).map((it) => it.name),
-      vaseIdx: PRICE_INDEX.filter((it) => /Plastic Vase #5516/.test(it.name)).map((it) => it.price),
-    };
-  });
-  ok('the page\'s BW_FEES mirror the file', p.fees.st === 1535 && p.fees.dx === 1445 && p.fees.inst === 225 && p.fees.old === undefined, p.fees);
-  ok('the install is read from the file: BW_MONOBAR_INSTALL = bwItemPrice(monobar_install) = 225', p.install === 225 && p.item === 225, p);
-  const want = [['', 'Choose the monobar for this crypt'],
-    ['single_tandem', 'Single & Tandem Companion (#6031 / #5015 / #5103), $1,535'],
-    ['deluxe', 'Deluxe Companion (#6033 + #6239 / #5104), $1,445']];
-  ok('builder choice reads exactly as specified, blank first (no silent default)', JSON.stringify(p.q) === JSON.stringify(want), p.q);
-  ok('comparison choice offers the same two, blank first', p.c.length === 3 && p.c[0][0] === '' && JSON.stringify(p.c.slice(1)) === JSON.stringify(want.slice(1)), p.c);
-  ok('the bundle choices are not listed as Price List items of their own', p.indexed.length === 0, p.indexed);
-  ok('the crypt vase is still in the Price List at $195', p.vaseIdx.length === 1 && p.vaseIdx[0] === 195, p.vaseIdx);
+  ok('prices.json: MONOBAR:crypt_single_tandem $1,535 (Ray D10)', FEES['MONOBAR:crypt_single_tandem'] === 1535);
+  ok('prices.json: MONOBAR:crypt_deluxe $1,445 (Ray D11)', FEES['MONOBAR:crypt_deluxe'] === 1445);
+  ok('prices.json: MONOBAR_INSTALL:crypt $225 (Ray D14)', FEES['MONOBAR_INSTALL:crypt'] === 225);
+  ok('prices.json: VASE:crypt $195 (Ray D15; was the 01-2025 workbook\'s $415)', FEES['VASE:crypt'] === 195);
+  ok('prices.json: O&C $1,205 and recording $235 (Ray D7, D9)', FEES['OC:mausoleum_entombment'] === 1205 && FEES['RECORDING:all'] === 235);
+  const p = await page.evaluate(() => ({
+    kinds: JSON.parse(JSON.stringify(BW_CRYPT_KINDS)),
+    q: [...document.getElementById('qMausIndoorKind').options].map((o) => o.value),
+    c: [...document.getElementById('cmpB_indoorMausKind').options].map((o) => o.value),
+    first: document.getElementById('qMausIndoorKind').options[0].textContent,
+    install: BW_MONOBAR_INSTALL,
+  }));
+  const k = p.kinds;
+  ok('the kinds carry Ray\'s counts: single 1/1, tandem 2/2, deluxe 2/3, hidden 2/2 (placements/bars)',
+    k.single.placements === 1 && k.single.bars === 1 && k.tandem.placements === 2 && k.tandem.bars === 2
+    && k.deluxe.placements === 2 && k.deluxe.bars === 3 && k.hidden.placements === 2 && k.hidden.bars === 2, k);
+  ok('deluxe uses the $1,445 bar, the others the $1,535 bar', k.deluxe.bar === 'deluxe' && ['single', 'tandem', 'hidden'].every((x) => k[x].bar === 'single_tandem'), k);
+  ok('builder and comparison offer the same four kinds, blank first (no silent default)',
+    JSON.stringify(p.q) === JSON.stringify(['', 'single', 'tandem', 'deluxe', 'hidden']) && JSON.stringify(p.c) === JSON.stringify(p.q) && /Choose/.test(p.first), p);
+  ok('the install is read from the file ($225)', p.install === 225, p.install);
 }
 
-console.log('\n2. Both monobar types, bundle qty 1 and 2 (Chapel of Memories, $14,995 crypt)');
-for (const [mb, name, bar] of [['single_tandem', 'Single & Tandem Companion', SHEET.single], ['deluxe', 'Deluxe Companion', SHEET.deluxe]]) {
-  for (const q of [1, 2]) {
-    const r = await build({ mb, q });
-    const sfx = q > 1 ? ' ×' + q : '';
-    const per = SHEET.recording + SHEET.oc + bar + SHEET.install;
-    ok(name + ' qty ' + q + ': memorial ' + q + ' × $' + bar, amt(r, MEM + ' (' + name + ')' + sfx) === bar * q, r.lines);
-    ok(name + ' qty ' + q + ': install ' + q + ' × $225, taxable', amt(r, 'Monobar Indoor Crypt – Install' + sfx) === SHEET.install * q && r.lines.find((l) => /Install/.test(l.label)).taxable, r.lines);
-    ok(name + ' qty ' + q + ': recording + O&C follow the qty', amt(r, 'Recording Fee – Entombment' + sfx) === SHEET.recording * q && amt(r, 'Mausoleum Entombment O&C' + sfx) === SHEET.oc * q, r.lines);
-    ok(name + ' qty ' + q + ': bundle shows $' + (per * q).toLocaleString(), r.disp === '$' + (per * q).toLocaleString('en-US') + '.00', r.disp);
-    ok(name + ' qty ' + q + ': exactly one memorial and one install line, no prompt', r.lines.filter((l) => /^Monobar/.test(l.label)).length === 2 && !r.note, r);
-  }
+console.log('\n2. Each kind against Ray\'s package row, qty 1 (pre-tax, to the cent)');
+for (const R of RAY) {
+  const r = await build({ kind: R.kind, maus: R.maus, price: R.F });
+  const ecf = lineOf(r, /^Mausoleum ECF/).amount;
+  const mem = sumOf(r, MEM) + sumOf(r, INST);
+  const ocr = sumOf(r, /^Recording Fee – Entombment|^Mausoleum Entombment O&C/);
+  const tag = R.kind + ' (Ray 3A ' + R.cell + ', ' + R.maus + ')';
+  ok(tag + ': memorial = I ' + R.I.toLocaleString(), mem === R.I, { mem, lines: r.lines });
+  ok(tag + ': O&C + recording = J ' + R.J.toLocaleString(), ocr === R.J, { ocr });
+  ok(tag + ': ' + R.ent + ' entombment(s), ' + R.bars + ' bar(s) at $' + R.bar + ' + ' + R.bars + ' install(s)',
+    sumOf(r, MEM) === R.bars * R.bar && sumOf(r, INST) === R.bars * 225 && sumOf(r, /^Mausoleum Entombment O&C/) === 1205 * R.ent, r.lines);
+  ok(tag + ': package = K ' + R.K.toLocaleString() + ' with the exact ECF (' + c2(R.F * 0.1) + ' vs Ray G ' + R.G + ')',
+    r.pretax === c2(R.K - R.G + R.F * 0.1) && ecf === c2(R.F * 0.1), { pretax: r.pretax, ecf, want: c2(R.K - R.G + R.F * 0.1) });
+  ok(tag + ': the bundle shows I + J = $' + (R.I + R.J).toLocaleString(), r.disp === '$' + (R.I + R.J).toLocaleString('en-US') + '.00', r.disp);
 }
-
-console.log('\n3. No pick: no monobar money, the row asks, the family prints refuse');
 {
-  const r = await build({ mb: '', q: 2 });
-  ok('no monobar line at either price', !r.lines.some((l) => /^Monobar/.test(l.label)), r.lines);
-  ok('recording and O&C are still on the quote', amt(r, 'Recording Fee – Entombment ×2') === 470 && amt(r, 'Mausoleum Entombment O&C ×2') === 2410, r.lines);
-  ok('the bundle display says "Choose monobar", not a total', r.disp === 'Choose monobar', r.disp);
-  ok('the prompt under the choice is showing', r.note === true, r);
+  const r = await build({ kind: 'single', price: 16995 });
+  ok('Ray\'s K vs the tool: the only gap is ECF rounding, single row 30 = $0.50 (21,895 vs 21,894.50)', c2(21895 - r.pretax) === 0.5, r.pretax);
+}
+
+console.log('\n3. Qty is crypts: qty 2 doubles the whole package');
+for (const R of RAY.slice(0, 4)) {
+  const r = await build({ kind: R.kind, q: 2, price: R.F });
+  const ent = R.ent * 2, nb = R.bars * 2;
+  const okLines = lineOf(r, /^Recording Fee – Entombment/).label === 'Recording Fee – Entombment ×' + ent
+    && sumOf(r, /^Mausoleum Entombment O&C/) === 1205 * ent && sumOf(r, MEM) === R.bar * nb
+    && lineOf(r, INST).label === 'Monobar Indoor Crypt – Install ×' + nb && sumOf(r, INST) === 225 * nb;
+  ok(R.kind + ' x 2 crypts: ' + ent + ' entombments, ' + nb + ' bars + installs = 2 x (I + J) = $' + (2 * (R.I + R.J)).toLocaleString(),
+    okLines && r.disp === '$' + (2 * (R.I + R.J)).toLocaleString('en-US') + '.00', r);
+}
+{
+  const r = await build({ kind: 'deluxe', q: 2, price: 45990 });
+  ok('the deluxe memorial line names its bars and says "per crypt"', /^Monobar Indoor Crypt – Memorial \(Deluxe Companion: #6033 \+ 2 × #6239 per crypt\) ×6$/.test(lineOf(r, MEM).label), lineOf(r, MEM).label);
+}
+
+console.log('\n4. The monobar count is editable for an exception');
+{
+  const r = await build({ kind: 'deluxe', bars: 2, price: 45990 });
+  ok('deluxe with 2 bars typed: 2 x $1,445 + 2 x $225, entombments unchanged', sumOf(r, MEM) === 2890 && sumOf(r, INST) === 450 && sumOf(r, /^Mausoleum Entombment O&C/) === 2410, r.lines);
+  ok('the edited line drops the package bar list, and the row names the exception', lineOf(r, MEM).label === 'Monobar Indoor Crypt – Memorial (Deluxe Companion) ×2' && /Exception: 2 monobars per crypt; the Deluxe Companion package has 3/.test(r.barsNote), { l: lineOf(r, MEM).label, note: r.barsNote });
+  const r2 = await build({ kind: 'deluxe', bars: 2, q: 2, price: 45990 });
+  ok('the edited count still multiplies by crypts: 2 crypts x 2 bars = 4', sumOf(r2, MEM) === 4 * 1445 && sumOf(r2, INST) === 4 * 225, r2.lines);
+  const r0 = await build({ kind: 'single', bars: 0, price: 16995 });
+  ok('0 bars: no monobar lines, entombment still charged', !r0.lines.some((l) => MEM.test(l.label) || INST.test(l.label)) && sumOf(r0, /^Mausoleum Entombment O&C/) === 1205, r0.lines);
+  const back = await page.evaluate(() => { const $ = (id) => document.getElementById(id); $('qMausIndoorKind').value = 'tandem'; bwMausKindChanged(); return $('qMausIndoorBars').value; });
+  ok('picking a kind again refills the package count', back === '2', back);
+}
+
+console.log('\n5. No kind: no arrangement money, the row asks, the family prints refuse');
+{
+  const r = await build({ q: 2 });
+  ok('no entombment, recording or monobar line', !r.lines.some((l) => MEM.test(l.label) || INST.test(l.label) || /Entombment/.test(l.label)), r.lines);
+  ok('the bundle display says "Choose crypt kind" and the prompt shows', r.disp === 'Choose crypt kind' && r.kindNote && r.bars === '', r);
   const g = await page.evaluate(() => {
     const opened = [], alerts = [];
     const o = window.open, a = window.alert;
@@ -139,64 +178,24 @@ console.log('\n3. No pick: no monobar money, the row asks, the family prints ref
     window.alert = function (m) { alerts.push(String(m)); };
     try { printCemQuote(); } finally { window.open = o; window.alert = a; }
     const pending = bwMonobarPendingMsg('quote');
-    document.getElementById('qMausIndoorMonobar').value = 'deluxe'; cemUpdate();
-    const after = bwMonobarPendingMsg('quote');
-    const noteAfter = getComputedStyle(document.getElementById('qMausIndoorMonobarNote')).display;
-    return { opened: opened.length, alerts, pending, after, noteAfter };
+    document.getElementById('qMausIndoorKind').value = 'single'; bwMausKindChanged(); cemUpdate();   // cemUpdateD is debounced
+    return { opened: opened.length, alerts, pending, after: bwMonobarPendingMsg('quote'), note: getComputedStyle(document.getElementById('qMausIndoorKindNote')).display };
   });
-  ok('printCemQuote refuses with the reason and opens nothing', g.opened === 0 && g.alerts.length === 1 && /Choose the monobar/.test(g.alerts[0]), g);
-  ok('picking a monobar clears the block and the prompt', g.pending !== '' && g.after === '' && g.noteAfter === 'none', g);
-  const u = await page.evaluate(() => {
-    resetCemQuote();
-    document.getElementById('qMausName').value = 'Chapel of Memories';
-    document.getElementById('qMausPrice').value = '14995';
-    document.getElementById('qMausIndoor').checked = true;
-    cemUpdate();
-    const a = bwMonobarPendingMsg('quote');
-    document.getElementById('qMausIndoor').checked = false; cemUpdate();
-    const b = bwMonobarPendingMsg('quote');
-    return { a, b, note: getComputedStyle(document.getElementById('qMausIndoorMonobarNote')).display };
-  });
-  ok('unticking the bundle drops the block and the prompt', u.a !== '' && u.b === '' && u.note === 'none', u);
+  ok('printCemQuote refuses with the reason and opens nothing', g.opened === 0 && g.alerts.length === 1 && /Choose the crypt kind/.test(g.alerts[0]), g);
+  ok('picking a kind clears the block and the prompt', g.pending !== '' && g.after === '' && g.note === 'none', g);
 }
 
-console.log('\n4. Before vs after (fixture recorded before this change)');
-{
-  const bad = [], seen = [];
-  for (const need of ['preneed', 'atneed']) for (const q of [1, 2]) {
-    const k = 'mausIndoor/' + q + '/' + need + '/none';
-    const before = FIXD.quotes[k];
-    const sfx = q > 1 ? ' ×' + q : '';
-    const dx = await build({ mb: 'deluxe', q, need });
-    const st = await build({ mb: 'single_tandem', q, need });
-    seen.push(k);
-    // Deluxe: the money is the old money, line for line (the label names the type now).
-    if (JSON.stringify(dx.lines) !== JSON.stringify(before.lines) || dx.total !== before.total || dx.disp !== before.disp) bad.push({ k, type: 'deluxe', dx, before });
-    // Single & Tandem: identical except the memorial line: new label, +$90 per monobar.
-    const exp = before.lines.map((l) => l.label === MEM + ' (Deluxe Companion)' + sfx
-      ? Object.assign({}, l, { label: MEM + ' (Single & Tandem Companion)' + sfx, amount: l.amount + 90 * q }) : l);
-    const taxDelta = r2(90 * q * PRICES.current.rates.TAX);
-    if (JSON.stringify(st.lines) !== JSON.stringify(exp)) bad.push({ k, type: 'single lines', st: st.lines, exp });
-    if (Math.abs(st.total - before.total - 90 * q - taxDelta) > 0.011) bad.push({ k, type: 'single total', got: st.total, before: before.total, wantDelta: 90 * q + taxDelta });
-  }
-  ok('Deluxe Companion: ' + seen.length + ' quotes (qty 1/2, pre/at-need) equal the pre-change money exactly', !bad.some((b) => b.type === 'deluxe'), bad.filter((b) => b.type === 'deluxe').slice(0, 1));
-  ok('Single & Tandem Companion: only the memorial line moves, +$90 per monobar', !bad.some((b) => b.type === 'single lines'), bad.filter((b) => b.type === 'single lines').slice(0, 1));
-  ok('Single & Tandem Companion: the total moves by exactly $90 per monobar + its 10.4% tax', !bad.some((b) => b.type === 'single total'), bad.filter((b) => b.type === 'single total').slice(0, 1));
-  const one = await build({ mb: 'single_tandem', q: 1 });
-  ok('worked example: single crypt, qty 1, bundle was $3,110, is $3,200', FIXD.quotes['mausIndoor/1/preneed/none'].disp === '$3,110.00' && one.disp === '$3,200.00', one.disp);
-}
-
-console.log('\n5. Comparison panel (Option B) Indoor Mausoleum');
+console.log('\n6. Comparison panel (Option B) Indoor Mausoleum');
 {
   const c = await page.evaluate(() => {
     const $ = (id) => document.getElementById(id);
-    const run = (mb) => {
+    const run = (k) => {
       show('cem-quote', null); resetCemQuote();
-      $('cmpB_maus').value = '12995'; $('cmpB_indoorMaus').checked = true; $('cmpB_indoorMausMonobar').value = mb;
+      $('cmpB_maus').value = '12995'; $('cmpB_indoorMaus').checked = true; $('cmpB_indoorMausKind').value = k;
       const r = calcBTotal();
-      return { lines: r.lines.map((l) => [l.label, l.amount]), total: Math.round(r.total * 100) / 100, flagged: $('cmpB_indoorMausMonobar').style.borderColor !== '' };
+      return { lines: r.lines.map((l) => [l.label, l.amount]), flagged: $('cmpB_indoorMausKind').style.borderColor !== '' };
     };
-    const out = { st: run('single_tandem'), dx: run('deluxe'), none: run('') };
+    const out = { single: run('single'), tandem: run('tandem'), deluxe: run('deluxe'), hidden: run('hidden'), none: run('') };
     const opened = [], alerts = [];
     const o = window.open, a = window.alert;
     window.open = function () { opened.push(1); return null; };
@@ -206,72 +205,68 @@ console.log('\n5. Comparison panel (Option B) Indoor Mausoleum');
     resetCemQuote();
     return out;
   });
-  const has = (r, l, a) => r.lines.some((x) => x[0] === l && x[1] === a);
-  ok('Single & Tandem: memorial $1,535 + install $225', has(c.st, MEM + ' (Single & Tandem Companion)', 1535) && has(c.st, 'Monobar Indoor Crypt – Install', 225), c.st.lines);
-  ok('Deluxe: memorial $1,445 + install $225', has(c.dx, MEM + ' (Deluxe Companion)', 1445) && has(c.dx, 'Monobar Indoor Crypt – Install', 225), c.dx.lines);
-  ok('no pick: no monobar lines, the choice is flagged', !c.none.lines.some((l) => /^Monobar/.test(l[0])) && c.none.flagged && !c.dx.flagged, c.none);
-  ok('the comparison print refuses while Option B has no pick', c.gate.opened === 0 && c.gate.alerts.length === 1 && /Option B/.test(c.gate.alerts[0]), c.gate);
+  const arr = (r) => c2(r.lines.filter((l) => /Entombment|Monobar Indoor/.test(l[0])).reduce((a, l) => a + l[1], 0));
+  for (const R of RAY.slice(0, 4)) ok('Option B ' + R.kind + ': arrangement = I + J = $' + (R.I + R.J).toLocaleString() + ' (Ray 3A ' + R.cell + ')', arr(c[R.kind]) === R.I + R.J, c[R.kind].lines);
+  ok('no kind: no arrangement lines, the choice is flagged', arr(c.none) === 0 && c.none.flagged && !c.deluxe.flagged, c.none);
+  ok('the comparison print refuses while Option B has no kind', c.gate.opened === 0 && c.gate.alerts.length === 1 && /Option B/.test(c.gate.alerts[0]), c.gate);
 }
 
-console.log('\n6. Crypt vase: $195, installation included');
+console.log('\n7. Crypt vase: $195, installation included (Ray D15)');
 {
-  const v = await build({ mb: 'deluxe', q: 1, vase: '195', vaseQty: 1 });
-  const v2 = await build({ mb: 'deluxe', q: 1, vase: '195', vaseQty: 2 });
+  const base = await build({ kind: 'single', price: 16995 });
+  const v = await build({ kind: 'single', price: 16995, vase: '195', vaseQty: 1 });
+  const v2 = await build({ kind: 'single', price: 16995, vase: '195', vaseQty: 2 });
   const opts = await page.evaluate(() => ['qVase', 'cmpB_vase'].map((id) => [...document.getElementById(id).options].filter((o) => /#5516/.test(o.textContent)).map((o) => [o.value, o.textContent])));
   ok('the crypt vase option is $195 in the builder and the comparison, and equals VASE:crypt', opts.every((a) => a.length === 1 && a[0][0] === String(FEES['VASE:crypt']) && /— \$195$/.test(a[0][1])), opts);
   const vl = v.lines.filter((l) => /vase/i.test(l.label));
-  ok('one vase line at $195, taxable', vl.length === 1 && vl[0].amount === 195 && vl[0].taxable, vl);
-  ok('qty 2 is $390 on one line', v2.lines.filter((l) => /vase/i.test(l.label)).map((l) => l.amount).join() === '390', v2.lines);
-  const inst = v.lines.filter((l) => /install/i.test(l.label));
-  ok('no separate vase install: the only install line is the monobar\'s', inst.length === 1 && inst[0].label === 'Monobar Indoor Crypt – Install', inst);
-  ok('the vase adds exactly $195 (+ tax) to the quote and nothing else', Math.abs(v.total - (await build({ mb: 'deluxe', q: 1 })).total - 195 * (1 + PRICES.current.rates.TAX)) < 0.011, v.total);
+  ok('one vase line at $195, taxable; qty 2 is $390', vl.length === 1 && vl[0].amount === 195 && vl[0].taxable && sumOf(v2, /vase/i) === 390, { vl, v2: v2.lines.filter((l) => /vase/i.test(l.label)) });
+  ok('no separate vase install: the only install line is the monobar\'s', v.lines.filter((l) => /install/i.test(l.label)).map((l) => l.label).join() === 'Monobar Indoor Crypt – Install', v.lines);
+  ok('the vase adds exactly $195 + tax and nothing else', Math.abs(v.total - base.total - 195 * (1 + TAX)) < 0.011, { v: v.total, base: base.total });
 }
 
-console.log('\n7. Saved quotes reload');
+console.log('\n8. Saved quotes reload');
 {
-  const state = FIXD.saved['mausIndoor/2/preneed/none'];
+  const state = FIXD.saved['mausIndoor/2/preneed/none'];   // saved by the code before 12/04
   const old = await page.evaluate((s) => {
+    const $ = (id) => document.getElementById(id);
     show('cem-quote', null);
     try { resetCemQuote(); } catch (e) {}
     _bwRestoreCemState(JSON.parse(JSON.stringify(s)));
     cemUpdate();
     const v = bwCompareQuoteVintage(s.lines, s.total, _cemLines, _cemTotal);
     bwShowVintageBanner('cem-quote', 'Nov 20, 2026', v);
-    const banner = (document.getElementById('bwVintageBanner') || {}).textContent || '';
-    const out = { sel: document.getElementById('qMausIndoorMonobar').value, disp: document.getElementById('qMausIndoorDisp').textContent, v, banner, total: _cemTotal };
-    document.getElementById('qMausIndoorMonobar').value = 'single_tandem'; cemUpdate();
-    out.vSingle = bwCompareQuoteVintage(s.lines, s.total, _cemLines, _cemTotal);
-    document.getElementById('qMausIndoorMonobar').value = 'deluxe'; cemUpdate();
-    out.vDeluxe = bwCompareQuoteVintage(s.lines, s.total, _cemLines, _cemTotal);
+    const banner = ($('bwVintageBanner') || {}).textContent || '';
+    const out = { kind: $('qMausIndoorKind').value, disp: $('qMausIndoorDisp').textContent, pending: bwMonobarPendingMsg('quote'), v, banner };
+    // The counselor answers: it is one deluxe companion crypt (the old qty 2 meant 2 entombments).
+    $('qMausIndoorKind').value = 'deluxe'; bwMausKindChanged();
+    $('qMausIndoorQty').value = '1'; cemUpdate();
+    out.after = bwCompareQuoteVintage(s.lines, s.total, _cemLines, _cemTotal);
     bwHideVintageBanner();
     return out;
   }, state);
-  ok('an old saved indoor-crypt quote reloads with no pick and asks for one', old.sel === '' && old.disp === 'Choose monobar', old);
-  ok('its banner names the two monobar lines as "could not be rebuilt"', old.v.missing.map((l) => l.label).sort().join('|') === ['Monobar Indoor Crypt – Install ×2', 'Monobar Indoor Crypt – Memorial ×2'].join('|') && /2 lines could not be rebuilt/.test(old.banner) && old.v.changed.length === 0, { missing: old.v.missing, banner: old.banner.slice(0, 300) });
-  ok('picking Single & Tandem shows the memorial as repriced $2,890 → $3,070, nothing missing', old.vSingle.missing.length === 0 && old.vSingle.changed.length === 1 && old.vSingle.changed[0].was === 2890 && old.vSingle.changed[0].now === 3070, old.vSingle);
-  ok('picking Deluxe makes it the saved quote again: no change, same total', old.vDeluxe.missing.length === 0 && old.vDeluxe.changed.length === 0 && Math.abs(old.vDeluxe.liveTotal - state.total) < 0.005, old.vDeluxe);
+  ok('an old saved indoor-crypt quote reopens asking for the crypt kind, and will not print yet', old.kind === '' && old.disp === 'Choose crypt kind' && old.pending !== '', old);
+  const saved4 = ['Recording Fee – Entombment ×2 — $470.00', 'Mausoleum Entombment O&C ×2 — $2,410.00', 'Monobar Indoor Crypt – Memorial ×2 — $2,890.00', 'Monobar Indoor Crypt – Install ×2 — $450.00'];
+  ok('its banner shows what was saved: the 4 arrangement lines with their saved amounts', /4 lines could not be rebuilt/.test(old.banner) && saved4.every((t) => old.banner.indexOf(t.replace(' — ', ' — ')) > -1 || old.banner.indexOf(t.split(' — ')[0]) > -1) && old.v.missing.length === 4 && old.v.changed.length === 0,
+    { banner: old.banner.slice(0, 600), missing: old.v.missing });
+  ok('the banner lists the saved amounts', old.v.missing.map((l) => l.amount).sort((a, b) => a - b).join() === '450,470,2410,2890', old.v.missing);
+  ok('after picking Deluxe, 1 crypt: recording and O&C match what was saved; the bars now follow the package (2 saved -> 3)',
+    old.after.missing.map((l) => l.label).sort().join('|') === 'Monobar Indoor Crypt – Install ×2|Monobar Indoor Crypt – Memorial ×2' && old.after.changed.length === 0, old.after);
   const rt = await page.evaluate(() => {
     const $ = (id) => document.getElementById(id);
     resetCemQuote();
-    $('qMausName').value = 'Eternal Light Mausoleum'; $('qMausPrice').value = '18695';
-    $('qMausIndoor').checked = true; $('qMausIndoorQty').value = '2'; $('qMausIndoorMonobar').value = 'single_tandem';
-    cemUpdate();
+    $('qMausName').value = 'Eternal Light Mausoleum'; $('qMausPrice').value = '17595';
+    $('qMausIndoor').checked = true; $('qMausIndoorQty').value = '2';
+    $('qMausIndoorKind').value = 'tandem'; bwMausKindChanged();
+    $('qMausIndoorBars').value = '3'; cemUpdate();
     const st = JSON.parse(JSON.stringify(captureCemState()));
     resetCemQuote();
-    const cleared = $('qMausIndoorMonobar').value;
+    const cleared = [$('qMausIndoorKind').value, $('qMausIndoorBars').value];
     _bwRestoreCemState(st); cemUpdate();
     const v = bwCompareQuoteVintage(st.lines, st.total, _cemLines, _cemTotal);
-    return { saved: st.fields.qMausIndoorMonobar, cleared, back: $('qMausIndoorMonobar').value, v };
+    return { saved: [st.fields.qMausIndoorKind, st.fields.qMausIndoorBars], cleared, back: [$('qMausIndoorKind').value, $('qMausIndoorBars').value], v };
   });
-  ok('a new quote saves its pick, a fresh quote starts blank, and the pick reloads with no change', rt.saved === 'single_tandem' && rt.cleared === '' && rt.back === 'single_tandem' && !rt.v.missing.length && !rt.v.changed.length, rt);
-}
-
-console.log('\n8. Recording, O&C and ECF for these crypts match the sheet');
-{
-  const r = await build({ mb: 'deluxe', q: 1, price: 14995 });
-  ok('Recording Fee $235', amt(r, 'Recording Fee – Entombment') === SHEET.recording, r.lines);
-  ok('Open & Closing $1,205', amt(r, 'Mausoleum Entombment O&C') === SHEET.oc, r.lines);
-  ok('E.C.F. 10%, a line of its own beside the crypt price (not included in it)', amt(r, 'Mausoleum ECF (10%)') === r2(14995 * SHEET.ecf) && amt(r, 'Chapel of Memories') === 14995, r.lines);
+  ok('a new quote saves its kind and edited count, a fresh quote starts blank, and it reloads unchanged',
+    rt.saved.join() === 'tandem,3' && rt.cleared.join() === ',' && rt.back.join() === 'tandem,3' && !rt.v.missing.length && !rt.v.changed.length, rt);
 }
 
 ok('no page errors', errs.length === 0, errs.slice(0, 5));

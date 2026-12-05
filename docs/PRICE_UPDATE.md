@@ -20,8 +20,8 @@ path works end to end for opening & closing.
 | `OC:niche_non_inurnment` | 375 | O&C checkbox |
 | `RECORDING:all` | 235 | recording checkboxes, every bundle, scattering package, comparison panel |
 | `INSCRIPTION:all` | 660 | granite-niche and outdoor-mausoleum bundles, comparison panel |
-| `MONOBAR:crypt_single_tandem` | 1,535 | indoor-mausoleum bundle and comparison panel, when "Single & Tandem Companion (#6031 / #5015 / #5103)" is picked |
-| `MONOBAR:crypt_deluxe` | 1,445 | the same, when "Deluxe Companion (#6033 + #6239 / #5104)" is picked |
+| `MONOBAR:crypt_single_tandem` | 1,535 | indoor-mausoleum bundle and comparison panel: the bar for a Single, Tandem or Hidden companion crypt |
+| `MONOBAR:crypt_deluxe` | 1,445 | the same, for a Deluxe companion crypt (3 bars: #6033 + 2 × #6239) |
 | `MONOBAR_INSTALL:crypt` | 225 | every monobar install line (indoor-mausoleum bundle, comparison panel) |
 
 Everything else the tool prices — caskets, urns, vaults, markers, funeral-home packages, the
@@ -44,16 +44,19 @@ Still separate copies, update them by hand: the comparison panel's "Additional V
 from `MONOBAR_INSTALL:crypt` since 2026-12-04. `tests/test-bundle-prices-from-data.mjs`
 holds today's bundle money to a recorded baseline; on a real price change it goes red by design.
 
-**The indoor-crypt monobar is a choice (2026-12-04).** Martice's official crypt price sheet:
-Single & Tandem Companion #6031 $1,535, Deluxe Companion #6033 + #6239 $1,445, install $225
-each, vase $195 including installation (Ray's list, sheet 3A, adds Garden Court Ct "O" #5015 /
-#5103 $1,535 and #5104 $1,445). The bundle used to charge every crypt $1,445, $90 short on a
-single or tandem crypt. The tool cannot tell the crypt kind (MIS's space list carries none), so
-the counselor picks it on the Indoor Mausoleum Arrangement and on the comparison's Indoor
-Mausoleum. An unpicked monobar is priced at neither figure: the row asks, and the cemetery,
-combined and comparison prints refuse until it is picked. A quote saved before 12/04 reloads
-with no pick; the "quoted then vs today" banner lists its two monobar lines as "could not be
-rebuilt", and picking Deluxe gives back exactly the saved quote. `tests/test-crypt-monobar-vase.mjs`.
+**The indoor-crypt arrangement follows the crypt kind (2026-12-04).** The price list wins: the
+counts are Ray's packages (Cemetery Price List for review 11-18-2026, sheet 3A, columns E / I / J):
+Single 1 entombment + 1 bar #6031; Tandem 2 + 2 × #6031; Deluxe companion 2 + 3 bars at $1,445
+(#6033 surname + 2 × #6239); Hidden companion 2 + 2 bars at $1,535. Each bar carries the $225
+install; recording and O&C are once per entombment. The counselor picks the kind on the Indoor
+Mausoleum Arrangement (its qty is CRYPTS) and on the comparison's Indoor Mausoleum; the monobar
+count fills from the kind and stays editable for an exception. The tool cannot tell the kind (MIS's
+space list carries none), so there is no default: no kind = no arrangement lines, the row asks, and
+the cemetery, combined and comparison prints refuse. Until 12/04 every crypt was 1 entombment + 1
+deluxe $1,445 bar per qty. A quote saved before then reopens asking for the kind, and the "quoted
+then vs today" banner lists the four saved arrangement lines with their amounts. Ray's ECF column
+is 10% rounded to the nearest $10; the tool's is exactly 10%, so a package can differ from Ray's
+total by up to $5 per crypt there (50c-$1 on the rows tested). `tests/test-crypt-monobar-vase.mjs`.
 
 ## The update path
 

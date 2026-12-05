@@ -12,7 +12,7 @@
 // Bundle arithmetic used below (BW_FEES, all non-taxable except the inscriptions):
 //   glass   = RECORDING 235 + OC:niche_inurnment 875              = 1110
 //   granite = glass + INSCRIPTION 660 (taxable)
-//   indoor  = RECORDING 235 + OC:mausoleum_entombment 1205 + monobar (deluxe 1445 picked below) + install 225
+//   indoor  = per the crypt kind picked below (tests/test-crypt-monobar-vase.mjs owns that money)
 //   outdoor = RECORDING 235 + OC:mausoleum_entombment 1205 + INSCRIPTION 660 (taxable)
 //
 // Fake Firebase only — production is never contacted, and nothing here writes.
@@ -99,8 +99,8 @@ const probeMaus = (name) => page.evaluate((nm) => {
   document.getElementById('qMausQty').value = '1';
   document.getElementById('qMausName').value = nm;
   document.getElementById('qMausIndoor').checked = true;
-  // 12/04: the monobar is picked per crypt (tests/test-crypt-monobar-vase.mjs); any pick will do here.
-  document.getElementById('qMausIndoorMonobar').value = 'deluxe';
+  // 12/04: the crypt kind is picked per crypt (tests/test-crypt-monobar-vase.mjs); any pick will do here.
+  document.getElementById('qMausIndoorKind').value = 'single';
   document.getElementById('qMausOutdoor').checked = true;
   cemUpdate();
   const vis = (id) => getComputedStyle(document.getElementById(id)).display !== 'none';

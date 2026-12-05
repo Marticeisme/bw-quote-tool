@@ -121,7 +121,7 @@ console.log('\n3. The unsourced keys are still unsourced, and still the same two
     show('cem-quote', null);
     document.getElementById('qMausPrice').value = '10000';
     document.getElementById('qMausIndoor').checked = true;
-    document.getElementById('qMausIndoorMonobar').value = 'deluxe';
+    document.getElementById('qMausIndoorKind').value = 'single';
     cemUpdateD();
     await new Promise((r) => setTimeout(r, 250));
     const l = (_cemLines || []).find((x) => /Monobar.*Install/i.test(x.label));
@@ -186,7 +186,7 @@ console.log('\n5. The niche and mausoleum bundles equal the file');
     ['qNicheGlass', 'qNicheGranite', 'qMausIndoor', 'qMausOutdoor'].forEach((id) => {
       const e = document.getElementById(id); if (e) e.checked = true;
     });
-    document.getElementById('qMausIndoorMonobar').value = 'single_tandem';
+    document.getElementById('qMausIndoorKind').value = 'single';
     cemUpdateD();
     await new Promise((r) => setTimeout(r, 300));
     const sum = {};
@@ -204,12 +204,12 @@ console.log('\n5. The niche and mausoleum bundles equal the file');
     (r.glass || '').indexOf(money(FEES['RECORDING:all'] + FEES['OC:niche_inurnment'])) > -1, r.glass);
   ok('granite-front niche bundle adds the inscription',
     (r.granite || '').indexOf(money(FEES['RECORDING:all'] + FEES['OC:niche_inurnment'] + FEES['INSCRIPTION:all'])) > -1, r.granite);
-  ok('indoor mausoleum bundle = recording + entombment + single/tandem monobar + install',
+  ok('indoor mausoleum bundle, single crypt = recording + entombment + #6031 monobar + install',
     (r.indoor || '').indexOf(money(FEES['RECORDING:all'] + FEES['OC:mausoleum_entombment'] + FEES['MONOBAR:crypt_single_tandem'] + FEES['MONOBAR_INSTALL:crypt'])) > -1, r.indoor);
   ok('outdoor mausoleum bundle = recording + entombment + inscription',
     (r.outdoor || '').indexOf(money(FEES['RECORDING:all'] + FEES['OC:mausoleum_entombment'] + FEES['INSCRIPTION:all'])) > -1, r.outdoor);
   ok('the monobar memorial line equals MONOBAR:crypt_single_tandem',
-    r.sum['Monobar Indoor Crypt – Memorial (Single & Tandem Companion)'] === FEES['MONOBAR:crypt_single_tandem'], r.sum);
+    r.sum['Monobar Indoor Crypt – Memorial (Single: #6031)'] === FEES['MONOBAR:crypt_single_tandem'], r.sum);
   ok('the monobar install line equals MONOBAR_INSTALL:crypt',
     r.sum['Monobar Indoor Crypt – Install'] === FEES['MONOBAR_INSTALL:crypt'], r.sum['Monobar Indoor Crypt – Install']);
   ok('the shutter inscription line equals INSCRIPTION:all',
