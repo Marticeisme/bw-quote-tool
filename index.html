@@ -9111,7 +9111,9 @@ function renderSummary(containerId, lines, discountAmt, discountLabel, discountM
     html += '<div id="estPaymentHint" style="flex:0 0 auto;margin-top:9px;padding:7px 10px;background:var(--navy-50);border:1px solid var(--navy-150);border-radius:var(--r-sm);font-size:var(--t-sm);color:var(--body);line-height:1.4;">'
       + '<span style="font-weight:600;color:var(--ink);">Est. payment:</span> '
       + fmt(estDown) + ' down &nbsp;&middot;&nbsp; ~' + fmt(estMonthly) + '/mo'
-      + '<span style="display:block;font-size:11px;color:var(--muted);">' + (est.rate === 0 ? '60 mo · 0% · 10% down · ACH' : '60 mo · ' + finRatePct(est.rate) + ' APR · 10% down') + '</span>'
+      + '<span style="display:block;font-size:11px;color:var(--muted);">' + (est.rate === 0 ? '60 mo · 0% · 10% down · ACH' : '60 mo · ' + finRatePct(est.rate) + ' APR · 10% down')
+      // Under $50/mo the 60-month estimate is not a plan we offer (2026-12-04): flag it.
+      + (est.belowMin ? ' · <strong class="fin-below-min" style="color:#A33;">' + FIN_BELOW_MIN_LABEL + '</strong>' : '') + '</span>'
       + '</div>';
   }
 
@@ -11526,7 +11528,11 @@ function _fqBuildModel(opts){
     var anyPart=(cpm.cem&&fl.cem) || (cpm.fh&&fl.fh&&(cpm.fh.plans.length>0||cpm.fh.covered||(cpm.cem&&fl.cem))) || (cpm.together&&fl.tog);
     pay.v2=anyPart?{m:cpm, pdf:fl}:null;
   }
-  var hasPage2=opts.combPay ? !!pay.v2 : (pay.cemBase>0 || (mx&&mx.plans&&mx.plans.length>0));
+  // A cemetery base too small for any plan of $50 a month or more has no options to show
+  // (2026-12-04): no payment page for it, unless the counselor's own plan prints.
+  var cemOffers=pay.cemBase>0 && (!!pay.cemPlan || [0.10,0.20,0.25].some(function(k){
+    return finTierRows(pay.cemBase,k).rows.some(function(r){ return !r.belowMin; }); }));
+  var hasPage2=opts.combPay ? !!pay.v2 : !!(cemOffers || (mx&&mx.plans&&mx.plans.length>0));
   // At-need print (Martice 2026-11-29): true when every side on this quote is at-need. It switches
   // "A note" to its at-need wording and adds "Paying for these arrangements" (once, even on a
   // combined quote, which is always one need type: Martice 2026-12-02, "Drop mixed cases").
@@ -11547,7 +11553,10 @@ function _fqBuildModel(opts){
     maxima:mx,
     pay:pay,
     hasPage2:hasPage2,
-    atNeed:atNeed
+    atNeed:atNeed,
+    // Pre-need quote with a CEMETERY discount: "A note" carries FIN_ACH_SENTENCE (2026-12-04).
+    // At-need quotes never (approved payment text instead); a funeral home discount never.
+    achNote:!opts.cemAtNeed && surfaces.some(function(sf){ return sf.kind==='cem' && !!sf.discount; })
   };
 }
 // Page-2 subtitle. On a combined quote the family gets all three figures, because one blended
@@ -11654,13 +11663,23 @@ function _fqPayCardHTML(title, figs, cols, rows){
 }
 // Cemetery financing: one card per down-payment tier, every FIN_TIERS term with its real rate.
 // plan (optional): the counselor's custom plan, drawn first as a one-strip "Your plan" card.
+// $50 minimum (2026-12-04): a plan under $50 a month is never offered on a customer PDF, so it is
+// left out of the cards (a card with no plan left is dropped) and one fine line says so. Both
+// renderers call this, so the print and the PDF say the same thing.
+function _fqCemMinNote(base){
+  var off=0, under=0;
+  [0.10,0.20,0.25].forEach(function(k){ finTierRows(base,k).rows.forEach(function(r){ if(r.belowMin) under++; else off++; }); });
+  if(!under) return '';
+  return off ? 'Terms with a monthly payment under the $50 minimum are not shown.'
+             : 'No monthly plan meets the $50 minimum for this amount.';
+}
 function _fqFinCardsHTML(base, plan){
   var out=plan?_fqPlanCardHTML(plan):'';
   [['10% down',0.10],['20% down',0.20],['25% or more down',0.25]].forEach(function(d){
-    var tiers=(typeof FIN_TIERS!=='undefined')?FIN_TIERS[d[1]]:null; if(!tiers) return;
-    var down=Math.ceil(base*d[1]), bal=base-down; if(bal<=0) return;
-    var rows=tiers.map(function(t){
-      var mo=t[0], rate=t[1], monthly=finMonthly(bal,mo,rate), tot=down+monthly*mo;
+    var tr=finTierRows(base,d[1]), down=tr.down, bal=tr.balance; if(bal<=0) return;
+    var offered=tr.rows.filter(function(r){ return !r.belowMin; }); if(!offered.length) return;
+    var rows=offered.map(function(r){
+      var mo=r.months, rate=r.rate, monthly=r.monthly, tot=r.totalCost;
       return [
         '<span class="c-term">'+mo+' months</span>',
         rate===0 ? _fqPillHTML('0% · ACH')
@@ -11674,6 +11693,8 @@ function _fqFinCardsHTML(base, plan){
       [{label:'Term'},{label:'Rate'},{label:'Monthly',align:'right'},{label:'Total cost',align:'right'}],
       rows);
   });
+  var minNote=_fqCemMinNote(base);
+  if(minNote) out+='<p class="fin-min-note" style="font-size:8.25pt;line-height:1.4;color:'+_FQ2.grey+';margin:-4pt 0 10pt;">'+_fqEsc(minNote)+'</p>';
   return out;
 }
 // The counselor's custom plan (2026-11-30): the PDF's planCard(), one warm strip.
@@ -11708,6 +11729,7 @@ function _fqBudgetHTML(base, mx, budget){
     var down=Math.ceil(base*td[0]), bal=base-down; if(bal<=0) return;
     tiers.forEach(function(t){
       var cemMo=finMonthly(bal,t[0],t[1]);
+      if(finBelowMin(cemMo)) return;   // under the $50 minimum: not offered (2026-12-04)
       mx.plans.forEach(function(p){
         if(p.oneTime) return;
         rows.push({label:td[1]+' · '+t[0]+' mo '+(t[1]===0?'(0% ACH)':'('+(t[1]*100).toFixed(0)+'%)')+'  +  '+p.name,
@@ -11793,7 +11815,7 @@ function _fqPay2CemBlocks(B, c, sel){
   terms.sort(function(a,b){ return a-b; });
   function cell(r){
     if(!r) return [[{t:'not offered',s:'sm'}]];
-    if(r.under) return [[{t:'under the $50 minimum',s:'sm'}]];
+    if(r.under) return [[{t:FIN_BELOW_MIN_LABEL,s:'sm'}]];
     if(r.rate===0) zero=true;
     return [[{t:_cpMoney(r.monthly),s:'mo'}, r.rate===0?{t:'0% \xb7 ACH',s:'pill'}:{t:finRatePct(r.rate)+' APR',s:'apr'}]];
   }
@@ -12261,7 +12283,7 @@ function _fqCompareOption(o, kind, showPayment){
   var pay = null;
   if (showPayment && total > 0 && typeof finMonthly === 'function') {
     var est = finEstimate(total);
-    pay = { down: est.down, months: est.months, rate: est.rate, monthly: est.monthly };
+    pay = { down: est.down, months: est.months, rate: est.rate, monthly: est.monthly, belowMin: est.belowMin };
   }
   return { letter: o.letter, label: o.label || 'Option ' + o.letter, sublabel: o.sublabel || '',
            note: o.note || '', groups: g.groups, discount: g.discount,
@@ -12284,7 +12306,10 @@ function _fqCompareModel(opts){
     options: options,
     anySublabel: anySub,
     diff: diff,
-    showPayment: showPay
+    showPayment: showPay,
+    // Pre-need cemetery comparison with a discounted option: the note carries FIN_ACH_SENTENCE
+    // (2026-12-04, as on the family quote). showPayment is false at need.
+    achNote: opts.kind === 'cem' && showPay && options.some(function(o){ return !!o.discount; })
   };
 }
 // Density tier, chosen off the LONGER column so both sides shrink together and the sheet still
@@ -12350,7 +12375,11 @@ function _fqCompareColHTML(o, t, model){
     h += '<div style="display:flex;align-items:baseline;justify-content:space-between;gap:20px;padding:9px 0 0;margin-top:5px;border-top:1px solid ' + _FQ.sectRule + ';">'
       + '<span style="font-family:' + _FQ2_SERIF + ';font-size:' + t.totLbl + 'px;color:' + _FQ.navyDark + ';">Total</span>'
       + '<span style="font-family:' + _FQ2_SERIF + ';font-weight:600;font-size:' + t.totFig + 'px;color:' + accent + ';font-variant-numeric:tabular-nums;">' + _fqMoney(o.total) + '</span></div>';
-    if (o.pay) {
+    if (o.pay && o.pay.belowMin) {
+      // Under $50 a month the 60-month estimate is not a plan we offer: no figure, just the flag.
+      h += '<div class="fin-below-min" style="font-size:12px;color:' + _FQ.m2 + ';margin-top:6px;text-align:right;">'
+        + '10% down, 60 months · ' + FIN_BELOW_MIN_LABEL + '</div>';
+    } else if (o.pay) {
       h += '<div style="font-size:12px;color:' + _FQ.m2 + ';margin-top:6px;text-align:right;">'
         + _fqMoney(o.pay.monthly) + '/mo · ' + _fqMoney(o.pay.down) + ' down · ' + o.pay.months + ' mo at ' + (o.pay.rate ? finRatePct(o.pay.rate) + ' APR' : '0% ACH') + '</div>';
     }
@@ -12389,6 +12418,7 @@ function _fqRenderCompareHTML(model){
     + (model.options.some(function(o){ return !!o.pay; }) ? (model.options.some(function(o){ return o.pay && o.pay.rate; })
         ? ' Monthly figures assume 10% down over 60 months at ' + finRatePct(model.options.filter(function(o){ return o.pay; })[0].pay.rate) + ' APR; other terms are available, including 0% terms with automatic (ACH) bank withdrawal.'
         : ' Monthly figures assume 10% down over 60 months at 0% with automatic (ACH) bank withdrawal; terms over 60 months are available and carry a finance charge.') : '')
+    + (model.achNote ? ' ' + _fqEsc(FIN_ACH_SENTENCE) : '')
     + ' Please take the time you need; we’re here to answer any question, whenever you’re ready.'
     + (model.kind === 'fh' ? ' ' + _fqEsc(_FQ_GPL_NOTE) : '') + '</p>'
     + (model.options.some(function(o){ return o.tax > 0; }) ? '<div style="font-size:12px;color:' + _FQ.m3 + ';margin-top:8px;">' + _taxNoteText(model.kind === 'fh') + '</div>' : '')
@@ -12804,8 +12834,11 @@ async function _fqBuildPDFBytes(model){
     }
     // Cemetery financing: one bordered card per down tier, warm header + orange left keyline.
     function tierCard(label, base, key){
-      var tiers=(typeof FIN_TIERS!=='undefined')?FIN_TIERS[key]:null; if(!tiers) return;
-      var down=Math.ceil(base*key), bal=base-down; if(bal<=0) return;
+      // Only the plans we offer: a term under the $50/mo minimum is left out, and a card with no
+      // plan left is not drawn (2026-12-04; _fqFinCardsHTML does the same for print).
+      var tr=finTierRows(base,key), down=tr.down, bal=tr.balance; if(bal<=0) return;
+      var tiers=tr.rows.filter(function(r){ return !r.belowMin; }).map(function(r){ return [r.months, r.rate]; });
+      if(!tiers.length) return;
       var hdrH=26, rowH=14.5, cardH=hdrH+16+tiers.length*rowH+7;
       need(cardH+10);
       var top=y, bot=y-cardH;
@@ -12880,6 +12913,11 @@ async function _fqBuildPDFBytes(model){
     function financeCards(base, plan){
       if(plan) planCard(plan);
       [['10% down',0.10],['20% down',0.20],['25% or more down',0.25]].forEach(function(d){ tierCard(d[0], base, d[1]); });
+      var minNote=_fqCemMinNote(base);
+      if(minNote){
+        need(16);
+        y+=4; page.drawText(clean(minNote),{x:M,y:y-8.25,size:8.25,font:sans,color:GREY}); y-=8.25+10;
+      }
     }
     // WA Maxima insurance — same card language, but insurance plans instead of financing terms.
     function maximaCard(mx){
@@ -12923,6 +12961,7 @@ async function _fqBuildPDFBytes(model){
         var down=Math.ceil(base*td[0]), bal=base-down; if(bal<=0) return;
         tiers.forEach(function(t){
           var cemMo=finMonthly(bal,t[0],t[1]);
+          if(finBelowMin(cemMo)) return;   // under the $50 minimum: not offered (2026-12-04)
           mx.plans.forEach(function(p){
             if(p.oneTime) return;
             rows.push({label:td[1]+' \xb7 '+t[0]+' mo '+(t[1]===0?'(0% ACH)':'('+(t[1]*100).toFixed(0)+'%)')+'  +  '+p.name,
@@ -13135,7 +13174,8 @@ function _fqNoteText(model){
   // no payment page to point to; payment terms are in _FQ_ATNEED_PAY_TEXT below it instead.
   if(model.atNeed) return 'This is a price quote, not a contract. Prices are valid for 30 days and subject to change. Please take the time you need; we are here to answer any question, whenever you are ready.'+gpl;
   return 'This is a price quote, not a contract, and nothing here requires a decision today. Prices are valid for 30 days and subject to change. Please take the time you need; we are here to answer any question, whenever you are ready.'
-    + (model.hasPage2 ? ' A summary of payment options follows on the next page.' : '') + gpl;
+    + (model.hasPage2 ? ' A summary of payment options follows on the next page.' : '')
+    + (model.achNote ? ' '+FIN_ACH_SENTENCE : '') + gpl;
 }
 // At-need payment note, approved word for word by Martice 2026-11-29. Cemetery, funeral home and
 // combined at-need prints only (printed once on combined). It is a quote, not a contract: no
@@ -14401,6 +14441,24 @@ function finRateFor(downPct, months, date) {
 //   20% down: up to 36 0%, 48 4%, 60 6%, 72 8%
 //   25% down: up to 48 0%, 60 4%, 72 6%
 var FIN_MIN_DOWN = 0.10, FIN_MAX_MONTHS = 72, FIN_MIN_MONTHLY = 50;
+// $50 minimum (Martice 2026-12-04, same as the SharePoint app): a plan whose monthly payment, to
+// the cent, is under $50 is flagged "Below $50 minimum" on every screen table and is never shown
+// as a choice on a customer PDF (left out of the tier cards). The math is unchanged.
+var FIN_BELOW_MIN_LABEL = 'Below $50 minimum';
+function finBelowMin(monthly) { return Math.round(monthly * 100) / 100 < FIN_MIN_MONTHLY; }
+// One down tier of the grid in force on `date`, every term with its payment and the $50 flag.
+function finTierRows(base, key, date) {
+  var down = Math.ceil(base * key), bal = base - down, row = finTiersOn(date)[key] || [];
+  return { down: down, balance: bal, rows: bal > 0 ? row.map(function(t) {
+    var mo = finMonthly(bal, t[0], t[1]);
+    return { months: t[0], rate: t[1], monthly: mo, totalCost: down + mo * t[0], belowMin: finBelowMin(mo) };
+  }) : [] };
+}
+// A discount (and 0% financing) requires ACH (binding rule, 2026-11-30). The RIC remarks carry it;
+// pre-need customer quotes with a CEMETERY discount print this exact sentence too (2026-12-04, as
+// the SharePoint app 1.0.0.39 does). At-need quotes keep their approved payment text; FH discounts
+// do not trigger it. Do not reword: it is the RIC sentence word for word.
+var FIN_ACH_SENTENCE = 'ACH bank withdrawals required to receive 0 percent financing and discount if applicable.';
 // The down tier a down payment falls in (0.10 / 0.20 / 0.25), or null under 10%. A hair of
 // tolerance so an exact 20% typed in cents is not read as 19.99999%.
 function finTierKey(downPct) {
@@ -14451,7 +14509,8 @@ function finCustomPlanFromPanel(date) {
 // whatever that cell is today (0% + ACH during the Q4 special).
 function finEstimate(total, date) {
   var down = Math.ceil(total * 0.10), rate = finRateFor(0.10, 60, date) || 0;
-  return { down: down, months: 60, rate: rate, monthly: finMonthly(total - down, 60, rate) };
+  var monthly = finMonthly(total - down, 60, rate);
+  return { down: down, months: 60, rate: rate, monthly: monthly, belowMin: finBelowMin(monthly) };
 }
 function finRatePct(rate) { return (rate * 100).toFixed(0) + '%'; }
 // The Payment Options panel's "Q4 Special" line shows only while a special is in force.
@@ -14463,7 +14522,8 @@ finSpecialNote();
 // "~$X/mo · $Y down (10%, 60 mo, 0%)", the one-line estimate on the Compare panels.
 function finEstimateText(total, date) {
   var e = finEstimate(total, date);
-  return '~' + fmt(Math.ceil(e.monthly)) + '/mo · ' + fmt(e.down) + ' down (10%, 60 mo, ' + finRatePct(e.rate) + ')';
+  return '~' + fmt(Math.ceil(e.monthly)) + '/mo · ' + fmt(e.down) + ' down (10%, 60 mo, ' + finRatePct(e.rate) + ')'
+    + (e.belowMin ? ' · ' + FIN_BELOW_MIN_LABEL : '');
 }
 var _finTotal = 0;
 var _finData  = null; // {downPct, downAmt, months, rate, monthly}
@@ -14740,6 +14800,17 @@ function _finColors() {
     HDR_TEXT:'#fff', TIER_TEXT:'#1a2332'
   };
 }
+// Monthly + Total cells of one screen-table row. A plan under the $50 minimum keeps its figure
+// (struck) and is flagged "Below $50 minimum": it is shown, never offered (Martice 2026-12-04).
+function _finMoTotCells(monthly, totalCost, pad, C) {
+  if (finBelowMin(monthly)) {
+    return '<td class="fin-below-min" style="padding:' + pad + ';text-align:right;color:var(--text-light);">'
+      + '<s>' + fmt(monthly) + '/mo</s><div style="font-size:10.5px;font-weight:700;color:#A33;white-space:nowrap;">' + FIN_BELOW_MIN_LABEL + '</div></td>'
+      + '<td style="padding:' + pad + ';text-align:right;color:var(--text-light);font-size:11px;"><s>' + fmt(totalCost) + '</s></td>';
+  }
+  return '<td style="padding:' + pad + ';text-align:right;font-weight:700;color:' + C.MO + ';">' + fmt(monthly) + '/mo</td>'
+    + '<td style="padding:' + pad + ';text-align:right;color:' + C.TC + ';font-size:11px;">' + fmt(totalCost) + '</td>';
+}
 
 function showAllFinTiers() {
   var total = _cemTotal || 0;
@@ -14786,8 +14857,7 @@ function showAllFinTiers() {
         + '<td style="padding:6px 8px;font-weight:600;">' + months + ' mo</td>'
         + '<td class="' + (isZero ? 'ach-rate' : '') + '" style="padding:6px 8px;text-align:right;' + (isZero ? 'color:' + C.ORANGE + ';font-weight:700;' : '') + '">'
         + (isZero ? '0% ✓ ACH' : (rate * 100).toFixed(0) + '%') + '</td>'
-        + '<td style="padding:6px 8px;text-align:right;font-weight:700;color:' + C.MO + ';">' + fmt(monthly) + '/mo</td>'
-        + '<td style="padding:6px 8px;text-align:right;color:' + C.TC + ';font-size:11px;">' + fmt(totalCost) + '</td>'
+        + _finMoTotCells(monthly, totalCost, '6px 8px', C)
         + '</tr>';
     });
 
@@ -14883,8 +14953,7 @@ function cemFinUpdate() {
       + '<td style="padding:7px 8px;font-weight:600;">' + months + ' months</td>'
       + '<td class="' + (isZero ? 'ach-rate' : '') + '" style="padding:7px 8px;text-align:right;' + (isZero ? 'color:' + C.ORANGE + ';font-weight:700;' : '') + '">'
       + (isZero ? '0% ✓ ACH required' : (rate * 100).toFixed(0) + '%') + '</td>'
-      + '<td style="padding:7px 8px;text-align:right;font-weight:700;color:' + C.MO + ';">' + fmt(monthly) + '/mo</td>'
-      + '<td style="padding:7px 8px;text-align:right;color:' + C.TC + ';font-size:11px;">' + fmt(totalCost) + '</td>'
+      + _finMoTotCells(monthly, totalCost, '7px 8px', C)
       + '</tr>';
   });
 
@@ -26892,7 +26961,7 @@ function combInsCalc() {
           ch += '<tr' + (picked ? ' class="on"' : '') + '><td>' + t + ' months</td>';
           m.cem.cols.forEach(function(c) {
             var r = c.rows[t];
-            ch += '<td>' + (!r ? '—' : r.under ? '<span class="cpay-sm">under $50 minimum</span>' : _cpMoney(r.monthly) + _cpRateTag(r.rate)) + '</td>';
+            ch += '<td>' + (!r ? '—' : r.under ? '<span class="cpay-sm fin-below-min">' + FIN_BELOW_MIN_LABEL + '</span>' : _cpMoney(r.monthly) + _cpRateTag(r.rate)) + '</td>';
           });
           if (m.cem.mode === 'one') { var r1 = m.cem.cols[0].rows[t]; ch += '<td>' + (r1 && !r1.under ? _cpMoney(r1.totalPaid) : '—') + '</td>'; }
           ch += '</tr>';
@@ -29896,7 +29965,8 @@ function bwQuoteText(kind) {
   // Pre-need only: at-need quotes never carry payment options.
   if (kind === 'cem' && total > 0 && !(typeof cemQuoteType === 'function' && cemQuoteType() === 'atneed')) {
     var est = finEstimate(total);
-    out.push('Payment option: ' + fmt(est.down) + ' down, about ' + fmt(Math.ceil(est.monthly)) + '/mo for 60 months at ' + (est.rate ? finRatePct(est.rate) + ' APR' : '0% (ACH)'));
+    // Under the $50/mo minimum it is not a plan we offer, so it is not sent (2026-12-04).
+    if (!est.belowMin) out.push('Payment option: ' + fmt(est.down) + ' down, about ' + fmt(Math.ceil(est.monthly)) + '/mo for 60 months at ' + (est.rate ? finRatePct(est.rate) + ' APR' : '0% (ACH)'));
   }
   out.push('', 'This is an estimate, not a contract.');
   var who = [a.name, a.phone].filter(Boolean).join(' \u00b7 ');
