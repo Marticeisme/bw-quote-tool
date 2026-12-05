@@ -4145,3 +4145,13 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
 - Tests: test-no-all-items-discount 41/0; 11 discount/payment suites pass (atneed-commission, clearpoint,
   combined-payment, compare-print, discount-buckets, family-quote-subtotal, fh courtesy/slot/plan-tax/receiving,
   fin-custom-term); 13/13 sample saved quotes same totals old vs new; syntax 9 blocks 0 errors.
+
+## 2026-12-04: Cemetery bundles read their prices from the item rows
+- Standard burial / urn / niche bundles no longer hard-code $2,305 / $935 (Monticello burial/urn vault), $685 / $575
+  (burial/cremation vault setting) or $665 (Interlude Urn). They read the same #qVault options, setting rows
+  and URN_DATA the rest of the tool uses, so the 1/1/2027 price list carries through. A missing item shows the
+  price banner instead of quoting $0. Left as is: monobar install constant ($225; prices.json says $215, to settle),
+  scattering plaque table, compare-panel Additional Vault list, At-Need CIRGAS quick-fill.
+- Tests: test-bundle-prices-from-data 43/0 (420 quotes + 70 comparisons identical to the old code, 60 saved
+  quotes reload with the same money, a source price change flows through); discount/compare/combined suites pass;
+  syntax 9 blocks 0 errors.
