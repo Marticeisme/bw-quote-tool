@@ -4199,3 +4199,32 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
 - Tests: new test-urn-burial-by-section 75/0; bundle-prices 46/0 (LUG cases amended: Monticello -> $395 urn),
   ground-inurnment-oc 46/0 (LUG package $2,080), price-index golden regenerated (LUG option split) 6/0, plus 20
   related suites green; syntax 9 blocks 0 errors.
+
+## 2026-12-05: RIC (rebuilt, Martice's tab) is now the exact SSN fillable sent to Ray 12/03
+- pdf-templates/embedded/RIC_REBUILT_PDF.pdf = byte for byte E:\Downloads\RIC Contract - Fillable (Rebuilt).pdf
+  (MD5 0f2e5739, sha256 88ff08fa..., 1,507,861 bytes; manifest updated). Was 90e43512 (12/03 tool variant: legal
+  size, Terms/APR combo boxes, no doc script, no APR warning, no Check Contract plan line, no e-sign).
+- Template differences: letter size (page 1 scaled 792/1008, box sizes 9 -> 7.07 pt); 6 pages = front, back, ACH,
+  Rules & Regs, consent x2 (ACH + Rules were separate files); 184 fields (was 122): +27 ACH, +30 Rules, 9 /Sig
+  boxes, Start Signing button, Form Revision note; Terms and APR are typed text boxes (were combo boxes); doc
+  script "Payment Plan Minimums" (12% APR warning, plan line, $50 / 10% / 72-month minimums); Notes 5
+  calculation lays out the remarks + ACH sentence; ~70 tooltips; consent "Insured/Owner Signature X" text boxes
+  replaced by signature boxes. Every value the tool filled before still has a box of the same name.
+- Tool (rebuilt path only; other FSDs' RIC proven unchanged, 7 cases, pages + every box): the form's own scripts,
+  buttons and document info are kept (no /C /F /CO strip, no button drop); typed money boxes hold plain numbers
+  for the form's "$" Format (printed "$1,234.50" unchanged), calculated boxes hold what their scripts write;
+  remarks laid out exactly as the form's Notes 5 calculation (7.07 pt down to 4.71; the row-2 note follows the
+  remarks on the same flow, no forced line break); text sizes from each box's own fit script; Auto boxes and
+  untouched boxes keep their own /DA; ACH page (unless paid in full) and Rules page filled in the form with
+  what its own scripts copy (ACH holders = first buyer / second buyer / whole name line; ACH "$ 74.93"); paid in
+  full keeps the ACH page, blank; size floors scaled to letter (5.5 -> 4.32, 4.5 -> 3.54).
+- Proof: on 7 sample RICs (cash+marker, 0%, 10% interest, discount+ACH+co-buyer, niche, TGMP x3 at 6%,
+  niche + 2 additional rights) the form's own calculations change nothing (Node stand-in) and Check Contract
+  passes; real Acrobat (COM, own copies) 49/49: not dirty on open, every box reads back (172 per
+  file), calculateNow changes no value or text size, Check Contract passes, a down-payment edit recalculates
+  the plan and the ACH amount; printed through Acrobat (Adobe PDF printer) all 8 incl. blank, 6 letter pages,
+  buttons and the screen-only note do not print; on-screen open of blank + filled copy: not dirty after paging
+  every page. Not done: a Topaz pad signature on a tool-filled RIC.
+- Tests: test-ric-rebuilt 38/0, ric-remarks-fit 29/0, ric-woicik-round 53/0, rulings-1202 114/0 (amended, see
+  commit), ric-financing 31/0, ric-line-qty 26/0, cp-ric-pricing-guard 39/0, fin-dated-special 43/0,
+  fin-custom-term 74/0, saved-status 79/0, september-promo 225/0; syntax 9 blocks 0 errors.

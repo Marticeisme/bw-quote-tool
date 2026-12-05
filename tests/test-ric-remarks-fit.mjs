@@ -15,11 +15,16 @@
 // approves it for every FSD (bwRicUseRebuilt), so this suite signs in as martice. Other FSDs keep
 // today's RIC unchanged; tests/test-ric-rebuilt.mjs proves that part.
 //
+// 2026-12-05: the rebuilt RIC is now the fillable sent to Ray on 12/03 (letter size, its own scripts kept
+// live). The tool lays the remarks out exactly as that form's own Notes 5 calculation does, so a later
+// recalculation in Acrobat changes nothing: 7.07 pt (the old 8 pt, at letter size) stepping down 0.39 to
+// 4.71, each line as wide as its box less 3.14. Sizes below are the form's, not the old 8 / 5 pt.
+//
 // Drives the real UI, generates the real RIC PDF and reads the fields out of the downloaded bytes.
 // Fake Firebase only: production is never contacted, and nothing here writes.
 import { chromium } from 'playwright';
 import fs from 'fs';
-import { PDFDocument, StandardFonts } from 'pdf-lib';
+import { PDFDocument, StandardFonts, PDFRawStream, decodePDFRawStream } from 'pdf-lib';
 import { BASE } from './_base.mjs';
 const FAKE = fs.readFileSync('tests/fake-firebase.js', 'utf8');
 let pass = 0, fail = 0;
@@ -91,6 +96,11 @@ async function ric(browser, remarks, day = '2065550199', plan = null) {
   const dayF = form.getTextField('Day Telephone No');
   const dayInfo = { text: dayPhone, width: dayF.acroField.getWidgets()[0].getRectangle().width,
                 size: +(((dayF.acroField.getDefaultAppearance() || '').match(/([\d.]+)\s+Tf/) || [])[1] || 0) };
+  // The rebuilt form leaves this box at Auto size (its /DA says 0), and the tool keeps that; the size it
+  // fitted the email to is the one in the printed appearance.
+  try { const st = doc.context.lookup(dayF.acroField.getWidgets()[0].getNormalAppearance());
+    const raw = st instanceof PDFRawStream ? Buffer.from(decodePDFRawStream(st).decode()).toString('latin1') : Buffer.from(st.getContents()).toString('latin1');
+    dayInfo.apSize = +((raw.match(/([\d.]+)\s+Tf/) || [])[1] || 0); } catch (e) { dayInfo.apSize = 0; }
   await ctx.close();
   return { lines, fcTil, contractNo, dayPhone, day: dayInfo, money, nameAddr, errs };
 }
@@ -107,11 +117,11 @@ console.log('\n1. A long remark on a 0% plan: every word prints, in order, insid
   ok('all of the remark (with the ACH line) is on the contract, in order',
      printed.join(' ') === words(ACH + ' ' + LONG).join(' '), printed.slice(-12).join(' '));
   ok('the end of the remark is there (it used to be cut off)', /with installation\.$/.test(r.lines[4].text), r.lines[4].text);
-  const over = r.lines.filter(l => l.text && measure.widthOfTextAtSize(l.text, l.size) > l.width - 6 + 0.01);
+  const over = r.lines.filter(l => l.text && measure.widthOfTextAtSize(l.text, l.size) > l.width - 3.14 + 0.01);
   ok('every line fits its box at its font size', over.length === 0, over);
   const sizes = [...new Set(r.lines.map(l => l.size))];
-  ok('one size for all five lines, between 5 and 8 pt', sizes.length === 1 && sizes[0] >= 5 && sizes[0] <= 8, sizes);
-  ok('the size is below 8 pt (this remark does not fit at 8)', sizes[0] < 8, sizes);
+  ok('one size for all five lines, between 4.71 and 7.07 pt', sizes.length === 1 && sizes[0] >= 4.71 && sizes[0] <= 7.07, sizes);
+  ok('the size is below 7.07 pt (this remark does not fit at full size)', sizes[0] < 7.07, sizes);
   ok('disclosure box Finance Charge reads $0.00 (rebuilt form writes the $)', r.fcTil === '$0.00', r.fcTil);
   ok('Contract No. is left blank (it is not the Control No.; Martice 11/27)', r.contractNo === '', r.contractNo);
   ok('day phone typed as digits prints formatted', r.dayPhone === '(206) 555-0199', r.dayPhone);
@@ -121,10 +131,10 @@ console.log('\n1. A long remark on a 0% plan: every word prints, in order, insid
   ok('no page errors', r.errs.length === 0, r.errs);
 }
 
-console.log('\n2. Paid in full: a short remark keeps the readable 8 pt, and no ACH line');
+console.log('\n2. Paid in full: a short remark keeps the full 7.07 pt, and no ACH line');
 {
   const r = await ric(browser, 'For the benefit of: Avery Example');
-  ok('all five lines at 8 pt', r.lines.every(l => l.size === 8), r.lines.map(l => l.size));
+  ok('all five lines at 7.07 pt (the form\'s full size)', r.lines.every(l => l.size === 7.07), r.lines.map(l => l.size));
   ok('only the remark (the ACH line is for payment plans)', words(r.lines.map(l => l.text).join(' ')).join(' ') === words('For the benefit of: Avery Example').join(' '),
      r.lines.map(l => l.text));
   ok('no finance charge; total sale price = cash price', r.money.FCAmount === 0 && r.fcTil === '$0.00' && r.money['Total Sales Price'] === r.money.TotalCP, r.money);
@@ -134,7 +144,7 @@ console.log('\n2. Paid in full: a short remark keeps the readable 8 pt, and no A
 console.log('\n3. A remark too long for five lines at any size still generates the contract');
 {
   const r = await ric(browser, (LONG + ' ').repeat(4));
-  ok('the contract still generated, at the 5 pt floor', r.lines.every(l => l.size === 5), r.lines.map(l => l.size));
+  ok('the contract still generated, at the form\'s 4.71 pt floor', r.lines.every(l => l.size === 4.71), r.lines.map(l => l.size));
   ok('no page errors', r.errs.length === 0, r.errs);
 }
 
@@ -143,8 +153,9 @@ console.log('\n4. The day phone usually holds an email: a long one fits its box'
   const email = 'margaret.vandervort.loosmore@outlook.com';
   const r = await ric(browser, 'For the benefit of: Avery Example', email);
   ok('the email prints as typed', r.day.text === email, r.day.text);
-  ok('it fits the box at its size', measure.widthOfTextAtSize(email, r.day.size) <= r.day.width - 6 + 0.01, r.day);
-  ok('and is no bigger than 9 pt', r.day.size > 0 && r.day.size <= 9, r.day.size);
+  ok('the box stays Auto size, as the form has it', r.day.size === 0, r.day.size);
+  ok('it fits the box at its printed size', r.day.apSize > 0 && measure.widthOfTextAtSize(email, r.day.apSize) <= r.day.width - 6 + 0.01, r.day);
+  ok('and is no bigger than 7.07 pt (the form\'s full size)', r.day.apSize > 0 && r.day.apSize <= 7.07, r.day.apSize);
   ok('no page errors', r.errs.length === 0, r.errs);
 }
 

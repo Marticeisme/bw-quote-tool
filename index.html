@@ -22556,9 +22556,25 @@ async function generateRICContractCore(clientData) {
     var ricQtyless = function(s) { return String(s || '').replace(/\s+[×x]\s*\d+\s*$/, '').trim(); };
     var bytes = await bwTemplate(_ricNew ? 'RIC_REBUILT_PDF' : 'RIC_PDF_B64');
 
-    var pdfDoc = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true, throwOnInvalidObject: false });
+    // The rebuilt RIC is the fillable sent to Ray on 12/03 (SSN version), byte for byte. Its own scripts
+    // stay live in the download (calculations, Check Contract, Start Signing, the signature hand-offs), so
+    // the tool writes every box the way the form's own scripts would and leaves the scripts, buttons and
+    // document info alone. Its ACH and Rules & Regs pages are part of the form (pages 3 and 4).
+    var pdfDoc = await PDFLib.PDFDocument.load(bytes, _ricNew ? { ignoreEncryption: true, throwOnInvalidObject: false, updateMetadata: false }
+                                                             : { ignoreEncryption: true, throwOnInvalidObject: false });
     var form   = pdfDoc.getForm();
     console.log('[RIC] Form fields accessible:', form.getFields().length);
+    // Rebuilt form: every box's own /DA (font, size, color). pdf-lib rewrites a /DA whenever it draws an
+    // appearance (its own font name, and the size it picked even for an Auto box), so afterwards each box
+    // gets its own /DA back (_ricDA): unchanged for a box the tool left blank or an Auto box, and only the
+    // size changed for a box the tool filled and sized.
+    var _ricDA = [];
+    if (_ricNew) form.getFields().forEach(function(f) {
+      if (f instanceof PDFLib.PDFButton || f instanceof PDFLib.PDFSignature) return;
+      var PN = PDFLib.PDFName, dicts = [f.acroField.dict].concat(f.acroField.getWidgets().map(function(w){ return w.dict; }));
+      dicts.forEach(function(d) { var da = d.get(PN.of('DA'));
+        _ricDA.push({ field: f, dict: d, da: da, text: da ? (da.decodeText ? da.decodeText() : String(da)) : null }); });
+    });
 
     // "Qty Memo Type" / "Qty Memo Base" are the REAL qty fields for the Memorialization
     // Type / Memorial Base rows (verified via pdfjs anchor: same y as "Memorialization Type"
@@ -22567,7 +22583,7 @@ async function generateRICContractCore(clientData) {
     // cleared. Strip just the background/appearance here (not the value — these get filled
     // with the marker/base qty further down); the later updateFieldAppearances() call
     // regenerates a plain, uncolored appearance since /MK is gone.
-    try {
+    if (!_ricNew) try {
       ['Qty Memo Type', 'Qty Memo Base'].forEach(function(fn) {
         try {
           var fld = form.getTextField(fn);
@@ -22584,7 +22600,8 @@ async function generateRICContractCore(clientData) {
     // (/C) and to re-format pre-formatted strings like "$5,560.00" as raw numbers
     // (/F), producing the "1.#R" overflow display. We fill all values ourselves so
     // neither script is needed.
-    (function stripCalcAndFormat(doc) {
+    // Old form only: the rebuilt form's scripts are kept (see the note at the load above).
+    if (!_ricNew) (function stripCalcAndFormat(doc) {
       var PDFName = PDFLib.PDFName;
       doc.getPages().forEach(function(page) {
         try {
@@ -22651,7 +22668,20 @@ async function generateRICContractCore(clientData) {
       'Taxable1':1,'Taxable2':1,'Taxable3':1,'Taxable4':1,'Taxable5':1,'Taxable6':1,'Taxable7':1,'Text2':1,
       'Total Sales Price':1,'TotalCP':1,'TotalDP':1,'TotalDP_TIL':1,'TotalPayments':1,'TotalPayments_TIL':1,
       'TotalSalesPrice_TIL':1,'UnpaidBalance':1,'UnpaidBalance_TIL':1};
+    // The boxes a person types money into keep the form's own "$" Format script, which needs a plain
+    // number as the value ("1234.50"; "$1,234.50" reads as 1.2345 in Acrobat and the box shows garbage).
+    // Their printed appearance still shows "$1,234.50"; the plain number goes in after the appearances
+    // are drawn (_ricPlainV, below). The calculated boxes hold "$1,234.50", exactly what their scripts make.
+    var _RIC_NEW_TYPED_MONEY = {'BWCredit':1,'DPAmount':1,'Discount':1,'ECF 1':1,'ECF 2':1,'NonTax1':1,'NonTax2':1,
+      'Opening/Closing':1,'Recording Fee':1,'Taxable1':1,'Taxable2':1,'Taxable3':1,'Taxable4':1,'Taxable5':1,
+      'Taxable6':1,'Taxable7':1,'Text2':1};
+    var _ricPlainV = {}, _ricFilled = {};
     function setF(name, value) {
+      if (_ricNew) _ricFilled[name] = 1;
+      if (_ricNew && _RIC_NEW_TYPED_MONEY[name]) {
+        if (value != null && /^-?[\d,]+(\.\d+)?$/.test(String(value))) _ricPlainV[name] = String(value).replace(/,/g, '');
+        else delete _ricPlainV[name];
+      }
       if (_ricNew && _RIC_NEW_MONEY[name] && value != null && /^-?[\d,]+(\.\d+)?$/.test(String(value)))
         value = String(value).replace(/^(-?)/, '$1$');
       try {
@@ -22800,7 +22830,9 @@ async function generateRICContractCore(clientData) {
         xobjDict.keys().forEach(function(name) { repairFormXObject(xobjDict.get(name)); });
       });
     }
-    try { dropButtonWidgets(pdfDoc, form); } catch(e) {}
+    // The rebuilt form's buttons (Check Contract, Start Signing, Reset) never print, and they are part of
+    // the form Ray approved, so they stay. The old form's Reset button printed, so it goes.
+    if (!_ricNew) try { dropButtonWidgets(pdfDoc, form); } catch(e) {}
 
     console.log('[RIC] Lines:', lines.length, '| Exempt:', exemptLines.length, '| Taxable:', taxableLines.length, '| Disc:', discLines.length);
     console.log('[RIC] clientName:', clientName, '| grandTotal:', grandTotal, '| downAmt:', downAmt);
@@ -23239,6 +23271,49 @@ async function generateRICContractCore(clientData) {
       }
     }
 
+    // Rebuilt form: its ACH authorization (page 3) and Rules & Regs (page 4) are boxes of this same form.
+    // Filled with what the form's own scripts copy there when a person types the front: Name of Purchaser
+    // gives the first buyer to Rules Purchaser and ACH Account Holder Name, the second buyer to ACH Account
+    // Holder Name_2 and the whole line to ACH Name of Acct Holder; Control # gives the ACH Contract or
+    // Control #; Date of First Payment gives the ACH month, year and day box; the three signing dates are
+    // the agreement date as MM/DD/YYYY. The ACH boxes stay blank on a paid-in-full contract (nothing to
+    // authorize; the old tool left the ACH page off). The old form keeps its separate ACH / Rules files below.
+    if (_ricNew) {
+      var _rNames = (function(v) {
+        v = String(v || '').replace(/^\s+|\s+$/g, '');
+        var parts = v.split(/\s+(?:and|&)\s+|\s*[\/;]\s*/i), a = parts[0] || '', b = parts[1] || '';
+        if (a && b && a.indexOf(' ') < 0 && b.indexOf(' ') > 0) {
+          var sur = b.split(/\s+/).slice(1); while (sur.length > 1 && /^(jr|sr|ii|iii|iv|v)\.?,?$/i.test(sur[sur.length - 1])) sur.pop();
+          if (sur.length && /,$/.test(sur[sur.length - 1])) sur[sur.length - 1] = sur[sur.length - 1].replace(/,$/, '');
+          a = a + ' ' + sur.join(' '); }
+        return { a: a, b: b, v: v };
+      })(sanitizeForPdf(purchaserDisplay));
+      var _rMDY = (today.getMonth() + 1 < 10 ? '0' : '') + (today.getMonth() + 1) + '/' + (today.getDate() < 10 ? '0' : '') + today.getDate() + '/' + today.getFullYear();
+      setF('Rules Purchaser', _rNames.a);
+      if (clientData) {
+        setF('Rules Address', clientData.street || '');
+        setF('Rules City',    clientData.city   || '');
+        setF('Rules State',   clientData.state  || 'WA');
+        setF('Rules Zip',     clientData.zip    || '');
+        // Residence phone first; the "Email / Day Phone" box only when it is not an email.
+        var _rDay = /@/.test(clientData.dayPhone || '') ? '' : (clientData.dayPhone || '');
+        setF('Rules Phone', formatPhone(clientData.phone || _rDay));
+      }
+      setF('Rules Date', _rMDY); setF('Rules FSD Date', _rMDY); setF('ACH Signature Date 1', _rMDY);
+      if (!ricPaidInFull) {
+        setF('ACH Charge Amount', ricMo ? '$ ' + fmtC(ricMo) : '');
+        setF('ACH Contract or Control #', (clientData && clientData.controlNo) || '');
+        setF('ACH Account Holder Name', _rNames.a);
+        setF('ACH Account Holder Name_2', _rNames.b);
+        setF('ACH Name of Acct Holder', _rNames.v);
+        var _rFp = String(ricFpStr || '').match(/^([A-Za-z]+)\s+(\d{1,2}),\s+(\d{4})$/);
+        if (_rFp) {
+          setF('ACH Ded Month', _rFp[1]); setF('ACH Ded Year', _rFp[3]);
+          setF('ACH 10th', +_rFp[2] === 10); setF('ACH 20th', +_rFp[2] === 20); setF('ACH 25th', +_rFp[2] === 25);
+        }
+      }
+    }
+
     // Propagate parent field /V to unnamed child widgets.
     // pdf-lib's updateFieldAppearances only processes named fields from the /Fields tree;
     // unnamed child widgets (e.g. the bottom "Signed this" day at y=172, child of
@@ -23260,6 +23335,10 @@ async function generateRICContractCore(clientData) {
               if (!parentRef) continue;
               var parent = doc.context.lookup(parentRef);
               if (!parent || typeof parent.get !== 'function') continue;
+              // Rebuilt form: never for a checkbox group (the consent I Agree / I Decline kids). Their
+              // parent carries /V /Off; copying it down drops the kids' own Agree/Decline appearances
+              // and pdf-lib redraws both as "Yes", so checking one checked both (11/27).
+              if (_ricNew && String(parent.get(PDFName.of('FT')) || '') === '/Btn') continue;
               var parentV = parent.get(PDFName.of('V'));
               if (!parentV) continue;
               var resolved = doc.context.lookup(parentV) || parentV;
@@ -23331,45 +23410,40 @@ async function generateRICContractCore(clientData) {
     try { helvetica = await pdfDoc.embedFont(PDFLib.StandardFonts.Helvetica); } catch(eh) {}
 
     if (_ricNew) {
-      // Remarks (Notes 5-9): five separate one-line fields. Lay the whole remark out across the
-      // five by MEASURED width, at the largest size up to 8 pt at which all of it fits. The old
-      // fixed character counts (48/60 per line at 8 pt) piled whatever was left onto Notes 9,
-      // where it printed cut off (a 350-character remark lost its last ~120 characters).
-      (function fitRemarks() {
+      // Remarks (Notes 5-9): five separate one-line fields. The old fixed character counts (48/60 per
+      // line at 8 pt) piled whatever was left onto Notes 9, where it printed cut off.
+      // The form lays the remarks out itself (the Notes 5 calculation, live in the download): every word
+      // of Notes 5-9 in order, the ACH sentence first when it applies, at 7.07 pt stepping down 0.39 to
+      // 4.71, each line as wide as its box less 3.14 (Helvetica widths). The tool lays them out the SAME
+      // way, so the form's next recalculation (any edit, or a signature) finds nothing to change. The
+      // row-2 note follows the other remarks on the same flow (the form has no forced line break).
+      var _RIC_HW = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+      var _ricTw = function(s, size) { var w = 0; for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i);
+        w += (c >= 32 && c < 127) ? _RIC_HW[c - 32] : 556; } return w * size / 1000; };
+      (function formRemarks() {
         var fields = [5, 6, 7, 8, 9].map(function(n){ try { return form.getTextField('Notes ' + n); } catch(e) { return null; } });
         if (fields.some(function(f){ return !f; })) return;
-        if (!helvetica) { fields.forEach(function(f){ f.setFontSize(8); }); return; }
-        // usable width: the box less the field's own padding and border on both sides
-        var widths = fields.map(function(f){ return f.acroField.getWidgets()[0].getRectangle().width - 6; });
-        var words = sanitizeForPdf(String(_remarksText)).replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
-        // the row-2 note starts on its own line (see _row2Note)
-        if (_row2Note) words = words.concat([RIC_BREAK], sanitizeForPdf(_row2Note).split(' '));
+        var W = fields.map(function(f){ return f.acroField.getWidgets()[0].getRectangle().width - 3.14; });
+        var words = sanitizeForPdf(String(_remarksText) + (_row2Note ? ' ' + _row2Note : '')).split(/\s+/).filter(Boolean);
         function wrap(size, force) {
-          var lines = [], wi = 0;
-          for (var i = 0; i < widths.length; i++) {
-            var cur = '';
-            while (wi < words.length) {
-              if (words[wi] === RIC_BREAK) { wi++; if (cur) break; continue; }
-              var next = cur ? cur + ' ' + words[wi] : words[wi];
-              if (helvetica.widthOfTextAtSize(next, size) > widths[i] && cur) break;
-              cur = next; wi++;
+          var lines = [], k = 0;
+          for (var i = 0; i < fields.length; i++) {
+            var cur = '', last = force && i === fields.length - 1;
+            while (k < words.length) {
+              var nxt = cur ? cur + ' ' + words[k] : words[k];
+              if (!last && _ricTw(nxt, size) > W[i]) { if (!cur) { cur = nxt; k++; } break; }
+              cur = nxt; k++;
             }
             lines.push(cur);
           }
-          if (wi < words.length) {
-            if (!force) return null;
-            lines[lines.length - 1] += ' ' + words.slice(wi).filter(function(w){ return w !== RIC_BREAK; }).join(' ');   // cannot fit even at the floor
-            console.warn('[RIC] remarks too long for five lines even at 5 pt; the end of the last line will not print');
-          }
-          return lines;
+          return k >= words.length ? lines : null;
         }
-        var size = 8, lines = wrap(size);
-        while (!lines && size > 5) { size -= 0.25; lines = wrap(size); }
-        if (!lines) { size = 5; lines = wrap(size, true); }
+        var size = 7.07, lines = null;
+        while (size >= 4.71 && !(lines = wrap(size, false))) size = Math.round((size - 0.39) * 100) / 100;
+        if (!lines) { size = 4.71; lines = wrap(4.71, true); console.warn('[RIC] remarks too long for five lines even at 4.71 pt'); }
         fields.forEach(function(f, i){ f.setText(lines[i] || ''); f.setFontSize(size); });
       })();
-
-      // Day phone: usually an email. Size it to fit its box by measured width (up to 9 pt, floor 5);
+      // Day phone: usually an email. Size it to fit its box by measured width (up to 7.07 pt, floor 3.93: 9 and 5 pt on the legal page);
       // the old fixed 7 pt still ran a 40-character address past the edge of the box.
       (function fitDayEmail() {
         try {
@@ -23377,24 +23451,53 @@ async function generateRICContractCore(clientData) {
           if (!helvetica || v.indexOf('@') < 0) return;
           var room = f.acroField.getWidgets()[0].getRectangle().width - 6;
           var size = Math.floor(room / helvetica.widthOfTextAtSize(v, 1) * 4) / 4;
-          f.setFontSize(Math.max(5, Math.min(9, size)));
+          f.setFontSize(Math.max(3.93, Math.min(7.07, size)));   // 5-9 pt on the legal page, at letter size
         } catch(e) {}
       })();
 
       // Every other filled box on the rebuilt form: keep its own text size unless the value would
-      // not fit its blank, then shrink in quarter points down to 5.5 (the old form used fixed sizes
-      // tuned to its own boxes, which do not match the rebuilt layout).
+      // not fit its blank, then shrink in quarter points down to 4.32 (5.5 pt on the legal page; the old
+      // form used fixed sizes tuned to its own boxes, which do not match the rebuilt layout).
+      // A box whose own script sizes its text (var N = full size, W = room, MONEY) gets the size that
+      // script would give it, so the form's recalculation leaves it as it is. Boxes the tool did not
+      // fill are left exactly as the form has them.
+      function _ricFitParams(f) {
+        try {
+          var PN = PDFLib.PDFName, ctx = pdfDoc.context;
+          var aa = ctx.lookup(f.acroField.dict.get(PN.of('AA'))); if (!aa) return null;
+          var trig = ['C', 'V'];
+          for (var t = 0; t < trig.length; t++) {
+            var act = ctx.lookup(aa.get(PN.of(trig[t]))); if (!act) continue;
+            var js = ctx.lookup(act.get(PN.of('JS'))); if (!js) continue;
+            var txt = (js instanceof PDFLib.PDFRawStream) ? new TextDecoder('latin1').decode(PDFLib.decodePDFRawStream(js).decode())
+                    : (typeof js.decodeText === 'function') ? js.decodeText() : String(js);
+            var m = txt.match(/var N = ([\d.]+), W = ([\d.]+), MONEY = (true|false)/);
+            if (m) return { N: +m[1], W: +m[2], money: m[3] === 'true' };
+          }
+        } catch(e) {}
+        return null;
+      }
       (function fitBoxes() {
         if (!helvetica) return;
         var skip = { 'Notes 5':1, 'Notes 6':1, 'Notes 7':1, 'Notes 8':1, 'Notes 9':1, 'Day Telephone No':1 };
         form.getFields().forEach(function(f) {
           try {
-            if (!(f instanceof PDFLib.PDFTextField) || skip[f.getName()]) return;
+            if (!(f instanceof PDFLib.PDFTextField) || skip[f.getName()] || !_ricFilled[f.getName()]) return;
             var v = f.getText() || ''; if (!v) return;
+            var fp = _ricFitParams(f);
+            if (fp) {
+              var s = v;
+              if (fp.money) { var x = Number(s.replace(/[$,\s]/g, ''));
+                if (!isNaN(x)) s = (x < 0 ? '-' : '') + '$' + Math.abs(x).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+              var w1 = _ricTw(s, 1), q = Math.floor(fp.W / w1 * 4) / 4;
+              f.setFontSize((w1 * fp.N <= fp.W) ? fp.N : (q >= 2 ? q : 0));
+              return;
+            }
             var m = String(f.acroField.getDefaultAppearance() || '').match(/([\d.]+)\s+Tf/);
+            if (m && !parseFloat(m[1])) return;   // an Auto-size box: Auto it stays
             var size = m ? parseFloat(m[1]) : 9; if (!size) size = 9;
             var room = Math.min.apply(null, f.acroField.getWidgets().map(function(w){ return w.getRectangle().width; })) - 4;
-            while (size > 5.5 && helvetica.widthOfTextAtSize(v, size) > room) size -= 0.25;
+            while (size > 4.32 && helvetica.widthOfTextAtSize(v, size) > room) size -= 0.25;   // 5.5 pt on the legal page, at letter size
             f.setFontSize(size);
           } catch(e) {}
         });
@@ -23407,7 +23510,10 @@ async function generateRICContractCore(clientData) {
     // (largest size that fits, 4.5 pt floor; Martice 11/14: long lines were still cut off). The two
     // lines are drawn by hand after updateFieldAppearances: pdf-lib's own multiline layout sits too
     // low in these ~11 pt boxes and cuts the second line. Still too long at 4.5 pt: warned.
+    // The rebuilt form is the letter-size page (the legal page scaled by 792/1008), so its floors are the
+    // same printed sizes on letter: 5.5 pt -> 4.32 pt, 4.5 pt -> 3.54 pt.
     var _ricClipped = [], _ricTwoLine = [];
+    var _ricOneFloor = _ricNew ? 4.32 : 5.5, _ricTwoFloor = _ricNew ? 3.54 : 4.5;
     if (helvetica) {
       ['Description of Interment Rights','Memorial Description','Mem Base Description','Notes 1','Notes 2','Notes 3',
        'Other Merch 1 Description','Other Merch 2 Description','Discount Notes'].forEach(function(fn) {
@@ -23416,7 +23522,7 @@ async function generateRICContractCore(clientData) {
           var rects = f.acroField.getWidgets().map(function(w){ return w.getRectangle(); });
           var room = Math.min.apply(null, rects.map(function(r){ return r.width; })) - 4;
           var boxH = Math.min.apply(null, rects.map(function(r){ return r.height; }));
-          if (helvetica.widthOfTextAtSize(v, 5.5) <= room) return;
+          if (helvetica.widthOfTextAtSize(v, _ricOneFloor) <= room) return;
           var words = v.split(/\s+/).filter(Boolean);
           function twoLines(size) {
             var a = '', i = 0;
@@ -23430,7 +23536,7 @@ async function generateRICContractCore(clientData) {
             return [a, b];
           }
           var size = Math.min(7, Math.floor(boxH / 1.9 * 4) / 4), lines = twoLines(size);
-          while (!lines && size > 4.5) { size -= 0.25; lines = twoLines(size); }
+          while (!lines && size > _ricTwoFloor) { size -= 0.25; lines = twoLines(size); }
           if (lines) _ricTwoLine.push({ field: f, lines: lines, size: size });
           else _ricClipped.push('• ' + v);
         } catch(e) {}
@@ -23444,6 +23550,20 @@ async function generateRICContractCore(clientData) {
     } catch(efua) {
       try { form.updateFieldAppearances(); } catch(e2) {}
     }
+    // Rebuilt form: each box gets its own /DA back (see _ricDA).
+    if (_ricNew) _ricDA.forEach(function(e) {
+      var PN = PDFLib.PDFName;
+      if (!e.da) { e.dict.delete(PN.of('DA')); return; }
+      var auto = /(^|\s)0(\.0+)?\s+Tf/.test(e.text), now = e.dict.get(PN.of('DA'));
+      var nowSize = now ? ((now.decodeText ? now.decodeText() : String(now)).match(/([\d.]+)\s+Tf/) || [])[1] : null;
+      if (auto || !(e.field instanceof PDFLib.PDFTextField) || !_ricFilled[e.field.getName()] || !nowSize) { e.dict.set(PN.of('DA'), e.da); return; }
+      e.dict.set(PN.of('DA'), PDFLib.PDFString.of(e.text.replace(/[\d.]+(\s+Tf)/, nowSize + '$1')));
+    });
+    // Rebuilt form: the typed money boxes now take their plain-number values (their appearance, drawn
+    // just above, keeps "$1,234.50"; the form's own Format script shows the same when the box is touched).
+    if (_ricNew) Object.keys(_ricPlainV).forEach(function(n) {
+      try { form.getTextField(n).acroField.setValue(PDFLib.PDFHexString.fromText(_ricPlainV[n])); } catch(e) { fillErrors.push(n + ': ' + e.message); }
+    });
     // Two-line descriptions (measured above) are printed onto the page and that one box is removed.
     // Acrobat redraws text boxes itself and its own wrap needs more height than these ~11 pt rows
     // have: a drawn appearance, a fixed size and Auto+multiline all showed an empty box with an
@@ -23516,7 +23636,7 @@ async function generateRICContractCore(clientData) {
     // catch, which alerts and names the file; a field-FILL failure (a renamed checkbox,
     // updateFieldAppearances, dropButtonWidgets) keeps the warn-and-continue behavior.
     // Left off a paid-in-full RIC: no monthly payments, so no bank authorization to sign.
-    var achBytes = ricPaidInFull ? null : await bwTemplate('ACH_PDF_B64');
+    var achBytes = (_ricNew || ricPaidInFull) ? null : await bwTemplate('ACH_PDF_B64');
     if (achBytes) try {
       var achDoc = await PDFLib.PDFDocument.load(achBytes, { ignoreEncryption: true });
       var achForm = achDoc.getForm();
@@ -23561,8 +23681,8 @@ async function generateRICContractCore(clientData) {
     } catch(e) { console.warn('[RIC] ACH form attach failed:', e.message); }
 
     // Cemetery Rules & Regs Form. Template LOAD outside the try, same reasoning as the ACH form.
-    var rulesBytes = await bwTemplate('RULES_PDF_B64');
-    try {
+    var rulesBytes = _ricNew ? null : await bwTemplate('RULES_PDF_B64');
+    if (rulesBytes) try {
       var rulesDoc = await PDFLib.PDFDocument.load(rulesBytes, { ignoreEncryption: true });
       var rulesForm = rulesDoc.getForm();
       function setR(name, value) {
@@ -23616,14 +23736,16 @@ async function generateRICContractCore(clientData) {
     // Check Box5/6 for the purchaser rendered fine. Since updateFieldAppearances() above
     // already baked correct appearances for every field, force NeedAppearances off so
     // Acrobat trusts them instead of re-deriving its own.
-    try {
+    if (!_ricNew) try {   // the rebuilt form has no NeedAppearances (Acrobat trusts its appearances already)
       var _acroForm = pdfDoc.catalog.lookup(PDFLib.PDFName.of('AcroForm'));
       if (_acroForm) _acroForm.set(PDFLib.PDFName.of('NeedAppearances'), PDFLib.PDFBool.False);
     } catch(e) {}
 
     try { repairMergedPageDefects(pdfDoc, helvetica); } catch(e) { console.warn('[RIC] Merged-page defect repair failed:', e.message); }
 
-    var outBytes = await pdfDoc.save();
+    // Rebuilt form: appearances were drawn above; no second pass (it would redraw the money boxes from
+    // their plain-number values, without the "$").
+    var outBytes = await pdfDoc.save(_ricNew ? { updateFieldAppearances: false } : undefined);
     if (_ricClipped.length) {
       alert('Heads up: these descriptions are too long for their boxes on the RIC and will print cut off. ' +
             'Shorten the line label in the quote and download again:\n\n' + _ricClipped.join('\n'));

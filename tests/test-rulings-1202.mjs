@@ -362,7 +362,15 @@ console.log('\nRIC: a niche/crypt additional right on row 2 is named in the Rema
   // the rebuilt (SSN) form, Martice's
   r = await ricFor(nicheAddl, zeroPlan, 'martice');
   ok('rebuilt form is the one used for Martice (it has a City box)', 'City' in r.f && !('Text3' in r.f), Object.keys(r.f).length);
-  check('rebuilt form', rem(r.f), NOTE_N);
+  // 2026-12-05: the rebuilt RIC is now the fillable sent to Ray, with its own scripts live. Its Notes 5
+  // calculation lays the remarks out as one flow (no forced line break) whenever anything on the form
+  // changes, so the tool writes that same flow (a forced break would be undone by the first edit, and a
+  // change after a signature shows as "updated after signing"). The note still prints whole, last.
+  {
+    const t = rem(r.f).join(' ').replace(/\s+/g, ' ').trim();
+    ok('rebuilt form: ACH sentence, benefit line, then the whole note, last (the form\'s own remark flow)',
+      /^ACH bank withdrawals required to receive 0 percent financing and discount if applicable\. .*benefit of.* Row 2: additional right\(s\) of interment in the niche\.$/.test(t), rem(r.f));
+  }
   ok('no page errors', r.errs.length === 0, r.errs);
 }
 

@@ -124,7 +124,10 @@ for (const who of ['martice', 'randy']) {
   files.push(f.file);
   ok('RIC tab defaults the method to ACH', f.method === 'ACH', f.method);
   ok('Payment method prints ACH', f.cash === 'ACH', f.cash);
-  ok('paid-in-full RIC is exactly the ACH page shorter', p.pages === f.pages - 1, [p.pages, f.pages]);
+  // 2026-12-05: the rebuilt RIC (the fillable sent to Ray) carries its ACH page inside the form, so a
+  // paid-in-full contract keeps the page, with its boxes blank; the old form still leaves it off.
+  if (rebuilt) ok('paid-in-full RIC: same pages, the ACH page left blank', p.pages === f.pages, [p.pages, f.pages]);
+  else ok('paid-in-full RIC is exactly the ACH page shorter', p.pages === f.pages - 1, [p.pages, f.pages]);
   ok('0% plan: ACH disclosure in remarks', /ACH bank withdrawals required/.test(f.remarks), f.remarks);
   ok('no page errors', f.errs.length === 0, f.errs.slice(0, 3));
 
@@ -157,11 +160,14 @@ for fn in sys.argv[1:]:
                 for s in l['spans']:
                     if s['text'].strip() and not s['font']:
                         bad.append([p.number, s['text'][:30]])
-    last = d[-1].get_text()
+    # the Rules page: the last page of the old RIC; page 4 of the rebuilt form (consent pages follow it)
+    rp = [pg for pg in d if any(w.field_name == 'Rules Purchaser' for w in pg.widgets())]
+    last = (rp[0] if rp else d[-1]).get_text()
     p1 = ' '.join(d[0].get_text().split())
     names = [w.field_name for w in d[0].widgets()]
-    ach = any(w.field_name == 'Charge Amount' for p in d for w in p.widgets())
-    day20 = [w.field_value for p in d for w in p.widgets() if w.field_name == 'ACH 20th of the month']
+    # old RIC: the ACH file is attached or not; rebuilt form: its own ACH page is filled or left blank
+    ach = any(w.field_name == 'Charge Amount' or (w.field_name == 'ACH Charge Amount' and w.field_value) for p in d for w in p.widgets())
+    day20 = [w.field_value for p in d for w in p.widgets() if w.field_name in ('ACH 20th of the month', 'ACH 20th')]
     out[fn] = {'bad': bad, 'ach': ach, 'day20': day20, 'p1': p1, 'om2field': 'Other Merch 2 Description' in names, 'rules_has_address': ('100 Example Way' in last and 'Lake Tapps' in last and '98391' in last)}
 print(json.dumps(out))`;
 fs.writeFileSync(OUT + '/fonts.py', py);
@@ -173,7 +179,7 @@ for (const [fn, r] of Object.entries(res)) {
     ok(`${fn}: long label printed whole on the page`, r.p1.includes(LONG_LABEL), r.p1.slice(0, 80));
     ok(`${fn}: its box removed (Acrobat cannot redraw it blank)`, !r.om2field);
   }
-  ok(`${fn}: ACH page ${/financed/.test(fn) ? 'attached' : 'left off'}`, r.ach === /financed/.test(fn), r.ach);
+  ok(`${fn}: ACH page ${/financed/.test(fn) ? 'attached / filled' : 'left off / blank'}`, r.ach === /financed/.test(fn), r.ach);
   if (/financed/.test(fn)) ok(`${fn}: ACH 20th box is its own field and checked`, r.day20.length === 1 && r.day20[0] === 'Yes', r.day20);
 }
 
