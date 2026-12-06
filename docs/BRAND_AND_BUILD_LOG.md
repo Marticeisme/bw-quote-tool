@@ -4268,3 +4268,15 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
 - Tests: test-dashboard-homes 143/0 (fake Firebase phase only); Playwright sweep of Cases (3 views), detail,
   Tasks, Meals, Calendar, School, Homes, dark + light at 1536, plus 1280, 1180 and 390: 0 JS errors, no page
   overflow, no clipped text, min font 14 px; syntax 2 blocks 0 errors.
+
+## 2026-12-06: GA contract page 1 adds up (Martice 12/06)
+- index.html printGAContract only: page 1 "Total Allowance for Cash Advance Items" (Text12) now prints the sales
+  tax + the cash-advance subtotal. Page 1 lists Sales Tax inside the cash-advance section and has no separate tax
+  amount, so before this the page-1 boxes fell short of the grand total by exactly the tax (e.g. burial test
+  $9,925.00 + $1,275.50 vs $11,594.71). Now $9,925.00 + $1,669.71 = $11,594.71.
+- Not changed: what is taxed (florist flowers still taxed; open question for Martice), prices, page 3 (0 px
+  change), ClearPoint/RIC/CIRGAS, quote PDFs. Found by a real-Acrobat calc check (scratch/calc1206).
+- Tests: new test-ga-page1-total 37/0 (9 red on the old code); test-ga-urn-totals 26/0, test-ga-cp-multi-discount
+  24/0, test-fh-courtesy-stacks-package 24/0 (their page-1 sum now = guaranteed + Text12), test-ga-custom-autoplaced
+  11/0, test-ga-rental-casket 7/0, test-fh-receiving-remains 19/0. Field maps on 4 cases: Text12 is the only
+  field that differs. Syntax 9 blocks 0 errors.

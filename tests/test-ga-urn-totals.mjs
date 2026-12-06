@@ -121,10 +121,11 @@ console.log('\n2. Three urns from the picker, with death certificates and the Pi
     urns: [{ name: 'Grecian Blue Brass Urn', price: 260 }, { name: 'Grecian Blue Brass Heart Keepsake', price: 105 },
            { name: 'Grecian Blue Brass Token Keepsake', price: 70 }] });
   ok('the Urn row carries all three ($435.00)', money(r.urn) === 435, r.urn);
-  ok('cash advance = 4 certificates + Pierce County fee ($215.00)', money(r.cash) === 215, r.cash);
+  // page 1's cash-advance box carries the sales tax too (page 1 has no tax amount of its own; 12/06)
+  ok('page-1 cash advance = 4 certificates + Pierce County fee ($215.00) + sales tax', same(money(r.cash), 215 + r.quoteTax), [r.cash, r.quoteTax]);
   ok('the GA grand total equals the quote total', same(money(r.grand), r.quoteTotal), { grand: r.grand, quote: r.quoteTotal });
-  ok('guaranteed + tax + cash advance add up to the grand total',
-    same(money(r.guaranteed) + r.quoteTax + money(r.cash), money(r.grand)), r);
+  ok('page 1 foots: guaranteed + cash advance (tax included) = the grand total',
+    same(money(r.guaranteed) + money(r.cash), money(r.grand)), r);
 }
 
 console.log('\n3. Three urns entered as custom lines (the other way a counselor might enter them)');

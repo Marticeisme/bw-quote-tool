@@ -204,7 +204,7 @@ ok('print/export text: both the package discount and the courtesy line', /Courte
 ok('ClearPoint import: both discount lines, total = FH total', JSON.stringify(r.cp.discs) === JSON.stringify([r.pkgLabel, 'Courtesy Discount']) && same(r.cp.total, r.cp.fhTotal), r.cp);
 const comboLbl = r.pkgLabel + ' + Courtesy Discount';
 ok('GA PDF: grand total equals the quote total', !r.ga.error && same(money(r.ga.grand), r.quoteTotal), { ga: r.ga, quote: r.quoteTotal });
-ok('GA PDF: guaranteed + tax + cash advance = grand total', !r.ga.error && same(money(r.ga.guaranteed) + r.quoteTax + money(r.ga.cash), money(r.ga.grand)), r.ga);
+ok('GA PDF page 1: guaranteed + cash advance (tax included) = grand total', !r.ga.error && same(money(r.ga.guaranteed) + money(r.ga.cash), money(r.ga.grand)), r.ga);
 ok('GA PDF: ONE discount row "' + comboLbl + '" at -730.00; row 2 empty', !r.ga.error && r.ga.left[0][0] === comboLbl && money(r.ga.left[0][1]) === -730 && !r.ga.left[1][0], r.ga.left);
 ok('ClearPoint PDF: plan total equals the quote total', !cpPdf.error && same(money(cpPdf.total), r.quoteTotal), { cp: cpPdf, quote: r.quoteTotal });
 ok('ClearPoint PDF: the same one combined row at -730.00', !cpPdf.error && cpPdf.left[0][0] === comboLbl && money(cpPdf.left[0][1]) === -730 && !cpPdf.left[1][0], cpPdf.left);

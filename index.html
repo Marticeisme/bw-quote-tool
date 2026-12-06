@@ -7014,7 +7014,10 @@ async function printGAContract() {
     // Totals
     setTF('1002-14 - Total Services',              fmt$(totalServicesDisplayed));
     setTF('1002-14 - Total Guaranteed Funeral Price', fmt$(totalGuaranteedFuneral));
-    setTF('Text12', fmt$(nonGuarTotal));   // Total Allowance for Cash Advance Items (page 1)
+    // Total Allowance for Cash Advance Items (page 1). Page 1 lists Sales Tax inside this box and
+    // has no separate tax amount, so it carries tax + the cash-advance subtotal (page 3's Text44);
+    // then Total Guaranteed Funeral Price + this box = Text13 on page 1 (Martice 12/06).
+    setTF('Text12', fmt$(Math.round((taxAmt + nonGuarTotal) * 100) / 100));
     setTF('Text13', fmt$(grandTotal));     // Total Guaranteed and Non-Guaranteed (page 1)
 
     // ── PAGE 3 FIELDS ────────────────────────────────────────────────────────

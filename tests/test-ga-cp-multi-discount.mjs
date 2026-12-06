@@ -167,7 +167,7 @@ console.log('\n1. Package savings + a $200 promotion: GA and ClearPoint total = 
   const pkgLbl = q.discs[0].label, pkgAmt = Math.abs(q.discs[0].amount);
   const g = await ga(spec, '1 package + promotion');
   ok('GA grand total equals the quote total', !g.error && same(money(g.grand), q.quoteTotal), { grand: g.grand, quote: q.quoteTotal });
-  ok('GA guaranteed + tax + cash advance = grand total', same(money(g.guaranteed) + q.quoteTax + money(g.cash), money(g.grand)), g);
+  ok('GA page 1: guaranteed + cash advance (tax included) = grand total', same(money(g.guaranteed) + money(g.cash), money(g.grand)), g);
   ok('GA: both discounts combined on ONE row ("<package> + Holiday Promotion", -(savings + 200)); row 2 empty',
     g.left[0][0] === pkgLbl + ' + Holiday Promotion' && money(g.left[0][1]) === -(pkgAmt + 200) && !g.left[1][0] && !g.left[1][1], g.left);
   const c = await cp(spec, '1 package + promotion');
