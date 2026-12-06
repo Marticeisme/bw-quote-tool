@@ -4248,3 +4248,23 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   combined-totals 50/0, combined-payment 95/0, compare-print 112/0, ric-financing 31/0, ric-line-qty 26/0,
   ric-rebuilt 38/0, ric-remarks-fit 29/0, ric-woicik-round 53/0, urn-burial-by-section 75/0, saved-lines 20/0,
   fq-disclosures 32/0, price-vintage exit 0; syntax 9 blocks 0 errors.
+
+## 2026-12-06: Dashboard type, Option C (Martice picked it 12/06)
+- dashboard.html only. Source Sans 3 alone, self-hosted from fonts/ (400, 400 italic, 600, 700 static files);
+  the Google Fonts Plus Jakarta Sans link is gone. Every size one step up (body 16.5 px, case names 17, page
+  titles 33, smallest text 14 px; was 10.5 to 13.5). Weights mapped to the files that exist (500 to 400, 800 to
+  700), so nothing is faked. Greys raised in both themes (dark text-2/3 #D2D2E2/#B8B8CC, light #454559/#5A5A70),
+  table headers and eyebrows use text-2, tabular lining figures everywhere, data cells semibold.
+- Layout that had to follow: taller Cases rows, 40 px avatars, 256 px sidebar; Cases columns retuned per view
+  (Martice, Chloe and All each get their own) so "Clearpoint · Confirmed", the location line and every status
+  pill stay on one line at 1536 px; status column has a minimum so the nowrap pill never spills at narrower
+  widths. Homes cards min 330 px; Homes Cards/List toggle moved up beside the tier tabs (keeps the first home
+  above the fold at 1280x720); Homes action buttons line-height 1.25 so action rows line up.
+- New: under 560 px the Cases table stacks into cards (labels move into each card). Before, the desktop table
+  just overlapped itself on a phone.
+- Print sheet: same layout, Source Sans 3, sizes +0.5 px. PDF fonts are TrueType (Type0), no Type3.
+- Not changed: colours other than the greys, the due-banner title stays warn-coloured, no JS behaviour apart
+  from the Chloe row class. Mockups: scratch/dash1206. Checks: scratch/dash_c (Firebase cut off, sample data).
+- Tests: test-dashboard-homes 143/0 (fake Firebase phase only); Playwright sweep of Cases (3 views), detail,
+  Tasks, Meals, Calendar, School, Homes, dark + light at 1536, plus 1280, 1180 and 390: 0 JS errors, no page
+  overflow, no clipped text, min font 14 px; syntax 2 blocks 0 errors.
