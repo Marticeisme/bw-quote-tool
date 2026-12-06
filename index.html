@@ -1580,7 +1580,7 @@ tr:hover td{background:var(--navy-100);}
             <div class="q-row" id="qSpaceOwnedRow" style="display:none;">
               <label style="font-size:11px;color:var(--text-light);">Space already owned?</label>
               <input type="checkbox" id="qSpaceOwned" onchange="cemUpdateD()" style="width:15px;height:15px;">
-              <span style="font-size:11px;color:var(--text-light);margin-left:4px;">Exclude space &amp; ECF from quote</span>
+              <span style="font-size:11px;color:var(--text-light);margin-left:4px;">No charge for space &amp; ECF; quote lists it as owned</span>
             </div>
             <div id="qScatterItemsGroup" style="display:none;margin-bottom:6px;padding:8px 10px;background:rgba(59,130,246,.06);border:1px solid var(--blue);border-radius:8px;">
               <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--navy);margin-bottom:6px;">Scattering Package Items</div>
@@ -9058,6 +9058,21 @@ document.addEventListener('keydown', function(e) {
 // SHARED CACHES (for Combined Quote Builder)
 // ═══════════════════════════════════════════════════════════════
 var _cemLines = [];   // [{label, amount, taxable, exempt}]
+// Owned space (Martice 12/05/2026): with "Space already owned?" ticked the space and its ECF stay
+// off the bill, but every family output still names the space the services are tied to, on one
+// row with no price. Kept OUT of _cemLines on purpose: the contracts (RIC, CIRGAS, GA, At-Need),
+// the saved-quote vintage check and every total read those lines, and none of them change.
+// Rebuilt by cemUpdate(), so a reloaded saved quote gets it back from its restored fields.
+var _cemOwnedSpace = '';
+function bwOwnedSpaceText(label, qty, loc) {
+  // The garden as the family knows it: no price tier ("(Good)", "(Better/ECF)"...) and no dash
+  // left behind by the " — $14,000" price strip.
+  var name = String(label || '').replace(/\s*[—–]\s*$/, '')
+    .replace(/\s*\((Good|Better|Best|Reserved)(\/ECF)?\)\s*$/i, '').trim();
+  if (!name) return '';
+  loc = String(loc || '').trim();
+  return 'Space already owned: ' + name + (qty > 1 ? ' ×' + qty : '') + (loc ? ' · ' + loc : '');
+}
 var _cemDiscData = null;
 // Veteran Space Credit — a flat credit against ONE space (ground, niche or crypt), never
 // ECF / O&C / merchandise / additional rights, and capped at the price of that one space.
@@ -9625,6 +9640,7 @@ function cemUpdate() {
   qsBegin(lines);
 
   qsAt('cem:space');
+  _cemOwnedSpace = '';
   // Garden / Space
   var gardenVal = val('qGarden');
   var gardenPrice = 0, gardenEcf = 0, gardenLabel = '';
@@ -9662,6 +9678,8 @@ function cemUpdate() {
       var gardenLineLbl = gardenLabel + (gardenQty > 1 ? ' ×' + gardenQty : '') + (spaceLoc ? ' — ' + spaceLoc : '');
       lines.push({label: gardenLineLbl, amount: spacePrice * gardenQty, taxable: false, isSpace: true});
       if (gardenEcf > 0) lines.push({label: 'Endowment Care Fund (ECF)', amount: gardenEcf * gardenQty, taxable: false, isSpace: true});
+    } else {
+      _cemOwnedSpace = bwOwnedSpaceText(gardenLabel, gardenQty, spaceLoc);
     }
     // Scattering package: add recording fee + plaque automatically
     gardenKey = parts[0];
@@ -10602,7 +10620,7 @@ function addFhDiscount() {
   el('fhDiscountList').appendChild(div);
 }
 
-function buildExportText(lines, total, clientName, quoteType) {
+function buildExportText(lines, total, clientName, quoteType, owned) {
   var d = new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
   var out = 'BONNEY WATSON · Washington Memorial Park\n';
   out += quoteType + '\n';
@@ -10616,6 +10634,8 @@ function buildExportText(lines, total, clientName, quoteType) {
     var pad = Math.max(1, 42 - lbl.length);
     return lbl + ' '.repeat(pad) + ('$'+Math.abs(amt).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})) + '\n';
   }
+  // Owned space (12/05/2026): named, never priced.
+  (owned || []).filter(Boolean).forEach(function(t){ out += '\n' + t + '\n'; });
   if (exempt.length)  { out += '\nTAX-EXEMPT SERVICES\n'; exempt.forEach(function(l){out+=fmtLine(l.label,l.amount);}); }
   if (taxable.length) { out += '\nTAXABLE MERCHANDISE\n'; taxable.forEach(function(l){out+=fmtLine(l.label,l.amount);}); }
   if (discs.length)   { out += '\nDISCOUNTS\n'; discs.forEach(function(l){out+='- '+fmtLine(l.label,l.amount);}); }
@@ -10631,7 +10651,7 @@ function buildExportText(lines, total, clientName, quoteType) {
 function exportCemQuote() {
   try {
     var qLabel = cemQuoteType() === 'atneed' ? 'Cemetery At-Need Quote' : 'Cemetery Pre-Need Quote';
-    var text = buildExportText(_cemLines || [], _cemTotal || 0, val('cemClientName'), qLabel);
+    var text = buildExportText(_cemLines || [], _cemTotal || 0, val('cemClientName'), qLabel, [_cemOwnedSpace]);
     var btn = el('cemCopyBtn');
     navigator.clipboard.writeText(text).then(function() {
       if (btn) { btn.textContent = '[OK]'; setTimeout(function(){ btn.textContent = 'Copy'; }, 2000); }
@@ -10679,7 +10699,7 @@ function bwQuoteEmailBody(kind, text, clientName) {
 function emailCemQuote() {
   var clientName = val('cemClientName') || '';
   var qLabel = cemQuoteType() === 'atneed' ? 'Cemetery At-Need Quote' : 'Cemetery Pre-Need Quote';
-  var text = buildExportText(_cemLines || [], _cemTotal || 0, clientName, qLabel);
+  var text = buildExportText(_cemLines || [], _cemTotal || 0, clientName, qLabel, [_cemOwnedSpace]);
   var subject = encodeURIComponent('Bonney Watson ' + qLabel + (clientName ? ' \u2013 ' + clientName : ''));
   var body = encodeURIComponent(bwQuoteEmailBody('cem', text, clientName));
   if (typeof bwSuppressUnloadPrompt === 'function') bwSuppressUnloadPrompt();  // deliberate navigation, not a close
@@ -10715,9 +10735,9 @@ function printCompare() {
     options: [
       { letter: 'A', note: 'current quote', label: aLabel,
         sublabel: val('qSpaceLocation') || val('qNicheLocation') || val('qMausLocation') || '',
-        lines: _cemLines || [], total: (typeof _cemTotal !== 'undefined' ? _cemTotal : 0) },
+        lines: _cemLines || [], total: (typeof _cemTotal !== 'undefined' ? _cemTotal : 0), owned: [_cemOwnedSpace] },
       { letter: 'B', note: isMirror ? 'mirrors Option A items' : '', label: b.label || 'Option B',
-        sublabel: val('cmpB_loc') || '', lines: b.lines || [], total: b.total || 0 }
+        sublabel: val('cmpB_loc') || '', lines: b.lines || [], total: b.total || 0, owned: [b.owned || ''] }
     ]
   });
   _fqPrintCompare(model);
@@ -11108,7 +11128,9 @@ function calcBTotal() {
     } else { diffEl.style.display = 'none'; }
   }
 
-  return {total: bTotal, label: bLabel, lines: lines, tax: bTax};
+  // B's own owned space, named like the main builder's (Martice 12/05/2026); ground spaces only, as there.
+  var bOwned = (bSpaceOwned && bGardenVal) ? bwOwnedSpaceText(bLabel, parseInt((el('cmpB_gardenQty') || {}).value) || 1, val('cmpB_loc')) : '';
+  return {total: bTotal, label: bLabel, lines: lines, tax: bTax, owned: bOwned};
 }
 
 function updateCompare() {
@@ -11359,7 +11381,7 @@ function resetCemQuote() {
   if (el('finTable')) el('finTable').innerHTML = '';
   // Reset display state
   setDisp('qReHighlightDisp',0); setDisp('qMonuSealDisp',0);
-  _cemLines = []; _cemTotal = 0;
+  _cemLines = []; _cemTotal = 0; _cemOwnedSpace = '';
   // Hide all conditional rows/panels
   ['markerSizeRow','markerColorRow','markerInstallRow','qty_marker_row','benchNote','qEstateNote','qCc2ndRow',
    'qty_foundation_row','qty_portrait_row','portraitSizeRow','portraitFinishRow','portraitRecessRow','portraitPorcNote',
@@ -11518,8 +11540,22 @@ function _fqIsCasketVaultLine(l){
   return !!l && !l.isDiscount && (l.amount||0)>0 && /burial vault|triune|oversized vault/i.test(t) && !/\burn\b|cremation/i.test(t);
 }
 // Group a surface's raw lines into kicker sections (reusing the existing categorizers) + pull out a
-// single combined discount credit. Zero-amount rows are dropped.
-function _fqSurfaceGroups(lines, kind){
+// single combined discount credit. Zero-amount rows are dropped. `owned` (cemetery only): the
+// "Space already owned: ..." texts (_cemOwnedSpace), each printed as the first Cemetery Property
+// row with no price (r.noPrice) — never a line, so no total, subtotal or tax moves.
+function _fqOwnedRows(owned){
+  return (owned||[]).filter(Boolean).map(function(t){ return {name:String(t), note:'', amount:0, noPrice:true}; });
+}
+function _fqSurfaceGroups(lines, kind, owned){
+  var g=_fqSurfaceGroupsCore(lines, kind), own=kind==='cem'?_fqOwnedRows(owned):[];
+  if(own.length){
+    var prop=g.groups.filter(function(x){ return x.kicker==='Cemetery Property'; })[0];
+    if(prop) prop.rows=own.concat(prop.rows);
+    else g.groups.unshift({kicker:'Cemetery Property', rows:own});
+  }
+  return g;
+}
+function _fqSurfaceGroupsCore(lines, kind){
   var sections=(kind==='cem'?categorizeCemLines:categorizeFHLines)(lines);
   var groups=[], discount=null, embalmNoted=false, obcNoted=false;
   sections.forEach(function(sec){
@@ -11601,7 +11637,7 @@ function _fqBuildModel(opts){
   var surfaces=[], grand=0, taxAmt=0;
   opts.surfaces.forEach(function(s){
     if(!s.lines || !s.lines.length) return;
-    var g=_fqSurfaceGroups(s.lines, s.kind);
+    var g=_fqSurfaceGroups(s.lines, s.kind, s.owned);
     if(!g.groups.length && !g.discount) return;
     // subtotal = PRE-tax net (what the printed rows add up to); total = tax-inclusive grand total
     // for this surface (what the payment math has always been based on). Keep them distinct.
@@ -12017,7 +12053,7 @@ function _fqFineHTML(txt){ return txt ? '<div class="fine">'+_fqEsc(txt)+'</div>
 function _fqRowHTML(r){
   return '<div class="row"><div class="row-n">'+_fqEsc(r.name)
     +(r.note?'<span class="row-note">'+_fqEsc(r.note)+'</span>':'')
-    +'</div><div class="row-a">'+_fqMoney(r.amount)+'</div></div>'+_fqFineHTML(r.fine);
+    +'</div><div class="row-a">'+(r.noPrice?'':_fqMoney(r.amount))+'</div></div>'+_fqFineHTML(r.fine);
 }
 // Combined quotes only: the band's fine line names both halves so the family sees the split up top.
 function _fqSplitText(model){
@@ -12388,7 +12424,7 @@ function _fqPrint(model){
 //         { letter, label, sublabel, note, lines, total } ] }
 function _fqCompareOption(o, kind, showPayment){
   var lines = o.lines || [];
-  var g = _fqSurfaceGroups(lines, kind);
+  var g = _fqSurfaceGroups(lines, kind, o.owned);
   var tax = _fqTaxOf(lines);
   var net = _fqNetOf(lines);
   var total = (typeof o.total === 'number' && o.total > 0) ? o.total : Math.round((net + tax) * 100) / 100;
@@ -12444,7 +12480,7 @@ function _fqCmpRowHTML(r, t){
   return '<div style="display:flex;align-items:baseline;justify-content:space-between;gap:20px;padding:'+t.rowPad+'px 0;border-bottom:1px solid '+_FQ.hair+';">'
     +'<div><span style="font-size:'+t.base+'px;font-weight:600;color:'+_FQ.bodyDark+';">'+_fqEsc(r.name)+'</span>'
     +(r.note?'<span style="font-size:'+(t.base-2.5)+'px;color:'+_FQ.m2+';margin-left:8px;">'+_fqEsc(r.note)+'</span>':'')
-    +'</div><div style="font-variant-numeric:tabular-nums;font-size:'+t.base+'px;color:'+_FQ.navy+';font-weight:600;">'+_fqMoney(r.amount)+'</div></div>';
+    +'</div><div style="font-variant-numeric:tabular-nums;font-size:'+t.base+'px;color:'+_FQ.navy+';font-weight:600;">'+(r.noPrice?'':_fqMoney(r.amount))+'</div></div>';
 }
 function _fqCompareFigHTML(label, value, accent, t){
   return '<div style="text-align:right;white-space:nowrap;">'
@@ -12832,10 +12868,12 @@ async function _fqBuildPDFBytes(model){
       y -= 1.5;
       g.rows.forEach(function(r){
         y -= tier.rowPad + tier.row*0.78;
-        var nameW = sansB.widthOfTextAtSize(clean(r.name), tier.row);
-        page.drawText(clean(r.name),{x:M,y:y,size:tier.row,font:sansB,color:INK});
+        // An owned-space row (r.noPrice) has no amount column, so it may run the full width.
+        var rName = r.noPrice ? trunc(r.name, sansB, tier.row, RX-M) : clean(r.name);
+        var nameW = sansB.widthOfTextAtSize(rName, tier.row);
+        page.drawText(rName,{x:M,y:y,size:tier.row,font:sansB,color:INK});
         if(r.note) page.drawText(clean(r.note),{x:M+nameW+5,y:y,size:tier.sub,font:sans,color:SUBTLE});
-        rt(_fqMoney(r.amount), RX, y, sansB, tier.row, SLATE);
+        if(!r.noPrice) rt(_fqMoney(r.amount), RX, y, sansB, tier.row, SLATE);
         y -= tier.rowPad*0.6;
         page.drawLine({start:{x:M,y:y},end:{x:RX,y:y},thickness:0.5,color:LINE});
         drawFine(r.fine);
@@ -13341,7 +13379,7 @@ function printCemQuote() {
     showPayment: !isAtNeed,
     cemAtNeed:  isAtNeed,
     cemPlan:    isAtNeed ? null : finCustomPlanFromPanel(),
-    surfaces: [{ kind:'cem', name:'Cemetery', tagline:'Washington Memorial Park', lines:_cemLines||[], total:(typeof _cemTotal!=='undefined'?_cemTotal:0) }]
+    surfaces: [{ kind:'cem', name:'Cemetery', tagline:'Washington Memorial Park', lines:_cemLines||[], total:(typeof _cemTotal!=='undefined'?_cemTotal:0), owned:[_cemOwnedSpace] }]
   });
   _fqPrint(model);
 }
@@ -13408,6 +13446,7 @@ function buildCombExportText() {
   function fmtLn(lbl, amt){ var pad=Math.max(1,42-lbl.length); return lbl+' '.repeat(pad)+fmtA(amt)+'\n'; }
   if (_combCemLines && _combCemLines.length) {
     out += '\nCEMETERY SERVICES\n';
+    if (_combCemOwned) out += _combCemOwned + '\n';
     _combCemLines.filter(function(l){return !l.isDiscount&&l.amount>0;}).forEach(function(l){out+=fmtLn(l.label,l.amount);});
     _combCemLines.filter(function(l){return l.isDiscount;}).forEach(function(l){out+='- '+fmtLn(l.label,l.amount);});
   }
@@ -13477,7 +13516,7 @@ function printCombQuote() {
     maxima:     _mxAge>0 ? _fqMaximaPlans(_mxAge, _mxDown, fhTotal) : null,
     combPay:    combPayModelFromScreen(), combPayPdf: combPayPdfFlags(),
     surfaces: [
-      { kind:'cem', name:'Cemetery',     tagline:'Washington Memorial Park', lines:cemLines, total:cemTotal },
+      { kind:'cem', name:'Cemetery',     tagline:'Washington Memorial Park', lines:cemLines, total:cemTotal, owned:[_combCemOwned] },
       { kind:'fh',  name:'Funeral Home', tagline:'Services & merchandise',    lines:fhLines,  total:fhTotal }
     ]
   });
@@ -14292,7 +14331,7 @@ function resetFHQuote() {
 // ═══════════════════════════════════════════════════════════════
 // COMBINED QUOTE BUILDER
 // ═══════════════════════════════════════════════════════════════
-var _combCemLines = [], _combCemTotal = 0;
+var _combCemLines = [], _combCemTotal = 0, _combCemOwned = '';   // _combCemOwned: _cemOwnedSpace at the last pull
 // Computed by combUpdate(), consumed by buildCombExportText(). See the note there.
 var _combTaxTotal = 0, _combGrandTotal = 0, _combAdditionalTotal = 0, _combDiscountAmt = 0, _combDiscountLabel = '';
 var _combFhLines  = [], _combFhTotal  = 0;
@@ -14307,6 +14346,7 @@ function _syncCombinedCemetery() {
   // push _cemDiscData again here, or the discount prints twice on the Combined Quote.
   _combCemLines = _cemLines.slice();
   _combCemTotal = _cemTotal;
+  _combCemOwned = _cemOwnedSpace;
   var dispEl = el('combCemDisp'), breakEl = el('combCemBreakdown');
   if (_cemLines.filter(function(l){return !l.isDiscount;}).length === 0) {
     if (dispEl) dispEl.textContent = '\u2014';
@@ -14476,7 +14516,7 @@ function addCombLine() {
 }
 
 function resetCombQuote() {
-  _combCemLines = []; _combCemTotal = 0;
+  _combCemLines = []; _combCemTotal = 0; _combCemOwned = '';
   _combFhLines  = []; _combFhTotal  = 0;
   el('combCemBreakdown').style.display = 'none';
   el('combFhBreakdown').style.display = 'none';
@@ -26726,8 +26766,8 @@ printGAContract = async function() {
 // COPY SUMMARY TO CLIPBOARD
 // ═══════════════════════════════════════════════════════════════
 
-function copySummaryText(lines, total, clientName, quoteType, btnId) {
-  var text = buildExportText(lines, total, clientName, quoteType);
+function copySummaryText(lines, total, clientName, quoteType, btnId, owned) {
+  var text = buildExportText(lines, total, clientName, quoteType, owned);
   var btn = el(btnId);
   navigator.clipboard.writeText(text).then(function() {
     if (btn) { btn.textContent = 'Copied'; btn.style.color = 'var(--ok)'; }
@@ -26748,7 +26788,7 @@ function copyFhSummary() {
 
 function copyCemSummary() {
   var qLabel = (typeof cemQuoteType === 'function' && cemQuoteType() === 'atneed') ? 'Cemetery At-Need Quote' : 'Cemetery Pre-Need Quote';
-  copySummaryText(_cemLines || [], _cemTotal || 0, val('cemClientName'), qLabel, 'cemCopyBtn');
+  copySummaryText(_cemLines || [], _cemTotal || 0, val('cemClientName'), qLabel, 'cemCopyBtn', [_cemOwnedSpace]);
 }
 
 
@@ -27731,7 +27771,7 @@ function bwCemQuoteModel() {
     showPayment: !isAtNeed,
     cemAtNeed:  isAtNeed,
     cemPlan:    isAtNeed ? null : finCustomPlanFromPanel(),
-    surfaces: [{ kind:'cem', name:'Cemetery', tagline:'Washington Memorial Park', lines:lines, total:(typeof _cemTotal!=='undefined'?_cemTotal:0) }]
+    surfaces: [{ kind:'cem', name:'Cemetery', tagline:'Washington Memorial Park', lines:lines, total:(typeof _cemTotal!=='undefined'?_cemTotal:0), owned:[_cemOwnedSpace] }]
   });
 }
 function bwFhQuoteModel() {
@@ -27767,7 +27807,7 @@ function bwCombQuoteModel() {
     maxima:     _mxAge>0 ? _fqMaximaPlans(_mxAge, _mxDown, fhTotalVal) : null,
     combPay:    combPayModelFromScreen(), combPayPdf: combPayPdfFlags(),
     surfaces: [
-      { kind:'cem', name:'Cemetery',     tagline:'Washington Memorial Park', lines:cemLines, total:cemTotal },
+      { kind:'cem', name:'Cemetery',     tagline:'Washington Memorial Park', lines:cemLines, total:cemTotal, owned:[_combCemOwned] },
       { kind:'fh',  name:'Funeral Home', tagline:'Services & merchandise',    lines:fhLines,  total:fhTotalVal }
     ]
   });
@@ -30211,7 +30251,7 @@ function bwQuoteText(kind) {
   if (kind === 'cem') {
     name  = val('cemClientName');
     title = (typeof cemQuoteType === 'function' && cemQuoteType() === 'atneed') ? 'Cemetery at-need quote' : 'Cemetery quote';
-    rows  = _bwTextRows(_cemLines).concat(_bwTextDiscounts(_cemLines));
+    rows  = (_cemOwnedSpace && (_cemLines || []).length ? [_cemOwnedSpace] : []).concat(_bwTextRows(_cemLines), _bwTextDiscounts(_cemLines));
     tax = _bwTaxOfLines(_cemLines || []); total = _cemTotal || 0;
   } else if (kind === 'fh') {
     name  = val('fhClientName');
@@ -30221,7 +30261,7 @@ function bwQuoteText(kind) {
   } else {
     name  = val('cemClientName') || val('fhClientName');
     title = 'Cemetery and funeral home quote';
-    rows  = _bwTextRows(_combCemLines).concat(_bwTextRows(_combFhLines),
+    rows  = (_combCemOwned && (_combCemLines || []).length ? [_combCemOwned] : []).concat(_bwTextRows(_combCemLines), _bwTextRows(_combFhLines),
               _bwTextDiscounts(_combCemLines), _bwTextDiscounts(_combFhLines));
     document.querySelectorAll('#combCustomLines .custom-line-row').forEach(function(row) {
       var amt = parseFloat((row.querySelector('.cl-amt') || {}).value) || 0;

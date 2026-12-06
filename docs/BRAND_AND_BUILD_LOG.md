@@ -4228,3 +4228,23 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
 - Tests: test-ric-rebuilt 38/0, ric-remarks-fit 29/0, ric-woicik-round 53/0, rulings-1202 114/0 (amended, see
   commit), ric-financing 31/0, ric-line-qty 26/0, cp-ric-pricing-guard 39/0, fin-dated-special 43/0,
   fin-custom-term 74/0, saved-status 79/0, september-promo 225/0; syntax 9 blocks 0 errors.
+
+## 2026-12-05: Owned space prints on the family quote (Martice 12/05)
+- With "Space already owned?" ticked the space and its ECF stay off the bill, but the family outputs now name
+  the space on one row, no price, first under Cemetery Property: "Space already owned: Garden 6 – Sunrise ·
+  Block 12, Lot 4, Space 2" (garden without its price tier (Good/Better/Best/Reserved), xN for qty > 1, then the
+  location the counselor typed). Before, the quote listed a vault, setting and interment under no space at all.
+- Where: family quote print page + PDF (cemetery-only, combined, Family Packet via bwCemQuoteModel /
+  bwCombQuoteModel), the compare sheet (Option A, and Option B when its own "owned" box is ticked), copy/email
+  text, the combined copy text and the short text quote. Owned-space checkbox hint now reads "No charge for space
+  & ECF; quote lists it as owned".
+- How: the row is NOT a quote line. _cemOwnedSpace is rebuilt by cemUpdate() (so a reloaded saved quote gets it
+  back from its restored fields) and copied to _combCemOwned at the combined pull; _fqSurfaceGroups takes it as a
+  noPrice row, and the HTML, PDF and compare renderers leave the amount cell empty. _cemLines, every total, the
+  saved-quote lines and vintage check, and the contracts (RIC, CIRGAS, GA, At-Need) are unchanged.
+- Not changed: owned niche / crypt (qNicheOwned) still prints no row; the on-screen summary panels; the legacy
+  Google Sheets cloud print.
+- Tests: new test-owned-space-prints 39/0 (PNGs in scratch/owned1205); family-quote-subtotal 41/0,
+  combined-totals 50/0, combined-payment 95/0, compare-print 112/0, ric-financing 31/0, ric-line-qty 26/0,
+  ric-rebuilt 38/0, ric-remarks-fit 29/0, ric-woicik-round 53/0, urn-burial-by-section 75/0, saved-lines 20/0,
+  fq-disclosures 32/0, price-vintage exit 0; syntax 9 blocks 0 errors.
