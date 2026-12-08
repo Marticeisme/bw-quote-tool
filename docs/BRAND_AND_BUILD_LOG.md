@@ -4285,3 +4285,11 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
 - index.html: the combined quote's payment page and print call the funeral home plan "Pre-need funeral" instead of
   "Pre-need insurance" (3 spots: on-screen title, printed section title, payment title). Wording only, no money.
 - Tests: test-combined-payment 95/0 (expectations updated to the new label). Syntax 9 blocks 0 errors.
+
+## 2026-12-07: WA Maxima rates under age 40 (Martice 12/07)
+- Checked the Maxima table against GA Rates2Go (signed in, WA Maxima Revised, Preneed Life, Standard, Underwritten, monthly,
+  $10,000): ages 18-90, every plan. Ages 36-90 already matched to the cent, including the round-up-to-5 bands and plan cutoffs.
+  Ages 18-35 did not: the tool used the age-40 row. Added GA's bands 18-25, 26-30, 31-35 (rows 20/25/30/35); the floor moves
+  to 20. Example, age 30 on $10,000: 8-Pay $171.43 -> $208.24 (GA), 10-Pay $148.21 -> $180.04 (GA).
+- Proof: node check of getMaximaRates vs 26 GA ages x 5 plans = 130/130 match (30 mismatches before). Record:
+  scratch/orchestrator/maxima_rates2go_check_1207.md. Syntax 9 blocks 0 errors.

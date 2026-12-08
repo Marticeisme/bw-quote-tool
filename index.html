@@ -26833,9 +26833,14 @@ function showTotalsMismatch(contractTotal, quoteTotal, contractName) {
 // Exact rates from GA Rates2Go (preneed-rates2go.globalatlantic.com)
 // Preneed Life Ins · Standard Face Factor · Underwritten
 // Monthly premium per $1 of benefit. null = plan not available at that age.
-// Data points at ages 40,45,50,55,60,65,70,75,80,85,90 — linear interpolation between.
+// Data points at ages 20,25,...,90 (GA 5-year bands; age rounds UP to the next band). Verified against Rates2Go 12/07/2026.
 var WA_MAXIMA_DATA = {
   // age: [Single, 2-Pay, 3-Pay, 5-Pay, 8-Pay, 10-Pay]
+  // Ages 18-35 checked against GA Rates2Go 12/07/2026 (bands 18-25, 26-30, 31-35; before this, under-40 used the age-40 row)
+  20: [1, 0.051740, 0.034803, 0.023202, 0.022274, 0.019258],
+  25: [1, 0.051740, 0.034803, 0.023202, 0.022274, 0.019258],
+  30: [1, 0.049675, 0.033623, 0.022560, 0.020824, 0.018004],
+  35: [1, 0.048047, 0.032813, 0.022656, 0.018750, 0.016211],
   40: [1, 0.048214, 0.032500, 0.022321, 0.017143, 0.014821],
   45: [1, 0.044888, 0.031949, 0.021565, 0.016454, 0.009960],
   50: [1, 0.048137, 0.034006, 0.022826, 0.011440, 0.010790],
@@ -26852,7 +26857,7 @@ var WA_MAXIMA_DATA = {
 // GA uses 5-year age bands: round UP to next 5-year boundary for rating
 function getMaximaRates(age) {
   var rateAge = Math.ceil(age / 5) * 5;
-  if (rateAge < 40) rateAge = 40;
+  if (rateAge < 20) rateAge = 20; // GA band 18-25 (ages 18-19 round up to 20)
   if (rateAge > 90) rateAge = 90;
   var rates = WA_MAXIMA_DATA[rateAge];
   if (!rates) return WA_MAXIMA_DATA[90]; // fallback
