@@ -4364,7 +4364,7 @@ tr:hover td{background:var(--navy-100);}
     <div class="cpay-sides" id="combPaySides">
       <div class="cpay-card" id="combPayFhCard">
         <div class="cpay-kick">Funeral home</div>
-        <div class="cpay-title" id="combPayFhTitle">Pre-need insurance</div>
+        <div class="cpay-title" id="combPayFhTitle">Pre-need funeral</div>
         <div id="combPayFhInputs">
           <div class="cpay-row">
             <span class="cpay-lab">Age</span><input type="number" id="combFhAge" min="18" max="90" placeholder="—" oninput="combFhInput()" style="width:64px;">
@@ -11937,7 +11937,7 @@ function _fqPay2Blocks(model){
   return B;
 }
 function _fqPay2FhBlocks(B, fh, sel){
-  B.push({type:'sect', kick:'Funeral home', title:'Pre-need insurance  \xb7  '+_cpMoney(fh.total),
+  B.push({type:'sect', kick:'Funeral home', title:'Pre-need funeral  \xb7  '+_cpMoney(fh.total),
           tag:'Global Atlantic'+(fh.plans.length?'  \xb7  rates for age '+fh.age:'')});
   var note;
   if(fh.covered) note='The '+_cpMoney(fh.down)+' down payment covers the funeral home total.';
@@ -27224,7 +27224,7 @@ function combInsCalc() {
 
   // Funeral home card
   var fhTitle = el('combPayFhTitle'), fhBody = el('combPayFhBody');
-  if (fhTitle) fhTitle.innerHTML = 'Pre-need insurance · ' + _cpMoney(fhT) + '<span class="cpay-tag">Global Atlantic (WA Maxima)</span>';
+  if (fhTitle) fhTitle.innerHTML = 'Pre-need funeral · ' + _cpMoney(fhT) + '<span class="cpay-tag">Global Atlantic (WA Maxima)</span>';
   if (fhBody) {
     var h = '';
     if (m.fh) {

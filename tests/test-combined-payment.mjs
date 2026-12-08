@@ -237,13 +237,13 @@ for (const [name, o, first] of [['cemetery larger', { down: '0.1', months: 48, f
     return { order: m.pay.v2.m.order, p2: t.p2, pages: pdf.pages, rest: pdf.rest, onlyHtml: [...hp].filter(x => !pp.has(x)), onlyPdf: [...pp].filter(x => !hp.has(x)),
              nMoney: hp.size, printed, note: _fqNoteText(m) };
   });
-  const iC = r.p2.search(/Cemetery Pay in full/), iF = r.p2.search(/Funeral home Pre-need insurance/), iT = r.p2.search(/Together One monthly/);
+  const iC = r.p2.search(/Cemetery Pay in full/), iF = r.p2.search(/Funeral home Pre-need funeral/), iT = r.p2.search(/Together One monthly/);
   ok(name + ': ' + first + ' section first on page 2 (print)', first === 'Cemetery' ? (iC > 0 && iC < iF) : (iF > 0 && iF < iC), { iC, iF });
   ok(name + ': Together last', iT > iC && iT > iF);
   ok(name + ': the PDF is two Letter pages (quote + ONE payment page)', r.pages === 2, r.pages);
   ok(name + ': the printed payment page fits one sheet after the fit pass', r.printed <= 1056.5, r.printed);
   ok(name + ': every payment figure on the print is in the PDF and back (' + r.nMoney + ')', r.nMoney > 20 && r.onlyHtml.length === 0 && r.onlyPdf.length === 0, { html: r.onlyHtml.slice(0, 5), pdf: r.onlyPdf.slice(0, 5) });
-  ok(name + ': FH named as Global Atlantic pre-need insurance, with the Q5 note', /Pre-need insurance/.test(r.p2) && /Global Atlantic/.test(r.p2) && r.p2.includes('After two years of payments the funeral home plan is guaranteed even if passing occurs before it is paid off in full; ask your funeral director for more details.'));
+  ok(name + ': FH named as Global Atlantic pre-need insurance, with the Q5 note', /Pre-need funeral/.test(r.p2) && /Global Atlantic/.test(r.p2) && r.p2.includes('After two years of payments the funeral home plan is guaranteed even if passing occurs before it is paid off in full; ask your funeral director for more details.'));
   ok(name + ': the Q4 special and its end date print', r.p2.includes('Q4 2026 special, through December 31, 2026:') && r.rest.includes('Q4 2026 special, through December 31, 2026:'));
   ok(name + ': "price quote, not a contract", not a financing offer; no em dash, no "planning", no "Ways to plan"',
      /price quote, not a contract/.test(r.note) && /not a financing offer or contract/.test(r.p2) && !/—/.test(r.p2) && !/planning|Ways to plan/i.test(r.p2), r.note);
@@ -259,7 +259,7 @@ for (const [name, o, first] of [['cemetery larger', { down: '0.1', months: 48, f
     ['combPdfFh', 'combPdfCem'].forEach(id => { document.getElementById(id).checked = false; });
     const b = bwCombQuoteModel();
     ['combPdfFh', 'combPdfCem', 'combPdfTog'].forEach(id => { document.getElementById(id).checked = true; });
-    return { noTog: !/One monthly figure/.test(a) && /Pre-need insurance/.test(a), none: b.hasPage2 };
+    return { noTog: !/One monthly figure/.test(a) && /Pre-need funeral/.test(a), none: b.hasPage2 };
   });
   ok('unticking Together drops it from page 2', r.noTog === true);
   ok('unticking every part drops page 2', r.none === false);

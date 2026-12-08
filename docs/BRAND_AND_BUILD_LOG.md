@@ -4280,3 +4280,8 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   24/0, test-fh-courtesy-stacks-package 24/0 (their page-1 sum now = guaranteed + Text12), test-ga-custom-autoplaced
   11/0, test-ga-rental-casket 7/0, test-fh-receiving-remains 19/0. Field maps on 4 cases: Text12 is the only
   field that differs. Syntax 9 blocks 0 errors.
+
+## 2026-12-07: "Pre-need funeral" label (Martice 12/07)
+- index.html: the combined quote's payment page and print call the funeral home plan "Pre-need funeral" instead of
+  "Pre-need insurance" (3 spots: on-screen title, printed section title, payment title). Wording only, no money.
+- Tests: test-combined-payment 95/0 (expectations updated to the new label). Syntax 9 blocks 0 errors.
