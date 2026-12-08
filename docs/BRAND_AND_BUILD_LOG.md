@@ -4315,3 +4315,19 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   test-bundle-prices-from-data 46/0 (fixture label), test-discontinued-vaults 37/0, test-discount-buckets 35/0,
   test-no-all-items-discount 41/0, test-rulings-1202 114/0, test-september-promo 225/0, test-space-dropdowns 72/0,
   test-family-quote-subtotal 41/0, test-family-packet 31/0, test-price-index-golden 6/0. Syntax 9 blocks 0 errors.
+
+## 2026-12-07: Contracts unchanged by the inscription rename (Martice 12/07 "Yes do all", r57 guard)
+- The rename above changed what the contracts' label matching saw. Before/after proof (origin/main 85c26e79 vs this
+  branch, fake Firebase, every inscription option alone and with a flush marker, the granite niche package, a saved
+  old label; real RIC PDF fields, standard and rebuilt form, and the CIRGAS Cemetery Contract sheet) found: RIC put
+  the three flush final inscriptions (993-995, $660/$745/$950) on the Memorialization Type row instead of Other
+  Merchandise, and the at-need import could prefill Memorial with an inscription line.
+- index.html RIC: isMarker skips "Final Inscription: Flush Marker ..." (the old "Crypt/Niche Shutter" names never
+  matched it). Every other option already matched the marker words before (Flush / Upright / Granite / Companion)
+  and stays where it was. CIRGAS: lines starting "Lettering" / "PCM Pick Up" and "niche front" stay Other
+  Merchandise. At-need import: no inscription / lettering / pick-up / niche-front line is used for Memorial,
+  Vault or Open/Close (before, the PCM pick-up and companion inscriptions could land in Memorial; now blank).
+- Result: 36 cases x 2 RIC forms, 0 row changes, 0 amount changes, CIRGAS cells identical; only description text
+  differs. Acrobat (hidden COM copy): standard RIC with lawn space + flush marker + niche package + $660 final
+  inscription: "Name and dates on the niche front" and "Final Inscription" in Other Merchandise at $660 each,
+  Calculate changed 0 fields, totals $16,742.52, no overflow. Syntax 9 blocks 0 errors.

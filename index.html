@@ -23094,7 +23094,9 @@ async function generateRICContractCore(clientData) {
 
     // Match only actual vase products — NOT "(No Vase)" in marker labels
     function isVaseRelated(l) { return /^Vase[:\s]/i.test(l) || /\bVase\s+Block\b/i.test(l); }
-    function isMarker(l)   { return l.match(/Flush|Companion|Marker|Monument|Upright|Slant|Granite|Plaque/i) && !l.match(/Bronze Memorial/i); }
+    // 12/07 r57: the flush final inscriptions (993-995) used to read "Inscription: Crypt/Niche Shutter ..." and
+    // rode in Other Merchandise; their price-list name says "Flush Marker", so keep them off the marker row.
+    function isMarker(l)   { return l.match(/Flush|Companion|Marker|Monument|Upright|Slant|Granite|Plaque/i) && !l.match(/Bronze Memorial/i) && !/^Final Inscription: Flush Marker\b/i.test(l); }
     function isBronze(l)   { return l.match(/Bronze/i) && !l.match(/^Vase:/i); }
     function isBase(l)     { return l.match(/\bBase\b/i) && !l.match(/^Vase|core|\d+x\d+\s+base/i); }
     // Install lines: match "Install"/"Setting Fee" but NOT a line whose structured suffix is
@@ -24385,12 +24387,12 @@ function anImportFromCemeteryQuote() {
   // These name the PRODUCT, so skip the accompanying service lines: a quote lists "Burial Vault
   // Setting" before "Monticello Burial Vault", and a plain /vault/ match grabbed the setting fee.
   // Same for memorials, where "— Base"/"— Install" lines sit alongside the marker itself.
-  var _anNotService = /setting|install|foundation|\bfee\b|recording/i;
+  var _anNotService = /setting|install|foundation|\bfee\b|recording|inscription|lettering|pick up/i;
   var vaultLine = _anPricing.lines.find(function(l){ return !l.isDiscount && /vault|outer burial container/i.test(l.label) && !_anNotService.test(l.label); })
                || _anPricing.lines.find(function(l){ return !l.isDiscount && /vault/i.test(l.label); });
   if (vaultLine && el('anVault') && !el('anVault').value) el('anVault').value = vaultLine.label;
   var memLine = _anPricing.lines.find(function(l){ return !l.isDiscount && /marker|memorial/i.test(l.label) && !_anNotService.test(l.label) && !/—\s*(base|install)/i.test(l.label); })
-             || _anPricing.lines.find(function(l){ return !l.isDiscount && /marker|memorial/i.test(l.label); });
+             || _anPricing.lines.find(function(l){ return !l.isDiscount && /marker|memorial/i.test(l.label) && !/inscription|lettering|pick up|niche front/i.test(l.label); });
   if (memLine && el('anMemorial') && !el('anMemorial').value) el('anMemorial').value = memLine.label;
   // Real quote line items are almost never literally "Opening...Closing" — they're the actual
   // service type (Lawn Interment, Ground Inurnment, Mausoleum Entombment, etc.), which per
@@ -29386,7 +29388,7 @@ function _anCategorizeLine(l) {
   // Other Merchandise (I45/I46) — taxable add-ons that ride along with a marker/vase but aren't
   // the marker/vase itself: inscriptions, poems, engraving, pinning, portraits, foundations.
   // Checked before the narrowed Memorial match below since none of these terms overlap it.
-  if (/inscription|poem|epitaph|engraving|pinning|portrait|foundation/.test(lb)) return 'otherMerch';
+  if (/inscription|poem|epitaph|engraving|pinning|portrait|foundation|^lettering|^pcm pick up|niche front/.test(lb)) return 'otherMerch';
   if (/flush|marker|monument|granite|bronze|veteran.*marker/.test(lb)) return 'memorial';
   return 'other';
 }
