@@ -89,7 +89,7 @@ const probeNiche = (name) => page.evaluate((nm) => {
     glassChk: document.getElementById('qNicheGlass').checked,
     graniteChk: document.getElementById('qNicheGranite').checked,
     recordingLines: lbls.filter(l => /^Recording Fee – Inurnment/.test(l)).length,
-    shutter: lbls.some(l => /^Shutter Inscription/.test(l)),
+    shutter: lbls.some(l => /^Name and dates on the niche front/.test(l)),
     total: _cemTotal,
   };
 }, name);

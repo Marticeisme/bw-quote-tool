@@ -212,8 +212,8 @@ console.log('\n5. The niche and mausoleum bundles equal the file');
     r.sum['Monobar Indoor Crypt – Memorial (Single: #6031)'] === FEES['MONOBAR:crypt_single_tandem'], r.sum);
   ok('the monobar install line equals MONOBAR_INSTALL:crypt',
     r.sum['Monobar Indoor Crypt – Install'] === FEES['MONOBAR_INSTALL:crypt'], r.sum['Monobar Indoor Crypt – Install']);
-  ok('the shutter inscription line equals INSCRIPTION:all',
-    r.sum['Shutter Inscription – In-shop'] === FEES['INSCRIPTION:all'], r.sum['Shutter Inscription – In-shop']);
+  ok('the niche front inscription line equals INSCRIPTION:all',
+    r.sum['Name and dates on the niche front'] === FEES['INSCRIPTION:all'], r.sum['Name and dates on the niche front']);
   await ctx.close();
 }
 

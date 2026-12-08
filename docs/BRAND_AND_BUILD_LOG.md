@@ -4293,3 +4293,25 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   to 20. Example, age 30 on $10,000: 8-Pay $171.43 -> $208.24 (GA), 10-Pay $148.21 -> $180.04 (GA).
 - Proof: node check of getMaximaRates vs 26 GA ages x 5 plans = 130/130 match (30 mismatches before). Record:
   scratch/orchestrator/maxima_rates2go_check_1207.md. Syntax 9 blocks 0 errors.
+
+## 2026-12-07: Inscription names follow the price list (Martice 12/07, r57)
+- index.html Inscriptions card: groups and options now use the official price list's names (Ray's 11/18 list, tab
+  11 = PCM book eff. 11/04/2026). The seven $660-$1,790 rows were filed as "Crypt/Niche Shutter"; they are FLUSH
+  MARKER inscriptions: "Final Inscription: Flush Marker – In-shop, regular delivery" ($660), "... – On-site at
+  cemetery (weather permitting)" ($745), "... – PCM pulls, engraves and re-sets" ($950), "Lettering & Design: Blank
+  Flush Marker (up to 44 x 20)" ($1,180), "PCM Pick Up & Re-set: Flush Memorial" ($400), "Lettering & Design: Non-PCM
+  Granite Flush Marker" ($1,790), "Final Inscription: Flush Companion Marker – both names at once" ($1,140). Uprights:
+  "Final Inscription: Upright / Slant / Bench – ..." ($1,045/$1,070/$1,250/$1,445), "Lettering on Blank Monument –
+  Inscription / Lettering Only (up to 36x24)" ($2,505/$1,620). Groups: Flush Marker & Pillow Inscriptions; Monument,
+  Slant & Bench Inscriptions; Mausoleum & Columbarium Shutter Inscriptions (mausoleum rows unchanged). These lines no
+  longer get an "Inscription: " prefix; a quote saved with an old name shows and prints the new one (same price).
+- Granite front niche package (builder + Compare option B): "Shutter Inscription – In-shop" -> "Name and dates on the
+  niche front" (Martice's wording, Adriano packet). Prices unchanged everywhere.
+- Not changed: contract generators (RIC, CIRGAS, GA, ClearPoint). Their label matching sees the new names; see the r57
+  report before pushing. Checked flags: no $715 default for crypt inscriptions, no pre-need certificate ($1,030/$1,470)
+  and no $275 epitaph used as a final inscription on the website.
+- Tests: price-index golden regenerated (13 names moved, 951 items, no price change; four moved out of "Plots & Spaces"
+  / "Upright & Granite Monuments" into "Inscriptions & Services"); test-niche-maus-type 89/0, test-prices-source 66/0,
+  test-bundle-prices-from-data 46/0 (fixture label), test-discontinued-vaults 37/0, test-discount-buckets 35/0,
+  test-no-all-items-discount 41/0, test-rulings-1202 114/0, test-september-promo 225/0, test-space-dropdowns 72/0,
+  test-family-quote-subtotal 41/0, test-family-packet 31/0, test-price-index-golden 6/0. Syntax 9 blocks 0 errors.
