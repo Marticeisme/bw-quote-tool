@@ -3274,9 +3274,10 @@ tr:hover td{background:var(--navy-100);}
         </div>
       </div>
 
-      <!-- Shipping & Terramation Add-Ons (GPL p13; the packages themselves are in Price Plans) -->
+      <!-- Shipping Add-Ons and Terramation Add-Ons are separate panels (Martice 12/09: "not the same things").
+           GPL p13; the packages themselves are in Price Plans. -->
       <div class="q-panel" data-qs="fh:shipping">
-        <div class="q-panel-header"><span class="ph-ic"><span data-lc="plane" data-lc-sz="17"></span></span>Shipping &amp; Terramation Add-Ons<span class="tax-pill tax-exempt">Containers Taxable</span></div>
+        <div class="q-panel-header"><span class="ph-ic"><span data-lc="plane" data-lc-sz="17"></span></span>Shipping Add-Ons<span class="tax-pill tax-exempt">Containers Taxable</span></div>
         <div class="q-panel-body">
           <div class="q-group">
             <div class="q-group-label">With Forwarding of Remains</div>
@@ -3284,6 +3285,12 @@ tr:hover td{background:var(--navy-100);}
           <div class="q-check-row"><input type="checkbox" id="fhCombContainer" onchange="fhUpdateD()"><label for="fhCombContainer">Combination Shipping Container (taxable) — $445</label></div>
           <div class="q-check-row"><input type="checkbox" id="fhAirTray" onchange="fhUpdateD()"><label for="fhAirTray">Outside Receptacle (Air Tray, excludes casket, taxable) — $345</label></div>
           </div>
+        </div>
+      </div>
+
+      <div class="q-panel" data-qs="fh:terramation">
+        <div class="q-panel-header"><span class="ph-ic"><span data-lc="trees" data-lc-sz="17"></span></span>Terramation Add-Ons<span class="tax-pill tax-exempt">Tax-Exempt</span></div>
+        <div class="q-panel-body">
           <div class="q-group">
             <div class="q-group-label">With Terramation</div>
           <div class="q-check-row"><input type="checkbox" id="fhLayingIn" onchange="fhUpdateD()"><label for="fhLayingIn">Laying in Ceremony — $895</label></div>
@@ -8747,7 +8754,8 @@ var _PL_CAT_FH = [
   [/lifestories|lifesymbols|tribute panel|decorative kit|flag case|memoryframe|engraving plate/, 'Memorial Merchandise'],
   // GPL p11/p13 items (2026-10-01): before the casket/container rules they'd otherwise hit
   [/direct burial|terramation|forwarding of remains|receiving of remains|disinterment/, 'Price Plans'],
-  [/shipping container|air tray|international processing|laying in ceremony/, 'Shipping & Terramation Add-Ons'],
+  [/laying in ceremony/, 'Terramation Add-Ons'],
+  [/shipping container|air tray|international processing/, 'Shipping Add-Ons'],
   [/casket spray/, 'Flowers'],          // a casket spray is a flower, not a casket
   [/casket/, 'Caskets'],
   [/container/, 'Cremation Containers'],
@@ -14111,6 +14119,7 @@ function fhUpdate() {
   if (chk('fhIntlProcessing')) lines.push({label:'International Processing Fee', amount:1465*fhPersonQty, taxable:false});
   if (chk('fhCombContainer'))  lines.push({label:'Combination Shipping Container', amount:445*fhPersonQty, taxable:true});
   if (chk('fhAirTray'))        lines.push({label:'Outside Receptacle (Air Tray)', amount:345*fhPersonQty, taxable:true});
+  qsAt('fh:terramation');
   if (chk('fhLayingIn'))       lines.push({label:'Laying in Ceremony', amount:895*fhPersonQty, taxable:false});
 
   qsAt('fh:deathcerts');

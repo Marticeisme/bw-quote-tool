@@ -4345,3 +4345,9 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   orange ring at 227x84 px instead of a 226x226 circle (letters stretched). Cause: _fqLogoPngBytes drew the viewBox-only logo SVG
   into a canvas; in his browser the image's default 300x150 box got stretched. Fix: give the SVG its real width/height before
   drawing. Same helper serves the family packet cover. Contract generators untouched.
+
+## 2026-12-09 - FH builder: Shipping and Terramation are separate panels (quote tool)
+- Martice 12/09: 'Shipping & Terramation Add-Ons' are not the same things. FH builder now has a 'Shipping Add-Ons' panel
+  (International Processing, Combination Shipping Container, Air Tray) and a 'Terramation Add-Ons' panel (Laying in Ceremony),
+  same items/prices/ids; price-list category rules split the same way. Verified headless: both panels render, items in the
+  right panel, 0 page errors; syntax 9 blocks 0 errors.
