@@ -4331,3 +4331,11 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   differs. Acrobat (hidden COM copy): standard RIC with lawn space + flush marker + niche package + $660 final
   inscription: "Name and dates on the niche front" and "Final Inscription" in Other Merchandise at $660 each,
   Calculate changed 0 fields, totals $16,742.52, no overflow. Syntax 9 blocks 0 errors.
+
+## 2026-12-08 - Guides: endowment care wording, not "in perpetuity"
+- Washington RCW 68.40.085 makes it a misdemeanor for cemetery staff or salespeople to represent that an endowment
+  care fund (or any care fund) is perpetual. Martice 12/08: remove it. The older note in this log that "in perpetuity"
+  is correct wording is superseded.
+- burial-guide, cemetery-property-guide, cremation-or-burial-guide (2 spots), urn-placement-guide (2 spots) now say
+  endowment care funds or helps pay for ongoing care. PDFs rebuilt with scripts/build_guide_pdfs.mjs: Burial Guide p1
+  and Cremation or Burial p2 changed only; links 0. Veterans guide 'perpetual care' (Tahoma national cemetery) kept.
