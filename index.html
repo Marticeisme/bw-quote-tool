@@ -12681,11 +12681,15 @@ var _FQ2_TIERS = [
 function _fqLogoPngBytes(svgText, hPx){
   return new Promise(function(resolve, reject){
     try {
+      // The logo SVG has only a viewBox. Without width/height the browser gives the image a default
+      // 300x150 box and drawImage then stretched that box to the logo's shape: the PDF logo came out
+      // squashed (oval ring, wide letters). Give the SVG its real pixel size first.
+      var w=Math.round(hPx*(308.34/56.42));
+      svgText=String(svgText).replace(/<svg\b(?![^>]*\swidth=)/, '<svg width="'+w+'" height="'+hPx+'"');
       var blob=new Blob([svgText],{type:'image/svg+xml;charset=utf-8'});
       var url=URL.createObjectURL(blob), img=new Image();
       img.onload=function(){
         try {
-          var w=Math.round(hPx*(308.34/56.42));
           var c=document.createElement('canvas'); c.width=w; c.height=hPx;
           c.getContext('2d').drawImage(img,0,0,w,hPx);
           var b64=c.toDataURL('image/png').split(',')[1], bin=atob(b64), bytes=new Uint8Array(bin.length);

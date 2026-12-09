@@ -4339,3 +4339,9 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
 - burial-guide, cemetery-property-guide, cremation-or-burial-guide (2 spots), urn-placement-guide (2 spots) now say
   endowment care funds or helps pay for ongoing care. PDFs rebuilt with scripts/build_guide_pdfs.mjs: Burial Guide p1
   and Cremation or Burial p2 changed only; links 0. Veterans guide 'perpetual care' (Tahoma national cemetery) kept.
+
+## 2026-12-09 - Family quote PDF logo no longer squashed (quote tool)
+- Martice 12/09: the Bonney Watson logo in the blue header of website quote PDFs looked wrong. His 12/09 FH quote PDF had the
+  orange ring at 227x84 px instead of a 226x226 circle (letters stretched). Cause: _fqLogoPngBytes drew the viewBox-only logo SVG
+  into a canvas; in his browser the image's default 300x150 box got stretched. Fix: give the SVG its real width/height before
+  drawing. Same helper serves the family packet cover. Contract generators untouched.
