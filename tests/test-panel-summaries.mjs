@@ -32,9 +32,9 @@ const empty = await page.evaluate(() => {
     notSet: p.filter(x => (x.querySelector(':scope > .q-panel-header > .q-panel-sum') || {}).textContent === 'Not set').length,
   };
 });
-// 40 since 2026-10-01: + FH 'Shipping & Terramation Add-Ons' panel (GPL p13)
-ok('all 40 builder panels carry a .q-panel-sum', empty.panels === 40 && empty.withSum === 40, empty);
-ok('an empty quote reads "Not set" on every panel', empty.notSet === 40, empty);
+// 40 since 2026-10-01: + FH 'Shipping & Terramation Add-Ons' panel (GPL p13); 41 since 2026-12-09: split into 'Shipping Add-Ons' + 'Terramation Add-Ons' (Martice)
+ok('all 41 builder panels carry a .q-panel-sum', empty.panels === 41 && empty.withSum === 41, empty);
+ok('an empty quote reads "Not set" on every panel', empty.notSet === 41, empty);
 
 // 2. the header row is 44px and the icon carries no chip fill
 const geom = await page.evaluate(() => {

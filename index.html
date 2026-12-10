@@ -1646,7 +1646,7 @@ tr:hover td{background:var(--navy-100);}
             <div class="q-group-label">Niche Space</div>
             <div class="q-row">
               <label>Columbarium</label>
-              <select id="qNicheName" onchange="bwSpaceBuildingChanged('niche');cemUpdateD()" style="flex:1;padding:7px 10px;border:1px solid var(--gray-mid);border-radius:6px;font-size:12px;">
+              <select id="qNicheName" onchange="bwSpaceBuildingChanged('niche');bwNicheMemorialDefaults();cemUpdateD()" style="flex:1;padding:7px 10px;border:1px solid var(--gray-mid);border-radius:6px;font-size:12px;">
                 <option value="">— Select columbarium / niche —</option>
                 <option value="Crystal Niches">Crystal Niches</option>
                 <option value="Court of Honor Niches">Court of Honor Niches</option>
@@ -1730,8 +1730,15 @@ tr:hover td{background:var(--navy-100);}
                 <div style="font-size:10px;color:var(--text-light);line-height:1.9;margin-left:22px;">
                   <label style="display:block;cursor:pointer;"><input type="checkbox" id="qNGrItemRecording" checked onchange="cemUpdateD()" style="width:12px;height:12px;accent-color:var(--navy);vertical-align:-2px;"> Recording Fee <span data-fee="RECORDING:all"></span></label>
                   <label style="display:block;cursor:pointer;"><input type="checkbox" id="qNGrItemOC" checked onchange="cemUpdateD()" style="width:12px;height:12px;accent-color:var(--navy);vertical-align:-2px;"> Niche Inurnment O&amp;C <span data-fee="OC:niche_inurnment"></span></label>
-                  <label style="display:block;cursor:pointer;"><input type="checkbox" id="qNGrItemInscription" checked onchange="cemUpdateD()" style="width:12px;height:12px;accent-color:var(--navy);vertical-align:-2px;"> Name and dates on the niche front <span data-fee="INSCRIPTION:all"></span></label>
+                  <label id="qNGrItemInscriptionRow" style="display:block;cursor:pointer;"><input type="checkbox" id="qNGrItemInscription" checked onchange="cemUpdateD()" style="width:12px;height:12px;accent-color:var(--navy);vertical-align:-2px;"> Name and dates on the niche front <span data-fee="INSCRIPTION:all"></span></label>
                   <label id="qNGrItemInterludeRow" style="display:none;cursor:pointer;"><input type="checkbox" id="qNGrItemInterlude" checked onchange="cemUpdateD()" style="width:12px;height:12px;accent-color:var(--navy);vertical-align:-2px;"> Interlude Urn <span data-item-price="urn:Interlude Urn"></span> <span style="color:var(--navy);font-weight:700;">(required in Garden of Meditation)</span></label>
+                  <!-- Veterans Court of Honor: the memorial is the official price list's Matthews bronze scroll (setting included), not the granite-front inscription (Martice 12/09). -->
+                  <div id="qNGrCohRow" style="display:none;">
+                    <label style="display:block;">Court of Honor memorial: <select id="qNGrCohKind" onchange="cemUpdateD()" style="font-size:11px;padding:1px 4px;border:1px solid var(--gray-mid);border-radius:4px;"><option value="single">Single niche</option><option value="companion">Companion niche</option></select></label>
+                    <label id="qNGrItemCohSingleRow" style="display:block;cursor:pointer;"><input type="checkbox" id="qNGrItemCohSingle" onchange="cemUpdateD()" style="width:12px;height:12px;accent-color:var(--navy);vertical-align:-2px;"> Bronze Scroll #5108 – Single Niche (Vets COH) <span data-item-price="scroll:5108"></span> <span style="color:var(--text-light);">(one per niche)</span></label>
+                    <label id="qNGrItemCohSurnameRow" style="display:none;cursor:pointer;"><input type="checkbox" id="qNGrItemCohSurname" onchange="cemUpdateD()" style="width:12px;height:12px;accent-color:var(--navy);vertical-align:-2px;"> Bronze Surname Scroll #5702 – Comp. Niche (Vets COH) <span data-item-price="scroll:5702"></span> <span style="color:var(--text-light);">(one per companion niche)</span></label>
+                    <label id="qNGrItemCohDSRow" style="display:none;cursor:pointer;"><input type="checkbox" id="qNGrItemCohDS" onchange="cemUpdateD()" style="width:12px;height:12px;accent-color:var(--navy);vertical-align:-2px;"> Bronze First Name/Date Scroll #5702DS – Comp. Niche (Vets COH) <span data-item-price="scroll:5702DS"></span> <span style="color:var(--text-light);">(one per name)</span></label>
+                  </div>
                 </div>
               </div>
             </div>
@@ -8595,6 +8602,54 @@ function bwMonobarPendingMsg(which) {
   if (which !== 'quote' && chk('cmpB_indoorMaus') && !chk('cmpB_mirror') && !BW_CRYPT_KINDS[val('cmpB_indoorMausKind')]) miss.push('Option B’s Indoor Mausoleum');
   return miss.length ? 'Choose the crypt kind (Single, Tandem companion, Deluxe companion or Hidden companion) for ' + miss.join(' and ') + ' before printing. Its entombments and monobars are not on the quote until you do.' : '';
 }
+// ── Veterans Court of Honor niche memorial (Martice 12/09, "Yes fix those") ─────────────────────
+// The official CEMETERY MERCH AND SERVICES PRICE LIST (11.11.2026, Table 1 rows 211-213) names the
+// Court of Honor niche memorial: Matthews bronze, setting included —
+//   #5108   Bronze Scroll – Single Niche (Vets COH)                  $785   one per single niche
+//   #5702   Bronze Surname Scroll – Comp. Niche (Vets COH)           $915   one per companion niche
+//   #5702DS Bronze First Name/Date Scroll – Comp. Niche (Vets COH)   $415   one per name
+// It has no $660 niche-front inscription, so a Court of Honor pick no longer ticks that line. Every
+// other granite-front niche keeps it. Prices are read from the bronze list's option rows (qBronze), so
+// a price change there moves these too. `opt` is that row's text without its " — $785".
+var BW_COH_NICHE = 'Court of Honor Niches';
+var BW_COH_SCROLLS = {
+  '5108':   { label: 'Bronze Scroll #5108 – Single Niche (Vets COH)',                opt: 'Bronze Scroll #5108 – Single Niche (Vets COH)' },
+  '5702':   { label: 'Bronze Surname Scroll #5702 – Comp. Niche (Vets COH)',         opt: 'Bronze Surname Scroll #5702 – Comp Niche' },
+  '5702DS': { label: 'Bronze First Name/Date Scroll #5702DS – Comp. Niche (Vets COH)', opt: 'Bronze First Name/Date Scroll #5702DS' }
+};
+function bwCohScrollPrice(code) {
+  var sc = BW_COH_SCROLLS[code], sel = document.getElementById('qBronze');
+  var opts = (sc && sel) ? sel.options : [];
+  for (var i = 0; i < opts.length; i++) {
+    if (opts[i].text.replace(/\s*[—–-]?\s*\$[\d,.]+\s*$/, '').trim() !== sc.opt) continue;
+    var v = parseFloat(String(opts[i].value).split('|')[0]);
+    if (v > 0) return v;
+  }
+  return _bwItemMissing('Court of Honor scroll #' + code);
+}
+// A real columbarium PICK (onchange; restoring a saved quote fires none) sets the memorial default:
+// into Court of Honor -> the scrolls (single niche), inscription off; out of Court of Honor -> the
+// granite inscription back on. Other moves leave the boxes as the counselor set them. cemUpdate()
+// stamps data-arranged-for with the building it last priced, which is the "from" here.
+function bwNicheMemorialDefaults() {
+  var sel = el('qNicheName'); if (!sel) return;
+  var was = sel.getAttribute('data-arranged-for') || '', coh = sel.value === BW_COH_NICHE;
+  if (coh && was !== BW_COH_NICHE) {
+    if (el('qNGrItemInscription')) el('qNGrItemInscription').checked = false;
+    if (el('qNGrCohKind')) el('qNGrCohKind').value = 'single';
+    ['qNGrItemCohSingle','qNGrItemCohSurname','qNGrItemCohDS'].forEach(function(id){ var e = el(id); if (e) e.checked = true; });
+  } else if (!coh && was === BW_COH_NICHE) {
+    if (el('qNGrItemInscription')) el('qNGrItemInscription').checked = true;
+  }
+}
+// A Court of Honor quote saved before 12/09 has no qNGrCohKind in its field bag. It reopens as it was
+// quoted (its $660 inscription, if ticked, stays; no scroll is added), not at the new default.
+function bwCohLegacyRestore(fields) {
+  if (!fields || fields.qNicheName !== BW_COH_NICHE || Object.prototype.hasOwnProperty.call(fields, 'qNGrCohKind')) return false;
+  ['qNGrItemCohSingle','qNGrItemCohSurname','qNGrItemCohDS'].forEach(function(id){ var e = el(id); if (e) e.checked = false; });
+  return true;
+}
+window.bwCohScrollPrice = bwCohScrollPrice;
 // <span data-item-price="vault:Monticello Burial Vault" | "setting:burial" | "urn:Interlude Urn"
 // | "monobar_install"> shows the same figure the bundle charges ("$2,305", the bwFeeText form).
 function bwItemPrice(spec) {
@@ -8602,6 +8657,7 @@ function bwItemPrice(spec) {
   if (kind === 'vault') return bwVaultPrice(arg);
   if (kind === 'setting') return bwSettingPrice(arg);
   if (kind === 'urn') return bwUrnPrice(arg);
+  if (kind === 'scroll') return bwCohScrollPrice(arg);
   if (kind === 'monobar_install') return BW_MONOBAR_INSTALL;
   return _bwItemMissing(spec);
 }
@@ -9795,6 +9851,7 @@ function cemUpdate() {
   var nicheOwned = chk('qNicheOwned');
   var nicheLoc = el('qNicheLocation') ? el('qNicheLocation').value.trim() : '';
   var nicheName = _spaceName('qNicheName', 'qNicheNameOther', 'qNicheNameOtherRow');
+  if (el('qNicheName')) el('qNicheName').setAttribute('data-arranged-for', el('qNicheName').value);  // bwNicheMemorialDefaults()
   if (nicheP > 0 || nicheOwned) {
     var nicheEcf = nicheP * 0.1;
     setDisp('qNicheDisp', nicheOwned ? 0 : nicheP * nicheQ);
@@ -9839,6 +9896,14 @@ function cemUpdate() {
     // because that columbarium classifies granite (BW_NICHE_TYPE).
     var medNiche = nicheName === 'Garden of Meditation Niches';
     if (el('qNGrItemInterludeRow')) el('qNGrItemInterludeRow').style.display = medNiche ? 'block' : 'none';
+    // Court of Honor: the bronze scrolls (BW_COH_SCROLLS). The $660 inscription row shows there only while
+    // ticked — a quote saved before 12/09 that carried it — so it can still be seen and removed.
+    var cohNiche = nicheName === BW_COH_NICHE, cohComp = val('qNGrCohKind') === 'companion';
+    if (el('qNGrCohRow')) el('qNGrCohRow').style.display = cohNiche ? 'block' : 'none';
+    if (el('qNGrItemCohSingleRow')) el('qNGrItemCohSingleRow').style.display = cohComp ? 'none' : 'block';
+    if (el('qNGrItemCohSurnameRow')) el('qNGrItemCohSurnameRow').style.display = cohComp ? 'block' : 'none';
+    if (el('qNGrItemCohDSRow')) el('qNGrItemCohDSRow').style.display = cohComp ? 'block' : 'none';
+    if (el('qNGrItemInscriptionRow')) el('qNGrItemInscriptionRow').style.display = (!cohNiche || chk('qNGrItemInscription')) ? 'block' : 'none';
     var pkgItemN = function(id){ var e = el(id); return !e || e.checked; };
     // Glass Front Niche Arrangement — per-item checkboxes (same 2026-08-07 rule as the
     // burial/urn packages above).
@@ -9857,6 +9922,18 @@ function cemUpdate() {
       if (pkgItemN('qNGrItemOC'))          { ngrTotal += bwFee('OC:niche_inurnment') * ngrQ; lines.push({label: 'Niche Inurnment O&C' + (ngrQ > 1 ? ' \xd7' + ngrQ : ''), amount: bwFee('OC:niche_inurnment') * ngrQ, taxable: false}); }
       if (pkgItemN('qNGrItemInscription')) { ngrTotal += bwFee('INSCRIPTION:all') * ngrQ; lines.push({label: 'Name and dates on the niche front' + (ngrQ > 1 ? ' \xd7' + ngrQ : ''), amount: bwFee('INSCRIPTION:all') * ngrQ, taxable: true}); }
       if (medNiche && pkgItemN('qNGrItemInterlude')) { var ngrU = bwUrnPrice('Interlude Urn'); ngrTotal += ngrU * ngrQ; lines.push({label: 'Interlude Urn' + (ngrQ > 1 ? ' \xd7' + ngrQ : ''), amount: ngrU * ngrQ, taxable: true}); }
+      // Court of Honor scrolls. Qty = inurnments (names): single niche, one #5108 each; companion niche,
+      // one #5702 surname scroll per niche (two names share one) and one #5702DS per name.
+      if (cohNiche) {
+        var cohAdd = function(code, n) {
+          var p = bwCohScrollPrice(code); ngrTotal += p * n;
+          lines.push({label: BW_COH_SCROLLS[code].label + (n > 1 ? ' \xd7' + n : ''), amount: p * n, taxable: true});
+        };
+        if (cohComp) {
+          if (pkgItemN('qNGrItemCohSurname')) cohAdd('5702', Math.ceil(ngrQ / 2));
+          if (pkgItemN('qNGrItemCohDS'))      cohAdd('5702DS', ngrQ);
+        } else if (pkgItemN('qNGrItemCohSingle')) cohAdd('5108', ngrQ);
+      }
       setDisp('qNicheGraniteDisp', ngrTotal);
     } else { setDisp('qNicheGraniteDisp', 0); }
   } else {
@@ -11378,6 +11455,10 @@ function resetCemQuote() {
    'qNGItemRecording','qNGItemOC',
    'qNGrItemRecording','qNGrItemOC','qNGrItemInscription','qNGrItemInterlude'
   ].forEach(function(id){ var e = el(id); if (e) e.checked = true; });
+  // Court of Honor scrolls start unticked: only a real Court of Honor pick ticks them
+  // (bwNicheMemorialDefaults), so a quote that never had that pick keeps its old money.
+  ['qNGrItemCohSingle','qNGrItemCohSurname','qNGrItemCohDS'].forEach(function(id){ var e = el(id); if (e) e.checked = false; });
+  if (el('qNGrCohKind')) el('qNGrCohKind').value = 'single';
   // Clear list data
   inscriptions = []; inscRender();
   vaultItems   = []; vaultRender(); _bwClearAutoSettings();
@@ -21623,6 +21704,7 @@ function bwShowVintageBanner(sectionId, savedDate, cmp) {
 function _bwRestoreCemState(s) {
   _bwClearAutoSettings();   // a restored setting box is the saved quote's, not auto
   restoreFieldState(s.fields || {});
+  bwCohLegacyRestore(s.fields);   // a Court of Honor quote saved before 12/09 keeps its memorial
   // Re-populate dependent dropdowns (restoreFieldState sets values without firing onchange)
   if (typeof vbPopulateSizes === 'function') vbPopulateSizes();
   if ((s.fields||{}).qVBSize !== undefined) { var _vbs2 = el('qVBSize'); if (_vbs2) _vbs2.value = s.fields.qVBSize; }
@@ -28283,6 +28365,7 @@ async function downloadCombQuotePDF() {
       if (cd && cd.fields) {
         if (typeof resetCemQuote === 'function') resetCemQuote();
         restoreFieldState(cd.fields);
+        if (typeof bwCohLegacyRestore === 'function') bwCohLegacyRestore(cd.fields);
         // Re-populate dependent dropdowns that require parent value to be set first
         if (typeof vbPopulateSizes === 'function') vbPopulateSizes();
         if (cd.fields.qVBSize !== undefined) { var _vbs = el('qVBSize'); if (_vbs) _vbs.value = cd.fields.qVBSize; }

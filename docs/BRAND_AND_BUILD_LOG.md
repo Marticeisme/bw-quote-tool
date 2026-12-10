@@ -4351,3 +4351,11 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   (International Processing, Combination Shipping Container, Air Tray) and a 'Terramation Add-Ons' panel (Laying in Ceremony),
   same items/prices/ids; price-list category rules split the same way. Verified headless: both panels render, items in the
   right panel, 0 page errors; syntax 9 blocks 0 errors.
+
+## 2026-12-09 - Court of Honor niches carry the price-list bronze scrolls (quote tool)
+- Martice 12/09 ('Yes fix those'): per the official price list (11.11.2026 rows 211-213), a Veterans Court of Honor single niche
+  defaults to Bronze Scroll #5108 ($785); a companion niche to Surname Scroll #5702 ($915) + First Name/Date Scroll #5702DS
+  ($415 per name, new Single/Companion picker). All other granite-front niches keep the $660 name-and-dates line. Old saved COH
+  quotes reopen as saved. Verified headless (fake Firebase): COH single $5,601.14, companion Qty 2 $10,190.98, Terrace $6,238.64
+  unchanged; niche suites pass. Tests updated for the 12/09 Shipping/Terramation split: panel count 40->41, price-index golden
+  regenerated (only the 4 FH items' category name changed).
