@@ -108,7 +108,7 @@ const sumOf = (r, re) => c2(r.lines.filter((l) => re.test(l[0])).reduce((a, l) =
 console.log('\n0. The rule and its price source');
 {
   const r = await page.evaluate(() => ({
-    modes: ['18', '6_good', 'lawn_crypt', 'vets', 'fam_4', 'cc_single', 'lake_urn', 'lake_urn_tf', 'rose_urn', 'coh_cremorial', 'verses_burial', 'verses_niches', 'scatter_rose', ''].map((k) => k + '=' + bwUrnBurialMode(k)),
+    modes: ['18', '6_good', 'lawn_crypt', 'vets', 'fam_4', 'cc_single', 'lake_urn', 'lake_urn_wb', 'lake_urn_tf', 'rose_urn', 'coh_cremorial', 'verses_burial', 'verses_niches', 'scatter_rose', ''].map((k) => k + '=' + bwUrnBurialMode(k)),
     lug: bwLugUrnPrice(),
     singles: URN_DATA.filter((u) => / Synthetic Marble Urn$/.test(u.n) && !/Companion|Catalina/.test(u.n)).map((u) => [u.n, u.i, u.p]),
     companions: URN_DATA.filter((u) => /Synthetic Marble/.test(u.n) && /Companion/.test(u.n)).map((u) => u.p),
@@ -116,12 +116,13 @@ console.log('\n0. The rule and its price source');
     opts: [...document.getElementById('qGarden').options].filter((o) => /^lake_urn/.test(o.value)).map((o) => o.value + ' ' + o.text),
   }));
   ok('sections: lawn gardens, Lake Urn Garden single, the three cremorial units, Garden of Verses, scattering',
-    r.modes.join() === '18=lawn,6_good=lawn,lawn_crypt=lawn,vets=lawn,fam_4=lawn,cc_single=lawn,lake_urn=lug_single,lake_urn_tf=cremorial,rose_urn=cremorial,coh_cremorial=cremorial,verses_burial=verses,verses_niches=verses,scatter_rose=scatter,=lawn', r.modes);
+    r.modes.join() === '18=lawn,6_good=lawn,lawn_crypt=lawn,vets=lawn,fam_4=lawn,cc_single=lawn,lake_urn=lug_single,lake_urn_wb=lug_single,lake_urn_tf=cremorial,rose_urn=cremorial,coh_cremorial=cremorial,verses_burial=verses,verses_niches=verses,scatter_rose=scatter,=lawn', r.modes);
   ok('the Lake Urn Garden urn is read from URN_DATA: $395', r.lug === 395, r.lug);
   ok('every Batesville "Synthetic Marble Urn" single is $395 (Alpine White #184607, Navy #238320, Rose #238322 ...)',
     r.singles.length >= 10 && r.singles.every((s) => s[2] === 395) && ['184607', '238320', '238322'].every((i) => r.singles.some((s) => s[1] === i)), r.singles);
   ok('negative control: the companions are $595 and the Catalina $250, so the single price is not theirs', r.companions.length > 0 && r.companions.every((p) => p === 595) && r.catalina === 250, r);
-  ok('the garden list splits the Lake Urn Garden: single spaces and Together Forever companion cremorial', r.opts.length === 2 && /Single \(Granite, Bronze or Williamsburg\)/.test(r.opts[0]) && /Together Forever Companion Cremorial/.test(r.opts[1]), r.opts);
+  // 12/09: the Williamsburg unit has its own option (companion cremorial, priced once for a couple).
+  ok('the garden list splits the Lake Urn Garden: single spaces, the Williamsburg unit and Together Forever', r.opts.length === 3 && /Single \(Granite or Bronze\)/.test(r.opts[0]) && /^lake_urn_wb\|.*Williamsburg Companion Cremorial/.test(r.opts[1]) && /Together Forever Companion Cremorial/.test(r.opts[2]), r.opts);
 }
 
 console.log('\n1. Each section, new space, one urn');

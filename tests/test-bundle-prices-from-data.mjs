@@ -229,7 +229,7 @@ console.log('\n0. The lookups exist and read today\'s list');
 const LUG_URN = 'Batesville Cultured Marble Urn (single)';
 // The garden option was split the same day: the one "Lake Urn Garden" option is now its single.
 const lugSwap = (label) => label.replace(/^Monticello Urn Vault(?= ×\d|$)/, LUG_URN)
-  .replace(/^Lake Urn Garden —$/, 'Lake Urn Garden – Single (Granite, Bronze or Williamsburg) —')
+  .replace(/^Lake Urn Garden —$/, 'Lake Urn Garden – Single (Granite or Bronze) —')   // the name since 12/09 (Williamsburg has its own option)
   .replace(/^Lake Urn Garden$/, 'Lake Urn Garden – Single');
 const lugAmt = (label, amt) => { const m = /^Monticello Urn Vault(?: ×(\d+))?$/.exec(label); return m ? 395 * (Number(m[1]) || 1) : amt; };
 const lugNone = [];

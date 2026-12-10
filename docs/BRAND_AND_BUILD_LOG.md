@@ -4359,3 +4359,9 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   quotes reopen as saved. Verified headless (fake Firebase): COH single $5,601.14, companion Qty 2 $10,190.98, Terrace $6,238.64
   unchanged; niche suites pass. Tests updated for the 12/09 Shipping/Terramation split: panel count 40->41, price-index golden
   regenerated (only the 4 FH items' category name changed).
+
+- 12/10 (Martice 12/09 "Correct"): companion cremorial units (452 Williamsburg, 453 Together Forever, 456 Court of Honor urn
+  garden, 457 Rose Urn Garden) charge the space + endowment care once for a couple; recording, O&C and Williamsburg urn/setting
+  stay per person. New option "Lake Urn Garden - Williamsburg Companion Cremorial"; single renamed "(Granite or Bronze)".
+  Old saved quotes reopen as saved (hidden qCompanionOnce). 2 people: 452 $10,681.76, 453 $8,540, 456/457 $7,275 (match tour
+  app). Full suite 6128 pass; only the known test-price-update-path line-ending failure. 3+ people = ceil(n/2) units (open).

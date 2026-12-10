@@ -1246,6 +1246,7 @@ tr:hover td{background:var(--navy-100);}
           <option value="21|6995|1050">Garden 21 – Garden of Prayer $6,995</option>
           <option value="lawn_crypt|14000|2100">Garden 21 – Lawn Crypt $14,000</option>
           <option value="lake_urn|5495|825">Lake Urn Garden – Single $5,495</option>
+          <option value="lake_urn_wb|5495|825">Lake Urn Garden – Williamsburg $5,495</option>
           <option value="lake_urn_tf|5495|825">Lake Urn Garden – Together Forever $5,495</option>
           <option value="rose_urn|4395|660">Rose Urn Garden $4,395</option>
           <option value="coh_cremorial|4395|660">Court of Honor – Comp. Cremorial $4,395</option>
@@ -1540,7 +1541,8 @@ tr:hover td{background:var(--navy-100);}
                 <option value="20|7995|1200">Garden 20 – Garden of Light $7,995</option>
                 <option value="21|6995|1050">Garden 21 – Garden of Prayer $6,995</option>
                 <option value="lawn_crypt|14000|2100">Garden 21 – Lawn Crypt — $14,000</option>
-                <option value="lake_urn|5495|825">Lake Urn Garden – Single (Granite, Bronze or Williamsburg) — $5,495</option>
+                <option value="lake_urn|5495|825">Lake Urn Garden – Single (Granite or Bronze) — $5,495</option>
+                <option value="lake_urn_wb|5495|825">Lake Urn Garden – Williamsburg Companion Cremorial — $5,495</option>
                 <option value="lake_urn_tf|5495|825">Lake Urn Garden – Together Forever Companion Cremorial — $5,495</option>
                 <option value="rose_urn|4395|660">Rose Urn Garden (Sec. 18, in/out perimeter) — $4,395</option>
                 <option value="coh_cremorial|4395|660">Court of Honor – Comp. Cremorial Space — $4,395</option>
@@ -1567,6 +1569,9 @@ tr:hover td{background:var(--navy-100);}
             <div class="q-row" id="qGardenQtyRow" style="display:none;">
               <label style="color:var(--text-light);font-size:11px;">Qty (spaces)</label>
               <input type="number" id="qGardenQty" min="1" max="99" value="1" oninput="cemUpdateD()">
+              <!-- 12/09: a companion cremorial unit is priced once for a couple (bwSpaceUnits). Saved with the
+                   quote; a quote saved before 12/09 has no such field and reopens priced as it was saved. -->
+              <input type="hidden" id="qCompanionOnce" value="1">
               <span id="qGardenDisp" class="q-price-disp">—</span>
             </div>
             <div class="q-row" id="qEcfRow" style="display:none;">
@@ -7786,8 +7791,9 @@ window.bwResolveGroundOC = bwResolveGroundOC; window.bwGroundOCLow = bwGroundOCL
 // 12/05 it added the Monticello urn vault + $575 setting in every non-scatter garden.
 //   lawn        Gardens, Veterans, Lawn Crypt, estates: Monticello urn vault + $575 setting +
 //               recording + O&C ($985 with the vault, $875 for a combination urn; bwResolveGroundOC)
-//   lug_single  Lake Urn Garden single spaces (granite single, bronze single, Williamsburg on its
-//               concrete foundation): ONE Batesville cultured marble SINGLE urn at the $395 single
+//   lug_single  Lake Urn Garden single spaces (granite single, bronze single) and the Williamsburg
+//               unit on its concrete foundation (its own option since 12/09, lake_urn_wb; priced
+//               once for a couple, bwSpaceUnits): ONE Batesville cultured marble SINGLE urn at the $395 single
 //               price ("its always going to be the single 395 ones never a monticello vault"),
 //               never a Monticello vault; $575 setting + $875 O&C + recording stay
 //   cremorial   companion cremorial units: Rose Urn Garden (in/out perimeter), Court of Honor,
@@ -7797,6 +7803,28 @@ window.bwResolveGroundOC = bwResolveGroundOC; window.bwGroundOCLow = bwGroundOCL
 //               recording; the Loved and Cherished casket is bought on the funeral home side
 //   scatter     scattering gardens: the package does not apply (unchanged)
 // Lake Urn Garden boulders have no garden option here (their $1,425 O&C is its own box): unchanged.
+// ── Companion cremorial units priced once for a couple (Martice 12/09, "Correct") ───────────
+// Williamsburg (lake_urn_wb), Together Forever (lake_urn_tf), Court of Honor urn garden
+// (coh_cremorial) and Rose Urn Garden (rose_urn) are units that hold TWO urns. The space and its
+// endowment care are charged once for a couple, the same as the tour app (engine.py cap_of = 2);
+// everything per person (opening and closing, recording, the urn, the setting) stays per person.
+// For these units Qty counts people: units charged = Qty / 2, rounded up (3 or 4 people = 2 units).
+// qCompanionOnce is saved with the quote; one saved before 12/09 lacks it, so it reopens with the
+// old count (one space per Qty), as it was quoted (bwCompanionLegacyRestore).
+var BW_COMPANION_UNIT_HOLDS = 2;
+function bwIsCompanionUnitKey(k) { return /^(lake_urn_wb|lake_urn_tf|rose_urn|coh_cremorial)$/.test(String(k || '')); }
+function bwCompanionOnceOn() { var e = document.getElementById('qCompanionOnce'); return !e || e.value === '1'; }
+function bwSpaceUnits(k, qty) {
+  var q = Math.max(1, parseInt(qty, 10) || 1);
+  return (bwIsCompanionUnitKey(k) && bwCompanionOnceOn()) ? Math.ceil(q / BW_COMPANION_UNIT_HOLDS) : q;
+}
+function bwCompanionLegacyRestore(fields) {
+  if (!fields || Object.prototype.hasOwnProperty.call(fields, 'qCompanionOnce')) return false;
+  var e = document.getElementById('qCompanionOnce'); if (e) e.value = '';
+  return true;
+}
+var BW_COMPANION_UNIT_NOTE = 'Companion cremorial unit: one unit holds two people, so the space and endowment care are charged once for a couple. Qty is the number of people; everything else stays per person.';
+window.bwSpaceUnits = bwSpaceUnits; window.bwIsCompanionUnitKey = bwIsCompanionUnitKey; window.bwCompanionLegacyRestore = bwCompanionLegacyRestore;
 function bwUrnBurialMode(k) {
   k = String(k || '');
   if (/^scatter_/.test(k)) return 'scatter';
@@ -8780,7 +8808,7 @@ var _PL_CAT_CEM = [
   [/ground inurnment/, 'Opening & Closing'],
   // The Lake Urn Garden space options (split 12/05/2026) name their memorial ("Granite, Bronze or
   // Williamsburg", "Companion Cremorial"), which would file the SPACE under Bronze Markers.
-  [/^ lake urn garden – (single|together forever)/, 'Plots & Spaces'],
+  [/^ lake urn garden – (single|together forever|williamsburg)/, 'Plots & Spaces'],
   // 11/04/2026 additions: "Disinterment … Upright Monument Section" would otherwise file under
   // Uprights, "Memorial Unveiling" under Bronze (memorial), the boulder cap under Uprights and
   // the Court O niche monobars under Plots & Spaces.
@@ -9728,6 +9756,9 @@ function cemUpdate() {
     gardenEcf = parseFloat(parts[2]) || 0;           // parts[2] = exact ECF amount
     if (/^fam_/.test(parts[0]) && !FAM_ECF_ON_TOP) gardenEcf = 0;   // list price includes ECF
     var gardenTotal = spacePrice + gardenEcf;
+    // Spaces charged: Qty, except a companion cremorial unit, which holds two (bwSpaceUnits, 12/09).
+    var gardenUnits = bwSpaceUnits(parts[0], gardenQty);
+    var companionUnit = bwIsCompanionUnitKey(parts[0]) && bwCompanionOnceOn();
     var spaceOwned = chk('qSpaceOwned');
     el('qGardenQtyRow').style.display = 'flex';
     el('qEcfRow').style.display = spaceOwned ? 'none' : 'flex';
@@ -9738,25 +9769,27 @@ function cemUpdate() {
     if (el('qBurialArrangeRow')) el('qBurialArrangeRow').style.display = 'block';
     if (el('qUrnArrangeRow')) el('qUrnArrangeRow').style.display = 'block';
     if (el('qScatterItemsGroup')) el('qScatterItemsGroup').style.display = 'none';
-    setDisp('qGardenDisp', spaceOwned ? 0 : gardenTotal * gardenQty);
-    setDisp('qEcfDisp', spaceOwned ? 0 : gardenEcf * gardenQty);
+    setDisp('qGardenDisp', spaceOwned ? 0 : gardenTotal * gardenUnits);
+    setDisp('qEcfDisp', spaceOwned ? 0 : gardenEcf * gardenUnits);
     var spaceLoc = el('qSpaceLocation') ? el('qSpaceLocation').value.trim() : '';
     if (!spaceOwned) {
-      var gardenLineLbl = gardenLabel + (gardenQty > 1 ? ' ×' + gardenQty : '') + (spaceLoc ? ' — ' + spaceLoc : '');
-      lines.push({label: gardenLineLbl, amount: spacePrice * gardenQty, taxable: false, isSpace: true});
-      if (gardenEcf > 0) lines.push({label: 'Endowment Care Fund (ECF)', amount: gardenEcf * gardenQty, taxable: false, isSpace: true});
+      var gardenLineLbl = gardenLabel + (gardenUnits > 1 ? ' ×' + gardenUnits : '') + (spaceLoc ? ' — ' + spaceLoc : '');
+      lines.push({label: gardenLineLbl, amount: spacePrice * gardenUnits, taxable: false, isSpace: true});
+      if (gardenEcf > 0) lines.push({label: 'Endowment Care Fund (ECF)', amount: gardenEcf * gardenUnits, taxable: false, isSpace: true});
     } else {
-      _cemOwnedSpace = bwOwnedSpaceText(gardenLabel, gardenQty, spaceLoc);
+      _cemOwnedSpace = bwOwnedSpaceText(gardenLabel, gardenUnits, spaceLoc);
     }
     // Scattering package: add recording fee + plaque automatically
     gardenKey = parts[0];
     // Private Family Estates: one lot sold whole, rights set by the price list. The ½-space
     // 2nd/3rd right rule would price a $60,000 "right", so those rows stay off for estates.
     var estateNote = ESTATE_NOTES[gardenKey] || '';
-    if (el('qEstateNote')) { el('qEstateNote').textContent = estateNote; el('qEstateNote').style.display = estateNote ? 'block' : 'none'; }
-    // a lot is sold whole: say so on the qty row, so 4 is not typed for 4 spaces
+    var spaceNote = estateNote || (companionUnit ? BW_COMPANION_UNIT_NOTE : '');
+    if (el('qEstateNote')) { el('qEstateNote').textContent = spaceNote; el('qEstateNote').style.display = spaceNote ? 'block' : 'none'; }
+    // a lot is sold whole: say so on the qty row, so 4 is not typed for 4 spaces; a companion
+    // cremorial unit counts people (two to a unit)
     var gqLbl = el('qGardenQtyRow') && el('qGardenQtyRow').querySelector('label');
-    if (gqLbl) gqLbl.textContent = estateNote ? 'Qty (lots)' : 'Qty (spaces)';
+    if (gqLbl) gqLbl.textContent = estateNote ? 'Qty (lots)' : (companionUnit ? 'Qty (people)' : 'Qty (spaces)');
     if (estateNote) {
       el('q2ndRightRow').style.display = 'none';
       if (el('q3rdRightRow')) el('q3rdRightRow').style.display = 'none';
@@ -10965,10 +10998,12 @@ function calcBTotal() {
     var bQty = parseInt((el('cmpB_gardenQty') || {}).value) || 1;
     if (bQty < 1) bQty = 1;
     var bQtySuffix = bQty > 1 ? ' ×' + bQty : '';
-    var bSpaceLabel = bLabel + bQtySuffix;
+    // A companion cremorial unit holds two: its space and ECF are charged once for a couple (12/09).
+    var bUnits = bwSpaceUnits(bp[0], bQty), bUnitSuffix = bUnits > 1 ? ' ×' + bUnits : '';
+    var bSpaceLabel = bLabel + bUnitSuffix;
     if (!bSpaceOwned) {
-      if (bSpace > 0) lines.push({label: bSpaceLabel, amount: bSpace * bQty, taxable: false, isSpace: true});
-      if (bEcf   > 0) lines.push({label: 'Endowment Care Fund (ECF)' + bQtySuffix, amount: bEcf * bQty, taxable: false, isSpace: true});
+      if (bSpace > 0) lines.push({label: bSpaceLabel, amount: bSpace * bUnits, taxable: false, isSpace: true});
+      if (bEcf   > 0) lines.push({label: 'Endowment Care Fund (ECF)' + bUnitSuffix, amount: bEcf * bUnits, taxable: false, isSpace: true});
     }
     // 2nd / 3rd Right — each adds ½ space + ½ ECF (matches q2ndRight/q3rdRight in the main builder)
     var bRightPrefix2 = bSpaceOwned ? '2nd Right – ' + bLabel : '2nd Right';
@@ -11217,7 +11252,7 @@ function calcBTotal() {
   }
 
   // B's own owned space, named like the main builder's (Martice 12/05/2026); ground spaces only, as there.
-  var bOwned = (bSpaceOwned && bGardenVal) ? bwOwnedSpaceText(bLabel, parseInt((el('cmpB_gardenQty') || {}).value) || 1, val('cmpB_loc')) : '';
+  var bOwned = (bSpaceOwned && bGardenVal) ? bwOwnedSpaceText(bLabel, bwSpaceUnits(bGardenVal.split('|')[0], parseInt((el('cmpB_gardenQty') || {}).value) || 1), val('cmpB_loc')) : '';
   return {total: bTotal, label: bLabel, lines: lines, tax: bTax, owned: bOwned};
 }
 
@@ -11459,6 +11494,8 @@ function resetCemQuote() {
   // (bwNicheMemorialDefaults), so a quote that never had that pick keeps its old money.
   ['qNGrItemCohSingle','qNGrItemCohSurname','qNGrItemCohDS'].forEach(function(id){ var e = el(id); if (e) e.checked = false; });
   if (el('qNGrCohKind')) el('qNGrCohKind').value = 'single';
+  // A new quote prices a companion cremorial unit once for a couple (bwSpaceUnits, 12/09).
+  if (el('qCompanionOnce')) el('qCompanionOnce').value = '1';
   // Clear list data
   inscriptions = []; inscRender();
   vaultItems   = []; vaultRender(); _bwClearAutoSettings();
@@ -21601,7 +21638,9 @@ function _bwLineKey(l) {
   s = s.replace(/^(Monobar Indoor Crypt – Memorial) \([^)]*\)/, '$1');
   // The Lake Urn Garden option was split on 12/05/2026 (urn burial by section): the old one-option
   // "Lake Urn Garden —" is today's single-space option, the same space at the same price.
-  s = s.replace(/(^|– )Lake Urn Garden —/, '$1Lake Urn Garden – Single (Granite, Bronze or Williamsburg) —');
+  s = s.replace(/(^|– )Lake Urn Garden —/, '$1Lake Urn Garden – Single (Granite or Bronze) —');
+  // 12/09 the Williamsburg unit got its own option; the single option's name dropped it. Same space, same price.
+  s = s.replace(/Lake Urn Garden – Single \(Granite, Bronze or Williamsburg\) —/, 'Lake Urn Garden – Single (Granite or Bronze) —');
   return s.toLowerCase();
 }
 
@@ -21705,6 +21744,7 @@ function _bwRestoreCemState(s) {
   _bwClearAutoSettings();   // a restored setting box is the saved quote's, not auto
   restoreFieldState(s.fields || {});
   bwCohLegacyRestore(s.fields);   // a Court of Honor quote saved before 12/09 keeps its memorial
+  bwCompanionLegacyRestore(s.fields);   // and a companion cremorial unit saved before 12/09 keeps its space count
   // Re-populate dependent dropdowns (restoreFieldState sets values without firing onchange)
   if (typeof vbPopulateSizes === 'function') vbPopulateSizes();
   if ((s.fields||{}).qVBSize !== undefined) { var _vbs2 = el('qVBSize'); if (_vbs2) _vbs2.value = s.fields.qVBSize; }
@@ -28366,6 +28406,7 @@ async function downloadCombQuotePDF() {
         if (typeof resetCemQuote === 'function') resetCemQuote();
         restoreFieldState(cd.fields);
         if (typeof bwCohLegacyRestore === 'function') bwCohLegacyRestore(cd.fields);
+        if (typeof bwCompanionLegacyRestore === 'function') bwCompanionLegacyRestore(cd.fields);
         // Re-populate dependent dropdowns that require parent value to be set first
         if (typeof vbPopulateSizes === 'function') vbPopulateSizes();
         if (cd.fields.qVBSize !== undefined) { var _vbs = el('qVBSize'); if (_vbs) _vbs.value = cd.fields.qVBSize; }
