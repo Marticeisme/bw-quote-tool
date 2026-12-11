@@ -4372,3 +4372,12 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   "Additional Right" / "Additional Right - ECF". Compare builder (Option B) same. RIC Remarks now say "additional right(s) of
   interment in the lawn crypt" for this case (Martice "Yes, fix and push"); other RIC output byte-identical, checked in Acrobat.
   Syntax 9/0; suite 6,153 pass, only the known test-price-update-path line-ending failure. Desktop app 1.0.0.65 matches.
+
+- 2026-12-11 Marker Photos and Etching guide: true-size photo outlines + tax-included prices (Martice "one to one photos
+  are important", OK to go live). Every portrait, etching and litho price now x1.104 (e.g. 3.75x5 oval B&W $525 -> $579.60;
+  diamond etch $2,035 -> $2,246.64), matching the Granite Markers booklet pp15-16 and the quote tool. PDF 2 -> 10 pages:
+  every shape prints at actual size, 18/18 measured within 0.5 pt (8in shapes had been squeezed to 93.75%; both hearts
+  redrawn to fill their square). Print at 100% / Actual size. Gates: PER_GUIDE_CAPS photos 10, true-size sheets exempt
+  from the stranded-sheet check, manifest re-recorded for both marker PDFs (sizes PDF unaffected: all CSS scoped to
+  ?part=photos). test-marker-guide-prices 89/0; verify_guide_pages only the 3 pre-existing stale guides (Cemetery
+  Property, Cremation, Urn Placement). Syntax 9/0.

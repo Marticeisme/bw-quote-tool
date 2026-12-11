@@ -366,7 +366,7 @@ await b3.close();
 // verify_guide_pages.mjs holds the same number. Asserted here as well because this is the
 // suite that owns the marker guide.
 for (const [file, cap] of [['pdf-assets/Granite Marker Sizes and Colors.pdf', 2],
-                           ['pdf-assets/Marker Photos and Etching.pdf', 2]]) {
+                           ['pdf-assets/Marker Photos and Etching.pdf', 10]]) { // photos: true-size outlines, 10 pp (Martice 12/11/2026)
   if (!fs.existsSync(file)) { ok(`${file} exists`, false, 'run scripts/build_guide_pdfs.mjs'); continue; }
   const n = (await PDFDocument.load(fs.readFileSync(file), { updateMetadata: false })).getPageCount();
   ok(`${path.basename(file)} is ${n} page(s), within the ${cap}-page leave-behind cap`, n <= cap);

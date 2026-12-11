@@ -214,7 +214,11 @@ const PER_GUIDE_CAPS = new Map([
   ['Veterans Guide.pdf', 2],
   ['Medicaid and Planning Ahead.pdf', 2],
   ['Granite Marker Sizes and Colors.pdf', 2],
-  ['Marker Photos and Etching.pdf', 2],
+  // Marker Photos and Etching: 2 -> 10 on 12/11/2026. Martice: "one to one photos are important";
+  // the 2-page cut had shrunk every photo shape to a swatch. Each shape now prints at true size
+  // (8x10 oval/rectangle and 8x8 circle get a page each), measured within 0.5 pt. He approved
+  // the 10-page build 12/11. Held at 10 so it cannot drift.
+  ['Marker Photos and Etching.pdf', 10],
   ['Outside Marker Rules and Pricing.pdf', 2],
   // Bronze Markers (sprint-22 Track B) builds to 5 and is held at 5, not at the shared 6.
   // It is longer than the two-page Tier-1 cut on purpose: the park's marker rules are the
@@ -561,6 +565,9 @@ for (const name of ALL_GUIDE_PDFS) {
 // Infinity, and the check passed without measuring a single byte.
 // ===================================================================================
 const MIN_INTERIOR_STREAM = 5000;
+// True-size outline sheets (12/11/2026): a page that is one actual-size photo outline plus its
+// label is meant to be sparse ink. Exempt by name; every other guide is still measured.
+const STRANDED_EXEMPT = new Set(['Marker Photos and Etching.pdf']);
 console.log(`\n=== NO STRANDED SHEET (every page's stream >= ${MIN_INTERIOR_STREAM} bytes) ===`);
 for (const name of ALL_GUIDE_PDFS) {
   const file = `pdf-assets/${name}`;
@@ -568,6 +575,7 @@ for (const name of ALL_GUIDE_PDFS) {
   const lens = (await pageStreams(file)).map((x) => x.length);
   if (!lens.length) { fail(`${name}: no pages at all`); continue; }
   const worst = Math.min(...lens);
+  if (STRANDED_EXEMPT.has(name)) { ok(`${name.padEnd(44)} true-size outline sheets, exempt (thinnest ${worst} bytes of ${lens.length})`); continue; }
   if (worst >= MIN_INTERIOR_STREAM) ok(`${name.padEnd(44)} thinnest page ${worst} bytes of ${lens.length}`);
   else fail(`${name}: a page holds only ${worst} bytes of content — a stranded sheet`);
 }
