@@ -4365,3 +4365,10 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   stay per person. New option "Lake Urn Garden - Williamsburg Companion Cremorial"; single renamed "(Granite or Bronze)".
   Old saved quotes reopen as saved (hidden qCompanionOnce). 2 people: 452 $10,681.76, 453 $8,540, 456/457 $7,275 (match tour
   app). Full suite 6128 pass; only the known test-price-update-path line-ending failure. 3+ people = ceil(n/2) units (open).
+
+- 12/10 (Martice 12/09 + 12/10): lawn crypts (Garden 21, 2 rights + 2 vaults included) offer no Second right; the one extra right
+  is "Additional right" priced like a standard Garden 21 2nd right: $3,497.50 + $525.00 ECF = $4,022.50 (read from the G21
+  option, follows price changes). Staff-only tooltip "Confirm pricing with a manager before selling."; family PDF shows
+  "Additional Right" / "Additional Right - ECF". Compare builder (Option B) same. RIC Remarks now say "additional right(s) of
+  interment in the lawn crypt" for this case (Martice "Yes, fix and push"); other RIC output byte-identical, checked in Acrobat.
+  Syntax 9/0; suite 6,153 pass, only the known test-price-update-path line-ending failure. Desktop app 1.0.0.65 matches.

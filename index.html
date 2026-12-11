@@ -1267,8 +1267,8 @@ tr:hover td{background:var(--navy-100);}
           <div style="flex:1;"><label style="font-size:10px;color:var(--muted);">Mausoleum Price</label><input type="number" id="cmpB_maus" min="0" placeholder="$0" oninput="calcBTotal()" style="width:100%;padding:6px 8px;border:1px solid var(--gray-mid);border-radius:6px;font-size:12px;margin-top:2px;"></div>
         </div>
         <div style="display:flex;gap:14px;margin-bottom:8px;font-size:11px;">
-          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--blue);font-weight:600;"><input type="checkbox" id="cmpB_2ndRight" onchange="calcBTotal()" style="accent-color:var(--blue);"> Add 2nd Right? <span style="font-weight:400;color:var(--muted);">(½ space + ½ ECF)</span></label>
-          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--blue);font-weight:600;"><input type="checkbox" id="cmpB_3rdRight" onchange="calcBTotal()" style="accent-color:var(--blue);"> Add 3rd Right? <span style="font-weight:400;color:var(--muted);">(½ space + ½ ECF)</span></label>
+          <label id="cmpB_2ndRightWrap" style="display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--blue);font-weight:600;"><input type="checkbox" id="cmpB_2ndRight" onchange="calcBTotal()" style="accent-color:var(--blue);"> Add 2nd Right? <span style="font-weight:400;color:var(--muted);">(½ space + ½ ECF)</span></label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--blue);font-weight:600;"><input type="checkbox" id="cmpB_3rdRight" onchange="calcBTotal()" style="accent-color:var(--blue);"> <span id="cmpB_3rdRightTxt">Add 3rd Right?</span> <span id="cmpB_3rdRightSub" style="font-weight:400;color:var(--muted);">(½ space + ½ ECF)</span><span id="cmpB_3rdRightTip" class="no-print" title="Confirm pricing with a manager before selling." aria-label="Confirm pricing with a manager before selling." style="display:none;cursor:help;color:var(--muted);"><span data-lc="info" data-lc-sz="13"></span></span></label>
         </div>
         <label style="display:flex;align-items:center;gap:6px;font-size:11px;margin-bottom:8px;cursor:pointer;color:var(--text-light);"><input type="checkbox" id="cmpB_spaceOwned" onchange="calcBTotal()" style="width:15px;height:15px;"> Space already owned? <span style="font-weight:400;">(exclude space &amp; ECF)</span></label>
         <div style="margin-bottom:12px;"><label style="font-size:10px;color:var(--muted);">Location (optional)</label><input type="text" id="cmpB_loc" placeholder="e.g. Lot 12, Section B" oninput="calcBTotal()" style="width:100%;padding:6px 10px;border:1px solid var(--gray-mid);border-radius:6px;font-size:12px;margin-top:2px;"></div>
@@ -1609,7 +1609,7 @@ tr:hover td{background:var(--navy-100);}
               <span id="qCc2ndDisp" class="q-price-disp" style="color:var(--blue);">—</span>
             </div>
             <div class="q-row" id="q3rdRightRow" style="display:none;">
-              <label style="font-size:11px;color:var(--blue);font-weight:600;">Add 3rd Right? (½ space + ½ ECF)</label>
+              <label id="q3rdRightLbl" style="font-size:11px;color:var(--blue);font-weight:600;"><span id="q3rdRightLblText">Add 3rd Right? (½ space + ½ ECF)</span><span id="q3rdRightTip" class="no-print" title="Confirm pricing with a manager before selling." aria-label="Confirm pricing with a manager before selling." style="display:none;margin-left:5px;vertical-align:-2px;cursor:help;color:var(--muted);"><span data-lc="info" data-lc-sz="13"></span></span></label>
               <input type="checkbox" id="q3rdRight" onchange="cemUpdateD()" style="width:15px;height:15px;accent-color:var(--blue);">
               <span id="q3rdRightDisp" class="q-price-disp" style="color:var(--blue);">—</span>
             </div>
@@ -7813,6 +7813,32 @@ window.bwResolveGroundOC = bwResolveGroundOC; window.bwGroundOCLow = bwGroundOCL
 // old count (one space per Qty), as it was quoted (bwCompanionLegacyRestore).
 var BW_COMPANION_UNIT_HOLDS = 2;
 function bwIsCompanionUnitKey(k) { return /^(lake_urn_wb|lake_urn_tf|rose_urn|coh_cremorial)$/.test(String(k || '')); }
+// Garden 21 lawn crypt rights (Martice 12/09 + 12/10): a lawn crypt comes with two rights, so it
+// offers no "Second right". Its one extra right is the "Additional right", priced like a standard
+// Garden 21 second right: half the Garden 21 – Garden of Prayer space + half its ECF (the crypt's
+// price includes its two in-ground vaults; a third right gets no vault). Read from the Garden 21
+// option at quote time, so it follows price changes. Staff tooltip only, never on family output.
+var BW_LC_ADD_RIGHT_TIP = 'Confirm pricing with a manager before selling.';
+function bwIsLawnCryptKey(k) { return String(k || '') === 'lawn_crypt'; }
+function bwGarden21Std() {
+  var o = document.querySelector('#qGarden option[value^="21|"]') || document.querySelector('#cmpB_garden option[value^="21|"]');
+  var p = o ? String(o.value).split('|') : [];
+  return { space: parseFloat(p[1]) || 0, ecf: parseFloat(p[2]) || 0 };
+}
+function bwLawnCryptRightsUI(isLc) {
+  var t = document.getElementById('q3rdRightLblText'), tip = document.getElementById('q3rdRightTip');
+  if (t) t.textContent = isLc ? 'Additional right (½ Garden 21 space + ½ ECF)' : 'Add 3rd Right? (½ space + ½ ECF)';
+  if (tip) tip.style.display = isLc ? 'inline-block' : 'none';
+}
+function bwCmpLawnCryptRightsUI(isLc) {
+  var w2 = document.getElementById('cmpB_2ndRightWrap'), bt = document.getElementById('cmpB_3rdRightTxt'),
+      bs = document.getElementById('cmpB_3rdRightSub'), btip = document.getElementById('cmpB_3rdRightTip');
+  if (w2) w2.style.display = isLc ? 'none' : 'flex';
+  if (isLc && document.getElementById('cmpB_2ndRight')) document.getElementById('cmpB_2ndRight').checked = false;
+  if (bt) bt.textContent = isLc ? 'Additional right' : 'Add 3rd Right?';
+  if (bs) bs.textContent = isLc ? '(½ Garden 21 space + ½ ECF)' : '(½ space + ½ ECF)';
+  if (btip) btip.style.display = isLc ? 'inline-block' : 'none';
+}
 function bwCompanionOnceOn() { var e = document.getElementById('qCompanionOnce'); return !e || e.value === '1'; }
 function bwSpaceUnits(k, qty) {
   var q = Math.max(1, parseInt(qty, 10) || 1);
@@ -9794,6 +9820,11 @@ function cemUpdate() {
       el('q2ndRightRow').style.display = 'none';
       if (el('q3rdRightRow')) el('q3rdRightRow').style.display = 'none';
     }
+    // Garden 21 lawn crypt: no Second right (two rights included); the 3rd-right row is its one
+    // "Additional right" (bwIsLawnCryptKey, 12/09-12/10).
+    var lawnCrypt = bwIsLawnCryptKey(gardenKey);
+    if (lawnCrypt) { el('q2ndRightRow').style.display = 'none'; if (el('q2ndRight')) el('q2ndRight').checked = false; }
+    bwLawnCryptRightsUI(lawnCrypt);
     // Cascade Court estate lot: second rights, one per double-depth plot, half a plot + half its ECF
     var isCc = gardenKey === 'cc_estate';
     if (el('qCc2ndRow')) el('qCc2ndRow').style.display = isCc ? 'flex' : 'none';
@@ -9845,7 +9876,7 @@ function cemUpdate() {
       setDisp('qUrnArrangeDisp', uaTotal);
     } else if (el('qUrnArrangeDisp')) { setDisp('qUrnArrangeDisp', 0); }
     // Second Right
-    if (chk('q2ndRight') && !estateNote) {
+    if (chk('q2ndRight') && !estateNote && !lawnCrypt) {
       var sr2Space = (spacePrice / 2) * gardenQty;
       var sr2Ecf   = (gardenEcf   / 2) * gardenQty;
       setDisp('q2ndRightDisp', sr2Space + sr2Ecf);
@@ -9854,7 +9885,16 @@ function cemUpdate() {
       if (sr2Ecf > 0) lines.push({label: 'Second Right – ECF' + (gardenQty > 1 ? ' ×' + gardenQty : ''), amount: sr2Ecf, taxable: false, isSpace: true});
     } else { setDisp('q2ndRightDisp', 0); }
     // Third Right
-    if (el('q3rdRight') && chk('q3rdRight') && !estateNote) {
+    if (el('q3rdRight') && chk('q3rdRight') && !estateNote && lawnCrypt) {
+      // Lawn crypt Additional right: half the Garden 21 standard space + half its ECF (bwGarden21Std).
+      var g21 = bwGarden21Std();
+      var arSpace = (g21.space / 2) * gardenQty;
+      var arEcf   = (g21.ecf   / 2) * gardenQty;
+      setDisp('q3rdRightDisp', arSpace + arEcf);
+      var arLabel = spaceOwned ? 'Additional Right – ' + String(gardenLabel).replace(/\s*[—–]\s*$/, '') : 'Additional Right';
+      lines.push({label: arLabel + (gardenQty > 1 ? ' ×' + gardenQty : ''), amount: arSpace, taxable: false, isSecondRight: true, isSpace: true});
+      if (arEcf > 0) lines.push({label: 'Additional Right – ECF' + (gardenQty > 1 ? ' ×' + gardenQty : ''), amount: arEcf, taxable: false, isSpace: true, isSecondRight: true});
+    } else if (el('q3rdRight') && chk('q3rdRight') && !estateNote) {
       var sr3Space = (spacePrice / 2) * gardenQty;
       var sr3Ecf   = (gardenEcf   / 2) * gardenQty;
       setDisp('q3rdRightDisp', sr3Space + sr3Ecf);
@@ -10988,6 +11028,7 @@ function calcBTotal() {
   // on that space and stays priced (just relabeled), same as the main builder does.
   var bSpaceOwned = chk('cmpB_spaceOwned');
 
+  if (!bGardenVal) bwCmpLawnCryptRightsUI(false);
   if (bGardenVal) {
     var bp = bGardenVal.split('|');
     var bSpace = parseFloat(bp[1]) || 0;
@@ -11014,11 +11055,21 @@ function calcBTotal() {
     // priced one half-space right instead of two, under the space line that already read
     // "×2" — an undercharge on a figure shown to the family.
     var bEstate = !!ESTATE_NOTES[bp[0]];   // estate lots: rights come with the lot (see cemUpdate)
-    if (chk('cmpB_2ndRight') && !bEstate) {
+    // Garden 21 lawn crypt: no 2nd right; the 3rd-right box is its one Additional right, priced
+    // from the Garden 21 standard space (bwGarden21Std), same as the main builder.
+    var bLawnCrypt = bwIsLawnCryptKey(bp[0]);
+    bwCmpLawnCryptRightsUI(bLawnCrypt);
+    if (chk('cmpB_3rdRight') && !bEstate && bLawnCrypt) {
+      var bG21 = bwGarden21Std();
+      var bArLabel = bSpaceOwned ? 'Additional Right – ' + bLabel : 'Additional Right';
+      if (bG21.space > 0) lines.push({label: bArLabel + bQtySuffix, amount: bG21.space * 0.5 * bQty, taxable: false, isSpace: true, isSecondRight: true});
+      if (bG21.ecf   > 0) lines.push({label: 'Additional Right – ECF' + bQtySuffix, amount: bG21.ecf * 0.5 * bQty, taxable: false, isSpace: true, isSecondRight: true});
+    }
+    if (chk('cmpB_2ndRight') && !bEstate && !bLawnCrypt) {
       if (bSpace > 0) lines.push({label: bRightPrefix2 + bQtySuffix, amount: bSpace * 0.5 * bQty, taxable: false, isSpace: true});
       if (bEcf   > 0) lines.push({label: '2nd Right – ECF' + bQtySuffix,   amount: bEcf   * 0.5 * bQty, taxable: false, isSpace: true});
     }
-    if (chk('cmpB_3rdRight') && !bEstate) {
+    if (chk('cmpB_3rdRight') && !bEstate && !bLawnCrypt) {
       if (bSpace > 0) lines.push({label: bRightPrefix3 + bQtySuffix, amount: bSpace * 0.5 * bQty, taxable: false, isSpace: true});
       if (bEcf   > 0) lines.push({label: '3rd Right – ECF' + bQtySuffix,   amount: bEcf   * 0.5 * bQty, taxable: false, isSpace: true});
     }
@@ -23103,7 +23154,9 @@ async function generateRICContractCore(clientData) {
     var _row2Note = '';
     if (secRight && /^Additional Right/i.test(secRight.label || '')) {
       var _row2Crypt = exemptLines.some(function(l){ return /^Additional Right – Mausoleum ECF/.test(l.label || ''); });
-      _row2Note = 'Row 2: additional right(s) of interment in the ' + (_row2Crypt ? 'crypt.' : 'niche.');
+      // A Garden 21 lawn crypt's one Additional right (Martice 12/10) carries a plain 'Additional Right – ECF' line.
+      var _row2LawnCrypt = !_row2Crypt && exemptLines.some(function(l){ return /^Additional Right – ECF/.test(l.label || ''); });
+      _row2Note = 'Row 2: additional right(s) of interment in the ' + (_row2Crypt ? 'crypt.' : _row2LawnCrypt ? 'lawn crypt.' : 'niche.');
     }
     // Per-line widths (chars): Notes 5 is narrower than 6-9 because "Remarks:" label sits
     // beside it. Conservative caps at fontSize 8 (Helvetica ~4pt/char average).
