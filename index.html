@@ -10104,7 +10104,13 @@ function cemUpdate() {
 
   qsAt('cem:recording');
   // Recording
-  if (chk('qRecGround')) { var rGq = qty('qRecGroundQty'); lines.push({label:'Recording Fee – Interment' + (rGq>1?' ×'+rGq:''), amount:bwFee('RECORDING:all')*rGq, taxable:false}); }
+  // The ground box follows the quote's O&C (Martice 12/11): an urn going into the ground (the
+  // $985 lawn-space or $875 ground inurnment, tagged groundOC) is recorded as an inurnment, as
+  // the urn burial package already says. Any casket O&C ("Lawn Interment …") keeps "Interment".
+  // Same fee; only the label changes, and the RIC's recording line reads it from the label.
+  var rGword = lines.some(function(l){ return l.groundOC && !l.isDiscount; })
+            && !lines.some(function(l){ return !l.isDiscount && /^Lawn Interment/.test(l.label || ''); }) ? 'Inurnment' : 'Interment';
+  if (chk('qRecGround')) { var rGq = qty('qRecGroundQty'); lines.push({label:'Recording Fee – ' + rGword + (rGq>1?' ×'+rGq:''), amount:bwFee('RECORDING:all')*rGq, taxable:false}); }
   if (chk('qRecMaus'))   { var rMq = qty('qRecMausQty');   lines.push({label:'Recording Fee – Entombment' + (rMq>1?' ×'+rMq:''), amount:bwFee('RECORDING:all')*rMq, taxable:false}); }
   if (chk('qRecNiche'))  { var rNq = qty('qRecNicheQty');  lines.push({label:'Recording Fee – Inurnment' + (rNq>1?' ×'+rNq:''), amount:bwFee('RECORDING:all')*rNq, taxable:false}); }
 
@@ -21703,6 +21709,9 @@ function bwCompareQuoteVintage(savedLines, savedTotal, liveLines, liveTotal) {
   var missing = [], changed = [];
   saved.forEach(function(s) {
     var m = liveByKey[_bwLineKey(s)];
+    // A ground-inurnment quote saved before 12/11 says "Recording Fee – Interment"; today's rebuild
+    // says "– Inurnment" (same fee). Match it there before calling it a line that could not be rebuilt.
+    if (!m && /^Recording Fee – Interment/.test(s.label || '')) m = liveByKey[_bwLineKey({ label: s.label.replace('Recording Fee – Interment', 'Recording Fee – Inurnment') })];
     if (!m) { missing.push(s); return; }
     if (Math.abs((m.amount || 0) - (s.amount || 0)) > 0.005) changed.push({ label: s.label, was: s.amount, now: m.amount });
   });
