@@ -4395,3 +4395,7 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   Container". Display only (stored line unchanged; saved quotes relabel on open). Same rule as desktop app 1.0.0.71.
   New suite 24/0; npm test 6,178/0; syntax 9/0; GA + ClearPoint field dumps 2,825 fields, 0 diffs. Not changed: GA/CP
   "Model # and Name" still says "Cremation Container: ..." (contract side, awaiting Martice).
+- 2026-12-12 GA + ClearPoint "Model # and Name" (c5df350e): cremation-list items print "#<item #> <name>" with no
+  "Cremation Container:" prefix on any plan, e.g. "#147970 Grey Doeskin Oval – Cloth, Crepe" (Martice: a cremation casket
+  only means safe to cremate; copy the Batesville name with the item number). Field dumps 10 cases / 4,827 fields: only
+  that field changed (18); regular casket 0 diffs. Rental combos unchanged in format. npm test 6,183/0; syntax 9/0.
