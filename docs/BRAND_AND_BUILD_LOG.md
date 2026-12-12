@@ -4405,3 +4405,8 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   Watson..."). Nothing is removed automatically (family may not have decided). (2) Cremation without a plan (or savings
   off) and no container: "No cremation container on this quote. Add one (Trayview from $480)...". Lines/totals/family
   models/text/saved state identical on 14 quotes; contracts untouched. npm test 6,223/0 (98 suites); syntax 9/0.
+- 2026-12-12 FH "Remove plan savings" / "Restore plan savings" (a76db0d4, Martice): staff-only button in Plan Line Items
+  (same as desktop app btnFhNoSave) for packages with savings; takes the package discount to 0 via a flag (no line
+  prices edited), saved as noPlanSavings only when on; plan warnings now say "use Remove plan savings" and hide once
+  removed. Flag off: quotes + GA/CP contracts identical (6,740 fields, 0 diffs); flag on: total up by exactly the
+  savings, no savings line on family output; GA/CP 9 fields each (discount row, totals, CP trusted). npm 6,263/0.
