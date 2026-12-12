@@ -37,8 +37,8 @@ await page.waitForTimeout(600);
 
 const CHEAP = 'Trayview from $480';
 const PLAIN = 'No cremation container on this quote. Add one (' + CHEAP + ') or note that the family is providing one.';
-const PLAN_CREM = "This plan's savings apply only when the cremation container or casket is bought from Bonney Watson. None is on this quote yet. Add one (" + CHEAP + ') or, if the family is providing their own, remove the plan savings.';
-const PLAN_CASKET = "This plan's savings apply only when the casket is bought from Bonney Watson. No casket is on this quote yet. If the family is providing their own, remove the plan savings.";
+const PLAN_CREM = "This plan's savings apply only when the cremation container or casket is bought from Bonney Watson. None is on this quote yet. Add one (" + CHEAP + ') or, if the family is providing their own, use Remove plan savings.';
+const PLAN_CASKET = "This plan's savings apply only when the casket is bought from Bonney Watson. No casket is on this quote yet. If the family is providing their own, use Remove plan savings.";
 
 // Build one FH quote; return the warning state on the FH builder and the Combined pull panel.
 async function run(spec) {

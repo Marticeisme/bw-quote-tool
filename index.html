@@ -3180,8 +3180,12 @@ tr:hover td{background:var(--navy-100);}
               <span>Plan Price: <strong id="fhPlanNet">$0</strong></span>
             </div>
             <div id="fhPlanSavingsNote" style="display:none;margin-top:6px;font-size:12px;color:var(--red);"></div>
+            <!-- Staff only (Martice 12/12, same as the desktop app's btnFhNoSave): takes the plan savings off this
+                 quote, or puts them back. Shown on burial / cremation / direct packages that carry savings
+                 (not the customer-provided packages). fhUpdate() sets its text and visibility. -->
+            <button type="button" id="fhNoPlanSaveBtn" class="btn-add-item no-print" style="display:none;margin-top:6px;" onclick="fhTogglePlanSavings()" title="Staff only. Plan savings apply only when the casket (or cremation container) is bought from Bonney Watson. If the family provides their own casket, remove the plan savings. This takes the plan savings off this quote (the family quote then shows no savings line). Click again to put them back.">Remove plan savings</button>
             <!-- Staff-only (screen panel; family outputs are built from the lines, never from this). Martice 12/02. -->
-            <div id="fhPlanCasketNote" class="no-print" style="display:none;margin-top:6px;padding:6px 8px;font-size:12px;line-height:1.4;color:#7a4b00;background:#fff6e0;border:1px solid #f0c36d;border-radius:6px;" title="Staff note: not printed on the family quote">This plan's savings apply only when the casket is bought from Bonney Watson. No casket is on this quote yet. If the family is providing their own, remove the plan savings.</div>
+            <div id="fhPlanCasketNote" class="no-print" style="display:none;margin-top:6px;padding:6px 8px;font-size:12px;line-height:1.4;color:#7a4b00;background:#fff6e0;border:1px solid #f0c36d;border-radius:6px;" title="Staff note: not printed on the family quote">This plan's savings apply only when the casket is bought from Bonney Watson. No casket is on this quote yet. If the family is providing their own, use Remove plan savings.</div>
             <!-- Staff-only (Martice 12/12): cremation plan with no container or casket on the quote. Text set by fhUpdate(). -->
             <div id="fhNoContainerNote" class="no-print" style="display:none;margin-top:6px;padding:6px 8px;font-size:12px;line-height:1.4;color:#7a4b00;background:#fff6e0;border:1px solid #f0c36d;border-radius:6px;" title="Staff note: not printed on the family quote"></div>
           </div>
@@ -13867,6 +13871,10 @@ var FH_PLANS = {
 var _activePlanType = '';
 var _activePlanKey  = '';
 var _lockedPlanDiscount = 0;
+// Staff "Remove plan savings" (Martice 12/12, the desktop app's varFhNoSave): true = the package
+// savings line is left off this quote (the family provides their own casket or container). Picking
+// or clearing a package resets it; saved with the quote only when true (captureFhState).
+var _fhNoPlanSavings = false;
 var _fhLines = [], _fhTotal = 0;
 var _fhDiscData = null;
 
@@ -14005,6 +14013,7 @@ function fhPlanChange(type) {
 
   _activePlanType = planData ? activeType : '';
   _activePlanKey  = activeKey;
+  _fhNoPlanSavings = false;   // a new (or no) package starts with its savings on, as in the app
 
   var planItemsEl = el('fhPlanItems');
   planItemsEl.innerHTML = '';
@@ -14220,6 +14229,13 @@ function _fhCheapestContainer() {
   return _fhCheapContCache;
 }
 
+// "Remove plan savings" / "Restore plan savings" (staff only). Only the flag changes; fhUpdate()
+// leaves the package savings line off while it is set. No line prices are edited.
+function fhTogglePlanSavings() {
+  _fhNoPlanSavings = !_fhNoPlanSavings;
+  fhUpdate();
+}
+
 function fhUpdate() {
   try {
   var lines = [];
@@ -14260,9 +14276,21 @@ function fhUpdate() {
     // A courtesy, infant or clergy discount does not touch the savings: it is added on top (Martice,
     // 12/02/2026, reversing the 12/01 "one or the other" rule). Only the slot rule removes them.
     var planDiscount = slotsShort.length ? 0 : _lockedPlanDiscount * fhPersonQty;
+    // Staff "Remove plan savings" (Martice 12/12): burial, cremation and direct packages, not the GPL's
+    // own customer-provided ones (their savings already assume the family's casket / container).
+    var _fhNoSaveOk = /^(burial|crem|direct|dburial)$/.test(planType)
+      && !((planType === 'dburial' && planKey === '3780c') || (planType === 'direct' && planKey === '3055c'));
+    var _fhSaveOff = _fhNoPlanSavings && _fhNoSaveOk;
+    var _fhNoSaveBtn = el('fhNoPlanSaveBtn');
+    if (_fhNoSaveBtn) {
+      _fhNoSaveBtn.style.display = (_fhNoSaveOk && (_fhSaveOff || planDiscount > 0)) ? 'inline-block' : 'none';
+      _fhNoSaveBtn.textContent = _fhSaveOff ? 'Restore plan savings' : 'Remove plan savings';
+    }
+    if (_fhSaveOff) planDiscount = 0;
     var shortNote = el('fhPlanSavingsNote');
     if (shortNote) {
-      shortNote.textContent = !(_lockedPlanDiscount > 0) ? ''
+      shortNote.textContent = _fhSaveOff ? 'Plan savings removed (family provides their own casket or container).'
+        : !(_lockedPlanDiscount > 0) ? ''
         : slotsShort.length ? 'Package savings removed: nothing on the quote covers ' + slotsShort.map(function(k){ return FH_SLOT_NAMES[k] || k; }).join(', ') + '.'
         : '';
       shortNote.style.display = shortNote.textContent ? 'block' : 'none';
@@ -14279,6 +14307,7 @@ function fhUpdate() {
     Object.keys(FH_PLAN_SELECTS).forEach(function(t) {
       if (el(FH_PLAN_SELECTS[t] + 'Disp')) setDisp(FH_PLAN_SELECTS[t] + 'Disp', 0);
     });
+    if (el('fhNoPlanSaveBtn')) el('fhNoPlanSaveBtn').style.display = 'none';
   }
 
   qsAt('fh:prof');
@@ -14510,9 +14539,10 @@ function fhUpdate() {
       var _fhCheap = _fhCheapestContainer(), _fhAdd = 'Add one' + (_fhCheap ? ' (' + _fhCheap + ')' : '');
       if (planType === 'crem' && _fhSaves) {
         _fhNoContainerWarn = "This plan's savings apply only when the cremation container or casket is bought from Bonney Watson. "
-          + 'None is on this quote yet. ' + _fhAdd + ' or, if the family is providing their own, remove the plan savings.';
+          + 'None is on this quote yet. ' + _fhAdd + ' or, if the family is providing their own, use Remove plan savings.';
       } else {
-        var _fhFamilyCont = false;
+        // Savings taken off with "Remove plan savings": staff have said the family provides their own.
+        var _fhFamilyCont = !!(_fhSaveOff);
         el('fhPlanArea').querySelectorAll('.plan-item-row .pi-label').forEach(function(i){ if (_fhFamilyProvidesCont(i.value)) _fhFamilyCont = true; });
         el('fhCustomLines').querySelectorAll('.custom-line-row .cl-desc').forEach(function(i){ if (_fhFamilyProvidesCont(i.value)) _fhFamilyCont = true; });
         if (!_fhFamilyCont) _fhNoContainerWarn = 'No cremation container on this quote. ' + _fhAdd + ' or note that the family is providing one.';
@@ -14610,7 +14640,7 @@ function resetFHQuote() {
   ['fhDirectCremPlan','fhDirectBurialPlan','fhTerraPlan','fhShipPlan','fhDisinterPlan'].forEach(function(id){ if (el(id)) el(id).value = ''; });
   el('fhPlanItems').innerHTML = '';
   el('fhPlanArea').style.display = 'none';
-  _activePlanType = ''; _activePlanKey = ''; _lockedPlanDiscount = 0;
+  _activePlanType = ''; _activePlanKey = ''; _lockedPlanDiscount = 0; _fhNoPlanSavings = false;
   ['fhViewing','fhReception','fhCasket','fhCasketSearch','fhRentalCasket','fhCremContainer','fhMemPkg','fhCountyFee','fhDiscType','fhDiscMode','fhUrnPick','fhFlowerPick'].forEach(function(id) {
     var e = el(id); if (e) e.value = '';
   });
@@ -16187,7 +16217,7 @@ function captureFhState() {
       }
     });
   }
-  return {
+  var fhState = {
     fields: captureFieldState(fieldIds),
     customLines: captureCustomLines('fhCustomLines'),
     discounts: captureDiscountRows('fhDiscountList'),
@@ -16203,6 +16233,9 @@ function captureFhState() {
     activePlanType: _activePlanType || '',
     lockedPlanDiscount: _lockedPlanDiscount || 0
   };
+  // Written only when set, so a quote with its savings on saves exactly as before (Martice 12/12).
+  if (_fhNoPlanSavings && _activePlanKey) fhState.noPlanSavings = true;
+  return fhState;
 }
 
 var _cemSavedQuotes = [];
@@ -21970,6 +22003,7 @@ function _bwRestoreFhState(s) {
       if (container) { container.innerHTML = ''; s.planItems.forEach(function(item){ container.appendChild(makePlanRow(item.label, item.amount, _fhPlanItemTaxable(item), _fhPlanItemSlot(item), !!item.slotPick)); }); }
     }
   }
+  _fhNoPlanSavings = !!(s.activePlanKey && s.noPlanSavings);   // after fhPlanChange, which resets it; old saves: off
   fhQuoteTypeChange();
 }
 function loadSavedFhQuote(id) {
@@ -28623,6 +28657,7 @@ async function downloadCombQuotePDF() {
             }
           }
         }
+        _fhNoPlanSavings = !!(fd.activePlanKey && fd.noPlanSavings);   // "Remove plan savings" (12/12); old saves: off
         if (typeof fhQuoteTypeChange === 'function') fhQuoteTypeChange();
         if (typeof fhUpdate === 'function') fhUpdate();
       }

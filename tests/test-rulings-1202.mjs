@@ -510,7 +510,7 @@ console.log('\nFH: plan savings need a Bonney Watson casket or container (staff-
   });
   ok('burial plan, no casket: note shown, savings NOT removed', r.burialNone.shown && r.burialNone.savings > 0, r.burialNone);
   // Reworded 12/12 (Martice): burial packages only; cremation plans get their own wording (test-fh-no-container-warning.mjs).
-  ok('note wording is the ruling', r.burialNone.text === "This plan's savings apply only when the casket is bought from Bonney Watson. No casket is on this quote yet. If the family is providing their own, remove the plan savings.", r.burialNone.text);
+  ok('note wording is the ruling', r.burialNone.text === "This plan's savings apply only when the casket is bought from Bonney Watson. No casket is on this quote yet. If the family is providing their own, use Remove plan savings.", r.burialNone.text);
   ok('never on family outputs: not in the FH family quote model', !/savings apply only/i.test(r.familyModel));
   ok('the note is marked no-print', r.noPrintClass);
   ok('burial plan + BW casket: note hidden, savings unchanged', !r.burialCasket.shown && r.burialCasket.savings === r.burialNone.savings, r.burialCasket);
