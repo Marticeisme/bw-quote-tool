@@ -4388,3 +4388,10 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   21/21, full suite 6,154/0, syntax 9/0. RIC checked in Acrobat 12/12: "Inurnment" fits its box, no stray text.
 - 2026-12-12 reference-docs/Marker_Sizes_Pricing_2026.pdf: 32x20 G1 Tariffed row corrected to $3,427.92 (was
   $4,146.62) in the 12/11 tax-label sweep. Martice approved the 12/11 guide tax fixes without further review.
+- 2026-12-12 Browser tab icon (8bb27b2e): favicon.svg / favicon-32.png / favicon-180.png = the orange BW fleur-in-ring
+  (#e84610, from the logo mark) linked in index.html head; replaces the browser's default globe (Martice).
+- 2026-12-12 FH cremation caskets (071fa4fc): Grey Doeskin (#147970) and Clifton (#263630) in the cremation list read
+  "Casket:" on a burial plan and "Cremation casket:" on a cremation plan / no plan; true containers keep "Cremation
+  Container". Display only (stored line unchanged; saved quotes relabel on open). Same rule as desktop app 1.0.0.71.
+  New suite 24/0; npm test 6,178/0; syntax 9/0; GA + ClearPoint field dumps 2,825 fields, 0 diffs. Not changed: GA/CP
+  "Model # and Name" still says "Cremation Container: ..." (contract side, awaiting Martice).
