@@ -4381,3 +4381,10 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   from the stranded-sheet check, manifest re-recorded for both marker PDFs (sizes PDF unaffected: all CSS scoped to
   ?part=photos). test-marker-guide-prices 89/0; verify_guide_pages only the 3 pre-existing stale guides (Cemetery
   Property, Cremation, Urn Placement). Syntax 9/0.
+
+- 2026-12-12 Recording fee label (fc762cf3): when the quote's O&C is a ground inurnment ($985 urn vault or $875 urn
+  garden) and there is no casket O&C, the ground recording line reads "Recording Fee – Inurnment" (casket stays
+  "– Interment"; $235 unchanged). Saved quotes rebuild with the new label; saved RICs keep what they stored. Playwright
+  21/21, full suite 6,154/0, syntax 9/0. RIC checked in Acrobat 12/12: "Inurnment" fits its box, no stray text.
+- 2026-12-12 reference-docs/Marker_Sizes_Pricing_2026.pdf: 32x20 G1 Tariffed row corrected to $3,427.92 (was
+  $4,146.62) in the 12/11 tax-label sweep. Martice approved the 12/11 guide tax fixes without further review.
