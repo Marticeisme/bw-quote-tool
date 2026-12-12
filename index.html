@@ -6187,6 +6187,17 @@ var CP_AUTO_KWS = ['Additional Ceremony Hour','Additional Mileage','Additional T
 // a package that named its urns by product ("Grecian Blue", "Grecian Blue Heart", "Grecian Blue
 // Token", saved FH quote 10/20) had all three dropped from both contracts ($435 short, tax still
 // charged). Now also: keepsake words, or a product whose every word is in one URN_DATA name.
+// "Model # and Name" on the GA and ClearPoint Casket row for a cremation-list line (Martice 12/12):
+// the Batesville name with its item number, as caskets already print ('#279133 Virgo White/Gold'),
+// never a category word. Grey Doeskin / Clifton are real caskets usable for burial or cremation;
+// Andura, Standard Brown etc. are containers. "Cremation Container: Grey Doeskin Oval – Cloth, Crepe
+// (#147970)" -> "#147970 Grey Doeskin Oval – Cloth, Crepe"; no item number -> just the name.
+function bwCremListModel(label) {
+  var s = String(label || '').replace(/^(?:Cremation Container|Cremation casket|Casket):\s*/i, '').trim();
+  var m = s.match(/\(#?(\d+)\)/);
+  if (!m) return s;
+  return '#' + m[1] + ' ' + s.replace(/\s*\(#?\d+\)\s*/, ' ').replace(/\s+/g, ' ').trim();
+}
 function bwIsUrnLine(l) {
   if (!l || l.isDiscount) return false;
   var lb = String(l.label || '').toLowerCase();
@@ -6558,8 +6569,8 @@ async function printGAContract() {
     formCasketModelNum = casketModelNum ? casketModelNum + ' ' + casketModelName : casketModelName;
   } else {
     formCasketPrice    = cremContPrice;
-    formCasketModel    = cremContLabel;
-    formCasketModelNum = cremContLabel;
+    formCasketModel    = bwCremListModel(cremContLabel);   // '#147970 Grey Doeskin ...' (Martice 12/12)
+    formCasketModelNum = formCasketModel;
   }
   // Rental casket → the Casket row too (Martice, 2026-11-04, same ruling as ClearPoint). The FH
   // builder keeps rentals off the "Casket:" prefix (a rental is not a sale), so this importer
@@ -25215,7 +25226,7 @@ async function generateClearPointContract() {
     // container. (Was: isBurial ? casketPrice : cremContPrice, which dropped the casket on
     // cremation dispositions.)
     var formCasketPrice = casketPrice > 0 ? casketPrice : cremContPrice;
-    var formCasketModel = casketPrice > 0 ? (casketModelNum ? casketModelNum + ' ' + casketModelName : casketModelName) : cremContLabel;
+    var formCasketModel = casketPrice > 0 ? (casketModelNum ? casketModelNum + ' ' + casketModelName : casketModelName) : bwCremListModel(cremContLabel);
     // Rental casket → the CASKET row too (Martice, 2026-11-04: "Casket row"). The FH builder keeps
     // rentals off the "Casket:" prefix on purpose (a rental is not a sale), so they used to be
     // dropped from the contract entirely: a viewing-then-cremation quote with a $1,930 rental came

@@ -69,7 +69,9 @@ ok('grand total = the quote total to the cent', Math.abs(num(r.grand) - r.total)
 console.log('\nno rental (unchanged behaviour)');
 r = await gen(BASE_LINES);
 ok('Casket row = the container alone', num(r.casket) === 480, r.casket);
-ok('Model # and Name keeps the container label as before', r.model === 'Cremation Container: Trayview Cremation Container #242414', r.model);
+// Martice 12/12: "Model # and Name" carries no category word, so the "Cremation Container:" prefix is
+// dropped (bwCremListModel). This fixture's label has no "(#...)", so the name is otherwise unchanged.
+ok('Model # and Name = the container name without the "Cremation Container:" prefix', r.model === 'Trayview Cremation Container #242414', r.model);
 ok('grand total = the quote total to the cent', Math.abs(num(r.grand) - r.total) < 0.005, [r.grand, r.total]);
 ok('no page errors', errs.length === 0, errs.slice(0, 3));
 

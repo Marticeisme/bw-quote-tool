@@ -180,6 +180,18 @@ ok('the save holds the stored label (old saves look exactly like this)', reopen.
 ok('reopened quote shows "Casket: Grey Doeskin..." on its burial plan', reopen.summary[0] === 'Casket: ' + GD, reopen.summary);
 ok('rebuild check: nothing missing or changed, same total', reopen.missing === 0 && reopen.changed === 0 && reopen.same, reopen);
 
+console.log('\n8. GA / ClearPoint "Model # and Name": item number + Batesville name, no category word (Martice 12/12)');
+const models = await page.evaluate(() => [
+  'Cremation Container: Grey Doeskin Oval – Cloth, Crepe (#147970)', 'Cremation Container: Clifton – Hardwood Select (#263630)',
+  'Cremation Container: Andura Cremation Container (#279179)', 'Grey Doeskin Oval – Cloth, Crepe (#147970)',
+  'Cremation Container: Trayview Cremation Container #242414', 'Cremation Container (customer-provided)',
+].map(bwCremListModel));
+ok('Grey Doeskin -> "#147970 Grey Doeskin Oval – Cloth, Crepe"', models[0] === '#147970 Grey Doeskin Oval – Cloth, Crepe', models[0]);
+ok('Clifton -> "#263630 Clifton – Hardwood Select"', models[1] === '#263630 Clifton – Hardwood Select', models[1]);
+ok('a true container drops the prefix too: "#279179 Andura Cremation Container"', models[2] === '#279179 Andura Cremation Container', models[2]);
+ok('the select-option fallback (no prefix) gets the same format', models[3] === '#147970 Grey Doeskin Oval – Cloth, Crepe', models[3]);
+ok('no "(#...)": just the name without the prefix', models[4] === 'Trayview Cremation Container #242414' && models[5] === 'Cremation Container (customer-provided)', models.slice(4));
+
 ok('no page errors or dialogs', errs.length === 0, errs.slice(0, 3));
 clearTimeout(killer);
 await browser.close();
