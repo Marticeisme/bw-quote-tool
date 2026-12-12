@@ -3397,6 +3397,10 @@ tr:hover td{background:var(--navy-100);}
                 <option value="740">Andura Cremation Container (#279179) — $740.00</option>
                 <option value="1195">Novato Cremation Container (#279183) — $1,195.00</option>
                 <option value="1570">Hadley Cremation Container (#279185) — $1,570.00</option>
+              </optgroup>
+              <!-- Real Batesville caskets also offered for cremation (Martice 12/11): the quote line reads
+                   "Cremation casket:" on a cremation plan and "Casket:" on a burial plan (bwFhShowLabel). -->
+              <optgroup label="── Cremation Caskets ──">
                 <option value="4695">Clifton – Hardwood Select (#263630) — $4,695</option>
                 <option value="1610">Grey Doeskin Oval – Cloth, Crepe (#147970) — $1,610</option>
               </optgroup>
@@ -8232,6 +8236,33 @@ var CASKET_DATA = [
   {n:"Z64 Classic Gold",i:"147957",p:23930,l:"Z64 Classic Gold (#147957) — $23,930.00"},
 ];
 
+// ═══ CREMATION CASKETS (Martice 12/11) ═══
+// Grey Doeskin Oval (#147970) and Clifton (#263630) are real Batesville caskets that are also offered
+// in the cremation list (fhCremContainer). On a quote they read "Casket: ..." on a burial plan and
+// "Cremation casket: ..." on a cremation plan (or no plan); "Cremation Container" is only for true
+// containers. Same rule as the desktop app 1.0.0.71: a container-list item whose "(#SKU)" is a casket
+// in CASKET_DATA. The label is computed for DISPLAY only: the line itself keeps "Cremation Container: ..."
+// so saved quotes, the rebuild check and the GA / ClearPoint importers read exactly what they did.
+function bwFhIsCremPlan(planType) { return !planType || planType === 'crem' || planType === 'direct'; }
+function bwFhShowLabel(label, planType) {
+  var m = /^Cremation Container:\s*/i.exec(String(label == null ? '' : label));
+  if (!m) return label;
+  var rest = label.slice(m[0].length), sku = /\(#(\d+)\)/.exec(rest);
+  if (!sku || !CASKET_DATA.some(function(c){ return c.i === sku[1]; })) return label;
+  return (bwFhIsCremPlan(planType) ? 'Cremation casket: ' : 'Casket: ') + rest;
+}
+// Copies of FH lines with display labels. planType defaults to the live builder's plan.
+function bwFhShowLines(lines, planType) {
+  if (planType === undefined) planType = (typeof _activePlanType !== 'undefined') ? _activePlanType : '';
+  return (lines || []).map(function(l) {
+    var lb = bwFhShowLabel(l && l.label, planType);
+    if (!l || lb === l.label) return l;
+    var c = {}; for (var k in l) c[k] = l[k];
+    c.label = lb;
+    return c;
+  });
+}
+
 // ═══ URN DATA ═══
 var URN_DATA = [
   {n:"Eagle in Flight Bronze Urn",i:"",p:2460,l:"Eagle in Flight Bronze Urn — $2,460.00"},
@@ -10835,7 +10866,7 @@ function exportCemQuote() {
 
 function exportFhQuote() {
   try {
-    var text = buildExportText(_fhLines || [], _fhTotal || 0, val('fhClientName'), 'Funeral Home Quote');
+    var text = buildExportText(bwFhShowLines(_fhLines), _fhTotal || 0, val('fhClientName'), 'Funeral Home Quote');
     var btn = el('fhCopyBtn');
     navigator.clipboard.writeText(text).then(function() {
       if (btn) { btn.textContent = '[OK]'; setTimeout(function(){ btn.textContent = 'Copy'; }, 2000); }
@@ -10878,7 +10909,7 @@ function emailCemQuote() {
 
 function emailFhQuote() {
   var clientName = val('fhClientName') || '';
-  var text = buildExportText(_fhLines || [], _fhTotal || 0, clientName, 'Funeral Home Quote');
+  var text = buildExportText(bwFhShowLines(_fhLines), _fhTotal || 0, clientName, 'Funeral Home Quote');
   var subject = encodeURIComponent('Bonney Watson Funeral Home Quote' + (clientName ? ' – ' + clientName : ''));
   // The lock-in line is pre-need only; at need the approved short email goes instead (2026-12-01).
   var body = encodeURIComponent(bwQuoteEmailBody('fh', text, clientName));
@@ -11826,7 +11857,7 @@ function _fqBuildModel(opts){
   var surfaces=[], grand=0, taxAmt=0;
   opts.surfaces.forEach(function(s){
     if(!s.lines || !s.lines.length) return;
-    var g=_fqSurfaceGroups(s.lines, s.kind, s.owned);
+    var g=_fqSurfaceGroups(s.kind==='fh' ? bwFhShowLines(s.lines) : s.lines, s.kind, s.owned);
     if(!g.groups.length && !g.discount) return;
     // subtotal = PRE-tax net (what the printed rows add up to); total = tax-inclusive grand total
     // for this surface (what the payment math has always been based on). Keep them distinct.
@@ -14454,7 +14485,7 @@ function fhUpdate() {
 
   _fhLines = lines;
   _fhDiscData = {amount: discAmt, mode: discMode || '', label: discLabel};
-  _fhTotal = renderSummary('fhSummary', lines, discAmt, discLabel, discMode);
+  _fhTotal = renderSummary('fhSummary', bwFhShowLines(lines, planType), discAmt, discLabel, discMode);
   qsEnd('section-fh-quote');
   // Update Maxima insurance payment table
   try { fhInsCalc(); } catch(e) {}
@@ -14567,7 +14598,7 @@ function pullCemetery() {
 function _syncCombinedFuneral() {
   // _fhLines already includes its own discount line(s), pushed inside fhUpdate() — do not push
   // _fhDiscData again here, or the discount prints twice on the Combined Quote.
-  _combFhLines = _fhLines.slice();
+  _combFhLines = bwFhShowLines(_fhLines);   // display copy: Grey Doeskin / Clifton read Casket / Cremation casket
   _combFhTotal = _fhTotal;
   var dispEl = el('combFhDisp'), breakEl = el('combFhBreakdown');
   if (_fhLines.filter(function(l){return !l.isDiscount;}).length === 0) {
@@ -22458,7 +22489,7 @@ function fhCompareUpdate() {
   } else if (el('fhCmpA_monthly')) { el('fhCmpA_monthly').textContent = ''; }
   if (el('fhCmpA_breakdown') && _fhLines) {
     var abkd = '';
-    _fhLines.filter(function(l){return !l.isDiscount && l.amount > 0;}).forEach(function(l){
+    bwFhShowLines(_fhLines).filter(function(l){return !l.isDiscount && l.amount > 0;}).forEach(function(l){
       abkd += '<span style="color:' + (l.taxable ? 'var(--blue)' : 'var(--text)') + ';">' + l.label + ' — ' + fmt(l.amount) + '</span><br>';
     });
     _fhLines.filter(function(l){return l.isDiscount;}).forEach(function(l){
@@ -22487,7 +22518,7 @@ function calcFhBTotal() {
   // Mirror mode: copy all non-planItem lines from current FH quote
   if (isMirror && _fhLines && _fhLines.length) {
     _fhLines.forEach(function(l) {
-      if (!l.planItem && !l.isDiscount) lines.push({label: l.label, amount: l.amount, taxable: l.taxable});
+      if (!l.planItem && !l.isDiscount) lines.push({label: bwFhShowLabel(l.label, planV ? planV.split('|')[0] : ''), amount: l.amount, taxable: l.taxable});
     });
   } else {
     // Manual services
@@ -22633,7 +22664,7 @@ function printFhCompare() {
     showPayment: false,
     options: [
       { letter: 'A', note: 'current quote', label: aPlan || 'Current Quote',
-        lines: _fhLines || [], total: (typeof _fhTotal !== 'undefined' ? _fhTotal : 0) },
+        lines: bwFhShowLines(_fhLines), total: (typeof _fhTotal !== 'undefined' ? _fhTotal : 0) },
       { letter: 'B', note: isMirror ? 'mirrors Option A items' : '', label: b.label || 'Individual Services',
         lines: b.lines || [], total: b.total || 0 }
     ]
@@ -27010,7 +27041,7 @@ function copySummaryText(lines, total, clientName, quoteType, btnId, owned) {
 }
 
 function copyFhSummary() {
-  copySummaryText(_fhLines || [], _fhTotal || 0, val('fhClientName'), 'Funeral Home Quote', 'fhCopyBtn');
+  copySummaryText(bwFhShowLines(_fhLines), _fhTotal || 0, val('fhClientName'), 'Funeral Home Quote', 'fhCopyBtn');
 }
 
 function copyCemSummary() {
@@ -28297,7 +28328,7 @@ function categorizeFHLines(lines) {
     if (l.isDiscount) return 'Discounts';
     if (l.memPkg)     return 'Memorial Packages';
     var lb = l.label;
-    if (/^Casket:|^Rental Casket:|^Cremation Container:|Cremation Container/i.test(lb)) return 'Caskets';
+    if (/^Casket:|^Rental Casket:|^Cremation casket:|^Cremation Container:|Cremation Container/i.test(lb)) return 'Caskets';
     if (/Memorial Package|Memorial Collection|Memorial.*Pkg/i.test(lb)) return 'Memorial Packages';
     if (/^Urn:|Urn Allowance/i.test(lb))                                return 'Urns';
     if (/Flowers?:|Floral|Arrangement|Spray|Corsage|Boutonniere|Flower Allowance/i.test(lb)) return 'Flowers';
@@ -30490,7 +30521,7 @@ function bwQuoteText(kind) {
   } else if (kind === 'fh') {
     name  = val('fhClientName');
     title = 'Funeral home quote';
-    rows  = _bwTextRows(_fhLines).concat(_bwTextDiscounts(_fhLines));
+    rows  = _bwTextRows(bwFhShowLines(_fhLines)).concat(_bwTextDiscounts(_fhLines));
     tax = _bwTaxOfLines(_fhLines || []); total = _fhTotal || 0;
   } else {
     name  = val('cemClientName') || val('fhClientName');
