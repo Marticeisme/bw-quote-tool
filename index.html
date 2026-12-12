@@ -3181,7 +3181,9 @@ tr:hover td{background:var(--navy-100);}
             </div>
             <div id="fhPlanSavingsNote" style="display:none;margin-top:6px;font-size:12px;color:var(--red);"></div>
             <!-- Staff-only (screen panel; family outputs are built from the lines, never from this). Martice 12/02. -->
-            <div id="fhPlanCasketNote" class="no-print" style="display:none;margin-top:6px;padding:6px 8px;font-size:12px;line-height:1.4;color:#7a4b00;background:#fff6e0;border:1px solid #f0c36d;border-radius:6px;" title="Staff note: not printed on the family quote">Plan savings apply only when the casket (or cremation container) is bought from Bonney Watson. If the family provides their own casket, remove the plan savings.</div>
+            <div id="fhPlanCasketNote" class="no-print" style="display:none;margin-top:6px;padding:6px 8px;font-size:12px;line-height:1.4;color:#7a4b00;background:#fff6e0;border:1px solid #f0c36d;border-radius:6px;" title="Staff note: not printed on the family quote">This plan's savings apply only when the casket is bought from Bonney Watson. No casket is on this quote yet. If the family is providing their own, remove the plan savings.</div>
+            <!-- Staff-only (Martice 12/12): cremation plan with no container or casket on the quote. Text set by fhUpdate(). -->
+            <div id="fhNoContainerNote" class="no-print" style="display:none;margin-top:6px;padding:6px 8px;font-size:12px;line-height:1.4;color:#7a4b00;background:#fff6e0;border:1px solid #f0c36d;border-radius:6px;" title="Staff note: not printed on the family quote"></div>
           </div>
         </div>
       </div>
@@ -4342,6 +4344,8 @@ tr:hover td{background:var(--navy-100);}
             <span id="combFhDisp" class="pull-result" style="margin-left:12px;">—</span>
           </div>
           <div id="combFhBreakdown" style="display:none;" class="breakdown-lines"></div>
+          <!-- Staff-only (Martice 12/12): same warning as fhNoContainerNote, for the pulled FH quote. -->
+          <div id="combFhNoContainerNote" class="no-print" style="display:none;margin-top:6px;padding:6px 8px;font-size:12px;line-height:1.4;color:#7a4b00;background:#fff6e0;border:1px solid #f0c36d;border-radius:6px;" title="Staff note: not printed on the family quote"></div>
         </div>
       </div>
       <!-- Additional Items -->
@@ -14191,6 +14195,31 @@ function fhFlowerRender() {
   list.innerHTML = html;
 }
 
+// Staff-only "no cremation container" warning text ('' = none). Set by fhUpdate(); read by the
+// Combined builder's FH pull panel. Not saved, not printed.
+var _fhNoContainerWarn = '';
+var _fhNoCasketWarn = false;   // burial package with savings and no casket on the quote (fhPlanCasketNote)
+function _fhFamilyProvidesCont(t) {
+  t = String(t || '');
+  return /\b(casket|container)\b/i.test(t) && /(customer|family)[- ]provided|provided by (the )?family|family (is )?provid/i.test(t);
+}
+// "Trayview from $480": the lowest-priced true container in the Cremation Container picker
+// (caskets offered for cremation, i.e. SKUs in CASKET_DATA, are skipped). Read from the options.
+var _fhCheapContCache = null;
+function _fhCheapestContainer() {
+  if (_fhCheapContCache !== null) return _fhCheapContCache;
+  var best = null, sel = el('fhCremContainer');
+  if (sel) Array.prototype.forEach.call(sel.options, function(o) {
+    var p = parseFloat(String(o.value).split('|')[0]);
+    if (!(p > 0)) return;
+    var sku = /\(#(\d+)\)/.exec(o.text);
+    if (sku && typeof CASKET_DATA !== 'undefined' && CASKET_DATA.some(function(c){ return c.i === sku[1]; })) return;
+    if (!best || p < best.p) best = {p: p, n: o.text.replace(/\s*\(#.*$/, '').replace(/\s+(cremation|alternative)?\s*container$/i, '').trim()};
+  });
+  _fhCheapContCache = best ? best.n + ' from $' + best.p.toLocaleString('en-US', {maximumFractionDigits: 2}) : '';
+  return _fhCheapContCache;
+}
+
 function fhUpdate() {
   try {
   var lines = [];
@@ -14401,25 +14430,7 @@ function fhUpdate() {
     setDisp('fhCremContainerDisp', 0);
   }
 
-  // Staff reminder (Martice 12/02): plan savings apply only when the casket or cremation container is
-  // bought from Bonney Watson. Shown, never acted on (the savings are not removed automatically), when a
-  // burial or cremation plan carries savings and no BW casket / container line is on the quote: a
-  // purchased "Casket:", a "Cremation Container:", or a priced container row inside the plan
-  // (Trayview / Standard Brown). A rental casket is not a purchase; the "(customer-provided)" and
-  // "(billed separately)" plan rows are $0 placeholders, so neither counts.
-  var fhCasketNote = el('fhPlanCasketNote');
-  if (fhCasketNote) {
-    // EXCEPTIONS (Martice 12/02): the GPL's own customer-provided packages, Direct Burial (Customer-
-    // Provided Casket) and Direct Cremation (Customer-Provided Container), keep their savings: no note.
-    var _fhCustomerPkg = (planType === 'dburial' && planKey === '3780c') || (planType === 'direct' && planKey === '3055c');
-    var _fhPlanSaves = !!(planKey && planType && /^(dburial|direct|burial|crem)$/.test(planType) && !_fhCustomerPkg
-      && typeof planDiscount === 'number' && planDiscount > 0);
-    var _fhBwCasket = lines.some(function(l) {
-      return l.amount > 0 && (/^Casket:/i.test(l.label) || /^Cremation Container:/i.test(l.label)
-        || (l.planItem && /\b(casket|container)\b/i.test(l.label)));
-    });
-    fhCasketNote.style.display = (_fhPlanSaves && !_fhBwCasket) ? 'block' : 'none';
-  }
+  // (The 12/02 plan-savings casket note is set below the custom lines, with the 12/12 container warning.)
 
   qsAt('fh:merch');
   // Memorial Merchandise (multi-add) \u2014 multiply by person count
@@ -14466,6 +14477,61 @@ function fhUpdate() {
     var t = row.querySelector('.cl-tax').value === 'taxable';
     if (a > 0) lines.push({label: d || 'Custom Item', amount: a, taxable: t, custom: true});
   });
+
+  // Staff-only warnings (Martice 12/12), shown, never acted on: nothing is removed or added, the
+  // plan savings stay until staff remove them. Screen only: never a line, never saved, never printed;
+  // family quotes, PDFs and contracts are built from the lines.
+  //   "a warning should pop up if a package is selected and a casket isn't on the quote at all ...
+  //    i don't want it to physically remove" / "same logic applies" to cremation plans.
+  // On a cremation quote ANY of these from BW qualifies (Martice 12/12): a priced "Casket:",
+  // "Rental Casket:" or "Cremation Container:" line (Grey Doeskin / Clifton from the cremation list
+  // included), or a priced plan row or custom line naming a casket or container (Trayview / Standard
+  // Brown package rows).
+  //  1. Cremation plan (crem) carrying savings, no container: the plan-savings warning (one warning).
+  //  2. Otherwise a cremation quote with no container: the plain container warning. That is a
+  //     cremation plan whose savings are already off, a Direct Cremation package without a container
+  //     in it ("billed separately"; the family-provided case has its own package), or no plan with
+  //     Cremation & Processing / Preparation Prior to Cremation checked. A plan row or custom line
+  //     saying the family provides the container silences this one (not #1: the savings still apply).
+  //  3. Burial package (burial / dburial) carrying savings, no casket: fhPlanCasketNote. A casket is a
+  //     priced "Casket:" or "Rental Casket:" line, Grey Doeskin / Clifton from the cremation list
+  //     (bwFhShowLabel reads them "Casket:" on a burial plan), or a priced plan row or custom line
+  //     naming a casket. Not on Direct Burial (Customer-Provided Casket), the GPL's own package for it.
+  //     Terramation, shipping and disinterment packages carry no casket: no warning.
+  var _fhSaves = !!(planKey && typeof planDiscount === 'number' && planDiscount > 0);
+  _fhNoContainerWarn = '';
+  var _fhCremQuote = planKey ? (planType === 'crem' || planType === 'direct') : (chk('fhCremProcessing') || chk('fhPrepCrem'));
+  if (_fhCremQuote) {
+    var _fhHasCont = lines.some(function(l) {
+      return !l.isDiscount && l.amount > 0 && (/^(Casket|Rental Casket|Cremation Container):/i.test(l.label)
+        || ((l.planItem || l.custom) && /\b(casket|container)\b/i.test(l.label)));
+    });
+    if (!_fhHasCont) {
+      var _fhCheap = _fhCheapestContainer(), _fhAdd = 'Add one' + (_fhCheap ? ' (' + _fhCheap + ')' : '');
+      if (planType === 'crem' && _fhSaves) {
+        _fhNoContainerWarn = "This plan's savings apply only when the cremation container or casket is bought from Bonney Watson. "
+          + 'None is on this quote yet. ' + _fhAdd + ' or, if the family is providing their own, remove the plan savings.';
+      } else {
+        var _fhFamilyCont = false;
+        el('fhPlanArea').querySelectorAll('.plan-item-row .pi-label').forEach(function(i){ if (_fhFamilyProvidesCont(i.value)) _fhFamilyCont = true; });
+        el('fhCustomLines').querySelectorAll('.custom-line-row .cl-desc').forEach(function(i){ if (_fhFamilyProvidesCont(i.value)) _fhFamilyCont = true; });
+        if (!_fhFamilyCont) _fhNoContainerWarn = 'No cremation container on this quote. ' + _fhAdd + ' or note that the family is providing one.';
+      }
+    }
+  }
+  var _fhNcNote = el('fhNoContainerNote');
+  if (_fhNcNote) { _fhNcNote.textContent = _fhNoContainerWarn; _fhNcNote.style.display = _fhNoContainerWarn ? 'block' : 'none'; }
+
+  _fhNoCasketWarn = false;
+  if (_fhSaves && (planType === 'burial' || planType === 'dburial') && !(planType === 'dburial' && planKey === '3780c')) {
+    _fhNoCasketWarn = !lines.some(function(l) {
+      if (l.isDiscount || !(l.amount > 0)) return false;
+      return /^(Rental )?Casket:/i.test(bwFhShowLabel(l.label, 'burial'))
+        || ((l.planItem || l.custom) && /\bcasket\b/i.test(l.label));
+    });
+  }
+  var fhCasketNote = el('fhPlanCasketNote');
+  if (fhCasketNote) fhCasketNote.style.display = _fhNoCasketWarn ? 'block' : 'none';
 
 
   qsAt('fh:discounts');
@@ -14612,6 +14678,9 @@ function _syncCombinedFuneral() {
   _combFhLines = bwFhShowLines(_fhLines);   // display copy: Grey Doeskin / Clifton read Casket / Cremation casket
   _combFhTotal = _fhTotal;
   var dispEl = el('combFhDisp'), breakEl = el('combFhBreakdown');
+  var ncEl = el('combFhNoContainerNote');   // staff-only, screen only (Martice 12/12)
+  var ncTxt = _fhNoContainerWarn || (_fhNoCasketWarn && el('fhPlanCasketNote') ? el('fhPlanCasketNote').textContent : '');
+  if (ncEl) { ncEl.textContent = ncTxt; ncEl.style.display = ncTxt ? 'block' : 'none'; }
   if (_fhLines.filter(function(l){return !l.isDiscount;}).length === 0) {
     if (dispEl) dispEl.textContent = '\u2014';
     if (breakEl) breakEl.style.display = 'none';

@@ -474,6 +474,8 @@ console.log('\nFH: plan savings need a Bonney Watson casket or container (staff-
                   terra:'fhTerraPlan', ship:'fhShipPlan', disinter:'fhDisinterPlan' };
     const plan = (type, key) => { resetFHQuote(); el(SEL[type]).value = key; fhPlanChange(type); fhUpdate(); };
     const shown = () => { const n = el('fhPlanCasketNote'); return !!n && n.style.display !== 'none'; };
+    // 12/12: cremation plans show ONE warning, the cremation plan-savings text in fhNoContainerNote.
+    const shownCrem = () => { const n = el('fhNoContainerNote'); return !!n && n.style.display !== 'none' && /savings apply only/.test(n.textContent); };
     const savings = () => -(_fhLines || []).filter(l => l.isDiscount && / Discount/.test(l.label)).reduce((s, l) => s + l.amount, 0);
     const o = {};
     plan('burial', '7220');
@@ -491,33 +493,34 @@ console.log('\nFH: plan savings need a Bonney Watson casket or container (staff-
     fhCaskets.push({ name: 'Test Casket', price: 2995, qty: 1 }); fhUpdate();
     o.dburialBwCasket = shown();
     plan('crem', '6725');
-    o.cremNone = { shown: shown(), savings: savings() };
+    o.cremNone = { shown: shown(), crem: shownCrem(), savings: savings() };
     const cc = el('fhCremContainer'); cc.value = [...cc.options].find(x => parseFloat(x.value) > 0).value; fhUpdate();
-    o.cremContainer = shown();
+    o.cremContainer = shown() || shownCrem();
     plan('direct', '3535');
     o.directTrayview = { shown: shown(), savings: savings() };
     plan('terra', '7795');
     o.terra = shown();
     plan('ship', '4290');
     o.ship = shown();
-    // rental casket alone is not a purchase
+    // 12/12: on a cremation plan a BW rental casket qualifies
     plan('crem', '6725');
     const rc = el('fhRentalCasket'); rc.value = [...rc.options].find(x => parseFloat(x.value) > 0).value; fhUpdate();
-    o.cremRental = shown();
+    o.cremRental = shown() || shownCrem();
     return o;
   });
   ok('burial plan, no casket: note shown, savings NOT removed', r.burialNone.shown && r.burialNone.savings > 0, r.burialNone);
-  ok('note wording is the ruling', r.burialNone.text === 'Plan savings apply only when the casket (or cremation container) is bought from Bonney Watson. If the family provides their own casket, remove the plan savings.', r.burialNone.text);
-  ok('never on family outputs: not in the FH family quote model', !/Plan savings apply only/.test(r.familyModel));
+  // Reworded 12/12 (Martice): burial packages only; cremation plans get their own wording (test-fh-no-container-warning.mjs).
+  ok('note wording is the ruling', r.burialNone.text === "This plan's savings apply only when the casket is bought from Bonney Watson. No casket is on this quote yet. If the family is providing their own, remove the plan savings.", r.burialNone.text);
+  ok('never on family outputs: not in the FH family quote model', !/savings apply only/i.test(r.familyModel));
   ok('the note is marked no-print', r.noPrintClass);
   ok('burial plan + BW casket: note hidden, savings unchanged', !r.burialCasket.shown && r.burialCasket.savings === r.burialNone.savings, r.burialCasket);
   // Exceptions (Martice 12/02): the GPL customer-provided packages keep their savings, no note.
   ok('Direct Burial (Customer-Provided Casket): no note, savings kept', !r.dburialCustomer.shown && r.dburialCustomer.savings > 0, r.dburialCustomer);
   ok('Direct Cremation (Customer-Provided Container): no note', !r.directCustomer.shown, r.directCustomer);
   ok('Direct Burial, BW casket billed separately: shown until a casket is added', r.dburialBwNone && !r.dburialBwCasket, [r.dburialBwNone, r.dburialBwCasket]);
-  ok('cremation plan, no container: shown', r.cremNone.shown && r.cremNone.savings > 0, r.cremNone);
+  ok('cremation plan, no container: ONE warning (the cremation plan-savings note), savings kept', r.cremNone.crem && !r.cremNone.shown && r.cremNone.savings > 0, r.cremNone);
   ok('cremation plan + BW cremation container: hidden', !r.cremContainer);
-  ok('cremation plan + rental casket only: still shown (a rental is not a purchase)', r.cremRental);
+  ok('cremation plan + BW rental casket only: hidden (12/12: a rental qualifies on a cremation plan)', !r.cremRental);
   ok('Direct Cremation with its Trayview container in the plan: hidden', !r.directTrayview.shown, r.directTrayview);
   ok('Terramation / Forwarding: never shown', !r.terra && !r.ship, [r.terra, r.ship]);
   ok('no page errors', errs.length === 0, errs);
