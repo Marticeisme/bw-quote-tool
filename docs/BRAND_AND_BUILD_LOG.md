@@ -4399,3 +4399,9 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   "Cremation Container:" prefix on any plan, e.g. "#147970 Grey Doeskin Oval – Cloth, Crepe" (Martice: a cremation casket
   only means safe to cremate; copy the Batesville name with the item number). Field dumps 10 cases / 4,827 fields: only
   that field changed (18); regular casket 0 diffs. Rental combos unchanged in format. npm test 6,183/0; syntax 9/0.
+- 2026-12-12 FH staff warnings (03755ae3, Martice): screen-only, never on family output. (1) A plan with savings and no
+  qualifying item from BW: burial plans need a casket (rental or cremation-safe casket counts); cremation plans need a
+  rental casket, cremation-safe casket or container ("This plan's savings apply only when ... is bought from Bonney
+  Watson..."). Nothing is removed automatically (family may not have decided). (2) Cremation without a plan (or savings
+  off) and no container: "No cremation container on this quote. Add one (Trayview from $480)...". Lines/totals/family
+  models/text/saved state identical on 14 quotes; contracts untouched. npm test 6,223/0 (98 suites); syntax 9/0.
