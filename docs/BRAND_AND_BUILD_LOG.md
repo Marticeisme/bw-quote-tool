@@ -4410,3 +4410,9 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   prices edited), saved as noPlanSavings only when on; plan warnings now say "use Remove plan savings" and hide once
   removed. Flag off: quotes + GA/CP contracts identical (6,740 fields, 0 diffs); flag on: total up by exactly the
   savings, no savings line on family output; GA/CP 9 fields each (discount row, totals, CP trusted). npm 6,263/0.
+- 2026-12-15 GA Single Pay to age 99 (c845efa2, Martice "Yes, raise to 99"): GA's live e-app issues WA Maxima Revised
+  Single Pay up to age 99 (100 is invalid). WA_MAXIMA_PLANS Single Pay maxAge 90 -> 99; FH tab and Combined age boxes
+  max 90 -> 99. Ages 91-99 rate off the 90 row (Single factor 1, pay once at the full price). Multi-pay cutoffs unchanged
+  (2-Pay 85, 3-Pay 80, 5/8-Pay 75, 10-Pay 65). Contracts untouched (GA contract age box already allowed 120). Playwright
+  on $3,784.92 at 85/90/91/95/99/100: Single Pay at 85-99 only, 2-Pay at 85 only, age 100 reads "(up to age 99)"; 70/0.
+  test-combined-payment 95/0, test-payment-page-gates 31/0, test-fq-disclosures 32/0; syntax 9/0.
