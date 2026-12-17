@@ -25457,6 +25457,7 @@ async function generateClearPointContract() {
     var newDoc   = fullDoc;
 
     var form = newDoc.getForm();
+    var _cpOwnPages = newDoc.getPageCount();   // the ClearPoint form itself; attachments follow
 
     function setTF(name, value) {
       if (value === null || value === undefined || value === '') return;
@@ -25542,7 +25543,10 @@ async function generateClearPointContract() {
 
     // Services (left column)
     setTF('Staff Services',            fmt$(basicSvc));
-    setTF('Additional Staff Services', fmt$(otherPrepTotal)); // no dedicated Other-Prep row; combined prep here
+    // Other Preparation of Deceased (+ the other prep charges) goes on 'Additional Staff Services', under
+    // Minimum Professional Staff Services and above Embalming, NEVER on an 'Other Services (Specify)'
+    // line: those are only for items with no line of their own (Martice 12/17, MISTAKES 123).
+    setTF('Additional Staff Services', fmt$(otherPrepTotal));
     setTF('Embalming',                 fmt$(embalmingAmt));
     if (viewingTotal > 0) {
       setTF('Visitation', '1');                 // days
@@ -25663,6 +25667,28 @@ async function generateClearPointContract() {
       form.updateFieldAppearances(_cpFont);
     } catch(e) { try { form.updateFieldAppearances(); } catch(e2) {} }
 
+    // ── Money fields: plain numbers in the VALUE, commas only in what is drawn (12/17) ──
+    // Each of these carries AFNumber_Format(2, 0, ...) in the template, and the calculation order
+    // adds them up with AFSimple_Calculate (TOTAL SERVICES, Funeral Price, cash advances, plan
+    // total, Amount Trusted). Acrobat's parser cannot read "7,725.00": a stored comma turned the
+    // totals into "1.#R" as soon as anyone typed in the form. So each stores the plain number
+    // ("7725.00"). The appearance drawn above keeps "7,725.00", the same text Acrobat's own
+    // number format draws, so the printed contract looks the same in every viewer. This writes
+    // /V only, after the appearances, so pdf-lib does not redraw them without the commas.
+    var CP_NUM_FIELDS = ['Staff Services', 'Additional Staff Services', 'Embalming',
+      'undefined_4', 'undefined_5', 'undefined_6', 'undefined_7', 'undefined_9', 'undefined_10',
+      'undefined_11', 'undefined_12', 'undefined_13', 'undefined_14', 'undefined_15', 'fill_60',
+      'fill_57', 'fill_58', 'fill_59', 'FP', 'Ack', 'Obit', 'DC', 'Flowers', 'Clergy', 'Mus',
+      'ShipC', 'O&C', 'Tax', 'OtherAmt', 'OtherAmt2', 'CATotal', 'FPTotal', 'Amount Trusted',
+      'SinglePaymentAmount', 'FPTotal2', 'DP', 'FPBal',
+      'The Funeral Plan Payment equals the Funeral Plan Balance divided by the'];
+    CP_NUM_FIELDS.forEach(function(n){
+      try {
+        var f = form.getTextField(n), t = f.getText() || '';
+        if (t.indexOf(',') >= 0) f.acroField.setValue(PDFLib.PDFHexString.fromText(t.replace(/,/g, '')));
+      } catch(e) {}
+    });
+
     // ── Cremation Authorization (E3) ──────────────────────────────────────────
     // ClearPoint's own 3-page template has no Cremation Authorization: reuse the Bonney Watson
     // Crematory "Cremation Authorization and Disposition Form" that rides in GA_PDF as page
@@ -25751,28 +25777,47 @@ async function generateClearPointContract() {
       achPages.forEach(function(p){ newDoc.addPage(p); });
     } catch(e) { console.warn('ClearPoint ACH page failed:', e.message); }
 
-    // ── Strip Acrobat's own field JavaScript from the DOWNLOADED copy ─────────
-    // The template ships a live calculation chain: AcroForm /CO with 6 entries (e.g.
-    // `Amount Trusted` runs AFSimple_Calculate("PRD", ["90%","FPTotal"])) plus AF
-    // number-format (/F) and keystroke (/K) scripts on ~36 fields. We fill values like
-    // "1,234.56"; the moment ANY field is edited in Acrobat the chain re-fires, can't
-    // parse the state, warns "The value entered does not match the format of the field
-    // [FPTotal]" and collapses PLAN TOTAL to $1.#R.
-    // Operator decision 2026-07-29: strip the field-level JS from the downloaded copy.
-    // Accepted trade-off — totals no longer auto-recalculate when edited in Acrobat.
-    // Field VALUES and appearances are untouched. Do NOT flatten: flattening blanks
-    // this template (see the appearance note above). ClearPoint only.
+    // ── Acrobat field JavaScript in the DOWNLOADED copy (12/17) ───────────────
+    // The template ships a live calculation chain: AcroForm /CO (fill_60 = TOTAL SERVICES,
+    // FP = Funeral Price, CATotal, FPTotal, `Amount Trusted` = AFSimple_Calculate("PRD",
+    // ["90%","FPTotal"]), Tax) plus AF number-format (/F) and keystroke (/K) scripts.
+    // Was (operator decision 2026-07-29): strip ALL of it, because the values were stored as
+    // "1,234.56", the chain could not parse them and PLAN TOTAL collapsed to $1.#R the moment
+    // a field was edited; totals then never recalculated in Acrobat. The money values are plain
+    // numbers now (above), so the ClearPoint form keeps its own formats and totals: when the
+    // FSD changes an amount in Acrobat, the totals and the Amount Trusted recalculate.
+    // Still removed:
+    //  - Tax's own calculation. It taxes 10.4% of the casket, urn and other-merchandise rows
+    //    only, but the quote's tax also covers taxable flowers and comes off taxable discounts,
+    //    so it would change the tax and the plan total on the first keystroke. Tax stays what
+    //    the quote says; a tax typed by hand still flows into the totals.
+    //  - Field JavaScript on the attached pages (Cremation Authorization, ClearPoint ACH), as
+    //    before: their widgets are not in this form's /Fields.
+    // Do NOT flatten: flattening blanks this template (see the appearance note above).
+    // ClearPoint only.
     try {
       var _PN = PDFLib.PDFName, _AAk = _PN.of('AA');
-      // 1. Every AcroForm field dict + each of its widget dicts.
-      form.getFields().forEach(function(f){
-        try { f.acroField.dict.delete(_AAk); } catch(e) {}
-        try { f.acroField.getWidgets().forEach(function(w){ try { w.dict.delete(_AAk); } catch(e) {} }); } catch(e) {}
-      });
-      // 2. Widgets that arrived with the copied Cremation Authorization page are not in
-      //    /Fields, so sweep page annotations too.
+      var _cpAcro = newDoc.catalog.lookup(_PN.of('AcroForm'));
+      // 1. Tax: its calculate (/C) action, on the field and its widgets, and its /CO entry.
       try {
-        newDoc.getPages().forEach(function(pg){
+        var _taxF = form.getTextField('Tax');
+        [_taxF.acroField.dict].concat(_taxF.acroField.getWidgets().map(function(w){ return w.dict; })).forEach(function(d){
+          try { var _aa = d.lookup(_AAk); if (_aa instanceof PDFLib.PDFDict) _aa.delete(_PN.of('C')); } catch(e) {}
+        });
+        var _co = _cpAcro && _cpAcro.lookup(_PN.of('CO'));
+        if (_co instanceof PDFLib.PDFArray) {
+          var _co2 = PDFLib.PDFArray.withContext(newDoc.context);
+          for (var _ci = 0; _ci < _co.size(); _ci++) {
+            if (String(_co.get(_ci)) !== String(_taxF.ref)) _co2.push(_co.get(_ci));
+          }
+          _cpAcro.set(_PN.of('CO'), _co2);
+        }
+      } catch(e) { console.warn('ClearPoint: Tax calculation strip failed:', e.message); }
+      // 2. Widgets that arrived with the attached pages are not in /Fields, so sweep the
+      //    annotations of every page after the ClearPoint form's own pages.
+      try {
+        newDoc.getPages().forEach(function(pg, _pi){
+          if (_pi < _cpOwnPages) return;
           var annots = pg.node.Annots();
           if (!annots) return;
           for (var _ai = 0; _ai < annots.size(); _ai++) {
@@ -25780,9 +25825,8 @@ async function generateClearPointContract() {
           }
         });
       } catch(e) {}
-      // 3. AcroForm /CO (calculation order).
-      try { var _cpAcro = newDoc.catalog.lookup(_PN.of('AcroForm')); if (_cpAcro) _cpAcro.delete(_PN.of('CO')); } catch(e) {}
-      // 4. Document-level JavaScript name tree, and a JS /OpenAction if present.
+      // 3. Document-level JavaScript name tree, and a JS /OpenAction if present (the template
+      //    has neither; this guards a future template).
       try { var _cpNames = newDoc.catalog.lookup(_PN.of('Names')); if (_cpNames) _cpNames.delete(_PN.of('JavaScript')); } catch(e) {}
       try {
         var _cpOA = newDoc.catalog.lookup(_PN.of('OpenAction'));
