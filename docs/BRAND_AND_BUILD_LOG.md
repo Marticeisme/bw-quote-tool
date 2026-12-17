@@ -4428,3 +4428,6 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   Mocked clock: 12/17 + 1/15 = 0% "through January 31, 2027" (screen, print, PDF); 2/1 = PHX, no banner. combined-payment
   109/0, september-promo 226/0, fin-dated-special 44/0, fin-custom-term 74/0, ric-financing 31/0, link-all 34/0; syntax 9/0.
   Desktop app: Settings "Q4 end date" + Promotions 1-4 EndDate moved to 2027-01-31 the same day.
+- 2026-12-17 Promotion note, discounts only (2fc312fd, Martice "yes add it to the tool too"): cemetery Discounts staff line now adds "Only these
+  discounts are guaranteed through January 31; all other prices follow the current price list and can change before then."
+  september-promo 227/0 (new check), link-all 34/0; syntax 9/0. App tooltip gets the same rule next app round.
