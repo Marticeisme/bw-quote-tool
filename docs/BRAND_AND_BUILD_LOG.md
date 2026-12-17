@@ -4416,3 +4416,9 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   (2-Pay 85, 3-Pay 80, 5/8-Pay 75, 10-Pay 65). Contracts untouched (GA contract age box already allowed 120). Playwright
   on $3,784.92 at 85/90/91/95/99/100: Single Pay at 85-99 only, 2-Pay at 85 only, age 100 reads "(up to age 99)"; 70/0.
   test-combined-payment 95/0, test-payment-page-gates 31/0, test-fq-disclosures 32/0; syntax 9/0.
+- 2026-12-17 ClearPoint keeps the math (6857bc55, Martice "keep the math so totals update"): generateClearPointContract now keeps the
+  form's calculation order + number formats (fill_60, FP, CATotal, FPTotal, Amount Trusted), reversing the 7/29 strip; Tax's own
+  calc (10.4% of casket/urn/merch rows only) stays removed so tax = the quote, and the Cremation Authorization / ACH pages stay
+  script-free. 38 AFNumber money fields now store plain numbers (7725.00), pages look identical. Other Prep already on Additional
+  Staff Services (comment added). Acrobat recalc S1-S5 (+$100 Embalming): every total +$100, no 1.#R. nojs 50/0 (rewritten),
+  clearpoint-fields 72/0, cp-ric-pricing-guard 39/0, ga-cp-multi-discount 24/0, link-all-modules 34/0; syntax 9/0.
