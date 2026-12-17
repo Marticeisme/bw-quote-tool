@@ -4422,3 +4422,9 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   script-free. 38 AFNumber money fields now store plain numbers (7725.00), pages look identical. Other Prep already on Additional
   Staff Services (comment added). Acrobat recalc S1-S5 (+$100 Embalming): every total +$100, no 1.#R. nojs 50/0 (rewritten),
   clearpoint-fields 72/0, cp-ric-pricing-guard 39/0, ga-cp-multi-discount 24/0, link-all-modules 34/0; syntax 9/0.
+- 2026-12-17 Promotions extended through January 31, 2027 (f6d350c9, Martice "yes move the dates to january 31"): Q4 cemetery
+  incentives + 0% financing special now end 1/31/2027 (FIN_SPECIALS through 2027-01-31; banner, valid-through, Payment Options
+  note, dropdown label). PHX grid from 2/1/2027 (10%/60 = 8%, 25%/60 = 4%). Q4 names, mode ids, rates, rules unchanged.
+  Mocked clock: 12/17 + 1/15 = 0% "through January 31, 2027" (screen, print, PDF); 2/1 = PHX, no banner. combined-payment
+  109/0, september-promo 226/0, fin-dated-special 44/0, fin-custom-term 74/0, ric-financing 31/0, link-all 34/0; syntax 9/0.
+  Desktop app: Settings "Q4 end date" + Promotions 1-4 EndDate moved to 2027-01-31 the same day.
