@@ -347,6 +347,8 @@ console.log('\n11. Q4 banner, financing note and discount options');
   ok('SECOND RIGHTS exclusion is explicit on the note',
      /Second Rights are NOT included in any property discount/.test(t.banner), t.banner);
   ok('valid through January 31, 2027', /Valid through January 31, 2027/.test(t.banner), t.banner);
+  ok('only the discounts are guaranteed, other prices can change (Martice 12/17)',
+     /Only these discounts are guaranteed through January 31; all other prices follow the current price list and can change before then\./.test(t.banner), t.banner);
   ok('no-combining rule names management approval before the contract', /management approval BEFORE the contract is written/.test(t.banner), t.banner);
   ok('financing note relabelled Q4', /Q4 Special/.test(t.fin) && /Through January 31, 2027/.test(t.fin) && !/September|August|July/.test(t.fin), t.fin.slice(0, 200));
   ok('financing note states the 11/30 rule (up to 60 months, 10% or more down, ACH)',
