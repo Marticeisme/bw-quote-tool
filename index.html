@@ -2784,7 +2784,7 @@ tr:hover td{background:var(--navy-100);}
         <div class="q-panel-header"><span class="ph-ic"><span data-lc="badge-percent" data-lc-sz="17"></span></span>Discounts</div>
         <div class="q-panel-body">
           <div id="aprilPromoNote" style="display:none;font-size:11px;color:#7f1d1d;background:rgba(127,29,29,.07);border-radius:6px;padding:8px 10px;margin-bottom:8px;line-height:1.7;">
-            <strong>🏷️ Q4 2026 Pre-Need Sales Incentives</strong> — October 1 – December 31 · new property only<br>
+            <strong>🏷️ Q4 2026 Pre-Need Sales Incentives</strong> — October 1 – January 31 · new property only<br>
             • 10% off Burial Property<br>
             • 25% off Select Mausoleum Rows: E, F &amp; G<br>
             • 20% off Cremation Property<br>
@@ -2794,7 +2794,7 @@ tr:hover td{background:var(--navy-100);}
             <span style="color:#555;font-style:italic;">** Incentives are only applicable to purchases of new Pre-Need property.</span><br>
             <span style="color:#555;font-style:italic;">** ECF must always be paid in full — it is never included in the property discount.</span><br>
             <span style="color:#555;font-style:italic;">** Second Rights are NOT included in any property discount.</span><br>
-            <span style="color:#555;font-style:italic;">No other promotion, discount or special offer (Veteran Space Credit, etc.) may be combined without management approval BEFORE the contract is written · New property PN contracts only · At-Need property not eligible · Valid through December 31, 2026.</span>
+            <span style="color:#555;font-style:italic;">No other promotion, discount or special offer (Veteran Space Credit, etc.) may be combined without management approval BEFORE the contract is written · New property PN contracts only · At-Need property not eligible · Valid through January 31, 2027.</span>
           </div>
           <div id="cemVetPromoWarn" style="display:none;font-size:11px;color:#7f1d1d;background:rgba(163,0,0,.09);border:1px solid rgba(163,0,0,.25);border-radius:6px;padding:7px 10px;margin-bottom:8px;line-height:1.6;font-weight:600;"></div>
           <div id="cemDiscountList" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;"></div>
@@ -2810,7 +2810,7 @@ tr:hover td{background:var(--navy-100);}
             <strong>Financing Terms — Effective Jan 1, 2024</strong><br>
             Min. down: 10% · Min. monthly payment: $50 · Max. term: 72 months<br>
             0% financing requires ACH bank withdrawal · 25%+ down: tiered rate applies<br>
-            <span id="finSpecialNote" style="color:#7f1d1d;font-weight:700;">🏷️ Q4 Special: 0% financing for up to 60 months with 10% or more down and ACH · Through December 31, 2026</span>
+            <span id="finSpecialNote" style="color:#7f1d1d;font-weight:700;">🏷️ Q4 Special: 0% financing for up to 60 months with 10% or more down and ACH · Through January 31, 2027</span>
           </div>
           <div class="q-row" style="flex-wrap:wrap;gap:10px;align-items:flex-end;">
             <div style="flex:1;min-width:150px;">
@@ -10478,7 +10478,8 @@ function cemUpdate() {
       // so they never enter totalSP. ECF is excluded on every promo (it is never in totalSP).
       // The 10% minimum down is a payment-plan rule, enforced on the financing side, not here.
       var isFamily45 = mode.indexOf('promo_family45') === 0;
-      // Q4 2026 incentive, October 1 – December 31 (replaces September 2026). The only rate
+      // Q4 2026 incentive, October 1 – January 31, 2027 (replaces September 2026; extended from
+      // December 31 by Martice 2026-12-17, "yes move the dates to january 31"). The only rate
       // change from September: mausoleum Rows E/F/G went from 20% to 25%. The mode ids stay put
       // (they are persisted inside saved quotes). The rules it encodes:
       //   • the property rate is no longer a single 10% — burial property is 10%, cremation
@@ -10784,7 +10785,7 @@ function addCemDiscount() {
     + '<option value="" disabled hidden>— Type —</option>'
     + '<optgroup label="Taxable Only"><option value="percent_taxable">% — Taxable Only</option><option value="flat_taxable">$ — Taxable Only</option></optgroup>'
     + '<optgroup label="Exempt Only"><option value="percent_exempt" selected>% — Exempt Only</option><option value="flat_exempt">$ — Exempt Only</option></optgroup>'
-    + '<optgroup label="🏷️ Q4 2026 Incentives, Oct 1 – Dec 31 (New Property PN)"><option value="promo_burial">Q4 Incentive — Burial/Crypt Placement (10% property + $1,000 O&C)</option><option value="promo_crem">Q4 Incentive — Cremation/Inurnment Placement (20% property + $500 O&C)</option><option value="promo_property">Q4 Incentive — Property Only (10% burial / 20% cremation, excl. rights)</option></optgroup>'
+    + '<optgroup label="🏷️ Q4 2026 Incentives, Oct 1 – Jan 31 (New Property PN)"><option value="promo_burial">Q4 Incentive — Burial/Crypt Placement (10% property + $1,000 O&C)</option><option value="promo_crem">Q4 Incentive — Cremation/Inurnment Placement (20% property + $500 O&C)</option><option value="promo_property">Q4 Incentive — Property Only (10% burial / 20% cremation, excl. rights)</option></optgroup>'
     + '<optgroup label="🎟️ Family Certificate"><option value="promo_family45">Family 45-Day Certificate — 15% off pre-need property (excl. ECF, 2nd rights)</option></optgroup>'
     + '<optgroup label="🎖️ Veteran"><option value="promo_veteran">Veteran Space Credit — $5,995 off one space (DD-214 required)</option></optgroup>'
     + '<option value="percent" disabled hidden>(old) % — All Items</option><option value="flat" disabled hidden>(old) $ — All Items</option>'
@@ -14882,9 +14883,10 @@ var FIN_TIERS_STANDARD = {
 // no rates and is re-priced on the day it is reopened, like the rest of the quote.
 //   Q4 2026 (Ray's memo, "0% financing for 60 months with 10% down and ACH"): Martice
 //   2026-11-30, "its pretty much 0% for anything over 10% down and up to 60 months". From
-//   1/1/2027 the standard grid above applies again (10%/60 = 8%, 25%/60 = 4%).
+//   2/1/2027 the standard grid above applies again (10%/60 = 8%, 25%/60 = 4%). Extended from
+//   12/31/2026 to 1/31/2027 by Martice 2026-12-17 ("yes move the dates to january 31").
 var FIN_SPECIALS = [
-  { name: 'Q4 2026 special', through: '2026-12-31', rate: 0, maxMonths: 60, minDown: 0.10 }
+  { name: 'Q4 2026 special', through: '2027-01-31', rate: 0, maxMonths: 60, minDown: 0.10 }
 ];
 function _finDay(s, endOfDay) {
   var p = String(s).split('-');
@@ -27402,7 +27404,7 @@ function _cpR2(n) { return Math.round(n * 100 + (n >= 0 ? 1e-6 : -1e-6)) / 100; 
 function _cpMoney(n) { return '$' + Math.abs(_cpR2(n)).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
 function _cpLongDate(d) { return d.toLocaleDateString('en-US', {month: 'long', day: 'numeric', year: 'numeric'}); }
 // Q3: the special in force today, said with its end date, from FIN_SPECIALS (the one place a
-// promotion is edited). null once it has ended, so from 1/1/2027 nothing prints.
+// promotion is edited). null once it has ended, so from 2/1/2027 nothing prints.
 function combSpecialBanner(date) {
   var d = date || new Date();
   var sp = (typeof FIN_SPECIALS !== 'undefined' ? FIN_SPECIALS : []).filter(function(s) { return finSpecialActive(s, d); })[0];

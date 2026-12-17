@@ -337,7 +337,7 @@ console.log('\n11. Q4 banner, financing note and discount options');
       efgText: (document.querySelector('#cemDiscountList .disc-efg-wrap') || {}).textContent || '',
     };
   });
-  ok('banner says Q4 2026, Oct 1 – Dec 31', /Q4 2026 Pre-Need Sales Incentives/.test(t.banner) && /October 1 – December 31/.test(t.banner), t.banner.slice(0, 80));
+  ok('banner says Q4 2026, Oct 1 – Jan 31 (extended 2026-12-17)', /Q4 2026 Pre-Need Sales Incentives/.test(t.banner) && /October 1 – January 31/.test(t.banner) && !/December 31/.test(t.banner), t.banner.slice(0, 80));
   ok('banner has no "September", "August" or "July"', !/September|August|July/.test(t.banner), t.banner);
   ok('all six incentive bullets', ['10% off Burial Property', '25% off Select Mausoleum Rows: E, F & G',
       '20% off Cremation Property', '0% Financing for up to 60 Months with 10% or More Down',
@@ -346,13 +346,14 @@ console.log('\n11. Q4 banner, financing note and discount options');
   ok('the standing rules are stated', /only applicable to purchases of new Pre-Need property/.test(t.banner) && /ECF must always be paid in full/.test(t.banner), t.banner);
   ok('SECOND RIGHTS exclusion is explicit on the note',
      /Second Rights are NOT included in any property discount/.test(t.banner), t.banner);
-  ok('valid through December 31, 2026', /Valid through December 31, 2026/.test(t.banner), t.banner);
+  ok('valid through January 31, 2027', /Valid through January 31, 2027/.test(t.banner), t.banner);
   ok('no-combining rule names management approval before the contract', /management approval BEFORE the contract is written/.test(t.banner), t.banner);
-  ok('financing note relabelled Q4', /Q4 Special/.test(t.fin) && /Through December 31, 2026/.test(t.fin) && !/September|August|July/.test(t.fin), t.fin.slice(0, 200));
+  ok('financing note relabelled Q4', /Q4 Special/.test(t.fin) && /Through January 31, 2027/.test(t.fin) && !/September|August|July/.test(t.fin), t.fin.slice(0, 200));
   ok('financing note states the 11/30 rule (up to 60 months, 10% or more down, ACH)',
-     t.fin.indexOf('Q4 Special: 0% financing for up to 60 months with 10% or more down and ACH · Through December 31, 2026') !== -1,
+     t.fin.indexOf('Q4 Special: 0% financing for up to 60 months with 10% or more down and ACH · Through January 31, 2027') !== -1,
      t.fin.slice(0, 400));
   ok('the discount optgroup is labelled Q4 2026', t.optgroups.some(l => /Q4 2026 Incentives/.test(l)), t.optgroups);
+  ok('the discount optgroup ends Jan 31', t.optgroups.some(l => /Q4 2026 Incentives, Oct 1 – Jan 31/.test(l)), t.optgroups);
   ok('a Veteran optgroup exists', t.optgroups.some(l => /Veteran/.test(l)), t.optgroups);
   ok('no discount option still says "September" or "August"', !t.options.some(o => /September|August/.test(o)), t.options.filter(o => /September|August/.test(o)));
   ok('the Row E/F/G chip reads 25%', /Crypt in Row E, F or G — 25%/.test(t.efgText), t.efgText);

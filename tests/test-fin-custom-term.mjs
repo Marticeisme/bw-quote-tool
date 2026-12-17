@@ -8,7 +8,8 @@
 // dated grid (FIN_TIERS_STANDARD + the Q4 FIN_SPECIALS rule). The only refusals are the PHX
 // minimums: down under 10%, a term that is not a whole number 1 to 72, a monthly under $50.
 //
-// This suite checks the brackets for every term 1 to 72 at every tier on both sides of 1/1/2027,
+// This suite checks the brackets for every term 1 to 72 at every tier on both sides of 2/1/2027 (the Q4 special was extended
+// from 12/31/2026 to 1/31/2027 by Martice 2026-12-17),
 // the odd terms (30, 42, 54), each minimum's error, the payment math (independent amortization),
 // the panel, and the family quote print + PDF model of a custom 30-month plan.
 //
@@ -26,7 +27,7 @@ const STD_BRACKETS = {
   0.20: [[36, 0], [48, 0.04], [60, 0.06], [72, 0.08]],
   0.25: [[48, 0], [60, 0.04], [72, 0.06]],
 };
-const Q4_BRACKETS = {   // 0% up to 60 months at 10%+ down, through 12/31/2026
+const Q4_BRACKETS = {   // 0% up to 60 months at 10%+ down, through 1/31/2027
   0.10: [[60, 0], [72, 0.10]],
   0.20: [[60, 0], [72, 0.08]],
   0.25: [[60, 0], [72, 0.06]],
@@ -35,8 +36,8 @@ const expRate = (br, tier, n) => br[tier].find(b => n <= b[0])[1];
 const amort = (b, n, a) => a === 0 ? b / n : b * (a / 12) * Math.pow(1 + a / 12, n) / (Math.pow(1 + a / 12, n) - 1);
 const c2 = n => Math.round(n * 100) / 100;
 
-const LAST_Q4  = [2026, 11, 31, 23, 59, 59];
-const FIRST_27 = [2027, 0, 1, 0, 0, 0];
+const LAST_Q4  = [2027, 0, 31, 23, 59, 59];
+const FIRST_27 = [2027, 1, 1, 0, 0, 0];
 const TODAY    = new Date(2026, 10, 30, 12, 0, 0);
 
 const browser = await chromium.launch();
@@ -54,9 +55,9 @@ await page.evaluate(() => _fbAuth.signInWithEmailAndPassword('t@bwquote.local', 
 await page.waitForFunction(() => window._fbQuotesReady === true, { timeout: 20000 });
 await page.waitForTimeout(250);
 
-// ── 1. Brackets: every term 1 to 72 at every tier, both sides of 1/1/2027 ──────────
-console.log('\n1. finRateUpTo(): terms 1 to 72 at each tier, 12/31/2026 and 1/1/2027');
-for (const [label, when, br] of [['12/31/2026 23:59:59', LAST_Q4, Q4_BRACKETS], ['1/1/2027 00:00:00', FIRST_27, STD_BRACKETS]]) {
+// ── 1. Brackets: every term 1 to 72 at every tier, both sides of 2/1/2027 ──────────
+console.log('\n1. finRateUpTo(): terms 1 to 72 at each tier, 1/31/2027 and 2/1/2027');
+for (const [label, when, br] of [['1/31/2027 23:59:59', LAST_Q4, Q4_BRACKETS], ['2/1/2027 00:00:00', FIRST_27, STD_BRACKETS]]) {
   // Down percentages inside each tier, not only its floor.
   const probes = [[0.10, 0.10], [0.15, 0.10], [0.1999, 0.10], [0.20, 0.20], [0.22, 0.20], [0.25, 0.25], [0.40, 0.25]];
   const got = await page.evaluate(([w, ps]) => {
@@ -76,7 +77,7 @@ for (const [label, when, br] of [['12/31/2026 23:59:59', LAST_Q4, Q4_BRACKETS], 
 }
 
 // ── 2. Odd terms and the payment math ──────────────────────────────────────────
-console.log('\n2. Odd terms (30, 42, 54): rate and payment, both sides of 1/1/2027');
+console.log('\n2. Odd terms (30, 42, 54): rate and payment, both sides of 2/1/2027');
 for (const [label, when, br] of [['Q4', LAST_Q4, Q4_BRACKETS], ['2027', FIRST_27, STD_BRACKETS]]) {
   const total = 12345.67;
   for (const tier of [0.10, 0.20, 0.25]) {
@@ -92,7 +93,7 @@ for (const [label, when, br] of [['Q4', LAST_Q4, Q4_BRACKETS], ['2027', FIRST_27
 {
   // The brackets the ruling spells out, one cell each.
   const r = await page.evaluate(() => {
-    const d = new Date(2027, 0, 1);
+    const d = new Date(2027, 1, 1);
     return { b20_30: finBracketUpTo(0.20, 30, d), b25_42: finBracketUpTo(0.25, 42, d), b10_25: finBracketUpTo(0.10, 25, d), b10_1: finBracketUpTo(0.10, 1, d) };
   });
   ok('2027: 20% down 30 months uses the 36-month bracket at 0%', JSON.stringify(r.b20_30) === '[36,0]', r.b20_30);
@@ -105,7 +106,7 @@ for (const [label, when, br] of [['Q4', LAST_Q4, Q4_BRACKETS], ['2027', FIRST_27
 console.log('\n3. Errors only when a PHX minimum fails');
 {
   const r = await page.evaluate(() => {
-    const d = new Date(2027, 0, 1), P = (t, dn, m) => finCustomPlan(t, dn, m, d);
+    const d = new Date(2027, 1, 1), P = (t, dn, m) => finCustomPlan(t, dn, m, d);
     return {
       down:    P(10000, 999, 36),
       downOk:  P(10000, 1000, 36),

@@ -2,13 +2,13 @@
 //
 // FIN_TIERS used to hard-code the Q4 2026 special for good, so on Jan 1 2027 the tool would have
 // kept quoting 0%. It is now the PHX Financing Terms grid (FIN_TIERS_STANDARD) plus one dated rule
-// (FIN_SPECIALS): through 12/31/2026, any down tier of 10% or more at any term of 60 months or less
+// (FIN_SPECIALS): through 1/31/2027 (extended from 12/31/2026 by Martice 2026-12-17), any down tier of 10% or more at any term of 60 months or less
 // is 0% (Martice: "0% for anything over 10% down and up to 60 months"); 72-month terms keep their
-// standard rates. From 1/1/2027 the standard grid applies: 10%/60 = 8%, 25%/60 = 4%.
+// standard rates. From 2/1/2027 the standard grid applies: 10%/60 = 8%, 25%/60 = 4%.
 // 2026-11-30: 20% down also offers 24 months at 0% (standard grid), like 10% and 25% down.
 //
 // The date judged is today's date (the same date every quote and print is stamped with), so this
-// suite freezes the browser clock either side of midnight on 12/31/2026 and checks every cell,
+// suite freezes the browser clock either side of midnight on 1/31/2027 and checks every cell,
 // the payment math, and each place the grid surfaces (summary hint, financing tables, family
 // quote page 2, compare print, compare panels, the Q4 banner).
 //
@@ -46,8 +46,8 @@ const cellDiffs = (got, exp) => {
 };
 
 // Local-time instants either side of the special's end.
-const LAST_Q4  = new Date(2026, 11, 31, 23, 59, 59);
-const FIRST_27 = new Date(2027, 0, 1, 0, 0, 0);
+const LAST_Q4  = new Date(2027, 0, 31, 23, 59, 59);
+const FIRST_27 = new Date(2027, 1, 1, 0, 0, 0);
 const TODAY    = new Date(2026, 10, 30, 12, 0, 0);
 
 const browser = await chromium.launch();
@@ -106,16 +106,19 @@ const probe = () => page.evaluate(() => {
 });
 
 // ── 1. The rule itself, independent of the clock ─────────────────────────────────
-console.log('\n1. finTiersOn() either side of 1/1/2027');
+console.log('\n1. finTiersOn() either side of 2/1/2027');
 {
   const r = await page.evaluate(() => ({
-    last: finTiersOn(new Date(2026, 11, 31, 23, 59, 59)),
-    first: finTiersOn(new Date(2027, 0, 1, 0, 0, 0)),
+    dec31: finTiersOn(new Date(2026, 11, 31, 23, 59, 59)),
+    jan1: finTiersOn(new Date(2027, 0, 1, 0, 0, 0)),
+    last: finTiersOn(new Date(2027, 0, 31, 23, 59, 59)),
+    first: finTiersOn(new Date(2027, 1, 1, 0, 0, 0)),
     std: FIN_TIERS_STANDARD,
     specials: FIN_SPECIALS.length,
   }));
-  ok('12/31/2026 23:59:59: every cell is the Q4 grid', cellDiffs(r.last, Q4).length === 0, cellDiffs(r.last, Q4));
-  ok('1/1/2027 00:00:00: every cell is the PHX standard grid', cellDiffs(r.first, STD).length === 0, cellDiffs(r.first, STD));
+  ok('12/31/2026 23:59:59 and 1/1/2027 00:00:00: still the Q4 grid (extended)', cellDiffs(r.dec31, Q4).length === 0 && cellDiffs(r.jan1, Q4).length === 0, [cellDiffs(r.dec31, Q4), cellDiffs(r.jan1, Q4)]);
+  ok('1/31/2027 23:59:59: every cell is the Q4 grid', cellDiffs(r.last, Q4).length === 0, cellDiffs(r.last, Q4));
+  ok('2/1/2027 00:00:00: every cell is the PHX standard grid', cellDiffs(r.first, STD).length === 0, cellDiffs(r.first, STD));
   ok('FIN_TIERS_STANDARD is the PHX sheet, cell for cell', cellDiffs(r.std, STD).length === 0, cellDiffs(r.std, STD));
   ok('one dated special, in one place', r.specials === 1, r.specials);
 }
@@ -145,7 +148,7 @@ function twentyFour(r) {
 }
 
 // ── 3. Last second of the special ────────────────────────────────────────────────
-console.log('\n3. Clock frozen at 12/31/2026 23:59:59');
+console.log('\n3. Clock frozen at 1/31/2027 23:59:59');
 {
   await page.clock.setFixedTime(LAST_Q4);
   const r = await probe();
@@ -166,7 +169,7 @@ console.log('\n3. Clock frozen at 12/31/2026 23:59:59');
 }
 
 // ── 4. First second of 2027 ──────────────────────────────────────────────────────
-console.log('\n4. Clock frozen at 1/1/2027 00:00:00');
+console.log('\n4. Clock frozen at 2/1/2027 00:00:00');
 {
   await page.clock.setFixedTime(FIRST_27);
   const r = await probe();
@@ -189,7 +192,7 @@ console.log('\n4. Clock frozen at 1/1/2027 00:00:00');
 }
 
 // ── 5. Back to Q4: the grid is read fresh, not cached ────────────────────────────
-console.log('\n5. Clock back to 12/31/2026');
+console.log('\n5. Clock back to 1/31/2027');
 {
   await page.clock.setFixedTime(LAST_Q4);
   const r = await probe();

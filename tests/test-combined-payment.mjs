@@ -142,7 +142,7 @@ console.log('\n2. Cemetery: all tiers, or only the down payment picked or typed'
     const full = __model({ sel: { down: 'full' } }).cem, m80 = __model({ sel: { down: '0.1', months: 80 } }).cem;
     const half = __model({ sel: { down: '0.1', months: 30.5 } }).cem;
     const small = combPayModel({ cemTotal: 2000, fhTotal: 0, sel: { down: '0.25', months: 72 } }).cem;
-    const y27 = combPayModel({ cemTotal: 13115.96, fhTotal: 0, sel: { down: 'all' }, date: new Date(2027, 0, 2) }).cem;
+    const y27 = combPayModel({ cemTotal: 13115.96, fhTotal: 0, sel: { down: 'all' }, date: new Date(2027, 1, 2) }).cem;
     const c = col => col.terms.map(t => [t, col.rows[t].monthly, col.rows[t].rate]);
     return { allCols: all.cols.map(x => [x.label, x.down]), all10: c(all.cols[0]), all20_24: all.cols[1].rows[24].monthly,
              banner: all.banner, t20cols: t20.cols.length, t20: c(t20.cols[0]), t20chosen: t20.chosen,
@@ -157,7 +157,7 @@ console.log('\n2. Cemetery: all tiers, or only the down payment picked or typed'
   ok('10% down column: 491.83 / 327.89 / 245.92 / 196.73 at 0%, 72 months 218.68 at 10%', JSON.stringify(r.all10) === JSON.stringify([[24, 491.83, 0], [36, 327.89, 0], [48, 245.92, 0], [60, 196.73, 0], [72, 218.68, 0.1]]), r.all10);
   ok('20% down, 24 months: 10,491.96 / 24 = 437.165 -> $437.17 (the one-cent screen/PDF drift, C7)', r.all20_24 === 437.17, r.all20_24);
   ok('Q3: the special prints its end date and the approval rule',
-     r.banner && r.banner.head === 'Q4 2026 special, through December 31, 2026:' && r.banner.body === '0% for up to 60 months with 10% or more down and automatic bank withdrawal (ACH). After that date, honoring this quote needs management approval.', r.banner);
+     r.banner && r.banner.head === 'Q4 2026 special, through January 31, 2027:' && r.banner.body === '0% for up to 60 months with 10% or more down and automatic bank withdrawal (ACH). After that date, honoring this quote needs management approval.', r.banner);
   ok('Q1: a picked down (20%) shows only that column, plus the typed 30-month term', r.t20cols === 1 && JSON.stringify(r.t20.map(x => x[0])) === '[24,30,36,48,60,72]', r.t20);
   // 30 months at 20% down takes the 36-month bracket: 0% in Q4; 10,491.96 / 30 = 349.732 -> 349.73
   ok('typed 30 months at 20% down: $349.73 at 0% ("up to" bracket), chosen', r.t20chosen && r.t20chosen.monthly === 349.73 && r.t20chosen.rate === 0 && r.t20chosen.dueToday === 2624, r.t20chosen);
@@ -171,8 +171,8 @@ console.log('\n2. Cemetery: all tiers, or only the down payment picked or typed'
   ok('30.5 months: whole months only', r.half.length === 1 && /whole number/.test(r.half[0]), r.half);
   // $2,000 total, 25% = 500 down, 1,500 over 72 months at 6% = 24.86: under the $50 minimum
   ok('under $50 a month is flagged and refused as a chosen plan', r.small72.under === true && r.smallErr.length === 1 && /\$50/.test(r.smallErr[0]), [r.small72, r.smallErr]);
-  // From 1/1/2027 (PHX grid): 10% down 36 mo 4% = 348.50, 48 mo 6% = 277.22, 60 mo 8% = 239.34
-  ok('from January 2, 2027: no banner, PHX rates (36 mo $348.50 4%, 48 mo $277.22 6%, 60 mo $239.34 8%)',
+  // From 2/1/2027 (PHX grid): 10% down 36 mo 4% = 348.50, 48 mo 6% = 277.22, 60 mo 8% = 239.34
+  ok('from February 2, 2027: no banner, PHX rates (36 mo $348.50 4%, 48 mo $277.22 6%, 60 mo $239.34 8%)',
      r.y27banner === null && r.y27[1][1] === 348.5 && r.y27[2][1] === 277.22 && r.y27[3][1] === 239.34 && r.y27[3][2] === 0.08, r.y27);
 }
 
@@ -244,7 +244,7 @@ for (const [name, o, first] of [['cemetery larger', { down: '0.1', months: 48, f
   ok(name + ': the printed payment page fits one sheet after the fit pass', r.printed <= 1056.5, r.printed);
   ok(name + ': every payment figure on the print is in the PDF and back (' + r.nMoney + ')', r.nMoney > 20 && r.onlyHtml.length === 0 && r.onlyPdf.length === 0, { html: r.onlyHtml.slice(0, 5), pdf: r.onlyPdf.slice(0, 5) });
   ok(name + ': FH named as Global Atlantic pre-need insurance, with the Q5 note', /Pre-need funeral/.test(r.p2) && /Global Atlantic/.test(r.p2) && r.p2.includes('After two years of payments the funeral home plan is guaranteed even if passing occurs before it is paid off in full; ask your funeral director for more details.'));
-  ok(name + ': the Q4 special and its end date print', r.p2.includes('Q4 2026 special, through December 31, 2026:') && r.rest.includes('Q4 2026 special, through December 31, 2026:'));
+  ok(name + ': the Q4 special and its end date print', r.p2.includes('Q4 2026 special, through January 31, 2027:') && r.rest.includes('Q4 2026 special, through January 31, 2027:'));
   ok(name + ': "price quote, not a contract", not a financing offer; no em dash, no "planning", no "Ways to plan"',
      /price quote, not a contract/.test(r.note) && /not a financing offer or contract/.test(r.p2) && !/—/.test(r.p2) && !/planning|Ways to plan/i.test(r.p2), r.note);
   if (first === 'Cemetery') ok(name + ': the chosen plans print in words with due today', r.p2.includes('$394.23 a month for months 1 to 48, then $148.31 a month for months 49 to 60.') && r.p2.includes('Due today $1,460.31'), r.p2.slice(0, 400));
@@ -420,6 +420,45 @@ console.log('\n9. Emails');
   ok('combined and FH at-need: the approved short email, word for word', r.combAn === APPROVED && r.fhAn === APPROVED, r.combAn);
   ok('no family name: "Hello,"', r.cemAn.startsWith('Hello,\n\n'), r.cemAn.slice(0, 20));
   ok('old mixed pairs open at-need: the approved email word for word, no extra line', r.mixFh === APPROVED && r.mixCem === APPROVED, [r.mixFh, r.mixCem]);
+}
+
+// ── 10. Q4 special extended to January 31, 2027 (Martice 2026-12-17) — mocked clock ─────────
+console.log('\n10. Mocked clock: 2026-12-17, 2027-01-15, 2027-02-01');
+{
+  const at = async (iso) => {
+    await page.clock.setFixedTime(new Date(iso));
+    await setup({});
+    return page.evaluate(async () => {
+      cemFinUpdate();   // refreshes the Payment Options panel's "Q4 Special" line
+      const m = bwCombQuoteModel(), t = __p2text(m), pdf = await __pdf(m), bn = document.getElementById('combCemBanner');
+      const fn = document.getElementById('finSpecialNote'), mod = __model();
+      return { now: new Date().toString().slice(0, 15), screen: bn.style.display !== 'none' ? bn.textContent : '',
+               finNote: fn.style.display !== 'none' ? fn.textContent : '', p2: t.p2, rest: pdf.rest,
+               r60: finRateFor(0.10, 60), r60_25: finRateFor(0.25, 60), cem10: mod.cem.cols[0].terms.map(x => [x, mod.cem.cols[0].rows[x].monthly, mod.cem.cols[0].rows[x].rate]),
+               modelJson: JSON.stringify({ cem: mod.cem.cols, fh: mod.fh, tog: mod.together }) };
+    });
+  };
+  const HEAD = 'Q4 2026 special, through January 31, 2027:';
+  const d1201 = await at('2026-12-01T10:00:00');
+  const d1217 = await at('2026-12-17T10:00:00');
+  ok('2026-12-17: banner on screen says through January 31, 2027', d1217.screen.includes(HEAD), d1217.screen);
+  ok('2026-12-17: payment figures identical to 2026-12-01 (nothing else changes)', d1217.modelJson === d1201.modelJson);
+  ok('2026-12-17: 10% down / 60 months is 0%', d1217.r60 === 0 && d1217.cem10[3][2] === 0 && d1217.cem10[3][1] === 196.73, d1217.cem10);
+  const j15 = await at('2027-01-15T10:00:00');
+  ok('2027-01-15: clock is mocked', j15.now === 'Fri Jan 15 2027', j15.now);
+  ok('2027-01-15: 0% special still active (10%/60 = 0%, 25%/60 = 0%)', j15.r60 === 0 && j15.r60_25 === 0, [j15.r60, j15.r60_25]);
+  ok('2027-01-15: combined panel banner on screen says through January 31, 2027', j15.screen.includes(HEAD), j15.screen);
+  ok('2027-01-15: cemetery Payment Options "Q4 Special" line shows "Through January 31, 2027"', /Through January 31, 2027/.test(j15.finNote), j15.finNote);
+  ok('2027-01-15: family print page 2 and the PDF carry the banner', j15.p2.includes(HEAD) && j15.rest.includes(HEAD));
+  ok('2027-01-15: same payment figures as December', j15.modelJson === d1201.modelJson);
+  const f01 = await at('2027-02-01T00:00:01');
+  ok('2027-02-01: clock is mocked', f01.now === 'Mon Feb 01 2027', f01.now);
+  ok('2027-02-01: special gone, PHX grid (10%/60 = 8%, 25%/60 = 4%)', f01.r60 === 0.08 && f01.r60_25 === 0.04, [f01.r60, f01.r60_25]);
+  ok('2027-02-01: 10% down column at PHX rates (36 mo $348.50 4%, 48 mo $277.22 6%, 60 mo $239.34 8%)',
+     f01.cem10[1][1] === 348.5 && f01.cem10[1][2] === 0.04 && f01.cem10[2][1] === 277.22 && f01.cem10[3][1] === 239.34 && f01.cem10[3][2] === 0.08, f01.cem10);
+  ok('2027-02-01: no banner on screen, no Q4 Special line', f01.screen === '' && f01.finNote === '', [f01.screen, f01.finNote]);
+  ok('2027-02-01: no special on the print or PDF', !/Q4 2026 special/.test(f01.p2) && !/Q4 2026 special/.test(f01.rest));
+  await page.clock.setFixedTime(new Date('2026-12-01T10:00:00'));
 }
 
 ok('no page errors', errs.length === 0, errs.slice(0, 3));
