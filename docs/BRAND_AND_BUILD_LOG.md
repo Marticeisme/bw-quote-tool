@@ -4437,3 +4437,8 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   Lawn Space" / "Urn Garden"; At-Need warns on $875 for any lawn ground inurnment; old saved lawn quotes reprice +$110 on reopen.
   ground-inurnment-oc 82/0 (rewritten), urn-burial-by-section 75/0, prices-source 66/0, price-index-golden 6/0, link-all 34/0,
   cp-ric-pricing-guard 39/0, september-promo 227/0; syntax 9/0. data/prices.json notes + docs/PRICE_UPDATE.md still describe 10/22.
+- 2026-12-17 Price rebuild fixed (2a684c72, Martice "Fix the script"): the map's build-prices.py had stopped since 12/07 (inscription menu
+  renamed, c00b11ce) and did not know the 11/04 + 12/04 records (would have put MONOBAR:crypt 1,445 and the $415 crypt vase back).
+  Now: inscription scrape matches "Final Inscription: Flush Marker" (old names as fallbacks), 4 records in CORRECTIONS, MONOBAR:crypt
+  retired. Full rebuild = same current/rates/inventory as the committed file; sync-prices date only. prices-source 66/0,
+  price-index-golden 6/0, ground-inurnment-oc 82/0, crypt-monobar-vase 65/0, link-all 34/0; syntax 9/0.
