@@ -152,6 +152,17 @@ console.log('\n4. Every quoted fee line equals the file');
     await new Promise((r) => setTimeout(r, 300));
     const out = {};
     (_cemLines || []).forEach((l) => { out[l.label] = l.amount; });
+    // The $875 ground-inurnment key is the urn-garden rate (Martice 12/17/2026): in the lawn garden
+    // picked above the $875 box is moved to the $985 lawn line, so read it from an urn garden.
+    delete out['Ground Inurnment'];
+    g.value = [...g.options].find((o) => /^lake_urn\|/.test(o.value)).value;
+    ['qOCGroundVault', 'qOCLawnSingle', 'qOCLawnDouble1', 'qOCLawnDouble2', 'qOCMaus', 'qOCMausInurn', 'qOCBoulder', 'qOCNiche', 'qOCNicheNon'].forEach((id) => {
+      const e = document.getElementById(id); if (e) e.checked = false;
+    });
+    document.getElementById('qOCGround').checked = true;   // the lawn pass moved it to the $985 box
+    cemUpdateD();
+    await new Promise((r) => setTimeout(r, 300));
+    (_cemLines || []).forEach((l) => { if (l.label === 'Ground Inurnment') out[l.label] = l.amount; });
     return out;
   });
   const expect = {
@@ -365,7 +376,7 @@ console.log('\n8. The map\'s build-prices.py can still read our O&C labels');
 console.log('\n9. The sourced amounts are what the operator says they are');
 {
   const PINNED = {
-    'OC:ground_inurnment': 875,          // urn garden, or a lawn space with a combination urn vault
+    'OC:ground_inurnment': 875,          // urn garden only (12/17/2026: every lawn space is $985)
     'OC:ground_inurnment_vault': 985,    // lawn space + separate urn vault (2026-10-22: the $875 ruling
                                          // of 07-31 had swept these along, $110 low)
     'OC:lawn_single': 1535,              // unchanged - casket burial, deliberately higher

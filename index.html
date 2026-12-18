@@ -1114,8 +1114,8 @@ tr:hover td{background:var(--navy-100);}
             <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-light);margin-bottom:6px;">Common O&amp;C</div>
             <div style="font-size:12px;line-height:2;">
               Lawn Interment: <strong><span data-fee="OC:lawn_single"></span></strong><br>
-              Ground Inurnment, lawn + urn vault: <strong><span data-fee="OC:ground_inurnment_vault"></span></strong><br>
-              Ground Inurnment, urn garden or combo urn: <strong><span data-fee="OC:ground_inurnment"></span></strong><br>
+              Ground Inurnment, lawn space: <strong><span data-fee="OC:ground_inurnment_vault"></span></strong><br>
+              Ground Inurnment, urn garden: <strong><span data-fee="OC:ground_inurnment"></span></strong><br>
               Mausoleum Entombment: <strong><span data-fee="OC:mausoleum_entombment"></span></strong><br>
               Niche: <strong><span data-fee="OC:niche_inurnment"></span></strong>
             </div>
@@ -1872,13 +1872,13 @@ tr:hover td{background:var(--navy-100);}
             </div>
             <div class="q-check-row">
               <input type="checkbox" id="qOCGroundVault" onchange="cemUpdateD()">
-              <label for="qOCGroundVault">Ground Inurnment, Lawn Space with Separate Urn Vault — $985</label>
+              <label for="qOCGroundVault">Ground Inurnment, Lawn Space — $985</label>
               <span class="qty-x">×</span>
               <input type="number" id="qOCGroundVaultQty" class="qty-input" min="1" max="9" value="1" oninput="cemUpdateD()">
             </div>
             <div class="q-check-row">
               <input type="checkbox" id="qOCGround" onchange="cemUpdateD()">
-              <label for="qOCGround">Ground Inurnment, Urn Garden or Combination Urn Vault — $875</label>
+              <label for="qOCGround">Ground Inurnment, Urn Garden — $875</label>
               <span class="qty-x">×</span>
               <input type="number" id="qOCGroundQty" class="qty-input" min="1" max="9" value="1" oninput="cemUpdateD()">
             </div>
@@ -4946,7 +4946,7 @@ tr:hover td{background:var(--navy-100);}
 
           <label style="font-size:13px;" for="anOcOpening">Opening &amp; Closing</label>
           <div style="text-align:center;"><input type="checkbox" id="anOcOpening"></div>
-          <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;"><input type="number" id="anAmtOpening" min="0" step="1" placeholder="0.00" style="width:100px;padding:5px 8px;border:1px solid var(--gray-mid);border-radius:5px;font-size:12px;"><select onchange="anQFsel(this,'anAmtOpening')" style="font-size:11px;padding:4px 6px;border:1px solid var(--gray-mid);border-radius:5px;"><option value="">＋ O&amp;C…</option><option value="1535">Lawn Interment $1,535</option><option value="985">Ground Inurnment, lawn + separate urn vault $985</option><option value="875">Ground Inurnment, urn garden or combination urn vault $875</option><option value="875">Niche Inurnment $875</option><option value="1205">Mausoleum Entombment $1,205</option></select><div id="anOCWarn" style="display:none;flex-basis:100%;font-size:11px;line-height:1.4;color:#9a3412;background:#fff7ed;border:1px solid #fed7aa;border-radius:6px;padding:6px 9px;margin-top:2px;"></div></div>
+          <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;"><input type="number" id="anAmtOpening" min="0" step="1" placeholder="0.00" style="width:100px;padding:5px 8px;border:1px solid var(--gray-mid);border-radius:5px;font-size:12px;"><select onchange="anQFsel(this,'anAmtOpening')" style="font-size:11px;padding:4px 6px;border:1px solid var(--gray-mid);border-radius:5px;"><option value="">＋ O&amp;C…</option><option value="1535">Lawn Interment $1,535</option><option value="985">Ground Inurnment, lawn space $985</option><option value="875">Ground Inurnment, urn garden $875</option><option value="875">Niche Inurnment $875</option><option value="1205">Mausoleum Entombment $1,205</option></select><div id="anOCWarn" style="display:none;flex-basis:100%;font-size:11px;line-height:1.4;color:#9a3412;background:#fff7ed;border:1px solid #fed7aa;border-radius:6px;padding:6px 9px;margin-top:2px;"></div></div>
 
           <label style="font-size:13px;" for="anOcRecording">Recording Fee</label>
           <div style="text-align:center;"><input type="checkbox" id="anOcRecording"></div>
@@ -7757,16 +7757,17 @@ function bwFeeText(key) {
 }
 window.bwFeeText = bwFeeText;
 
-// ── Ground inurnment O&C (Martice, 2026-10-22) ────────────────────────────────────────
-// "When placing urn and urn vault in the ground they dig the space larger and we charge more
-// for the opening and closing, but when using the combo urn vault we've always charged less."
+// ── Ground inurnment O&C (Martice, 12/17/2026; supersedes the 10/22/2026 split) ──────────
+// "urn gardens and niches [$875], 985 for any lawn space, lets make it that simple i dont want
+// to get caught up with it any other way thats my ruling."
 //   urn garden (Lake / Rest Haven, Rose, Court of Honor, Garden of Verses)  $875, vault or not
 //     (URN GARDEN & GARDEN OF VERSES PACKAGES 08-2026: O&C $875 next to a separate urn vault)
-//   lawn space + separate urn vault (or an urn vault setting)             $985  OC:ground_inurnment_vault
+//   lawn space, whatever the urn goes in (urn vault OR combination urn)   $985  OC:ground_inurnment_vault
 //     (Cemetery Merchandise & Services Price List eff. 09/08/2026, Placement of Urn in Lawn Space)
-//   lawn space + combination urn vault (the urn is its own vault)         $875  OC:ground_inurnment
-//     (Martice's practice, 10/22/2026. NOT a printed price: the 9/15 list has no combination-urn
-//     O&C line, only "no setting fee applies to the Marbleon combination urn/vault")
+//   (niches keep their own $875 key, OC:niche_inurnment; unchanged)
+// From 10/22 to 12/17 a lawn space with a combination urn vault was $875; that rate is gone.
+// A saved quote that carries it reopens at $985, like any other price change (the vintage
+// banner shows "Ground Inurnment $875 -> $985", _bwLineKey keys the two labels alike).
 // Sprint-09 (2026-07-31) moved the one key to $875 for every ground inurnment, which quoted
 // every lawn space with a separate urn vault $110 low until this split.
 // Since 12/05/2026 the Standard Urn Burial package itself carries no O&C in Garden of Verses
@@ -7781,15 +7782,28 @@ function bwIsUrnGardenText(t) { return /urn garden|rest haven|court of honor|cre
 function bwHasSeparateUrnVault(lines) {
   return (lines || []).some(function(l) { var t = l.label || ''; return !l.groundOC && !l.isDiscount && (l.amount || 0) > 0 && !/inurnment/i.test(t) && /urn vault|cremation vault setting/i.test(t); });
 }
+// Is the urn going into a LAWN space (12/17 ruling)? true = lawn, $985 whatever the urn is in;
+// false = an urn garden, $875; null = the garden and location do not say (a scattering garden,
+// or nothing picked or typed), and then only a separate urn vault on the quote means lawn.
+function bwGroundIsLawn(lines, gardenKey, locText) {
+  if (gardenKey) {
+    if (bwIsUrnGardenKey(gardenKey)) return false;
+    if (bwUrnBurialMode(gardenKey) === 'lawn') return true;
+  } else {
+    if (bwIsUrnGardenText(locText)) return false;
+    if (String(locText || '').trim()) return true;
+  }
+  return bwHasSeparateUrnVault(lines) ? true : null;
+}
 // Rewrites ground-inurnment O&C lines (tagged groundOC) in place to the right fee. Returns the
 // note to show, which O&C checkboxes to flip, and the arrangement's delta and fee key.
 function bwResolveGroundOC(lines, gardenKey, locText) {
-  var urnGarden = gardenKey ? bwIsUrnGardenKey(gardenKey) : bwIsUrnGardenText(locText);
-  var want = urnGarden ? 'combo' : (bwHasSeparateUrnVault(lines) ? 'vault' : null);
+  var lawn = bwGroundIsLawn(lines, gardenKey, locText);
+  var want = lawn === true ? 'vault' : (lawn === false ? 'combo' : null);
   var out = { note: '', switched: [], uaDelta: 0, uaKey: null };
   (lines || []).forEach(function(l) {
     if (!l.groundOC) return;
-    var to = want || (l.groundSrc === 'ua' ? 'combo' : l.groundOC);
+    var to = want || (l.groundSrc === 'ua' ? 'vault' : l.groundOC);
     if (l.groundSrc === 'ua') out.uaKey = to === 'vault' ? 'OC:ground_inurnment_vault' : 'OC:ground_inurnment';
     if (to === l.groundOC) return;
     var q = l.groundQty || 1, key = to === 'vault' ? 'OC:ground_inurnment_vault' : 'OC:ground_inurnment';
@@ -7798,25 +7812,25 @@ function bwResolveGroundOC(lines, gardenKey, locText) {
     l.amount = amt; l.groundOC = to;
     l.label = (to === 'vault' ? 'Ground Inurnment – Lawn Space' : 'Ground Inurnment') + (q > 1 ? ' ×' + q : '');
     if (l.groundSrc !== 'ua') out.note = to === 'vault'
-      ? 'Switched to ' + bwFeeText(key) + ': this quote has a separate urn vault in a lawn space. ' + bwFeeText('OC:ground_inurnment') + ' is only for an urn garden or a combination urn vault.'
+      ? 'Switched to ' + bwFeeText(key) + ': a lawn space is ' + bwFeeText(key) + ' whether the urn goes in an urn vault or a combination urn. ' + bwFeeText('OC:ground_inurnment') + ' is only for an urn garden.'
       : 'Switched to ' + bwFeeText(key) + ': urn garden placements are ' + bwFeeText(key) + ' with or without an urn vault.';
   });
   return out;
 }
-// For saved quotes and contracts: true when a lawn-space quote carries a separate urn vault but
-// its ground-inurnment O&C is the $875 rate. Used by the impact list and the test suite.
+// For saved quotes and contracts: true when a lawn-space quote (bwGroundIsLawn) carries the $875
+// ground-inurnment O&C, with an urn vault or a combination urn (12/17 ruling). Used by the
+// impact list and the test suite.
 function bwGroundOCLow(lines, gardenKey, locText) {
-  var urnGarden = gardenKey ? bwIsUrnGardenKey(gardenKey) : bwIsUrnGardenText(locText);
-  if (urnGarden || !bwHasSeparateUrnVault(lines)) return false;
+  if (bwGroundIsLawn(lines, gardenKey, locText) !== true) return false;
   return (lines || []).some(function(l) { return /ground inurnment/i.test(l.label || '') && !/lawn space/i.test(l.label || '') && Math.round(l.amount / (l.groundQty || (/×\s*(\d+)/.exec(l.label) || [0, 1])[1])) === 875; });
 }
-window.bwResolveGroundOC = bwResolveGroundOC; window.bwGroundOCLow = bwGroundOCLow;
+window.bwResolveGroundOC = bwResolveGroundOC; window.bwGroundOCLow = bwGroundOCLow; window.bwGroundIsLawn = bwGroundIsLawn;
 
 // ── Urn burial by section (Martice, BINDING rulings 12/05/2026) ─────────────────────────
 // What the Standard Urn Burial package carries depends on the section the urn goes in. Until
 // 12/05 it added the Monticello urn vault + $575 setting in every non-scatter garden.
 //   lawn        Gardens, Veterans, Lawn Crypt, estates: Monticello urn vault + $575 setting +
-//               recording + O&C ($985 with the vault, $875 for a combination urn; bwResolveGroundOC)
+//               recording + O&C ($985 with the vault or a combination urn, 12/17; bwResolveGroundOC)
 //   lug_single  Lake Urn Garden single spaces (granite single, bronze single) and the Williamsburg
 //               unit on its concrete foundation (its own option since 12/09, lake_urn_wb; priced
 //               once for a couple, bwSpaceUnits): ONE Batesville cultured marble SINGLE urn at the $395 single
@@ -7903,7 +7917,7 @@ var BW_LUG_URN_PRICE_FROM = 'Alpine White Synthetic Marble Urn';
 function bwLugUrnPrice() { return bwUrnPrice(BW_LUG_URN_PRICE_FROM); }
 // One section's package lines. on(item) says whether the counselor left that item ticked
 // ('vault' = the container, 'setting', 'recording', 'oc'). The O&C line is tagged for
-// bwResolveGroundOC, which settles $985 / $875 once every vault on the quote is known.
+// bwResolveGroundOC, which settles $985 (lawn) / $875 (urn garden) once the section is known.
 function bwUrnBurialLines(gardenKey, qty, on) {
   var inc = bwUrnBurialItems(bwUrnBurialMode(gardenKey)), q = qty || 1, sfx = q > 1 ? ' ×' + q : '', out = [];
   on = on || function() { return true; };
@@ -10361,10 +10375,10 @@ function cemUpdate() {
     if (a > 0) lines.push({label: d || 'Custom Item', amount: a, taxable: t});
   });
 
-  // Ground inurnment O&C follows where the urn goes and what it goes in (Martice, 2026-10-22):
-  // urn garden $875 always; lawn space with a separate urn vault $985; lawn space with a
-  // combination urn vault $875. Runs here, after vaults, settings and custom lines, so a vault
-  // added anywhere on the quote counts. The wrong pairing is corrected, not just flagged.
+  // Ground inurnment O&C follows where the urn goes (Martice 12/17/2026): urn garden $875;
+  // lawn space $985, with an urn vault or a combination urn. Runs here, after vaults, settings
+  // and custom lines, so a vault added anywhere on the quote counts when no garden or location
+  // says where the urn goes. The wrong box is corrected, not just flagged.
   (function() {
     var fix = bwResolveGroundOC(lines, gardenKey, val('qSpaceLocation'));
     if (fix.uaDelta && el('qUrnArrangeDisp')) setDisp('qUrnArrangeDisp', uaTotal + fix.uaDelta);
@@ -21847,6 +21861,10 @@ function _bwLineKey(l) {
   s = s.replace(/(^|– )Lake Urn Garden —/, '$1Lake Urn Garden – Single (Granite or Bronze) —');
   // 12/09 the Williamsburg unit got its own option; the single option's name dropped it. Same space, same price.
   s = s.replace(/Lake Urn Garden – Single \(Granite, Bronze or Williamsburg\) —/, 'Lake Urn Garden – Single (Granite or Bronze) —');
+  // Ground inurnment O&C (12/17 ruling): a lawn-space quote saved with the $875 "Ground Inurnment"
+  // (combination urn) reopens as "Ground Inurnment – Lawn Space" $985. Same opening, new price:
+  // key them alike so it shows as repriced, not as a line that could not be rebuilt.
+  s = s.replace(/^Ground Inurnment – Lawn Space(?= ×|$)/, 'Ground Inurnment');
   return s.toLowerCase();
 }
 
@@ -24899,20 +24917,25 @@ function anCustomToggle(selectEl, customId) {
 // so a CIRGAS can be priced directly without importing a Cemetery Quote.
 function anQF(id, amt) { var e = el(id); if (e) e.value = amt; }
 function anQFsel(sel, id) { if (sel && sel.value) { var e = el(id); if (e) e.value = sel.value; sel.selectedIndex = 0; } if (typeof anGroundOCCheck === 'function') anGroundOCCheck(); }
-// Ground inurnment O&C on the At-Need tab: $985 for an urn in a LAWN space with a separate urn
-// vault, $875 for an urn garden or a combination urn vault (Martice, 2026-10-22). The tab is free
-// text, so this warns rather than rewrites: an urn vault named in the Vault box with $875 entered
-// is the $110-low pairing unless the location is an urn garden.
+// Ground inurnment O&C on the At-Need tab: $985 for an urn in a LAWN space, with an urn vault or
+// a combination urn; $875 for an urn garden (Martice 12/17/2026). The tab is free text, so this
+// warns rather than rewrites: $875 entered for a ground inurnment (the Open/Close says Ground
+// Inurnment, or the Vault box names an urn vault or a combination / marble urn) is $110 low
+// unless the location is an urn garden. A niche location is left alone (niches are $875 too).
 function anGroundOCCheck() {
   var w = el('anOCWarn'); if (!w) return;
   var amt = parseFloat((el('anAmtOpening') || {}).value) || 0;
   var vault = (el('anVault') || {}).value || '';
   var loc = (el('anPropertyLocation') || {}).value || '';
-  var bad = amt === bwFee('OC:ground_inurnment') && /urn vault/i.test(vault) && !bwIsUrnGardenText(loc);
+  var oc = (el('anOpenClose') || {}).value || '';
+  var ground = /ground inurnment/i.test(oc) || /urn vault|combination urn|marble urn|marbleon/i.test(vault);
+  // No location typed: read where the urn goes from an imported quote's space line, if any.
+  var where = loc.trim() ? loc : ((_anPricing && _anPricing.lines) || []).filter(function(l) { return l && l.isSpace; }).map(function(l) { return l.label; }).join(' ');
+  var bad = amt === bwFee('OC:ground_inurnment') && ground && !bwIsUrnGardenText(where) && !/niche|columbarium/i.test(where + ' ' + oc);
   w.style.display = bad ? '' : 'none';
-  w.textContent = bad ? 'Urn vault in a lawn space: ground inurnment O&C is ' + bwFeeText('OC:ground_inurnment_vault') + '. ' + bwFeeText('OC:ground_inurnment') + ' is only for an urn garden or a combination urn vault (no separate vault).' : '';
+  w.textContent = bad ? 'Lawn space: ground inurnment O&C is ' + bwFeeText('OC:ground_inurnment_vault') + ', with an urn vault or a combination urn. ' + bwFeeText('OC:ground_inurnment') + ' is only for an urn garden.' : '';
 }
-document.addEventListener('input', function(e) { if (e.target && /^(anAmtOpening|anVault|anPropertyLocation)$/.test(e.target.id)) anGroundOCCheck(); });
+document.addEventListener('input', function(e) { if (e.target && /^(anAmtOpening|anVault|anPropertyLocation|anOpenClose)$/.test(e.target.id)) anGroundOCCheck(); });
 // Appends a picked common remark to the Additional Remarks box, then resets the dropdown so more
 // can be stacked. Phrases were derived from ~186 real at-need packets; "___" blanks (chair counts,
 // locations) are filled in by hand.

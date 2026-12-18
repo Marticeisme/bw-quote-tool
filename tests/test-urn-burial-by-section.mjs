@@ -2,7 +2,7 @@
 // rulings, 12/05/2026; memory urn_burial_by_section, source table r42_1205/URN_RULE.md).
 //
 //   lawn gardens          Monticello urn vault + $575 setting + recording + O&C $985
-//                         (combination urn: no vault, no setting, O&C $875)        unchanged
+//                         (combination urn: no vault, no setting, O&C $985 since the 12/17 ruling)
 //   Lake Urn Garden single (granite single, bronze single, Williamsburg)
 //                         ONE Batesville cultured marble SINGLE urn at the $395 single price,
 //                         never a Monticello vault ("its always going to be the single 395 ones
@@ -132,7 +132,8 @@ console.log('\n1. Each section, new space, one urn');
     has(r, 'Monticello Urn Vault', 935) && has(r, 'Cremation Vault Setting', 575) && has(r, 'Recording Fee', 235) && has(r, 'Ground Inurnment – Lawn Space', 985) && pkg(r).length === 4 && /2,730/.test(r.disp), r);
   ok('lawn: every item shows, the vault item names the Monticello, no section note', r.items.vault && r.items.setting && r.items.recording && r.items.oc && r.vaultName === 'Monticello Urn Vault' && r.vaultPrice === '$935' && !r.note, r);
   r = await quote({ garden: LAWN, untick: ['qUAItemVault', 'qUAItemSetting'] });
-  ok('lawn, combination urn (vault + setting unticked): O&C $875, nothing else changes', pkg(r).map((l) => l[0] + '=' + l[1]).join() === 'Recording Fee=235,Ground Inurnment=875', pkg(r));
+  // 12/17/2026 (Martice): "985 for any lawn space"; the $875 combination-urn lawn rate is gone.
+  ok('lawn, combination urn (vault + setting unticked): O&C $985, nothing else changes', pkg(r).map((l) => l[0] + '=' + l[1]).join() === 'Recording Fee=235,Ground Inurnment – Lawn Space=985', pkg(r));
 
   r = await quote({ garden: LUG });
   ok('Lake Urn Garden single: ONE marble single urn $395, taxable, and no Monticello', has(r, LUG_URN, 395) && r.lines.find((l) => l[0] === LUG_URN)[2] === true && !r.lines.some((l) => /Monticello/.test(l[0])), r.lines);
