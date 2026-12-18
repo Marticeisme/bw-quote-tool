@@ -4431,3 +4431,9 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
 - 2026-12-17 Promotion note, discounts only (2fc312fd, Martice "yes add it to the tool too"): cemetery Discounts staff line now adds "Only these
   discounts are guaranteed through January 31; all other prices follow the current price list and can change before then."
   september-promo 227/0 (new check), link-all 34/0; syntax 9/0. App tooltip gets the same rule next app round.
+- 2026-12-17 Lawn space O&C always $985 (a2c0cad9, Martice ruling "985 for any lawn space, lets make it that simple"): bwGroundIsLawn (garden,
+  then typed location, then separate urn vault) drives bwResolveGroundOC / bwGroundOCLow; lawn + combination urn now $985 (was $875 per
+  10/22); urn gardens (Lake/Rest Haven, Rose, Court of Honor) $875, niches unchanged, Garden of Verses no O&C. Labels "Ground Inurnment,
+  Lawn Space" / "Urn Garden"; At-Need warns on $875 for any lawn ground inurnment; old saved lawn quotes reprice +$110 on reopen.
+  ground-inurnment-oc 82/0 (rewritten), urn-burial-by-section 75/0, prices-source 66/0, price-index-golden 6/0, link-all 34/0,
+  cp-ric-pricing-guard 39/0, september-promo 227/0; syntax 9/0. data/prices.json notes + docs/PRICE_UPDATE.md still describe 10/22.
