@@ -1,6 +1,6 @@
 {
  "schema": 2,
- "generated": "2026-12-04",
+ "generated": "2026-12-17",
  "purpose": "Single fee/price schedule shared by the cemetery map and the quote tool, replacing three copies that disagreed.",
  "resolve": "READ `current`. A price is always today's price (Martice, 2026-07-25) - do not resolve a fee as-of a date. `fees`/`inventory` keep the dated history as provenance only: what a number was and when it changed. To change a price, APPEND a record and rebuild; the newest wins.",
  "current": {
@@ -375,7 +375,7 @@
    "amount": 660.0,
    "effective": null,
    "source": "index.html <select id=\"qInscType\"> (live quote tool)",
-   "source_text": "<option value=\"660\">Crypt/Niche Shutter \u2014 In-shop: regular delivery"
+   "source_text": "<option value=\"660\">Final Inscription: Flush Marker \u2013 In-shop, regular delivery"
   },
   {
    "code": "INSCRIPTION",
@@ -396,6 +396,26 @@
    "source": "CRYPTS - ETERNAL LIGHT MAUSOLEUM_01-2025.xlsx (ELM)",
    "source_text": "Monobar (each):  #5015 (S & T)       #5103 (Dlx LN) #5104 (Dlx FN/Yr)",
    "also_in": "CRYPTS - GARDEN COURT -2025.xlsx (GCM)"
+  },
+  {
+   "code": "MONOBAR",
+   "label": "Monobar",
+   "product": "crypt_deluxe",
+   "amount": 1445.0,
+   "effective": "2026-12-04",
+   "source": "Martice, official crypt price sheet (screenshot, 2026-12-04); agrees with BW Cemetery Price List - For Review (11-18-2026).xlsx, sheet 3A Crypts",
+   "source_text": "Monobar (each): Deluxe Companion #6033 (Surname Only) + #6239 (First Name & Years) $1,445.",
+   "note": "Splits the old single MONOBAR:crypt key. Ray's list also prices Garden Court Ct \"O\" #5104 at $1,445 each."
+  },
+  {
+   "code": "MONOBAR",
+   "label": "Monobar",
+   "product": "crypt_single_tandem",
+   "amount": 1535.0,
+   "effective": "2026-12-04",
+   "source": "Martice, official crypt price sheet (screenshot, 2026-12-04); agrees with BW Cemetery Price List - For Review (11-18-2026).xlsx, sheet 3A Crypts",
+   "source_text": "Monobar (each): Single & Tandem Companion #6031 (Name & Years) $1,535. Vendor Matthews, OBW Goldlight Color G.",
+   "note": "Splits the old single MONOBAR:crypt key ($1,445 for every crypt, from CRYPTS - ETERNAL LIGHT MAUSOLEUM_01-2025.xlsx), which charged single and tandem crypts the deluxe price. Ray's list also prices Garden Court Ct \"O\" #5015 & #5103 at $1,535 each."
   },
   {
    "code": "MONOBAR_INSTALL",
@@ -447,16 +467,6 @@
   },
   {
    "code": "OC",
-   "label": "Opening & Closing",
-   "product": "mausoleum_inurnment",
-   "amount": 985.0,
-   "effective": "2026-11-04",
-   "source": "Martice, 2026-11-04, against CEM_MERCH___SERVICES_PRICE_LIST_Updated_11.04.26.xlsx (eff. 11/04/2026, 'Mausoleum Inurnment | Placement of Urn in Crypt | $985')",
-   "note": "New line on the 11/04/2026 price list; the quote tool had no urn-in-crypt O&C before (qOCMausInurn label).",
-   "also_in": "index.html (live quote tool, qOC* inputs)"
-  },
-  {
-   "code": "OC",
    "label": "Lawn Interment \u2013 Double Depth (1st)",
    "product": "lawn_double_1st",
    "amount": 2085.0,
@@ -500,6 +510,16 @@
    "effective": null,
    "source": "index.html (live quote tool, qOC* inputs)",
    "source_text": "Mausoleum Entombment"
+  },
+  {
+   "code": "OC",
+   "label": "Opening & Closing",
+   "product": "mausoleum_inurnment",
+   "amount": 985.0,
+   "effective": "2026-11-04",
+   "source": "Martice, 2026-11-04, against CEM_MERCH___SERVICES_PRICE_LIST_Updated_11.04.26.xlsx (eff. 11/04/2026, 'Mausoleum Inurnment | Placement of Urn in Crypt | $985')",
+   "note": "New line on the 11/04/2026 price list; the quote tool had no urn-in-crypt O&C before (qOCMausInurn label).",
+   "also_in": "index.html (live quote tool, qOC* inputs)"
   },
   {
    "code": "OC",
@@ -561,41 +581,21 @@
   {
    "code": "VASE",
    "label": "Vase",
-   "product": "niche",
-   "amount": 260.0,
-   "effective": null,
-   "source": "NICHES - ROCK OF AGES COLUMBARIUM 1-30-25.xlsx (ROAC)",
-   "source_text": "Small Bronze Niche Vase:  $260.00 each | Must be drilled/installed by PCM"
-  },
-  {
-   "code": "MONOBAR",
-   "label": "Monobar",
-   "product": "crypt_single_tandem",
-   "amount": 1535.0,
-   "effective": "2026-12-04",
-   "source": "Martice, official crypt price sheet (screenshot, 2026-12-04); agrees with BW Cemetery Price List - For Review (11-18-2026).xlsx, sheet 3A Crypts",
-   "source_text": "Monobar (each): Single & Tandem Companion #6031 (Name & Years) $1,535. Vendor Matthews, OBW Goldlight Color G.",
-   "note": "Splits the old single MONOBAR:crypt key ($1,445 for every crypt, from CRYPTS - ETERNAL LIGHT MAUSOLEUM_01-2025.xlsx), which charged single and tandem crypts the deluxe price. Ray's list also prices Garden Court Ct \"O\" #5015 & #5103 at $1,535 each."
-  },
-  {
-   "code": "MONOBAR",
-   "label": "Monobar",
-   "product": "crypt_deluxe",
-   "amount": 1445.0,
-   "effective": "2026-12-04",
-   "source": "Martice, official crypt price sheet (screenshot, 2026-12-04); agrees with BW Cemetery Price List - For Review (11-18-2026).xlsx, sheet 3A Crypts",
-   "source_text": "Monobar (each): Deluxe Companion #6033 (Surname Only) + #6239 (First Name & Years) $1,445.",
-   "note": "Splits the old single MONOBAR:crypt key. Ray's list also prices Garden Court Ct \"O\" #5104 at $1,445 each."
-  },
-  {
-   "code": "VASE",
-   "label": "Vase",
    "product": "crypt",
    "amount": 195.0,
    "effective": "2026-12-04",
    "source": "Martice, official crypt price sheet (screenshot, 2026-12-04); agrees with BW Cemetery Price List - For Review (11-18-2026).xlsx, sheet 3A Crypts",
    "source_text": "Vase (includes installation) $195",
    "note": "Was $415 (CRYPTS - ETERNAL LIGHT MAUSOLEUM_01-2025.xlsx). Ray's list: crypt vase #5516, COM and ELM, includes installation; TGM and GCM include a vase with the crypt. Same figure as the quote tool's Plastic Vase #5516 option."
+  },
+  {
+   "code": "VASE",
+   "label": "Vase",
+   "product": "niche",
+   "amount": 260.0,
+   "effective": null,
+   "source": "NICHES - ROCK OF AGES COLUMBARIUM 1-30-25.xlsx (ROAC)",
+   "source_text": "Small Bronze Niche Vase:  $260.00 each | Must be drilled/installed by PCM"
   }
  ],
  "inventory": [
