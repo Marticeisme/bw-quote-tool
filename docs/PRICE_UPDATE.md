@@ -13,8 +13,8 @@ path works end to end for opening & closing.
 | `OC:lawn_double_2nd` | 1,535 | O&C checkbox |
 | `OC:mausoleum_entombment` | 1,205 | O&C checkbox, both mausoleum bundles, comparison panel |
 | `OC:mausoleum_inurnment` | 985 | O&C checkbox (urn in a crypt) |
-| `OC:ground_inurnment` | 875 | Urn garden, or a lawn space with a combination urn vault: O&C checkbox, Standard Urn bundle in an urn garden, comparison panel, At-Need quick-fill |
-| `OC:ground_inurnment_vault` | 985 | Lawn space with a separate urn vault or vault setting: O&C checkbox, Standard Urn bundle in a lawn space, comparison panel, At-Need quick-fill |
+| `OC:ground_inurnment` | 875 | Urn garden only (Lake/Rest Haven, Rose, Court of Honor): O&C checkbox, Standard Urn bundle in an urn garden, comparison panel, At-Need quick-fill |
+| `OC:ground_inurnment_vault` | 985 | Any lawn space, urn vault or combination urn (Martice 12/17/2026): O&C checkbox, Standard Urn bundle in a lawn space, comparison panel, At-Need quick-fill |
 | `OC:boulder_inurnment` | 1,425 | O&C checkbox |
 | `OC:niche_inurnment` | 875 | O&C checkbox, both niche bundles, comparison panel |
 | `OC:niche_non_inurnment` | 375 | O&C checkbox |
@@ -215,3 +215,5 @@ workbooks from `E:/Documents/CEMETERY MAPS`.
   (`buildPriceIndex`), so an item enters search only if its label reads `Name — $1,234`. Change
   the dash or the spacing and it vanishes with no error. That is why the format is asserted,
   with a negative control.
+
+**Update, 2026-12-17: lawn is always $985.** Martice's ruling: "985 for any lawn space, lets make it that simple". The 10/22 lawn + combination urn $875 is gone: `bwGroundIsLawn` (garden, then typed location, then a separate urn vault) sends every lawn space to `OC:ground_inurnment_vault` $985; `OC:ground_inurnment` $875 is urn gardens only; niches unchanged. Labels became `Ground Inurnment, Lawn Space — $985` and `Ground Inurnment, Urn Garden — $875`. Amounts in `prices.json` did not change (only the two provenance notes). Note: `build-prices.py` currently stops on the inscription scrape (the `qInscType` wording changed 12/07, c00b11ce), so the notes were updated in both `prices.json` copies to match the updated `CORRECTIONS` records; fix that scrape before the next full rebuild.
