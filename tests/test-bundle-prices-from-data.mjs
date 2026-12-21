@@ -53,6 +53,20 @@
 //      total up by that discount (an exempt discount; tax is unchanged). The Veteran Space Credit
 //      still applies at need and is held to the recording as before.
 //
+// AMENDED 2026-12-21, app-gap batch 2 (Martice's 12/18 ruling + the batch-1 rules carried to the
+// comparison panel; tests/test-gap-16.mjs and tests/test-gap-cmpb.mjs own the rules):
+//   g. Q4 Cremation is for CREMATION PLACEMENTS only. A pre-need promo_crem row on a casket bundle
+//      on a lawn space (burial, burialNoVault, burialPlusList, settings) or on a crypt (mausOutdoor)
+//      now gives $0: the recording with its discount line removed and the total up by it (an
+//      exempt discount; tax unchanged). On a lawn space with an urn placed in it (urnLawn,
+//      urnNoSetting) the money is the recording's and the label reads "20% off the lawn space for
+//      the urn" instead of "20% off cremation property". Saved promo_crem states of those bundles
+//      reload with that same difference (the vintage banner may name it); the old mausIndoor
+//      promo_crem state reloads without its 10% crypt line.
+//   h. Comparison panel: at need a Q4 row gives $0 (as (f)); Q4 Cremation on the casket Standard
+//      Burial gives $0 (as (g)); "10% off Services" no longer comes off the ECF, so its discount is
+//      10% of the exempt items less the ECF line and the total moves by the difference.
+//
 // Fake Firebase only; production is never contacted. Nothing here saves or persists: the
 // "saved quotes" are state objects read from the fixture and restored in memory.
 import { chromium } from 'playwright';
@@ -240,6 +254,17 @@ const lugSwap = (label) => label.replace(/^Monticello Urn Vault(?= ×\d|$)/, LUG
   .replace(/^Lake Urn Garden$/, 'Lake Urn Garden – Single');
 const lugAmt = (label, amt) => { const m = /^Monticello Urn Vault(?: ×(\d+))?$/.exec(label); return m ? 395 * (Number(m[1]) || 1) : amt; };
 const lugNone = [];
+// (g) above: Q4 Cremation, cremation placements only.
+const CREM_CASKET = ['burial', 'burialNoVault', 'burialPlusList', 'settings', 'mausOutdoor'];
+const CREM_LAWN_URN = ['urnLawn', 'urnNoSetting'];
+function cremRuled(b, want) {
+  if (CREM_CASKET.includes(b)) {
+    const off = want.lines.filter((l) => l.isDiscount).reduce((a, l) => a - l.amount, 0);
+    return { ...want, lines: want.lines.filter((l) => !l.isDiscount), total: Math.round((want.total + off) * 100) / 100 };
+  }
+  if (CREM_LAWN_URN.includes(b)) return { ...want, lines: want.lines.map((l) => l.isDiscount ? { ...l, label: l.label.replace('20% off cremation property', '20% off the lawn space for the urn') } : l) };
+  return want;
+}
 console.log('\n1. Every bundle total is identical to the pre-change baseline (' + cases.length + ' quotes)');
 {
   const bad = [];
@@ -254,6 +279,7 @@ console.log('\n1. Every bundle total is identical to the pre-change baseline (' 
       const off = want.lines.filter((l) => l.isDiscount).reduce((a, l) => a - l.amount, 0);
       want = { ...want, lines: want.lines.filter((l) => !l.isDiscount), total: Math.round((want.total + off) * 100) / 100 };
     }
+    if (want && c.need === 'preneed' && c.p === 'promo_crem') want = cremRuled(c.b, want);   // (g) above
     n++;
     const g = c.b;
     groups[g] = groups[g] || { n: 0, bad: 0 };
@@ -292,7 +318,19 @@ console.log('\n2. Comparison panel quick arrangements are identical (' + cmpCase
       continue;
     }
     const r = await cmp(c);
-    const want = FIXD.compare[cmpKey(c)];
+    let want = FIXD.compare[cmpKey(c)];
+    if (want) {   // (h) above
+      const isD = (l) => l.amount < 0;
+      const dropDisc = (w) => { const off = w.lines.filter(isD).reduce((a, l) => a - l.amount, 0); return { ...w, lines: w.lines.filter((l) => !isD(l)), total: Math.round((w.total + off) * 100) / 100 }; };
+      if (c.need === 'atneed' && /^promo_/.test(c.d)) want = dropDisc(want);
+      else if (c.d === 'promo_crem' && c.k === 'stdBurial') want = dropDisc(want);
+      if (c.d === 'pct10_svc') {
+        const old = want.lines.filter(isD).reduce((a, l) => a - l.amount, 0);
+        const base = want.lines.filter((l) => !isD(l) && !l.taxable && !/ECF|Endowment Care/i.test(l.label)).reduce((a, l) => a + l.amount, 0);
+        const nu = Math.round(base * 0.10 * 100) / 100;
+        want = { ...want, lines: want.lines.map((l) => isD(l) ? { ...l, amount: -nu } : l), total: Math.round((want.total + old - nu) * 100) / 100 };
+      }
+    }
     if (!want || !same(r, want)) bad.push({ case: cmpKey(c), got: r, want });
   }
   ok('every comparison matches line for line', bad.length === 0, bad.slice(0, 2));
@@ -322,7 +360,8 @@ console.log('\n3. Quotes saved under the old code reload with the same money (' 
       // The promo's $1,000 Burial O&C credit is per O&C opening, so it leaves with the O&C until a
       // kind is picked: the discount line loses exactly that part and nothing else.
       const OC_CREDIT = / \+ −\$1,000 Burial O&C$/;
-      const wantLive = want.filter((l) => !isBundle(l)).map((l) => OC_CREDIT.test(l[0]) ? [l[0].replace(OC_CREDIT, ''), Math.round((l[1] + 1000) * 100) / 100] : l);
+      let wantLive = want.filter((l) => !isBundle(l)).map((l) => OC_CREDIT.test(l[0]) ? [l[0].replace(OC_CREDIT, ''), Math.round((l[1] + 1000) * 100) / 100] : l);
+      if (/\/promo_crem$/.test(k)) wantLive = wantLive.filter((l) => l[1] >= 0);   // (g) above: no Q4 Cremation on a crypt
       if (!same(missing, wantMissing) || wantMissing.length !== 4 || (r.v.changed || []).length || !same(r.lines, wantLive)) bad.push({ k, got: r, wantLive, step: 'reload' });
       mausOld.push(k);
       continue;
@@ -333,6 +372,15 @@ console.log('\n3. Quotes saved under the old code reload with the same money (' 
       const wantLive = want.map((l) => [lugSwap(l[0]), lugAmt(l[0], l[1])]);
       if (missing.join() !== 'Monticello Urn Vault ×2' || (r.v.changed || []).length || !same(r.lines.filter((l) => !/discount|promo|credit|incentive|−/i.test(l[0])), wantLive.filter((l) => !/discount|promo|credit|incentive|−/i.test(l[0])))) bad.push({ k, got: r, wantLive, step: 'lug reload' });
       lugOld.push(k);
+      continue;
+    }
+    const kb = k.split('/')[0];
+    if (/\/preneed\/promo_crem$/.test(k) && (CREM_CASKET.includes(kb) || CREM_LAWN_URN.includes(kb))) {   // (g) above
+      const isD = (l) => l[1] < 0;
+      const off = want.filter(isD).reduce((a, l) => a - l[1], 0);
+      const wantG = CREM_CASKET.includes(kb) ? want.filter((l) => !isD(l)) : want.map((l) => isD(l) ? [l[0].replace('20% off cremation property', '20% off the lawn space for the urn'), l[1]] : l);
+      const wantT = Math.round(((CREM_CASKET.includes(kb) ? state.total + off : state.total)) * 100) / 100;
+      if (Math.abs(r.total - wantT) > 0.005 || !same(r.lines, wantG)) bad.push({ k, got: r, wantG, wantT, step: '(g) reload' });
       continue;
     }
     if (r.total !== Math.round(state.total * 100) / 100 || !same(r.lines, want) || !unchanged) bad.push({ k, got: r, wantTotal: state.total });

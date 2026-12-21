@@ -278,7 +278,9 @@ console.log('\n6. Every fee label still reads `Name — $1,234`, and is in PRICE
   });
 
   ok('every data-fee span rendered an amount — none left blank', r.blank.length === 0, r.blank);
-  ok('all 42 fee spans are present', r.total === 42, r.total);
+  // 12/21 (batch 2, gap #11): +4 = the Garden 21 lawn-crypt placement boxes (Double Depth 1st /
+  // 2nd O&C and their recordings, read from the same keys).
+  ok('all 46 fee spans are present', r.total === 46, r.total);
   ok('the O&C and recording labels were all found', r.labels.every((l) => l.found), r.labels.map((l) => l.text));
   ok('there are eleven of them', r.labels.length === 11, r.labels.map((l) => l.text));
   ok('and buildPriceIndex actually scans every one', r.labels.every((l) => l.scanned),

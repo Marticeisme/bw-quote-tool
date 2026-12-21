@@ -9,7 +9,10 @@ const { page, ok, done, near, printText } = await openCem();
 const build = (modes, atNeed) => page.evaluate(({ modes, atNeed }) => {
   __G.fresh();
   __G.garden(/^Garden 12 – Good Shepherd/);
-  document.getElementById('qBurialArrange').checked = true;
+  // 12/21 (batch 2, gap #16): Q4 Cremation is for cremation placements only, so its rows get an
+  // urn burial in the lawn space instead of the casket burial (which now gives $0 pre-need too).
+  const crem = modes.some(([m]) => m === 'promo_crem');
+  document.getElementById(crem ? 'qUrnArrange' : 'qBurialArrange').checked = true;
   // Switch first (switching strips promo rows), then add the rows, as a counselor can.
   if (atNeed) { document.getElementById('cemTypeAN').checked = true; bwNeedToggle('cem'); }
   modes.forEach(([m, a]) => {
