@@ -4469,3 +4469,12 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   (max, lower only); optional Approved by; both receptions; ECF quick reference; portrait labels (porcelain = niche fronts).
   Held: 5 discontinued vaults (asked), bronze cylinder urn + LUG sets (not on an official list), two lawn spaces (contracts).
   Full suite 7020/0 across 142; syntax 9/0.
+- 2026-12-21 Catalog refresh (a9cbe301, Martice "yes I like this direction, go ahead"): six catalogs (all/metal/wood caskets,
+  cremation & rental, urns, keepsakes) get a slim header + tabs, left filter column with live counts + chips + "No caskets match",
+  4-up cards that are real links opening a FULL product page in a new tab (popup removed), "Print these N" kept on white, palette
+  #466e86/#e84610. 494 generated product pages (caskets/ 189, cremation/ 13, urns/ 180, keepsakes/ 112): own title, noindex,
+  ?family, enlarge, specs labeled by what they are, crematable by material (12/12), Family Service Director, one-page print with no
+  links. Compare page catalog/compare.html (localStorage picks across tabs, Only show differences, phone scroll, one-page print).
+  1000px urn/keepsake photos from the D: originals. Generator scripts/build_catalog_refresh.py (rerun after the old builders).
+  Peer audit fixes folded in (close button, print labels, phone compare, keyboard, headings, Item # only when real, counts, contrast).
+  Full suite 10498/0 across 143; family checker ALL PASS; syntax 9/0.
