@@ -1110,7 +1110,7 @@ tr:hover td{background:var(--navy-100);}
             <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-light);margin-bottom:6px;">Tax &amp; Rates</div>
             <div style="font-size:12px;line-height:2;">
               Sales Tax: <strong>10.4%</strong><br>
-              ECF Rate: <strong>15%</strong> of space<br>
+              ECF: <strong>set per garden</strong> (lawn) · <strong>10%</strong> niches, crypts, boulders<br>
               0% Financing: <strong>ACH required</strong>
             </div>
           </div>
@@ -1236,6 +1236,7 @@ tr:hover td{background:var(--navy-100);}
           <option value="6_good|14995|2250">Garden 6 – Sunrise (Good) $14,995</option>
           <option value="6_best|16995|2550">Garden 6 – Sunrise (Best) $16,995</option>
           <option value="6_reserved|18995|2850">Garden 6 – Sunrise (Reserved) $18,995</option>
+          <option value="7|6995|1050">Garden 7 – Lakeside $6,995</option>
           <option value="8|6995|1050">Garden 8 – Memories $6,995</option>
           <option value="9|6995|1050">Garden 9 – Hope $6,995</option>
           <option value="10_good|8995|1350">Garden 10 – Reflection $8,995</option>
@@ -1532,6 +1533,7 @@ tr:hover td{background:var(--navy-100);}
                 <option value="6_better|14995|2250">Garden 6 – Sunrise (Better) $14,995</option>
                 <option value="6_best|16995|2550">Garden 6 – Sunrise (Best) $16,995</option>
                 <option value="6_reserved|18995|2850">Garden 6 – Sunrise (Reserved) $18,995</option>
+                <option value="7|6995|1050">Garden 7 – Lakeside Garden $6,995</option>
                 <option value="8|6995|1050">Garden 8 – Garden of Memories $6,995</option>
                 <option value="9|6995|1050">Garden 9 – Garden of Hope $6,995</option>
                 <option value="10_good|8995|1350">Garden 10 – Garden of Reflection (Good) $8,995</option>
@@ -1561,6 +1563,16 @@ tr:hover td{background:var(--navy-100);}
                 <option value="verses_niches|325|50">Garden of Verses – Niches $325</option>
                 <option value="vets|5995|900">Veterans Garden $5,995</option>
                 <option value="vets_n|5995|900">Veterans North Garden $5,995</option>
+                <!-- Boulder property (gap #34, 12/21): MIS Property Info 11/06/2026, price + ECF as MIS shows them (10%).
+                     An urn goes in the boulder: no urn vault, no setting, Boulder Inurnment O&C (bwUrnBurialMode 'boulder'). -->
+                <optgroup label="── Boulders (urn placement) ──">
+                  <option value="ggbe|9995|999.5">Garden of Gethsemane Boulder $9,995</option>
+                  <option value="vetsn_bld|16495|1649.5">Veterans North Boulder 1-8, 11, 12 $16,495</option>
+                  <option value="vetsn_bld9|23095|2309.5">Veterans North Boulder 9 $23,095</option>
+                  <option value="vetsn_bld10|34095|3409.5">Veterans North Boulder 10 or 13 $34,095</option>
+                  <option value="vetsn_bld14|45095|4509.5">Veterans North Boulder 14 $45,095</option>
+                  <option value="lugb|12095|1209.5">Lake Urn Garden Boulder $12,095</option>
+                </optgroup>
                 <optgroup label="── Private Family Estates ──">
                   <option value="fam_4|120000|18000">Family Estates – 4-Space Lot, 8 Rights $120,000</option>
                   <option value="fam_2|60000|9000">Family Estates – 2-Space Lot, 4 Rights $60,000</option>
@@ -1575,6 +1587,8 @@ tr:hover td{background:var(--navy-100);}
               </select>
             </div>
             <div id="qEstateNote" style="display:none;font-size:11px;color:var(--text-light);margin:2px 0 6px;line-height:1.45;"></div>
+            <!-- Staff only, never printed (gap #37, 12/21): Garden 23 upright site check. -->
+            <div id="qSpaceRuleNote" class="bw-staff-note" style="display:none;font-size:11px;color:#7a4b00;background:rgba(200,140,0,.08);border:1px solid rgba(200,140,0,.35);border-radius:6px;padding:6px 9px;margin:6px 0;line-height:1.5;"></div>
             <div class="q-row" id="qGardenQtyRow" style="display:none;">
               <label style="color:var(--text-light);font-size:11px;">Qty (spaces)</label>
               <input type="number" id="qGardenQty" min="1" max="99" value="1" oninput="cemUpdateD()">
@@ -1698,6 +1712,12 @@ tr:hover td{background:var(--navy-100);}
               <select id="qNicheSpace" data-retired-text="&#9888; Not on the current availability list &mdash; as previously quoted" onchange="bwSpacePicked('niche');cemUpdateD()" style="flex:1;padding:7px 10px;border:1px solid var(--gray-mid);border-radius:6px;font-size:12px;"></select>
             </div>
             <div id="qNicheSpaceNote" style="display:none;font-size:10px;color:var(--text-light);margin:-2px 0 6px;"></div>
+            <!-- Paradiso pedestal bench (gap #34; Martice 12/14, app fxt5): its $795 installation (PCM book, pedestal
+                 bench install fee) is added on grass; staff switch for a bench going on concrete. Staff only. -->
+            <div id="qBenchPlaceRow" style="display:none;margin:0 0 6px;">
+              <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;"><input type="checkbox" id="qBenchConcrete" onchange="cemUpdateD()" style="width:14px;height:14px;"> Going on concrete (no install)</label>
+              <div id="qBenchPlaceNote" style="font-size:10.5px;color:var(--navy);line-height:1.5;margin:2px 0 0 20px;">Where is this bench going? Grass needs installation; concrete usually doesn't. Confirm the placement with management.</div>
+            </div>
             <div class="q-row" id="qNicheNameOtherRow" style="display:none;">
               <label>Custom Name</label>
               <input type="text" id="qNicheNameOther" placeholder="Type columbarium / niche name" oninput="cemUpdateD()" style="flex:1;padding:6px 10px;border:1px solid var(--gray-mid);border-radius:6px;font-size:12px;">
@@ -1796,6 +1816,12 @@ tr:hover td{background:var(--navy-100);}
               <label>Qty</label>
               <input type="number" id="qMausQty" min="1" max="99" value="1" oninput="cemUpdateD()" style="width:60px;">
               <span id="qMausDisp" class="q-price-disp">—</span>
+            </div>
+            <!-- Gap #35 (12/21; app Guide p.28: any space can be marked owned): like the niche box above. -->
+            <div class="q-row" id="qMausOwnedRow">
+              <label style="font-size:11px;color:var(--text-light);">Crypt already purchased?</label>
+              <input type="checkbox" id="qMausOwned" onchange="cemUpdateD()" style="width:15px;height:15px;">
+              <span style="font-size:11px;color:var(--text-light);margin-left:4px;">Exclude crypt &amp; ECF (still add entombment items below)</span>
             </div>
             <div class="q-row" id="qMausEcfRow" style="display:none;">
               <label style="color:var(--text-light);font-size:11px;">ECF (10%)</label>
@@ -2039,6 +2065,9 @@ tr:hover td{background:var(--navy-100);}
             <button onclick="vaultAdd()" style="padding:5px 12px;background:var(--gold);color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;">+ Add</button>
           </div>
           <div id="vaultList" style="margin-top:6px;"></div>
+          <!-- Staff only, never printed (gap #37, 12/21; app r43b): hand-picked lines that break the urn burial
+               by section rule, and an urn in a lawn space with no urn vault. Never blocks. -->
+          <div id="cemRuleNotes" class="bw-staff-note" style="display:none;font-size:11px;color:#7a4b00;background:rgba(200,140,0,.08);border:1px solid rgba(200,140,0,.35);border-radius:6px;padding:6px 9px;margin:6px 0;line-height:1.5;"></div>
         </div>
       </div>
 
@@ -2104,6 +2133,19 @@ tr:hover td{background:var(--navy-100);}
                 </optgroup>
               </select>
             </div>
+            <!-- Gap #33 (12/21): marker rules by garden and rights. Staff only; never blocks, never printed. -->
+            <div id="markerRuleNote" class="bw-staff-note" style="display:none;font-size:11px;color:var(--text-light);margin:2px 0 6px;line-height:1.45;"></div>
+            <div class="q-row" id="qMarkerForRow" style="display:none;">
+              <label style="font-size:11px;color:var(--text-light);">Marker for</label>
+              <select id="qMarkerFor" onchange="cemUpdateD()" style="font-size:12px;">
+                <option value="">Auto (from the quote)</option>
+                <option value="1">One right (first marker)</option>
+                <option value="2">Two rights, one grave</option>
+                <option value="3">Three or more rights</option>
+                <option value="2g">Two graves (companion)</option>
+                <option value="2nd">Second marker, below a primary</option>
+              </select>
+            </div>
             <div id="benchNote" style="display:none;font-size:11px;color:var(--text-light);margin:2px 0 6px;line-height:1.45;">Benches are allowed only in some areas. Get the Superintendent's OK before you sell one. Every bench needs a foundation: add one below.</div>
             <div class="q-row" id="markerSizeRow" style="display:none;">
               <label>Size</label>
@@ -2131,6 +2173,7 @@ tr:hover td{background:var(--navy-100);}
               <label></label>
               <span id="disp_marker" class="q-price-disp">—</span>
             </div>
+            <div id="markerRuleWarn" class="bw-staff-note" style="display:none;font-size:11px;color:#7a4b00;background:rgba(200,140,0,.08);border:1px solid rgba(200,140,0,.35);border-radius:6px;padding:6px 9px;margin:6px 0;line-height:1.5;"></div>
             <div class="q-row" id="qty_marker_row" style="display:none;">
               <label style="color:var(--text-light);font-size:11px;">Qty</label>
               <input type="number" id="qty_marker" min="1" max="99" value="1" oninput="cemUpdateD()" style="width:60px;">
@@ -2243,6 +2286,8 @@ tr:hover td{background:var(--navy-100);}
               <input type="number" id="qty_bronze" class="qty-input" min="1" max="9" value="1" oninput="cemUpdateD()">
               <button onclick="bronzeAdd()" style="padding:5px 12px;background:var(--gold);color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;">+ Add</button>
             </div>
+            <div id="bronzeRuleNote" class="bw-staff-note" style="display:none;font-size:11px;color:var(--text-light);margin:2px 0 6px;line-height:1.45;"></div>
+            <div id="bronzeRuleWarn" class="bw-staff-note" style="display:none;font-size:11px;color:#7a4b00;background:rgba(200,140,0,.08);border:1px solid rgba(200,140,0,.35);border-radius:6px;padding:6px 9px;margin:6px 0;line-height:1.5;"></div>
             <div class="q-row" style="flex-wrap:wrap;gap:8px;margin-top:6px;">
               <input type="text" id="qBronzeMarkerDesc" placeholder="Marker size / material (optional) — e.g. 24×12 Bronze" style="flex:1;min-width:200px;padding:6px 10px;border:1px solid var(--gray-mid);border-radius:6px;font-size:12px;">
               <input type="text" id="qBronzeBaseDesc" placeholder="Base size / material (optional) — e.g. Granite Barre Gray Vase 28×16" style="flex:1;min-width:200px;padding:6px 10px;border:1px solid var(--gray-mid);border-radius:6px;font-size:12px;">
@@ -2331,6 +2376,7 @@ tr:hover td{background:var(--navy-100);}
               </select>
               <span id="disp_vb" class="q-price-disp">—</span>
             </div>
+            <div id="vbRuleNote" class="bw-staff-note" style="display:none;font-size:11px;color:var(--text-light);margin:2px 0 6px;line-height:1.45;"></div>
             <div class="q-row" id="vbInstallRow" style="display:none;">
               <label style="color:var(--text-light);font-size:11px;">Install Fee</label>
               <span id="disp_vb_install" class="q-price-disp" style="color:var(--text-light);">$175</span>
@@ -2426,7 +2472,7 @@ tr:hover td{background:var(--navy-100);}
       </div>
 
       <!-- Vase Blocks -->
-      <!-- PCM Portraits: Ceramic Steel (flush markers, niche fronts) and Porcelain (uprights, crypt fronts, no frame) -->
+      <!-- PCM Portraits: Ceramic Steel (flat granite and bronze markers) and Porcelain (uprights, crypt and niche fronts, no frame). Martice 12/05 ruling. -->
       <div class="q-panel" data-qs="cem:portrait">
         <div class="q-panel-header"><span class="ph-ic"><span data-lc="image" data-lc-sz="17"></span></span>Portraits<span class="tax-pill tax-taxable">Taxable</span></div>
         <div class="q-panel-body">
@@ -2436,14 +2482,14 @@ tr:hover td{background:var(--navy-100);}
               <label>Shape</label>
               <select id="qPortraitShape" onchange="populatePortraitSizes(); cemUpdateD()">
                 <option value="">— None —</option>
-                <optgroup label="Ceramic Steel (flush markers, niche fronts)">
+                <optgroup label="Ceramic Steel (flat granite and bronze markers)">
                 <option value="rectangle">Rectangle</option>
                 <option value="oval">Oval</option>
                 <option value="circle">Circle</option>
                 <option value="heart">Heart</option>
                 <option value="square">Square</option>
                 </optgroup>
-                <optgroup label="Porcelain, no frame (uprights, crypt fronts)">
+                <optgroup label="Porcelain, no frame (uprights, crypt and niche fronts)">
                 <option value="porc_oval">Porcelain Oval</option>
                 <option value="porc_rect">Porcelain Rectangle</option>
                 <option value="porc_square">Porcelain Square</option>
@@ -2452,7 +2498,7 @@ tr:hover td{background:var(--navy-100);}
                 </optgroup>
               </select>
             </div>
-            <div id="portraitPorcNote" style="display:none;font-size:11px;color:var(--text-light);line-height:1.5;margin:2px 0 6px;">Porcelain: uprights, crypt fronts and shutters only. No frame, so not on flat markers or with a monobar. Indoor COM crypts need a framed photo; PCM has not released framed pricing yet.</div>
+            <div id="portraitPorcNote" style="display:none;font-size:11px;color:var(--text-light);line-height:1.5;margin:2px 0 6px;">Porcelain: uprights, crypt and niche fronts, and shutters only. No frame, so not on flat markers or with a monobar. Indoor COM crypts need a framed photo; PCM has not released framed pricing yet.</div>
             <div class="q-row" id="portraitSizeRow" style="display:none;">
               <label>Size</label>
               <select id="qPortraitSize" onchange="cemUpdateD()">
@@ -3283,6 +3329,21 @@ tr:hover td{background:var(--navy-100);}
             <div class="q-row" id="fhReceptionQtyRow" style="display:none;">
               <label style="font-size:11px;color:var(--text-light);">Qty</label>
               <input type="number" id="fhReceptionQty" min="1" max="99" value="1" oninput="fhUpdateD()" style="width:60px;">
+            </div>
+            <!-- Gap #38 (12/21, app 1.0.0.55 "receptions independent"): both receptions can be on one quote.
+                 Same prices and tax as the first; when both are picked they print as ONE line (fhUpdate). -->
+            <div class="q-row" id="fhReception2Row">
+              <label>Also</label>
+              <select id="fhReception2" onchange="fhUpdateD()">
+                <option value="">— No second reception —</option>
+                <option value="745">Reception – Hospitality Room &amp; Chapel — $745</option>
+                <option value="335">Reception – Hospitality Room Only — $335</option>
+              </select>
+              <span id="fhReception2Disp" class="q-price-disp">—</span>
+            </div>
+            <div class="q-row" id="fhReception2QtyRow" style="display:none;">
+              <label style="font-size:11px;color:var(--text-light);">Qty</label>
+              <input type="number" id="fhReception2Qty" min="1" max="99" value="1" oninput="fhUpdateD()" style="width:60px;">
             </div>
           </div>
         </div>
@@ -7824,7 +7885,11 @@ function bwIsUrnGardenKey(k) { return /^(lake_urn|rose_urn|coh_|verses_)/.test(k
 // Cremation PROPERTY for the Q4 incentive: an urn-only ground space (the urn gardens above) or a
 // scattering garden. Sales Policies: property built for full-body interment is non-cremation
 // property, so lawn spaces, the lawn crypt, the Veterans gardens and the estates are not.
-function bwIsCremGroundKey(k) { return bwIsUrnGardenKey(k) || /^scatter_/.test(k || ''); }
+function bwIsCremGroundKey(k) { return bwIsUrnGardenKey(k) || /^scatter_/.test(k || '') || bwIsBoulderKey(k); }
+// Boulder property (gap #34, 12/21): Garden of Gethsemane, Veterans North and Lake Urn Garden boulders.
+// Cremation property (10% ECF, MIS); the urn goes inside, so no urn vault and no setting.
+function bwIsBoulderKey(k) { return /^(ggbe|vetsn_bld|lugb)/.test(String(k || '')); }
+window.bwIsBoulderKey = bwIsBoulderKey;
 function bwIsUrnGardenText(t) { return /urn garden|rest haven|court of honor|cremorial|garden of verses|\b(LUG|RUG|VCUG|COH)\b/i.test(t || ''); }
 // A separate urn vault on the quote: a vault or setting line, never the O&C line itself.
 function bwHasSeparateUrnVault(lines) {
@@ -7835,7 +7900,7 @@ function bwHasSeparateUrnVault(lines) {
 // or nothing picked or typed), and then only a separate urn vault on the quote means lawn.
 function bwGroundIsLawn(lines, gardenKey, locText) {
   if (gardenKey) {
-    if (bwIsUrnGardenKey(gardenKey)) return false;
+    if (bwIsUrnGardenKey(gardenKey) || bwIsBoulderKey(gardenKey)) return false;
     if (bwUrnBurialMode(gardenKey) === 'lawn') return true;
   } else {
     if (bwIsUrnGardenText(locText)) return false;
@@ -7890,7 +7955,8 @@ window.bwResolveGroundOC = bwResolveGroundOC; window.bwGroundOCLow = bwGroundOCL
 //   verses      Garden of Verses (infant): the space only. No vault, no setting, no O&C, no
 //               recording; the Loved and Cherished casket is bought on the funeral home side
 //   scatter     scattering gardens: the package does not apply (unchanged)
-// Lake Urn Garden boulders have no garden option here (their $1,425 O&C is its own box): unchanged.
+//   boulder     Garden of Gethsemane / Veterans North / Lake Urn Garden boulders (gap #34, 12/21): the
+//               urn goes in the boulder: no urn vault, no setting; Boulder Inurnment O&C + recording.
 // ── Companion cremorial units priced once for a couple (Martice 12/09, "Correct") ───────────
 // Williamsburg (lake_urn_wb), Together Forever (lake_urn_tf), Court of Honor urn garden
 // (coh_cremorial) and Rose Urn Garden (rose_urn) are units that hold TWO urns. The space and its
@@ -7968,6 +8034,7 @@ function bwUrnBurialMode(k) {
   if (/^verses_/.test(k)) return 'verses';
   if (/^(rose_urn|coh_|lake_urn_tf)/.test(k)) return 'cremorial';
   if (/^lake_urn/.test(k)) return 'lug_single';
+  if (bwIsBoulderKey(k)) return 'boulder';
   return 'lawn';
 }
 // The items each section's package carries. container: 'vault' (Monticello), 'lug_urn' (the
@@ -7976,8 +8043,8 @@ function bwUrnBurialItems(mode) {
   return {
     container: mode === 'lawn' ? 'vault' : (mode === 'lug_single' ? 'lug_urn' : null),
     setting:   mode === 'lawn' || mode === 'lug_single',
-    recording: mode === 'lawn' || mode === 'lug_single' || mode === 'cremorial',
-    oc:        mode === 'lawn' || mode === 'lug_single' || mode === 'cremorial'
+    recording: mode === 'lawn' || mode === 'lug_single' || mode === 'cremorial' || mode === 'boulder',
+    oc:        mode === 'lawn' || mode === 'lug_single' || mode === 'cremorial' || mode === 'boulder'
   };
 }
 // The Lake Urn Garden urn: Batesville "Synthetic Marble Urn" singles (Alpine White #184607, Navy
@@ -8003,16 +8070,47 @@ function bwUrnBurialLines(gardenKey, qty, on, two) {
   if (inc.container === 'lug_urn' && on('vault')) out.push({label: BW_LUG_URN_LABEL + sfx, amount: bwLugUrnPrice() * q, taxable: true, uaPkg: 'vault'});
   if (inc.setting && on('setting') && !noVault)     out.push({label: 'Cremation Vault Setting' + sfx, amount: bwSettingPrice('crem') * q, taxable: true, uaPkg: 'setting'});
   if (inc.recording && on('recording')) out.push({label: 'Recording Fee' + (rq > 1 ? ' ×' + rq : ''), amount: bwFee('RECORDING:all') * rq, taxable: false, uaPkg: 'recording'});
-  if (inc.oc && on('oc'))               out.push({label: 'Ground Inurnment' + sfx, amount: bwFee('OC:ground_inurnment') * q, taxable: false, groundOC: 'combo', groundQty: q, groundSrc: 'ua', uaPkg: 'oc'});
+  // A boulder's opening is the Boulder Inurnment (coring included), never a ground inurnment.
+  if (inc.oc && on('oc') && mode === 'boulder') out.push({label: 'Boulder Inurnment' + sfx, amount: bwFee('OC:boulder_inurnment') * q, taxable: false, uaPkg: 'oc'});
+  else if (inc.oc && on('oc'))          out.push({label: 'Ground Inurnment' + sfx, amount: bwFee('OC:ground_inurnment') * q, taxable: false, groundOC: 'combo', groundQty: q, groundSrc: 'ua', uaPkg: 'oc'});
   return out;
 }
 // What staff are told under the package, per section ('' for a lawn space: the items say it).
 function bwUrnBurialNote(mode) {
   if (mode === 'lug_single') return 'Lake Urn Garden single space: one Batesville cultured marble single urn (' + bwFeeText0(bwLugUrnPrice()) + ', the family picks the colour), never a Monticello urn vault.';
   if (mode === 'cremorial') return 'Companion cremorial unit: the urn goes in the unit, so no urn vault and no vault setting.';
+  if (mode === 'boulder') return BW_BOULDER_NOTE;
   if (mode === 'verses') return 'Garden of Verses: the space only. No urn vault, setting, opening and closing or recording charge. The Loved and Cherished casket is on the funeral home side.';
   return '';
 }
+// Gap #37 (12/21): staff notes, never printed and never blocking (app r43b 'warn', Guide p.33-36).
+// Hand-picked lines that break the urn burial by section rule, and an urn in a lawn space with no
+// urn vault. Returns the note texts (fixed strings).
+var BW_G23_SITE_CHECK = "Some Garden 23 blocks are tight: get the Superintendent's site check before the sale.";
+function bwCemRuleNotes(lines, gardenKey, nicheName) {
+  var out = [], mode = gardenKey ? bwUrnBurialMode(gardenKey) : '';
+  var post = /^(Lake Cremation Garden|Lake Urn Boulder Garden|Terrace Garden Memorial Path)$/.test(nicheName || '');
+  var boulderLike = mode === 'boulder' || post;
+  var vi = (typeof vaultItems !== 'undefined' && vaultItems) || [];
+  var listUrnVault = vi.some(function(v) { return v.qty > 0 && /urn vault/i.test(v.name); });
+  var listBurialVault = vi.some(function(v) { return v.qty > 0 && !/urn|loved|cherished/i.test(v.name); });
+  var has = function(re) { return (lines || []).some(function(l) { return !l.isDiscount && l.amount > 0 && re.test(l.label || ''); }); };
+  if ((mode === 'cremorial' || boulderLike) && (listUrnVault || chk('qSettingCrem')))
+    out.push('Urn vault: a companion cremorial unit, boulder or post holds the urn itself. Take off the hand-picked urn vault and urn vault setting.');
+  if (boulderLike && (chk('qOCGround') || chk('qOCGroundVault')))
+    out.push('Boulder or post: the opening is Boulder Inurnment (' + bwFeeText('OC:boulder_inurnment') + ', coring included), not the ground inurnment.');
+  if (mode === 'lug_single' && listUrnVault)
+    out.push('Lake Urn Garden single: the urn is a Batesville cultured marble single urn, never a Monticello or other urn vault.');
+  if (bwIsLawnCryptKey(gardenKey) && (listBurialVault || chk('qSettingBurial')))
+    out.push('Lawn crypt: Garden 21 lawn crypts have the liners in the ground. No burial vault and no vault setting; use the lawn crypt package.');
+  if (mode === 'lawn' && has(/Ground Inurnment/i) && !has(/urn vault/i) && val('qUATwoUrns') !== 'combo')
+    out.push('An urn in a lawn space needs an urn vault (or a combination urn and vault): no urn vault is on this quote.');
+  return out;
+}
+window.bwCemRuleNotes = bwCemRuleNotes;
+// Staff note for a boulder (gap #34/#37, 12/21; app r43b): the bronze cylinder urn boulders require is
+// not on this tool's price list yet (its $295 is on no official list found), so it is a custom line.
+var BW_BOULDER_NOTE = 'Boulder: the urn goes inside, so no urn vault and no vault setting. The opening is Boulder Inurnment (coring included). Boulders take a bronze cylinder urn: add it as a custom line.';
 function bwFeeText0(n) { return '$' + Number(n || 0).toLocaleString('en-US'); }
 // Show / hide / relabel the package's item checkboxes for the garden picked. Checkbox states are
 // never changed, so switching back to a lawn space brings the same ticks back.
@@ -8927,6 +9025,7 @@ function setDisp(id, n) { var e = el(id); if (e) e.textContent = (n > 0) ? fmt(n
 var SEARCH_INDEX = [
   // Cemetery spaces
   {terms:['garden 6','sunrise','garden6'], id:'burial-spaces', label:'Garden 6 – Sunrise'},
+  {terms:['garden 7','lakeside','garden7'], id:'burial-spaces', label:'Garden 7 – Lakeside Garden'},
   {terms:['garden 8','memories','garden8'], id:'burial-spaces', label:'Garden 8 – Garden of Memories'},
   {terms:['garden 9','hope','garden9'], id:'burial-spaces', label:'Garden 9 – Garden of Hope'},
   {terms:['garden 10','reflection','garden10'], id:'burial-spaces', label:'Garden 10 – Reflection'},
@@ -9749,6 +9848,195 @@ function populateMarkerSizes() {
   cemUpdate();
 }
 
+// ── Marker and vase rules by garden and number of rights (gap #33, 12/21) ──────────────────────
+// The desktop app's Settings defaults ("Markers · Upright sections / Bench sections / First marker,
+// one right / Two rights, one grave / Three or more rights / Two graves (companion) / Second marker,
+// below a primary / By garden / 36x18 warning / Vase blocks / Vase block on one grave"), the r71
+// Veterans Garden + Veterans North change, and Martice's 12/06 marker/vase rulings (3+ rights may
+// also take a 36x72 full ledger). STAFF GUIDANCE ONLY: the FSD decides (12/14). Nothing here ever
+// blocks, removes or prices anything, and nothing here reaches a family output: a size or type
+// outside the rules is coloured in its list and named in a staff note under the panel.
+var BW_MK_UPRIGHT_SECTIONS = /^(6_|23_uprights$|cc_)/;            // 6 · Sunrise; Gethsemane (Uprights); Cascade Court
+var BW_MK_BENCH_SECTIONS   = /^(6_|23$|23_uprights$|20$|rose_urn$)/; // 6 · Sunrise; 23 · Gethsemane; 20 · Light; Rose Urn Garden
+var BW_MK_SIT = {
+  '1':   { g: ['28x16', '32x20', '24x12', '28x34', '36x72'],
+           b: ["Veteran's Match", "Veteran's Free", 'Single 24×14', 'Single 28×16', 'Full Ledger'],
+           note: 'First marker for one right: 28x16 is the smallest. 16x8 and 18x10 are only for a second marker below a primary.' },
+  '2':   { g: ['28x16', '32x20', '28x34', '36x72'],
+           b: ['VA Match: 1 Space, 2 Bronze', "Veteran's Match", "Veteran's Free", 'Half Ledger', 'Full Ledger'],
+           note: 'First marker for two rights in one grave: 28x16 or larger.' },
+  '3':   { g: ['28x16', '28x34', '16x8', '36x72'], b: [],
+           note: 'Three or more rights: only when noted on the cemetery contract.' },
+  '2g':  { g: ['40x16', '36x18', '44x20', '60x20', '36x72'],
+           b: ['Companion 44×14', 'Companion 56×16', 'VA Match: 2 Spaces', 'Full Ledger'],
+           note: 'Companion across two graves: both plots paid in full.' },
+  '2nd': { g: ['16x8', '18x10'], b: ['2nd Right Memorial'],
+           note: 'Second marker below a primary stone (two-right grave): 16x8 or 18x10 only.' }
+};
+var BW_MK_36X18_WARN = "36x18 is almost never sold. Use it only to match an existing 36x18 marker or when it's written on a pre-need contract.";
+var BW_MK_NOT_USUAL = "These usually aren't allowed for this space. Check the rules before adding.";
+var BW_VB_ONE_GRAVE = 'Vase block: rarely done on one grave; the block would be about as large as the marker.';
+var BW_VB_ALWAYS = '12x12';                                            // "Always up to = 12 x 12"
+var BW_MK_COMPANION_G = ['40x16', '36x18', '44x20', '60x20'];
+function _bwMkSize(t) { var m = /(\d+)\s*["″]?\s*x\s*(\d+)/i.exec(String(t || '')); return m ? m[1] + 'x' + m[2] : ''; }
+function _bwMkIn(list, size) { return list.indexOf(size) > -1; }
+function _bwMkHas(list, name) { name = String(name || ''); return list.some(function(p) { return name.indexOf(p) > -1; }); }
+// The garden's own rule (first match wins, as the app's "Markers · By garden").
+function bwMarkerGardenRule(k) {
+  k = String(k || '');
+  if (bwIsBoulderKey(k))       return { why: 'Boulder spaces take a boulder cap.', g: [], b: ['Boulder Cap'] };
+  if (k === 'lake_urn')        return { why: 'Lake Urn Garden takes single 15x10 markers only.', g: ['15x10'], b: ['Gasser Olds'] };
+  if (/^verses_/.test(k))      return { why: 'Garden of Verses is an infant section: 18x10 granite only.', g: ['18x10'], b: [] };
+  if (k === 'rose_urn')        return { why: 'Rose Urn Garden cremorial spaces take the Together Forever Roses scroll.', g: [], b: ['Together Forever Roses'] };
+  if (k === 'coh_cremorial')   return { why: 'Court of Honor cremorial spaces take the Together Forever Roses scroll.', g: [], b: ['Together Forever Roses'] };
+  if (/^fam_/.test(k))         return { why: 'Family estates can have any memorial: every type and size shows.', all: true };
+  return null;
+}
+// Which situation the first marker is for. "Marker for" (qMarkerFor) wins; Auto reads the quote:
+// a 3rd right = 3+ rights, a 2nd right (or a lawn crypt, two rights) = two rights in one grave,
+// two or more spaces = a companion across two graves, else one right.
+function bwMarkerSituation(k) {
+  var pick = val('qMarkerFor');
+  if (pick && BW_MK_SIT[pick]) return pick;
+  if (chk('q3rdRight')) return '3';
+  if (chk('q2ndRight') || bwIsLawnCryptKey(k)) return '2';
+  if (k && !bwIsCompanionUnitKey(k) && (parseInt(val('qGardenQty'), 10) || 1) >= 2) return '2g';
+  return '1';
+}
+// The rule for the quote as it stands. null = no space on the quote: every marker shows, no note.
+function bwMarkerRule() {
+  var g = val('qGarden'), k = g ? g.split('|')[0] : '';
+  var where = '';
+  if (k) { var gs = el('qGarden'); where = gs && gs.selectedIndex > 0 ? gs.options[gs.selectedIndex].text.replace(/ \$[\d,]+$/, '').replace(/\s*[—–]\s*$/, '') : ''; }
+  var hasNiche = _bwCents(val('qNichePrice')) > 0 || chk('qNicheOwned');
+  var hasCrypt = _bwCents(val('qMausPrice')) > 0 || chk('qMausOwned');
+  if (!k && !hasNiche && !hasCrypt) return null;
+  var r = { key: k, where: where, all: false, sit: '', gRule: null, uprightOk: false, benchOk: false, g: [], b: [], why: '' };
+  if (!k || /^scatter_/.test(k)) {
+    r.why = /^scatter_/.test(k) ? "Scattering gardens don't use vaults or ground markers." : "Niches and crypts don't use vaults or ground markers. Name plates, scrolls and inscriptions are under Bronze Memorial and Inscriptions.";
+    r.where = r.where || (hasNiche ? 'a niche' : 'a crypt');
+    return r;
+  }
+  var gr = bwMarkerGardenRule(k);
+  if (gr && gr.all) { r.all = true; r.why = gr.why; return r; }
+  r.uprightOk = BW_MK_UPRIGHT_SECTIONS.test(k);
+  r.benchOk = BW_MK_BENCH_SECTIONS.test(k);
+  if (gr) { r.gRule = gr; r.g = gr.g.slice(); r.b = gr.b.slice(); r.why = gr.why; return r; }
+  r.sit = bwMarkerSituation(k);
+  var s = BW_MK_SIT[r.sit];
+  r.g = s.g.slice(); r.b = s.b.slice();
+  if (k === 'lawn_crypt') r.b.push('Lawn Crypt');
+  if (k === 'lake_urn_wb') r.b.push('Williamsburg');
+  if (k === 'lake_urn_tf') r.b.push('Together Forever Roses');
+  r.why = s.note;
+  return r;
+}
+function _bwMkIsUprightType(t) { return /^(upright|slant|pillow)$/.test(t || ''); }
+// Is a granite type/size outside the rule? size = the size label from the table ('' = type only).
+function bwMarkerGraniteFlag(r, type, sizeLabel) {
+  if (!r || r.all || !type) return false;
+  if (_bwMkIsUprightType(type)) return !r.uprightOk;
+  if (isBenchType(type)) return !r.benchOk;
+  if (type !== 'flush' || !sizeLabel) return false;
+  return !_bwMkIn(r.g, _bwMkSize(sizeLabel));
+}
+// A bronze option/line name outside the rule. Scrolls, plaques, monobars and install-only always show.
+function bwMarkerBronzeFlag(r, name) {
+  if (!r || r.all || !name) return false;
+  if (/scroll|plaque|monobar|installation only/i.test(name)) return false;
+  return !_bwMkHas(r.b, name);
+}
+// A marker line on the quote (markerItems / bronzeItems name) outside the rule, for the staff note.
+function _bwMkLineFlag(r, name, bronze) {
+  if (bronze) return bwMarkerBronzeFlag(r, name);
+  var t = /^Upright/.test(name) ? 'upright' : /^Slant/.test(name) ? 'slant' : /^Pillow/.test(name) ? 'pillow'
+        : /Bench/.test(name) ? 'bench_pedestal' : /^Flush/.test(name) ? 'flush' : '';
+  return bwMarkerGraniteFlag(r, t, t === 'flush' ? name : '');
+}
+// Does the quote carry a companion marker? (Vase blocks over 12x12 are listed only then.)
+function bwHasCompanionMarker(r) {
+  if (r && /^(2|3|2g)$/.test(r.sit)) return true;
+  if ((typeof markerItems !== 'undefined' ? markerItems : []).some(function(m) { return /^Flush/.test(m.name) && _bwMkIn(BW_MK_COMPANION_G, _bwMkSize(m.name)); })) return true;
+  return (typeof bronzeItems !== 'undefined' ? bronzeItems : []).some(function(b) { return /Companion/.test(b.name || ''); });
+}
+function _bwMkPaint(sel, flagFn) {
+  if (!sel) return;
+  for (var i = 0; i < sel.options.length; i++) {
+    var o = sel.options[i]; if (!o.value) continue;
+    var f = flagFn(o);
+    o.style.color = f ? '#9a5b00' : '';
+    o.style.fontStyle = f ? 'italic' : '';
+    if (f) o.setAttribute('data-not-usual', '1'); else o.removeAttribute('data-not-usual');
+    o.title = f ? "Not usually allowed here" : '';
+  }
+}
+function _bwMkShow(id, html) { var e = el(id); if (!e) return; e.innerHTML = html; e.style.display = html ? 'block' : 'none'; }
+function _bwMkEsc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+// Runs at the end of every cemUpdate pass: notes, list colours and warnings. Staff only.
+function bwApplyMarkerRules() {
+  var r = bwMarkerRule();
+  var forRow = el('qMarkerForRow');
+  if (forRow) forRow.style.display = r && !r.all && !r.gRule && r.sit ? 'flex' : 'none';
+  // Rule line (marker + bronze panels).
+  var line = '';
+  if (r) {
+    var parts = [];
+    if (!r.all && !r.uprightOk && r.key && !/^scatter_/.test(r.key)) parts.push("Uprights aren't allowed in " + (r.where || 'this garden') + '.');
+    parts.push(r.why);
+    if (!r.all && r.g.length && r.key && !/^scatter_/.test(r.key)) parts.push('Granite flat sizes for this space: ' + r.g.join(', ') + '.');
+    line = parts.join(' ');
+  }
+  _bwMkShow('markerRuleNote', line ? _bwMkEsc(line) : '');
+  _bwMkShow('bronzeRuleNote', line ? _bwMkEsc(line) : '');
+  // Colour what the rules don't usually allow (option text is never changed: it names the line).
+  var type = val('qMarkerType');
+  _bwMkPaint(el('qMarkerType'), function(o) { return bwMarkerGraniteFlag(r, o.value, ''); });
+  _bwMkPaint(el('qMarkerSize'), function(o) { return bwMarkerGraniteFlag(r, type, o.textContent); });
+  _bwMkPaint(el('qBronze'), function(o) { return bwMarkerBronzeFlag(r, o.textContent.replace(/ — \$[\d,]+$/, '')); });
+  // Warnings: the pick in progress and the lines already on the quote.
+  var w = [], sEl = el('qMarkerSize');
+  var sizeTxt = sEl && sEl.value !== '' && sEl.selectedIndex > -1 ? sEl.options[sEl.selectedIndex].textContent : '';
+  if (type && bwMarkerGraniteFlag(r, type, sizeTxt)) w.push(BW_MK_NOT_USUAL);
+  if (type === 'flush' && _bwMkSize(sizeTxt) === '36x18') w.push(BW_MK_36X18_WARN);
+  var bad = [];
+  (typeof markerItems !== 'undefined' ? markerItems : []).forEach(function(m) {
+    if (_bwMkLineFlag(r, m.name, false)) bad.push(m.name);
+    if (/^Flush/.test(m.name) && _bwMkSize(m.name) === '36x18' && w.indexOf(BW_MK_36X18_WARN) < 0) w.push(BW_MK_36X18_WARN);
+  });
+  if (bad.length) w.push('Not usually allowed here: ' + bad.join('; ') + '.');
+  _bwMkShow('markerRuleWarn', w.length ? w.map(function(t) { return '⚠️ ' + _bwMkEsc(t); }).join('<br>') : '');
+  var bw = [], bSel = el('qBronze');
+  if (bSel && bSel.value && bwMarkerBronzeFlag(r, bSel.options[bSel.selectedIndex].textContent.replace(/ — \$[\d,]+$/, ''))) bw.push(BW_MK_NOT_USUAL);
+  var bBad = (typeof bronzeItems !== 'undefined' ? bronzeItems : []).filter(function(b) { return _bwMkLineFlag(r, b.name, true); }).map(function(b) { return b.name; });
+  if (bBad.length) bw.push('Not usually allowed here: ' + bBad.join('; ') + '.');
+  _bwMkShow('bronzeRuleWarn', bw.length ? bw.map(function(t) { return '⚠️ ' + _bwMkEsc(t); }).join('<br>') : '');
+  // Vase blocks: 12x12 always; larger only with a companion marker; the group that matches the
+  // granite marker; the ground vases that fit a block.
+  var comp = bwHasCompanionMarker(r);
+  _bwMkPaint(el('qVBSize'), function(o) { return !!r && !r.all && !comp && _bwMkSize(o.textContent) !== BW_VB_ALWAYS; });
+  var vb = [];
+  var mGroup = val('qMarkerColor') || '';
+  if (!mGroup) (typeof markerItems !== 'undefined' ? markerItems : []).forEach(function(m) {
+    var gm = /— (Group [1-4](?: Non-Tariffed| Tariffed)?)$/.exec(m.name || '');
+    if (gm) Object.keys(MARKER_GROUP_NAMES).forEach(function(c) { if (MARKER_GROUP_NAMES[c] === gm[1]) mGroup = c; });
+  });
+  if (mGroup && MARKER_GROUP_NAMES[mGroup]) vb.push('Matches your marker: ' + MARKER_GROUP_NAMES[mGroup] + '.');
+  var vbS = el('qVBSize'), vbTxt = vbS && vbS.value !== '' && vbS.selectedIndex > -1 ? vbS.options[vbS.selectedIndex].textContent : '';
+  var big = !!vbTxt && _bwMkSize(vbTxt) !== BW_VB_ALWAYS;
+  if (r && !r.all && big && !comp) vb.push('⚠️ ' + BW_MK_NOT_USUAL + ' Blocks larger than 12x12 go with a companion marker.');
+  if (r && big && comp && /^(2|3)$/.test(r.sit)) vb.push('⚠️ ' + BW_VB_ONE_GRAVE);
+  var vases = [];
+  var vs = el('qVase');
+  if (vs) [].forEach.call(vs.querySelectorAll('optgroup'), function(og) {
+    if (!/Bronze|Zinc/.test(og.label)) return;
+    [].forEach.call(og.children, function(o) { if (/12×12/.test(o.textContent)) vases.push(o.textContent.replace(/\s*\(.*$/, '').replace(/ — \$[\d,]+$/, '')); });
+  });
+  if (val('qVBGroup') && vases.length) vb.push('Vases that fit a block (Vases panel): ' + vases.join('; ') + '.');
+  _bwMkShow('vbRuleNote', vb.map(_bwMkEsc).join('<br>'));
+}
+window.bwMarkerRule = bwMarkerRule; window.bwApplyMarkerRules = bwApplyMarkerRules;
+window.bwMarkerGraniteFlag = bwMarkerGraniteFlag; window.bwMarkerBronzeFlag = bwMarkerBronzeFlag;
+
 function populateMarkerColors() {
   var colorRow = el('markerColorRow');
   var installRow = el('markerInstallRow');
@@ -10076,6 +10364,19 @@ function cemUpdate() {
     // Garden 21 lawn crypt: no Second right (two rights included); the 3rd-right row is its one
     // "Additional right" (bwIsLawnCryptKey, 12/09-12/10).
     var lawnCrypt = bwIsLawnCryptKey(gardenKey);
+    // Boulder property (gap #34): an urn placement. No casket burial package and no 2nd/3rd right
+    // rows; its ECF is 10% (MIS), so the ECF row says so.
+    var boulderKey = bwIsBoulderKey(gardenKey);
+    var ecfLbl = el('qEcfRow') && el('qEcfRow').querySelector('label');
+    if (ecfLbl) ecfLbl.textContent = boulderKey ? 'ECF (10%)' : 'ECF (auto-calc · 15%)';
+    if (boulderKey) {
+      el('q2ndRightRow').style.display = 'none';
+      if (el('q3rdRightRow')) el('q3rdRightRow').style.display = 'none';
+      if (el('qBurialArrangeRow')) el('qBurialArrangeRow').style.display = 'none';
+      if (el('q2ndRight')) el('q2ndRight').checked = false;
+      if (el('q3rdRight')) el('q3rdRight').checked = false;
+      if (el('qBurialArrange')) el('qBurialArrange').checked = false;
+    }
     if (lawnCrypt) { el('q2ndRightRow').style.display = 'none'; if (el('q2ndRight')) el('q2ndRight').checked = false; }
     bwLawnCryptRightsUI(lawnCrypt);
     // Cascade Court estate lot: second rights, one per double-depth plot, half a plot + half its ECF
@@ -10218,6 +10519,16 @@ function cemUpdate() {
       lines.push(nicheLine);
       lines.push({label: 'Niche ECF (10%)', amount: nicheEcf * nicheQ, taxable: false, isSpace: true});
     }
+    // Paradiso pedestal bench on the Terrace Garden Memorial Path (gap #34; Martice 12/14): installation
+    // on grass, the pedestal-bench install fee from the bench table (PCM book $795), taxable like every
+    // install here; none when the staff switch says it goes on concrete, and none for an owned bench.
+    var benchUnit = _bwSpaceFind('niche', el('qNicheName') ? el('qNicheName').value : '', el('qNicheSpace') ? el('qNicheSpace').value : '');
+    var paradiso = !!benchUnit && /pedestal bench/i.test(benchUnit[1] || '') && !nicheOwned;
+    if (el('qBenchPlaceRow')) el('qBenchPlaceRow').style.display = paradiso ? 'block' : 'none';
+    if (paradiso && !chk('qBenchConcrete')) {
+      var pbInst = BENCH_PEDESTAL_SIZES[0][7];
+      lines.push({label: 'Paradiso Bench Installation' + (nicheQ > 1 ? ' \xd7' + nicheQ : ''), amount: pbInst * nicheQ, taxable: true});
+    }
     // Additional rights (Martice 2026-12-02): "niches and crypts come with two rights"; each
     // additional right (3rd, 4th...) is HALF the current-day price of that niche. ECF follows the
     // ground-space 2nd/3rd right rule (half the space + half its ECF), and like all niche ECF it is
@@ -10284,6 +10595,7 @@ function cemUpdate() {
     } else { setDisp('qNicheGraniteDisp', 0); }
   } else {
     setDisp('qNicheDisp', 0); el('qNicheEcfRow').style.display = 'none';
+    if (el('qBenchPlaceRow')) el('qBenchPlaceRow').style.display = 'none';
     if (el('qNicheAddRightRow')) el('qNicheAddRightRow').style.display = 'none';
     setDisp('qNicheAddRightDisp', 0);
     if (el('qNicheLocationRow')) el('qNicheLocationRow').style.display = 'none';
@@ -10295,23 +10607,29 @@ function cemUpdate() {
   var mausP = _bwCents(val('qMausPrice')), mausQ = Math.max(1, _bwCemQty('qMausQty'));
   var mausLoc = el('qMausLocation') ? el('qMausLocation').value.trim() : '';
   var mausName = _spaceName('qMausName', 'qMausNameOther', 'qMausNameOtherRow');
-  if (mausP > 0) {
+  // "Crypt already purchased?" (gap #35, 12/21): mirrors qNicheOwned. The crypt price and ECF stay off
+  // the quote; the entombment arrangement items below still price. Today's price, if typed, still
+  // prices any additional right (as for an owned niche).
+  var mausOwned = chk('qMausOwned');
+  if (mausP > 0 || mausOwned) {
     var mausEcf = mausP * 0.1;
-    setDisp('qMausDisp', mausP * mausQ);
-    setDisp('qMausEcfDisp', mausEcf * mausQ);
-    el('qMausEcfRow').style.display = 'flex';
+    setDisp('qMausDisp', mausOwned ? 0 : mausP * mausQ);
+    setDisp('qMausEcfDisp', mausOwned ? 0 : mausEcf * mausQ);
+    el('qMausEcfRow').style.display = mausOwned ? 'none' : 'flex';
     if (el('qMausLocationRow')) el('qMausLocationRow').style.display = 'flex';
     if (el('qMausArrangeOptions')) el('qMausArrangeOptions').style.display = 'block';
     // Same rule for the mausoleum: Chapel of Memories is indoors, Garden Court is not.
     _applyArrangeType(BW_MAUS_TYPE[el('qMausName') ? el('qMausName').value : ''], BW_MAUS_ROWS);
-    var mausLbl = (mausName || 'Mausoleum Crypt') + (mausQ > 1 ? ' \xd7' + mausQ : '') + (mausLoc ? ' \u2014 ' + mausLoc : '');
-    lines.push({label: mausLbl, amount: mausP * mausQ, taxable: false, isSpace: true});
-    lines.push({label: 'Mausoleum ECF (10%)', amount: mausEcf * mausQ, taxable: false, isSpace: true});
+    if (!mausOwned) {
+      var mausLbl = (mausName || 'Mausoleum Crypt') + (mausQ > 1 ? ' \xd7' + mausQ : '') + (mausLoc ? ' \u2014 ' + mausLoc : '');
+      lines.push({label: mausLbl, amount: mausP * mausQ, taxable: false, isSpace: true});
+      lines.push({label: 'Mausoleum ECF (10%)', amount: mausEcf * mausQ, taxable: false, isSpace: true});
+    }
     // Additional rights in a crypt — same 2026-12-02 rule as the niche above: two rights come with
     // the crypt; each additional one is half today's crypt price + half its (exact) ECF.
     var mAddR = Math.max(0, Math.min(10, parseInt(val('qMausAddRight'), 10) || 0));
     if (el('qMausAddRightRow')) el('qMausAddRightRow').style.display = 'flex';
-    if (mAddR > 0) {
+    if (mAddR > 0 && mausP > 0) {
       var maSfx = mAddR > 1 ? ' \xd7' + mAddR : '';
       var maSpace = (mausP / 2) * mAddR, maEcf = (mausEcf / 2) * mAddR;
       setDisp('qMausAddRightDisp', maSpace + maEcf);
@@ -10688,7 +11006,7 @@ function cemUpdate() {
   var f45GroundSP = (spacePrice > 0 && gardenQty > 0 && !chk('qSpaceOwned') && !ESTATE_NOTES[gardenKey]) ? spacePrice * gardenQty : 0;
   var f45Base = f45GroundSP
               + ((nicheP > 0 && nicheQ > 0 && !chk('qNicheOwned')) ? nicheP * nicheQ : 0)
-              + ((mausP > 0 && mausQ > 0) ? mausP * mausQ : 0);
+              + ((mausP > 0 && mausQ > 0 && !chk('qMausOwned')) ? mausP * mausQ : 0);
   var f45Estate = !!ESTATE_NOTES[gardenKey] && spacePrice > 0 && !chk('qSpaceOwned');
   var f45State = function(row) {
     var d = _bwF45Days((row.querySelector('.disc-f45-date') || {}).value || '');
@@ -10766,7 +11084,7 @@ function cemUpdate() {
       // ignored — one credit is one veteran, one space; a second veteran is a second row.
       var vetGround = (spacePrice > 0 && gardenQty > 0 && !chk('qSpaceOwned')) ? spacePrice : 0;
       var vetNiche  = (nicheP > 0 && nicheQ > 0 && !chk('qNicheOwned'))        ? nicheP     : 0;
-      var vetMaus   = (mausP > 0 && mausQ > 0)                                 ? mausP      : 0;
+      var vetMaus   = (mausP > 0 && mausQ > 0 && !chk('qMausOwned'))                                 ? mausP      : 0;
       var vetOne    = Math.max(vetGround, vetNiche, vetMaus);
       dAmt        = Math.min(VET_SPACE_CREDIT, vetOne);
       propDisc    = dAmt;   // the credit is entirely property, for the Commission Worksheet
@@ -10807,7 +11125,7 @@ function cemUpdate() {
       // Private estates never enter the 45-Day base (certificate; app F15 'estates excluded').
       if (isFamily45 && ESTATE_NOTES[gardenKey]) groundSP = 0;
       var nicheSP  = newNiche  ? nicheP * nicheQ        : 0;
-      var mausSP   = (mausP > 0 && mausQ > 0)          ? mausP * mausQ           : 0;
+      var mausSP   = (mausP > 0 && mausQ > 0 && !chk('qMausOwned'))          ? mausP * mausQ           : 0;
       // Openings on the quote, for the O&C credits below and the Q4 Cremation scope.
       // Filter only relevant O&C lines (exclude ECF, exclude isDiscount)
       // Recording fees are NOT openings — "Recording Fee – Interment" / "– Inurnment" match the
@@ -10827,7 +11145,7 @@ function cemUpdate() {
         if (newGround && !cremGround && !ESTATE_NOTES[gardenKey]) {
           var q4bOpen = ocUnitPrices(burialOCLines).length;
           var q4cOpen = ocUnitPrices(inurnOCLines.filter(function(l){ return !/Non-Inurnment/i.test(l.label); })).length;
-          var q4Crypts = (mausP > 0 && mausQ > 0) ? mausQ : 0;
+          var q4Crypts = (mausP > 0 && mausQ > 0) || chk('qMausOwned') ? mausQ : 0;
           lawnUrnN = Math.max(0, Math.min(gardenQty - Math.max(0, q4bOpen - q4Crypts), q4cOpen - (newNiche ? nicheQ : 0)));
         }
         if (!cremGround) groundSP = spacePrice * lawnUrnN;
@@ -10849,6 +11167,24 @@ function cemUpdate() {
       var groundRate = isFamily45 ? 0.15 : ((cremGround || mode.indexOf('promo_crem') === 0) ? SEP_CREM : SEP_BURIAL);
       var nicheRate  = isFamily45 ? 0.15 : SEP_CREM;
       var mausRate   = isFamily45 ? 0.15 : (efgOn ? SEP_EFG : SEP_BURIAL);
+      // Rate - / + (gap #36): the row's maximum is the top rate it gives on this quote; a lower typed or
+      // stepped rate caps every property rate on the row (never raises one). Blank = the maximum.
+      var rateWrapEl = row.querySelector('.disc-rate-wrap'), rateEl = row.querySelector('.disc-rate');
+      var rateMax = Math.round(Math.max(groundSP > 0 ? groundRate : 0, nicheSP > 0 ? nicheRate : 0, mausSP > 0 ? mausRate : 0) * 100);
+      var rateShow = !isFamily45 && !discAtNeed && rateMax > 0;
+      if (rateWrapEl) rateWrapEl.style.display = rateShow ? 'inline-flex' : 'none';
+      if (rateEl) {
+        rateEl.setAttribute('data-max', String(rateMax)); rateEl.max = String(rateMax); rateEl.placeholder = String(rateMax);
+        var rateTyped = String(rateEl.value).trim();
+        var rateN = rateTyped === '' ? rateMax : Math.max(0, Math.min(rateMax, Math.round(parseFloat(rateTyped) || 0)));
+        if (rateTyped !== '' && rateN >= rateMax && rateMax > 0) rateEl.value = '';
+        else if (rateTyped !== '' && String(rateN) !== rateTyped) rateEl.value = String(rateN);
+        var upB = row.querySelector('.disc-rate-up'); if (upB) upB.disabled = rateN >= rateMax;
+        if (rateShow && rateN < rateMax) {
+          var rateCap = rateN / 100;
+          groundRate = Math.min(groundRate, rateCap); nicheRate = Math.min(nicheRate, rateCap); mausRate = Math.min(mausRate, rateCap);
+        }
+      }
       var propDisc   = groundSP * groundRate + nicheSP * nicheRate + mausSP * mausRate;
       // Beside a Family 45-Day Certificate a Q4 row is its O&C credit only (see hasFamily45Row).
       var q4OcOnly = !isFamily45 && hasFamily45Row;
@@ -10882,7 +11218,7 @@ function cemUpdate() {
         // space or crypt). No new burial space, no credit: an owned space, a 2nd/3rd right or an
         // O&C alone used to earn one credit from a floor of 1 (Q4 memo: the O&C credit only WITH
         // matching new property).
-        var ocQ = (newGround && !cremGround ? gardenQty : 0) + (mausP > 0 && mausQ > 0 ? mausQ : 0);
+        var ocQ = (newGround && !cremGround ? gardenQty : 0) + (mausP > 0 && mausQ > 0 && !chk('qMausOwned') ? mausQ : 0);
         var ocCr = ocCredit(burialOCLines, 1000, ocQ);
         var ocDisc = ocCr.amount;
         // An urn-garden space on a Burial row is still cremation property: its inurnment earns
@@ -11083,7 +11419,7 @@ function cemUpdate() {
     var xNote = '', xOk = false;
     if (discAtNeed)                                   xNote = 'At-need quote: the Existing Plans Promotion is pre-need only. Not applied ($0).';
     else if (i > 0)                                   xNote = 'The Existing Plans Promotion is already on this quote. Not applied twice ($0).';
-    else if (!chk('qSpaceOwned') && !chk('qNicheOwned')) xNote = 'Only for a family that already owns its space: tick "Space already owned". Not applied ($0).';
+    else if (!chk('qSpaceOwned') && !chk('qNicheOwned') && !chk('qMausOwned')) xNote = 'Only for a family that already owns its space: tick "Space already owned". Not applied ($0).';
     else {
       var xm = 0, xs = 0;
       lines.forEach(function(l) { var k = _bwXpKind(l, _lineSec.get(l)); if (k === 'm') xm += l.amount; else if (k === 's') xs += l.amount; });
@@ -11104,6 +11440,14 @@ function cemUpdate() {
     var ccw = el('cemVetPromoWarn');
     if (ccw) { ccw.innerHTML = (ccw.innerHTML ? ccw.innerHTML + '<br>' : '') + '⚠️ ' + BW_CREDIT_WARN; ccw.style.display = 'block'; }
   }
+  // Staff-only rule notes (gap #37): never on the lines, never printed.
+  var ruleNotes = bwCemRuleNotes(lines, gardenKey, nicheName);
+  var rnEl = el('cemRuleNotes');
+  if (rnEl) { rnEl.innerHTML = ruleNotes.map(function(t) { return '⚠️ ' + t.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }).join('<br>'); rnEl.style.display = ruleNotes.length ? 'block' : 'none'; }
+  var g23Note = gardenKey === '23_uprights' || (gardenKey === '23' && /^(upright|slant|pillow)$/.test(val('qMarkerType')));
+  if (typeof bwApplyMarkerRules === 'function') bwApplyMarkerRules();
+  var srEl = el('qSpaceRuleNote');
+  if (srEl) { srEl.textContent = g23Note ? '⚠️ ' + BW_G23_SITE_CHECK : ''; srEl.style.display = g23Note ? 'block' : 'none'; }
   delete lines.push;   // the zero-quantity guard above ends with the item lines
   _cemDiscData = {amount: discAmt, mode: discMode, label: discLabel};
   _cemLines = lines.slice();
@@ -11212,6 +11556,16 @@ function addCemDiscount() {
     + '<label class="disc-dd214-wrap" title="Veteran Space Credit: the counselor attests a copy of the DD-214 was received."><input type="checkbox" class="disc-dd214" onchange="cemUpdate()"><span>DD-214 received</span></label>'
     + '<span class="disc-dd214-hint">DD-214 required</span>'
     + '<label class="disc-f45-wrap" title="Family 45-Day Certificate: the date of passing. The certificate applies on day 1-45 after it. Staff only, not printed."><span>Date of passing</span><input type="date" class="disc-f45-date" onchange="cemUpdate()"></label>'
+    // Gap #36 (12/21; app fx92c, Martice 12/16): a Q4 promotion row starts at its maximum rate and can only
+    // be lowered, 1% at a time (blank = the maximum). The O&C credit is unchanged.
+    + '<span class="disc-rate-wrap" style="display:none;align-items:center;gap:3px;font-size:11px;" title="Property rate for this promotion. It starts at the most allowed and can only be lowered.">'
+    +   '<button type="button" class="disc-rate-dn" onclick="_bwPromoRateStep(this,-1)" style="width:22px;height:22px;padding:0;border:1px solid var(--gray-mid);border-radius:5px;background:#fff;cursor:pointer;">−</button>'
+    +   '<input type="number" class="disc-rate" min="0" step="1" oninput="cemUpdate()" style="width:44px;">%'
+    +   '<button type="button" class="disc-rate-up" onclick="_bwPromoRateStep(this,1)" style="width:22px;height:22px;padding:0;border:1px solid var(--gray-mid);border-radius:5px;background:#fff;cursor:pointer;">+</button>'
+    + '</span>'
+    // Manager discount (gap #36; app 11/29 ruling): optional "Approved by" name. Staff only: saved with the
+    // quote, never printed, never blocks.
+    + '<input type="text" class="disc-approved" placeholder="Approved by (optional, staff only)" title="Manager discount: needs management sign-off before the contract is written. Staff only, never printed." oninput="cemUpdate()" style="width:170px;">'
     + '<label class="disc-credit-wrap" title="The old contract the credit comes from. Printed on the family quote as Credit from contract #."><span>Old contract #</span><input type="text" class="disc-contract" placeholder="e.g. 18-227-B-4" oninput="cemUpdate()"></label>'
     + '<button class="cl-remove" onclick="this.parentElement.remove();cemUpdate()">✕</button>';
   el('cemDiscountList').appendChild(div);
@@ -11223,7 +11577,19 @@ function cemDiscModeChange(sel) {
   var isPromo = sel.value.indexOf('promo_') === 0;
   wrap.className = 'disc-val-wrap' + (isPromo ? '' : ' show');
   _bwCreditRowUI(row, sel.value === 'credit');
+  var ap = row.querySelector('.disc-approved');
+  if (ap) ap.style.display = (!isPromo && sel.value !== 'credit' && sel.value) ? '' : 'none';
 }
+// Q4 promotion rate - / + (gap #36). Blank = the maximum; + at the maximum goes back to blank.
+function _bwPromoRateStep(btn, d) {
+  var row = btn.closest('.disc-row'), inp = row && row.querySelector('.disc-rate'); if (!inp) return;
+  var max = parseInt(inp.getAttribute('data-max'), 10) || 0;
+  var cur = String(inp.value).trim() === '' ? max : (parseInt(inp.value, 10) || 0);
+  var nx = Math.max(0, Math.min(max, cur + d));
+  inp.value = nx >= max ? '' : String(nx);
+  cemUpdate();
+}
+window._bwPromoRateStep = _bwPromoRateStep;
 // A "Credit from an old contract" row (gap #21) types an amount and the old contract #, no label.
 function _bwCreditRowUI(row, on) {
   var cw = row.querySelector('.disc-credit-wrap'), nt = row.querySelector('.disc-note');
@@ -11265,6 +11631,8 @@ function addFhDiscount() {
     + '</select>'
     + '<input type="number" class="disc-amt" min="0" step="0.01" placeholder="Amount" oninput="fhUpdate()" style="width:80px;">'
     + '<input type="text" class="disc-note" placeholder="Label" list="fhDiscNoteSuggest" title="A Courtesy discount is added on top of the package savings" oninput="fhUpdate()">'
+    // Gap #36 (12/21; app guide fhdisc): optional "Approved by", staff only, saved, never printed.
+    + '<input type="text" class="disc-approved" placeholder="Approved by (optional, staff only)" title="Staff only: a funeral home discount is a rare exception. Get management\'s sign-off before the contract is written. Never printed." style="width:170px;">'
     + '<button class="cl-remove" onclick="this.parentElement.remove();fhUpdate()">✕</button>';
   // Label suggestions. A courtesy discount stacks with the package savings (Martice, 12/02/2026,
   // reversing 12/01): both lines apply. Infant, child and clergy discounts are not offered pre-need,
@@ -12033,7 +12401,7 @@ function resetCemQuote() {
   // Reset quote type toggle to Pre-Need
   if (el('cemTypePN')) { el('cemTypePN').checked = true; cemQuoteTypeChange(); }
   // Clear selects
-  ['qGarden','qVault','qMarkerType','qMarkerSize','qMarkerColor','qFoundation','qBronze',
+  ['qGarden','qVault','qMarkerType','qMarkerSize','qMarkerColor','qMarkerFor','qFoundation','qBronze',
    'qInscType','qDiscMode','qPortraitShape','qPortraitSize','qPortraitFinish',
    'qCryptOval','qCryptOriginal','qCryptSlim','qVase','qVBGroup','qVBSize','q3pSize','q3pSize2',
    'qReHighlight','qMonuSeal','qNicheName','qMausName','qWWSetup','qMausIndoorKind','qMausIndoorBars'
@@ -12078,7 +12446,7 @@ function resetCemQuote() {
    'qAfter3','qFriSatSun','qHoliday','qWitnessMon','qWitnessFri','qDeedChange',
    'qWitnessSpecMon','qWitnessSpecFri','qUnveilMon','qUnveilFri','qAnnivMon','qAnnivFri','qOCMausInurn',
    'qDisUpright','qDisSingle','qDisCrypt','qDisUrnGarden','qDisNiche','qWWOversize',
-   'qAddEmblems','qProofRev','q2ndRight','q3rdRight','qSpaceOwned','qNicheOwned',
+   'qAddEmblems','qProofRev','q2ndRight','q3rdRight','qSpaceOwned','qNicheOwned','qMausOwned','qBenchConcrete',
    'qInscRush','qInscPoem','qInscLargePoem','qInscRaised','qInscPanel','qInscEmblem','qInscProof',
    'q3pWitness','q3pVaseBlock','qBurialArrange','qUrnArrange',
    'qPin2','qPin4','qPin6','qPinOnsite','qPcmHourly','qPullMarker','qDrillHole','qCoreHole','qCutGranite',
@@ -15176,16 +15544,33 @@ function fhUpdate() {
   if (chk('fhOvernight')) lines.push({label:'Overnight Activity', amount:1885*fhPersonQty, taxable:false});
   if (chk('fhEvening'))   { var q=fhQty('fhEveningQty')*fhPersonQty; if (q > 0) lines.push({label:'Evening Activity'+(q>1?' \xd7'+q:''), amount:655*q, taxable:false}); }
 
-  // Reception
+  // Reception. Gap #38 (12/21; app 1.0.0.55 "receptions independent"): a second reception can be on
+  // the same quote (Hospitality Room & Chapel AND Hospitality Room Only). Prices and tax unchanged.
+  // One reception = the same line as before. Both = ONE line carrying both amounts, because the GA
+  // and ClearPoint contract mappers take the first reception line only (findLine); two lines would
+  // drop the second amount from those contracts.
   var recV = parseFloat(val('fhReception')) || 0;
+  var rec2V = parseFloat(val('fhReception2')) || 0;
+  var recParts = [];
+  var recLbl = function(id) { var e = el(id); return e.options[e.selectedIndex].text.replace(/ \u2014 \$[\d,]+$/, ''); };
   if (recV) {
     var rQ = fhQty('fhReceptionQty') * fhPersonQty;
     el('fhReceptionQtyRow').style.display = 'flex';
-    var rEl = el('fhReception');
-    var rLbl = rEl.options[rEl.selectedIndex].text.replace(/ \u2014 \$[\d,]+$/, '');
-    if (rQ > 0) lines.push({label: rLbl + (rQ > 1 ? ' \xd7' + rQ : ''), amount: recV * rQ, taxable: false});
+    if (rQ > 0) recParts.push({lbl: recLbl('fhReception'), q: rQ, amt: recV * rQ});
     setDisp('fhReceptionDisp', recV * rQ);
   } else { el('fhReceptionQtyRow').style.display = 'none'; setDisp('fhReceptionDisp', 0); }
+  if (rec2V) {
+    var r2Q = fhQty('fhReception2Qty') * fhPersonQty;
+    if (el('fhReception2QtyRow')) el('fhReception2QtyRow').style.display = 'flex';
+    if (r2Q > 0) recParts.push({lbl: recLbl('fhReception2'), q: r2Q, amt: rec2V * r2Q});
+    setDisp('fhReception2Disp', rec2V * r2Q);
+  } else { if (el('fhReception2QtyRow')) el('fhReception2QtyRow').style.display = 'none'; if (el('fhReception2Disp')) setDisp('fhReception2Disp', 0); }
+  if (recParts.length === 1) {
+    lines.push({label: recParts[0].lbl + (recParts[0].q > 1 ? ' \xd7' + recParts[0].q : ''), amount: recParts[0].amt, taxable: false});
+  } else if (recParts.length === 2) {
+    lines.push({label: 'Receptions \u2013 ' + recParts.map(function(p) { return p.lbl.replace(/^Reception \u2013 /, '') + (p.q > 1 ? ' (' + p.q + ')' : ''); }).join(' + '),
+                amount: recParts[0].amt + recParts[1].amt, taxable: false});
+  }
 
   qsAt('fh:transport');
   // Transportation
@@ -15493,7 +15878,7 @@ function resetFHQuote() {
   el('fhPlanItems').innerHTML = '';
   el('fhPlanArea').style.display = 'none';
   _activePlanType = ''; _activePlanKey = ''; _lockedPlanDiscount = 0; _fhNoPlanSavings = false;
-  ['fhViewing','fhReception','fhCasket','fhCasketSearch','fhRentalCasket','fhCremContainer','fhMemPkg','fhCountyFee','fhDiscType','fhDiscMode','fhUrnPick','fhFlowerPick'].forEach(function(id) {
+  ['fhViewing','fhReception','fhReception2','fhCasket','fhCasketSearch','fhRentalCasket','fhCremContainer','fhMemPkg','fhCountyFee','fhDiscType','fhDiscMode','fhUrnPick','fhFlowerPick'].forEach(function(id) {
     var e = el(id); if (e) e.value = '';
   });
   ['fhBasicSvc','fhEmbalming','fhLimitedPrep','fhOtherPrep','fhAutopsy','fhHair','fhShelter','fhLongShelter',
