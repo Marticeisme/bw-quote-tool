@@ -4459,3 +4459,13 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   FH: urn allowance is a floor ("Urn allowance balance"); allowance + urn staff note; secondary graveside staff warning (chapel =
   rows 10/13, pkg items 7/27); Maxima per person on 2-person quotes; picked plan "Plan we talked about" + "Monthly from" on FH and
   combined PDFs (wording OK by Martice 12/21); plan item twice note; FH $500-or-$0 down. Full suite 6783/0 across 127; syntax 9/0.
+- 2026-12-21 App gap list, batches 3 + 4 (277641e2 family outputs + 1ada342f items/rules, merged; deed letter garden list follows).
+  Family outputs: FH-only quotes + FH comparison say "Bonney Watson Funeral Home" (12/14 ruling); owned space never prints (12/15);
+  no tan fills on any family output (12/12); FH "Total paid" includes the down + "Due at signing" line; combined picks saved with the
+  quote, cemetery typed plan reaches combined; Pierce label without "(Prepaid in Full...)"; combined prints notes; no "Your Family"
+  when no name; Scattering Service Fee prints "No charge"; FH compare screen drops the cemetery estimate; "Family Service Director".
+  Items/rules: Garden 7 Lakeside $6,995 + $1,050; Gethsemane / Veterans North / Lake Urn Garden boulders + Boulder Inurnment
+  package; Paradiso bench $795 install + "on concrete" switch; marker/vase staff guidance by garden; owned crypt; Q4 % steppers
+  (max, lower only); optional Approved by; both receptions; ECF quick reference; portrait labels (porcelain = niche fronts).
+  Held: 5 discontinued vaults (asked), bronze cylinder urn + LUG sets (not on an official list), two lawn spaces (contracts).
+  Full suite 7020/0 across 142; syntax 9/0.
