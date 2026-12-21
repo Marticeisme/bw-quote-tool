@@ -61,7 +61,8 @@ ok('negative down: same plans as $0 down', JSON.stringify(r.negMaxima) === JSON.
 ok('negative down: down shown as 0, never negative', r.negMaxima && r.negMaxima.down === 0, r.negMaxima && r.negMaxima.down);
 ok('_fqMaximaPlans itself refuses a negative down', r.negDirect && r.negDirect.net === r.total, r.negDirect);
 ok('printed family quote: Single Pay is the total', r.negPrinted.includes(money(r.total)) && !r.negPrinted.includes(money(r.total + 1000)), money(r.total));
-const payPart = t => (t.split('Payment Options')[1] || '');
+// Page 2 only (page 1's band now says "Monthly from ... see Payment Options", gap #20, 12/21).
+const payPart = t => { const i = t.lastIndexOf('Options for paying over time'); return i < 0 ? '' : t.slice(i); };
 ok('printed family quote: payment page has no negative money', payPart(r.negPrinted) !== '' && !/-\$/.test(payPart(r.negPrinted)), payPart(r.negPrinted).slice(0, 200));
 ok('printed family quote: no staff message', !/can't be negative/i.test(r.negPrinted));
 ok('$0 down: no staff message', !/can't be negative/i.test(r.zeroScreen));
