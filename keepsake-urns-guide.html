@@ -493,51 +493,45 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
   .cover-stripe{display:none;}
 }
 </style>
-<style>html.family-view .nav-back,html.family-view .site-footer{display:none;}</style>
+<style>html.family-view .nav-back,html.family-view .site-footer,html.family-view .fam-hide{display:none!important;}</style>
 <script>if(/[?&]family(=|&|$)/.test(location.search))document.documentElement.classList.add('family-view');</script>
+<!--cr:head--><link rel="stylesheet" href="catalog/catalog.css"><!--/cr-->
 </head>
 <body>
+<!--cr:topbar--><a class="skip" href="#results">Skip to the keepsakes</a><header class="topbar no-print"><div class="topbar-in"><img class="topbar-logo" src="logo.svg" alt="Bonney Watson"><nav class="topnav fam-hide" aria-label="Catalogs"><a href="all-caskets.html">Caskets</a><a href="urns-guide.html">Urns</a><a href="keepsake-urns-guide.html" class=on aria-current=page>Keepsakes</a><a href="cremation-containers-rental-caskets.html">Cremation &amp; Rental</a><a href="pcm-design-catalog.html">Markers</a><a href="sympathy-flowers.html">Flowers</a></nav><div class="sp"></div><a class="guides nav-back" href="guides.html">All Guides</a><details class="menu fam-hide"><summary aria-label="Menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary><nav class="menu-panel" aria-label="Catalogs"><a href="all-caskets.html">Caskets</a><a href="urns-guide.html">Urns</a><a href="keepsake-urns-guide.html" class=on aria-current=page>Keepsakes</a><a href="cremation-containers-rental-caskets.html">Cremation &amp; Rental</a><a href="pcm-design-catalog.html">Markers</a><a href="sympathy-flowers.html">Flowers</a><a href="guides.html">All Guides</a></nav></details></div></header><!--/cr-->
 
-<nav class="site-nav no-print">
-  <div class="nav-inner">
-    <img src="logo.svg" alt="Bonney Watson" class="nav-logo">
-    <span class="nav-est">Est. 1868</span>
-    <div class="nav-spacer"></div>
-    <a class="nav-back" href="guides.html">&larr; All Guides</a>
-  </div>
-</nav>
 
+<!--cr:phead--><section class="phead no-print"><div class="phead-in"><nav class="crumbs fam-hide" aria-label="Breadcrumb"><a href="guides.html">Guides</a><span class="sep">/</span><span>Catalogs</span><span class="sep">/</span><span>Keepsakes</span></nav><h1>Keepsakes</h1><p class="lede"><b>112 keepsakes, miniature urns and pendants</b> from Batesville, Granville, Oberg, Gerri Walters and Artful Ashes, $49.00 to $900.00. Click any keepsake to open its own page in a new tab.</p><nav class="cattabs" aria-label="Catalogs"><a href="urns-guide.html">Urns<span class="n">180</span></a><a href="keepsake-urns-guide.html" class=on aria-current=page>Keepsakes<span class="n">112</span></a></nav></div></section><!--/cr-->
 <div class="doc-sheet">
 
   <div class="cover">
     <img src="logo.svg" alt="Bonney Watson" class="cover-logo">
     <div class="cover-kicker">BONNEY WATSON FAMILY GUIDE</div>
     <h1>Keepsake Urn Catalog</h1>
-    <div class="cover-sub">Miniature urns, keepsakes, pendants, and memorial accessories from Batesville.</div>
+    <div class="cover-sub">112 keepsakes, miniature urns and pendants from Batesville, Granville, Oberg, Gerri Walters and Artful Ashes, $49.00 to $900.00.</div>
     <div class="cover-rule"></div>
     <div class="cover-footer">112 products &middot; $49.00 &ndash; $900.00</div>
   </div>
 
+<!--cr:layout-open--><div class="cat" data-store="keepsakes" data-noun="keepsake" data-nouns="keepsakes"><aside class="side no-print" id="catSide" aria-label="Filters"><div class="side-head"><b>Filters</b><button type="button" class="side-close" id="sideClose" aria-label="Close filters"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="side-search"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input type="search" id="searchInput" placeholder="Search name, item # or material" aria-label="Search keepsakes" oninput="filterCards()" autocomplete="off"></div><div class="facets" id="facets"></div><div class="side-foot"><button type="button" class="btn btn-slate" id="sideDone">Show results</button></div></aside><div class="cat-results" id="results" tabindex="-1">
+<!--/cr-->
   <div class="filter-bar no-print">
-    <input type="text" id="searchInput" placeholder="Search by name or item number&hellip;" oninput="filterCards()">
-    <div class="facets" id="facets"></div>
-    <select class="filter-sort" id="sortSelect" onchange="filterCards()">
-      <option value="price-asc">Price: Low to High</option>
-      <option value="price-desc">Price: High to Low</option>
-      <option value="name-asc">Name: A to Z</option>
-    </select>
-    <button type="button" class="facet-clear" id="facetClear" hidden onclick="clearFacets()">Clear filters</button>
+    <div class="mbar"><button type="button" class="btn btn-line" id="mFilterBtn" aria-controls="catSide" aria-expanded="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"/></svg> Filter <b id="mFilterN"></b></button></div>
     <span class="filter-count" id="filterCount">112 products</span>
+    <span class="sp"></span>
+    <label class="sel"><span class="k">Sort</span><select class="filter-sort" id="sortSelect" onchange="filterCards()" aria-label="Sort"><option value="price-asc">Price: Low to High</option> <option value="price-desc">Price: High to Low</option> <option value="name-asc">Name: A to Z</option></select></label>
+    <span class="viewtog" role="group" aria-label="Layout"><button type="button" class="on" data-view="grid" aria-pressed="true" aria-label="Grid"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></button><button type="button" data-view="list" aria-pressed="false" aria-label="List"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></button></span>
+    <button type="button" class="facet-clear" id="facetClear" hidden onclick="clearFacets()">Clear filters</button>
     <button type="button" class="filter-print" id="filterPrintBtn" onclick="printFiltered()">
       <svg viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
       Print these <span id="filterPrintCount">0</span><span class="filter-print-pages" id="filterPrintPages"></span>
     </button>
   </div>
-
+<!--cr:results-top--><div class="chips no-print" id="crChips" aria-label="Filters in use"></div><div class="cr-empty no-print" id="crEmpty" hidden><p><b>No keepsakes match.</b> Try fewer filters or a different search.</p><button type="button" class="btn btn-line" id="crEmptyClear">Clear filters and search</button></div><nav class="secnav" aria-label="Sections"><a href="#cat-keepsake">Keepsake Urns<span class="n">76</span></a><a href="#cat-miniature">Miniature Urns<span class="n">34</span></a><a href="#cat-pendants">Pendants &amp; Jewelry<span class="n">2</span></a></nav><!--/cr-->
   <div class="contents">
     <div class="contents-label">In This Guide</div>
     <div class="contents-grid">
-      <div class="contents-item"><span class="contents-num">1</span><a href="#cat-keepsake">Keepsake Urns <span style="color:var(--text-muted);font-weight:400">(68)</span></a></div>
+      <div class="contents-item"><span class="contents-num">1</span><a href="#cat-keepsake">Keepsake Urns <span style="color:var(--text-muted);font-weight:400">(76)</span></a></div>
       <div class="contents-item"><span class="contents-num">2</span><a href="#cat-miniature">Miniature Urns <span style="color:var(--text-muted);font-weight:400">(34)</span></a></div>
       <div class="contents-item"><span class="contents-num">3</span><a href="#cat-pendants">Pendants & Jewelry <span style="color:var(--text-muted);font-weight:400">(2)</span></a></div>
     </div>
@@ -548,10 +542,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
     <h2>Keepsake Urns</h2>
     <div class="section-rule"></div>
     <div class="product-grid" id="grid-cat-keepsake">
-        <div class="product-card" data-name="blue loving doves token" data-item="oberg-blue-loving-doves-token" data-vendor="oberg" data-price="70.0">
+        <div class="product-card" data-name="blue loving doves token" data-item="oberg-blue-loving-doves-token" data-vendor="oberg" data-price="70.0" data-href="keepsakes/oberg-blue-loving-doves-token.html" data-search="oberg #7722-3 brass token keepsake brass · token keepsake brass keepsake urn">
+          <a class="card-link" href="keepsakes/oberg-blue-loving-doves-token.html" target="_blank" rel="noopener"><h3 class="sr-only">Blue Loving Doves Token</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/oberg-blue-loving-doves-token.jpeg" alt="Blue Loving Doves Token" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Blue Loving Doves Token</div>
+            <div class="card-sub">Brass · Token keepsake</div>
             <div class="product-price">$70.00</div>
             <div class="product-detail">Brass</div>
             <div class="product-detail">Token keepsake</div>
@@ -562,10 +558,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="american pride keepsake" data-item="oberg-american-pride-keepsake" data-vendor="oberg" data-price="90.0">
+        <div class="product-card" data-name="american pride keepsake" data-item="oberg-american-pride-keepsake" data-vendor="oberg" data-price="90.0" data-href="keepsakes/oberg-american-pride-keepsake.html" data-search="oberg #9966-3 brass keepsake brass · keepsake brass keepsake urn">
+          <a class="card-link" href="keepsakes/oberg-american-pride-keepsake.html" target="_blank" rel="noopener"><h3 class="sr-only">American Pride Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/oberg-american-pride-keepsake.jpeg" alt="American Pride Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">American Pride Keepsake</div>
+            <div class="card-sub">Brass · Keepsake</div>
             <div class="product-price">$90.00</div>
             <div class="product-detail">Brass</div>
             <div class="product-detail">Keepsake</div>
@@ -576,10 +574,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="grecian blue brass heart keepsake" data-item="oberg-grecian-blue-heart" data-vendor="oberg" data-price="105.0">
+        <div class="product-card" data-name="grecian blue brass heart keepsake" data-item="oberg-grecian-blue-heart" data-vendor="oberg" data-price="105.0" data-href="keepsakes/oberg-grecian-blue-heart.html" data-search="oberg #9987-h brass heart keepsake with stand brass · heart keepsake with stand brass keepsake urn">
+          <a class="card-link" href="keepsakes/oberg-grecian-blue-heart.html" target="_blank" rel="noopener"><h3 class="sr-only">Grecian Blue Brass Heart Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/oberg-grecian-blue-heart.jpeg" alt="Grecian Blue Brass Heart Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Grecian Blue Brass Heart Keepsake</div>
+            <div class="card-sub">Brass · Heart keepsake with stand</div>
             <div class="product-price">$105.00</div>
             <div class="product-detail">Brass</div>
             <div class="product-detail">Heart keepsake with stand</div>
@@ -590,10 +590,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="blue loving doves heart keepsake" data-item="oberg-blue-loving-doves-heart" data-vendor="oberg" data-price="105.0">
+        <div class="product-card" data-name="blue loving doves heart keepsake" data-item="oberg-blue-loving-doves-heart" data-vendor="oberg" data-price="105.0" data-href="keepsakes/oberg-blue-loving-doves-heart.html" data-search="oberg #7722-h brass heart keepsake with stand brass · heart keepsake with stand brass keepsake urn">
+          <a class="card-link" href="keepsakes/oberg-blue-loving-doves-heart.html" target="_blank" rel="noopener"><h3 class="sr-only">Blue Loving Doves Heart Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/oberg-blue-loving-doves-heart.jpeg" alt="Blue Loving Doves Heart Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Blue Loving Doves Heart Keepsake</div>
+            <div class="card-sub">Brass · Heart keepsake with stand</div>
             <div class="product-price">$105.00</div>
             <div class="product-detail">Brass</div>
             <div class="product-detail">Heart keepsake with stand</div>
@@ -604,10 +606,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="atlas onyx keepsake" data-item="282810" data-price="125.0">
+        <div class="product-card" data-name="atlas onyx keepsake" data-item="282810" data-price="125.0" data-href="keepsakes/282810.html" data-search="#282810 metal alloy 35 cu in (~2.4 cups) 7 in h x 4 in l x 4 in w 1.8 lbs metal alloy · 35 cu in metal alloy keepsake urn">
+          <a class="card-link" href="keepsakes/282810.html" target="_blank" rel="noopener"><h3 class="sr-only">Atlas Onyx Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Atlas_Onyx_Keepsake.jpeg" alt="Atlas Onyx Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Atlas Onyx Keepsake</div>
+            <div class="card-sub">Metal Alloy · 35 cu in</div>
             <div class="product-price">$125.00</div>
             <div class="product-detail">Metal Alloy</div>
             <div class="product-detail">35 cu in (~2.4 cups)</div>
@@ -620,10 +624,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="atlas ivory keepsake" data-item="282813" data-price="125.0">
+        <div class="product-card" data-name="atlas ivory keepsake" data-item="282813" data-price="125.0" data-href="keepsakes/282813.html" data-search="#282813 metal alloy 35 cu in (~2.4 cups) 7 in h x 4 in l x 4 in w 1.8 lbs metal alloy · 35 cu in metal alloy keepsake urn">
+          <a class="card-link" href="keepsakes/282813.html" target="_blank" rel="noopener"><h3 class="sr-only">Atlas Ivory Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Atlas_Ivory_Keepsake.jpeg" alt="Atlas Ivory Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Atlas Ivory Keepsake</div>
+            <div class="card-sub">Metal Alloy · 35 cu in</div>
             <div class="product-price">$125.00</div>
             <div class="product-detail">Metal Alloy</div>
             <div class="product-detail">35 cu in (~2.4 cups)</div>
@@ -636,10 +642,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="nebula royal plum keepsake" data-item="282819" data-price="125.0">
+        <div class="product-card" data-name="nebula royal plum keepsake" data-item="282819" data-price="125.0" data-href="keepsakes/282819.html" data-search="#282819 metal alloy 35 cu in (~2.4 cups) 7 in h x 4 in l x 4 in w 1.7 lbs metal alloy · 35 cu in metal alloy keepsake urn">
+          <a class="card-link" href="keepsakes/282819.html" target="_blank" rel="noopener"><h3 class="sr-only">Nebula Royal Plum Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Nebula_Royal_Plum_Keepsake.jpeg" alt="Nebula Royal Plum Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Nebula Royal Plum Keepsake</div>
+            <div class="card-sub">Metal Alloy · 35 cu in</div>
             <div class="product-price">$125.00</div>
             <div class="product-detail">Metal Alloy</div>
             <div class="product-detail">35 cu in (~2.4 cups)</div>
@@ -652,10 +660,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="nebula silver claret keepsake" data-item="285898" data-price="125.0">
+        <div class="product-card" data-name="nebula silver claret keepsake" data-item="285898" data-price="125.0" data-href="keepsakes/285898.html" data-search="#285898 metal alloy 35 cu in (~2.4 cups) 7 in h x 4 in l x 4 in w 1.7 lbs metal alloy · 35 cu in metal alloy keepsake urn">
+          <a class="card-link" href="keepsakes/285898.html" target="_blank" rel="noopener"><h3 class="sr-only">Nebula Silver Claret Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/285898.jpeg" alt="Nebula Silver Claret Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Nebula Silver Claret Keepsake</div>
+            <div class="card-sub">Metal Alloy · 35 cu in</div>
             <div class="product-price">$125.00</div>
             <div class="product-detail">Metal Alloy</div>
             <div class="product-detail">35 cu in (~2.4 cups)</div>
@@ -668,10 +678,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="nebula indigo blue keepsake" data-item="285901" data-price="125.0">
+        <div class="product-card" data-name="nebula indigo blue keepsake" data-item="285901" data-price="125.0" data-href="keepsakes/285901.html" data-search="#285901 metal alloy 35 cu in (~2.4 cups) 7 in h x 4 in l x 4 in w 1.7 lbs metal alloy · 35 cu in metal alloy keepsake urn">
+          <a class="card-link" href="keepsakes/285901.html" target="_blank" rel="noopener"><h3 class="sr-only">Nebula Indigo Blue Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/285901.jpeg" alt="Nebula Indigo Blue Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Nebula Indigo Blue Keepsake</div>
+            <div class="card-sub">Metal Alloy · 35 cu in</div>
             <div class="product-price">$125.00</div>
             <div class="product-detail">Metal Alloy</div>
             <div class="product-detail">35 cu in (~2.4 cups)</div>
@@ -684,10 +696,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="atlas sagebrush keepsake" data-item="285904" data-price="125.0">
+        <div class="product-card" data-name="atlas sagebrush keepsake" data-item="285904" data-price="125.0" data-href="keepsakes/285904.html" data-search="#285904 metal alloy 35 cu in (~2.4 cups) 7 in h x 4 in l x 4 in w 1.8 lbs metal alloy · 35 cu in metal alloy keepsake urn">
+          <a class="card-link" href="keepsakes/285904.html" target="_blank" rel="noopener"><h3 class="sr-only">Atlas Sagebrush Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Atlas_Sagebrush_Keepsake.jpeg" alt="Atlas Sagebrush Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Atlas Sagebrush Keepsake</div>
+            <div class="card-sub">Metal Alloy · 35 cu in</div>
             <div class="product-price">$125.00</div>
             <div class="product-detail">Metal Alloy</div>
             <div class="product-detail">35 cu in (~2.4 cups)</div>
@@ -700,10 +714,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="eco scattering urn keepsake" data-item="282920" data-price="149.6">
+        <div class="product-card" data-name="eco scattering urn keepsake" data-item="282920" data-price="149.6" data-href="keepsakes/282920.html" data-search="#282920 bamboo 100 cu in (~6.9 cups) 13.75 in h x 3.25 in l x 3.25 in w 0.4 lbs bamboo · 100 cu in bamboo keepsake urn">
+          <a class="card-link" href="keepsakes/282920.html" target="_blank" rel="noopener"><h3 class="sr-only">Eco Scattering Urn Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/282920.jpeg" alt="Eco Scattering Urn Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Eco Scattering Urn Keepsake</div>
+            <div class="card-sub">Bamboo · 100 cu in</div>
             <div class="product-price">$149.60</div>
             <div class="product-detail">Bamboo</div>
             <div class="product-detail">100 cu in (~6.9 cups)</div>
@@ -716,10 +732,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="ashen pewter heart keepsake" data-item="205403" data-price="150.0">
+        <div class="product-card" data-name="ashen pewter heart keepsake" data-item="205403" data-price="150.0" data-href="keepsakes/205403.html" data-search="#205403 brass 5 cu in (~0.3 cups) 1.63 in h x 2.81 in l x 2.75 in w 0.55 lbs brass · 5 cu in brass keepsake urn">
+          <a class="card-link" href="keepsakes/205403.html" target="_blank" rel="noopener"><h3 class="sr-only">Ashen Pewter Heart Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Ashen_Pewter_Heart_Keepsake.jpeg" alt="Ashen Pewter Heart Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Ashen Pewter Heart Keepsake</div>
+            <div class="card-sub">Brass · 5 cu in</div>
             <div class="product-price">$150.00</div>
             <div class="product-detail">Brass</div>
             <div class="product-detail">5 cu in (~0.3 cups)</div>
@@ -732,10 +750,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="chestnut bronze heart kpsk" data-item="205407" data-price="150.0">
+        <div class="product-card" data-name="chestnut bronze heart kpsk" data-item="205407" data-price="150.0" data-href="keepsakes/205407.html" data-search="#205407 brass 5 cu in (~0.3 cups) 1.63 in h x 2.81 in l x 2.75 in w 0.55 lbs brass · 5 cu in brass keepsake urn">
+          <a class="card-link" href="keepsakes/205407.html" target="_blank" rel="noopener"><h3 class="sr-only">Chestnut Bronze Heart Kpsk</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Chestnut_Bronze_Heart_Kpsk.jpeg" alt="Chestnut Bronze Heart Kpsk" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Chestnut Bronze Heart Kpsk</div>
+            <div class="card-sub">Brass · 5 cu in</div>
             <div class="product-price">$150.00</div>
             <div class="product-detail">Brass</div>
             <div class="product-detail">5 cu in (~0.3 cups)</div>
@@ -748,10 +768,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="blue delphia heart keepsake" data-item="235708" data-price="150.0">
+        <div class="product-card" data-name="blue delphia heart keepsake" data-item="235708" data-price="150.0" data-href="keepsakes/235708.html" data-search="#235708 brass 4 cu in (~0.3 cups) 1.63 in h x 2.81 in l x 2.75 in w 0.55 lbs brass · 4 cu in brass keepsake urn">
+          <a class="card-link" href="keepsakes/235708.html" target="_blank" rel="noopener"><h3 class="sr-only">Blue Delphia Heart Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Blue_Delphia_Heart_Keepsake.jpeg" alt="Blue Delphia Heart Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Blue Delphia Heart Keepsake</div>
+            <div class="card-sub">Brass · 4 cu in</div>
             <div class="product-price">$150.00</div>
             <div class="product-detail">Brass</div>
             <div class="product-detail">4 cu in (~0.3 cups)</div>
@@ -764,10 +786,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="crimson delphia heart kpsk" data-item="235712" data-price="150.0">
+        <div class="product-card" data-name="crimson delphia heart kpsk" data-item="235712" data-price="150.0" data-href="keepsakes/235712.html" data-search="#235712 brass 4 cu in (~0.3 cups) 1.63 in h x 2.81 in l x 2.75 in w 0.55 lbs brass · 4 cu in brass keepsake urn">
+          <a class="card-link" href="keepsakes/235712.html" target="_blank" rel="noopener"><h3 class="sr-only">Crimson Delphia Heart Kpsk</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Crimson_Delphia_Heart_Kpsk.jpeg" alt="Crimson Delphia Heart Kpsk" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Crimson Delphia Heart Kpsk</div>
+            <div class="card-sub">Brass · 4 cu in</div>
             <div class="product-price">$150.00</div>
             <div class="product-detail">Brass</div>
             <div class="product-detail">4 cu in (~0.3 cups)</div>
@@ -780,10 +804,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="delphia wings heart keepsake" data-item="235719" data-price="150.0">
+        <div class="product-card" data-name="delphia wings heart keepsake" data-item="235719" data-price="150.0" data-href="keepsakes/235719.html" data-search="#235719 brass 4 cu in (~0.3 cups) 1.63 in h x 2.81 in l x 2.75 in w 0.55 lbs brass · 4 cu in brass keepsake urn">
+          <a class="card-link" href="keepsakes/235719.html" target="_blank" rel="noopener"><h3 class="sr-only">Delphia Wings Heart Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Delphia_Wings_Heart_Keepsake.jpeg" alt="Delphia Wings Heart Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Delphia Wings Heart Keepsake</div>
+            <div class="card-sub">Brass · 4 cu in</div>
             <div class="product-price">$150.00</div>
             <div class="product-detail">Brass</div>
             <div class="product-detail">4 cu in (~0.3 cups)</div>
@@ -796,10 +822,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="starlight pearl keepsake" data-item="282829" data-price="150.0">
+        <div class="product-card" data-name="starlight pearl keepsake" data-item="282829" data-price="150.0" data-href="keepsakes/282829.html" data-search="#282829 metal alloy 25 cu in (~1.7 cups) 5.5 in h x 4.5 in l x 4.5 in w 1.85 lbs metal alloy · 25 cu in metal alloy keepsake urn">
+          <a class="card-link" href="keepsakes/282829.html" target="_blank" rel="noopener"><h3 class="sr-only">Starlight Pearl Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Starlight_Pearl_Keepsake.jpeg" alt="Starlight Pearl Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Starlight Pearl Keepsake</div>
+            <div class="card-sub">Metal Alloy · 25 cu in</div>
             <div class="product-price">$150.00</div>
             <div class="product-detail">Metal Alloy</div>
             <div class="product-detail">25 cu in (~1.7 cups)</div>
@@ -812,10 +840,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="verona beige keepsake" data-item="285015" data-price="150.0">
+        <div class="product-card" data-name="verona beige keepsake" data-item="285015" data-price="150.0" data-href="keepsakes/285015.html" data-search="#285015 natural marble 18 cu in (~1.2 cups) 5.25 in h x 4 in l x 4 in w 2 lbs natural marble · 18 cu in natural marble keepsake urn">
+          <a class="card-link" href="keepsakes/285015.html" target="_blank" rel="noopener"><h3 class="sr-only">Verona Beige Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Verona_Beige_Keepsake.jpeg" alt="Verona Beige Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Verona Beige Keepsake</div>
+            <div class="card-sub">Natural Marble · 18 cu in</div>
             <div class="product-price">$150.00</div>
             <div class="product-detail">Natural Marble</div>
             <div class="product-detail">18 cu in (~1.2 cups)</div>
@@ -828,10 +858,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="nero marquina keepsake" data-item="285018" data-price="150.0">
+        <div class="product-card" data-name="nero marquina keepsake" data-item="285018" data-price="150.0" data-href="keepsakes/285018.html" data-search="#285018 natural marble 18 cu in (~1.2 cups) 5.25 in h x 4 in l x 4 in w 2 lbs natural marble · 18 cu in natural marble keepsake urn">
+          <a class="card-link" href="keepsakes/285018.html" target="_blank" rel="noopener"><h3 class="sr-only">Nero Marquina Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Nero_Marquina_Keepsake.jpeg" alt="Nero Marquina Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Nero Marquina Keepsake</div>
+            <div class="card-sub">Natural Marble · 18 cu in</div>
             <div class="product-price">$150.00</div>
             <div class="product-detail">Natural Marble</div>
             <div class="product-detail">18 cu in (~1.2 cups)</div>
@@ -844,10 +876,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="antique white keepsake" data-item="285200" data-price="150.0">
+        <div class="product-card" data-name="antique white keepsake" data-item="285200" data-price="150.0" data-href="keepsakes/285200.html" data-search="#285200 natural marble 18 cu in (~1.2 cups) 5.25 in h x 4 in l x 4 in w 2 lbs natural marble · 18 cu in natural marble keepsake urn">
+          <a class="card-link" href="keepsakes/285200.html" target="_blank" rel="noopener"><h3 class="sr-only">Antique White Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Antique_White_Keepsake.jpeg" alt="Antique White Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Antique White Keepsake</div>
+            <div class="card-sub">Natural Marble · 18 cu in</div>
             <div class="product-price">$150.00</div>
             <div class="product-detail">Natural Marble</div>
             <div class="product-detail">18 cu in (~1.2 cups)</div>
@@ -860,10 +894,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="cashmere gray keepsake" data-item="285201" data-price="150.0">
+        <div class="product-card" data-name="cashmere gray keepsake" data-item="285201" data-price="150.0" data-href="keepsakes/285201.html" data-search="#285201 natural marble 18 cu in (~1.2 cups) 5.25 in h x 4 in l x 4 in w 2 lbs natural marble · 18 cu in natural marble keepsake urn">
+          <a class="card-link" href="keepsakes/285201.html" target="_blank" rel="noopener"><h3 class="sr-only">Cashmere Gray Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Cashmere_Gray_Keepsake.jpeg" alt="Cashmere Gray Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Cashmere Gray Keepsake</div>
+            <div class="card-sub">Natural Marble · 18 cu in</div>
             <div class="product-price">$150.00</div>
             <div class="product-detail">Natural Marble</div>
             <div class="product-detail">18 cu in (~1.2 cups)</div>
@@ -876,10 +912,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="starlight ebony keepsake" data-item="285907" data-price="150.0">
+        <div class="product-card" data-name="starlight ebony keepsake" data-item="285907" data-price="150.0" data-href="keepsakes/285907.html" data-search="#285907 metal alloy 25 cu in (~1.7 cups) 5.5 in h x 4.5 in l x 4.5 in w 1.85 lbs metal alloy · 25 cu in metal alloy keepsake urn">
+          <a class="card-link" href="keepsakes/285907.html" target="_blank" rel="noopener"><h3 class="sr-only">Starlight Ebony Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Starlight_Ebony_Keepsake.jpeg" alt="Starlight Ebony Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Starlight Ebony Keepsake</div>
+            <div class="card-sub">Metal Alloy · 25 cu in</div>
             <div class="product-price">$150.00</div>
             <div class="product-detail">Metal Alloy</div>
             <div class="product-detail">25 cu in (~1.7 cups)</div>
@@ -892,10 +930,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="starlight patriot keepsake" data-item="285910" data-price="150.0">
+        <div class="product-card" data-name="starlight patriot keepsake" data-item="285910" data-price="150.0" data-href="keepsakes/285910.html" data-search="#285910 metal alloy 25 cu in (~1.7 cups) 5.5 in h x 4.5 in l x 4.5 in w 1.85 lbs metal alloy · 25 cu in metal alloy keepsake urn">
+          <a class="card-link" href="keepsakes/285910.html" target="_blank" rel="noopener"><h3 class="sr-only">Starlight Patriot Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Starlight_Patriot_Keepsake.jpeg" alt="Starlight Patriot Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Starlight Patriot Keepsake</div>
+            <div class="card-sub">Metal Alloy · 25 cu in</div>
             <div class="product-price">$150.00</div>
             <div class="product-detail">Metal Alloy</div>
             <div class="product-detail">25 cu in (~1.7 cups)</div>
@@ -908,10 +948,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="mocha hardwood keepsake" data-item="255702" data-price="175.0">
+        <div class="product-card" data-name="mocha hardwood keepsake" data-item="255702" data-price="175.0" data-href="keepsakes/255702.html" data-search="#255702 select hardwood solid 43 cu in (~3.0 cups) 5 in h x 6 in l x 4 in w 1 lbs select hardwood solid · 43 cu in select hardwood solid keepsake urn">
+          <a class="card-link" href="keepsakes/255702.html" target="_blank" rel="noopener"><h3 class="sr-only">Mocha Hardwood Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Mocha_Hardwood_Keepsake.jpeg" alt="Mocha Hardwood Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Mocha Hardwood Keepsake</div>
+            <div class="card-sub">Select Hardwood Solid · 43 cu in</div>
             <div class="product-price">$175.00</div>
             <div class="product-detail">Select Hardwood Solid</div>
             <div class="product-detail">43 cu in (~3.0 cups)</div>
@@ -924,10 +966,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="kiona hardwood keepsake" data-item="255704" data-price="175.0">
+        <div class="product-card" data-name="kiona hardwood keepsake" data-item="255704" data-price="175.0" data-href="keepsakes/255704.html" data-search="#255704 select hardwood solid 43 cu in (~3.0 cups) 5 in h x 6 in l x 4 in w 1 lbs select hardwood solid · 43 cu in select hardwood solid keepsake urn">
+          <a class="card-link" href="keepsakes/255704.html" target="_blank" rel="noopener"><h3 class="sr-only">Kiona Hardwood Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Kiona_Hardwood_Keepsake.jpeg" alt="Kiona Hardwood Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Kiona Hardwood Keepsake</div>
+            <div class="card-sub">Select Hardwood Solid · 43 cu in</div>
             <div class="product-price">$175.00</div>
             <div class="product-detail">Select Hardwood Solid</div>
             <div class="product-detail">43 cu in (~3.0 cups)</div>
@@ -940,7 +984,8 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="raku inspired keepsake heart" data-item="walters-raku-heart" data-vendor="walters" data-price="200.0" data-photo="pending">
+        <div class="product-card" data-name="raku inspired keepsake heart" data-item="walters-raku-heart" data-vendor="walters" data-price="200.0" data-photo="pending" data-href="keepsakes/walters-raku-heart.html" data-search="gerri walters keepsake urn">
+          <a class="card-link" href="keepsakes/walters-raku-heart.html" target="_blank" rel="noopener"><h3 class="sr-only">Raku Inspired Keepsake Heart</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/walters-raku-heart.jpeg" alt="Raku Inspired Keepsake Heart" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Raku Inspired Keepsake Heart</div>
@@ -952,10 +997,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="ashen pewter keepsake" data-item="205400" data-price="220.0">
+        <div class="product-card" data-name="ashen pewter keepsake" data-item="205400" data-price="220.0" data-href="keepsakes/205400.html" data-search="#205400 brass 50 cu in (~3.5 cups) 5.94 in h x 4.56 in l x 4.56 in w 2 lbs brass · 50 cu in brass keepsake urn">
+          <a class="card-link" href="keepsakes/205400.html" target="_blank" rel="noopener"><h3 class="sr-only">Ashen Pewter Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Ashen_Pewter_Keepsake.jpeg" alt="Ashen Pewter Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Ashen Pewter Keepsake</div>
+            <div class="card-sub">Brass · 50 cu in</div>
             <div class="product-price">$220.00</div>
             <div class="product-detail">Brass</div>
             <div class="product-detail">50 cu in (~3.5 cups)</div>
@@ -968,10 +1015,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="chestnut bronze keepsake" data-item="205405" data-price="220.0">
+        <div class="product-card" data-name="chestnut bronze keepsake" data-item="205405" data-price="220.0" data-href="keepsakes/205405.html" data-search="#205405 brass 50 cu in (~3.5 cups) 5.94 in h x 4.56 in l x 4.56 in w 2 lbs brass · 50 cu in brass keepsake urn">
+          <a class="card-link" href="keepsakes/205405.html" target="_blank" rel="noopener"><h3 class="sr-only">Chestnut Bronze Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Chestnut_Bronze_Keepsake.jpeg" alt="Chestnut Bronze Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Chestnut Bronze Keepsake</div>
+            <div class="card-sub">Brass · 50 cu in</div>
             <div class="product-price">$220.00</div>
             <div class="product-detail">Brass</div>
             <div class="product-detail">50 cu in (~3.5 cups)</div>
@@ -984,10 +1033,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="blue delphia keepsake" data-item="235706" data-price="220.0">
+        <div class="product-card" data-name="blue delphia keepsake" data-item="235706" data-price="220.0" data-href="keepsakes/235706.html" data-search="#235706 brass 50 cu in (~3.5 cups) 5.69 in h x 4.38 in l x 4.38 in w 2 lbs brass · 50 cu in brass keepsake urn">
+          <a class="card-link" href="keepsakes/235706.html" target="_blank" rel="noopener"><h3 class="sr-only">Blue Delphia Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Blue_Delphia_Keepsake.jpeg" alt="Blue Delphia Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Blue Delphia Keepsake</div>
+            <div class="card-sub">Brass · 50 cu in</div>
             <div class="product-price">$220.00</div>
             <div class="product-detail">Brass</div>
             <div class="product-detail">50 cu in (~3.5 cups)</div>
@@ -1000,10 +1051,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="crimson delphia keepsake" data-item="235710" data-price="220.0">
+        <div class="product-card" data-name="crimson delphia keepsake" data-item="235710" data-price="220.0" data-href="keepsakes/235710.html" data-search="#235710 brass 50 cu in (~3.5 cups) 5.69 in h x 4.38 in l x 4.38 in w 2 lbs brass · 50 cu in brass keepsake urn">
+          <a class="card-link" href="keepsakes/235710.html" target="_blank" rel="noopener"><h3 class="sr-only">Crimson Delphia Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Crimson_Delphia_Keepsake.jpeg" alt="Crimson Delphia Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Crimson Delphia Keepsake</div>
+            <div class="card-sub">Brass · 50 cu in</div>
             <div class="product-price">$220.00</div>
             <div class="product-detail">Brass</div>
             <div class="product-detail">50 cu in (~3.5 cups)</div>
@@ -1016,10 +1069,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="delphia wings keepsake" data-item="235717" data-price="220.0">
+        <div class="product-card" data-name="delphia wings keepsake" data-item="235717" data-price="220.0" data-href="keepsakes/235717.html" data-search="#235717 brass 50 cu in (~3.5 cups) 5.69 in h x 4.38 in l x 4.38 in w 2 lbs brass · 50 cu in brass keepsake urn">
+          <a class="card-link" href="keepsakes/235717.html" target="_blank" rel="noopener"><h3 class="sr-only">Delphia Wings Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Delphia_Wings_Keepsake.jpeg" alt="Delphia Wings Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Delphia Wings Keepsake</div>
+            <div class="card-sub">Brass · 50 cu in</div>
             <div class="product-price">$220.00</div>
             <div class="product-detail">Brass</div>
             <div class="product-detail">50 cu in (~3.5 cups)</div>
@@ -1032,10 +1087,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="blossom linen vase keepsake urn" data-item="282870" data-price="250.0">
+        <div class="product-card" data-name="blossom linen vase keepsake urn" data-item="282870" data-price="250.0" data-href="keepsakes/282870.html" data-search="#282870 ceramic 55 cu in (~3.8 cups) 10.75 in h x 4.25 in l x 4.25 in w 3.2 lbs ceramic · 55 cu in ceramic keepsake urn">
+          <a class="card-link" href="keepsakes/282870.html" target="_blank" rel="noopener"><h3 class="sr-only">Blossom Linen Vase Keepsake Urn</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Blossom_Linen_Vase_Keepsake_Urn.jpeg" alt="Blossom Linen Vase Keepsake Urn" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Blossom Linen Vase Keepsake Urn</div>
+            <div class="card-sub">Ceramic · 55 cu in</div>
             <div class="product-price">$250.00</div>
             <div class="product-detail">Ceramic</div>
             <div class="product-detail">55 cu in (~3.8 cups)</div>
@@ -1048,10 +1105,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="blossom grey vase keepsake urn" data-item="282871" data-price="250.0">
+        <div class="product-card" data-name="blossom grey vase keepsake urn" data-item="282871" data-price="250.0" data-href="keepsakes/282871.html" data-search="#282871 ceramic 55 cu in (~3.8 cups) 10.75 in h x 4.25 in l x 4.25 in w 3.2 lbs ceramic · 55 cu in ceramic keepsake urn">
+          <a class="card-link" href="keepsakes/282871.html" target="_blank" rel="noopener"><h3 class="sr-only">Blossom Grey Vase Keepsake Urn</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Blossom_Grey_Vase_Keepsake_Urn.jpeg" alt="Blossom Grey Vase Keepsake Urn" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Blossom Grey Vase Keepsake Urn</div>
+            <div class="card-sub">Ceramic · 55 cu in</div>
             <div class="product-price">$250.00</div>
             <div class="product-detail">Ceramic</div>
             <div class="product-detail">55 cu in (~3.8 cups)</div>
@@ -1064,10 +1123,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="blossom charcoal vase keepsake urn" data-item="283593" data-price="250.0">
+        <div class="product-card" data-name="blossom charcoal vase keepsake urn" data-item="283593" data-price="250.0" data-href="keepsakes/283593.html" data-search="#283593 ceramic 55 cu in (~3.8 cups) 10.75 in h x 4.25 in l x 4.25 in w 3.2 lbs ceramic · 55 cu in ceramic keepsake urn">
+          <a class="card-link" href="keepsakes/283593.html" target="_blank" rel="noopener"><h3 class="sr-only">Blossom Charcoal Vase Keepsake Urn</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Blossom_Charcoal_Vase_Keepsake_Urn.jpeg" alt="Blossom Charcoal Vase Keepsake Urn" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Blossom Charcoal Vase Keepsake Urn</div>
+            <div class="card-sub">Ceramic · 55 cu in</div>
             <div class="product-price">$250.00</div>
             <div class="product-detail">Ceramic</div>
             <div class="product-detail">55 cu in (~3.8 cups)</div>
@@ -1080,10 +1141,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="blossom blue vase keepsake urn" data-item="283594" data-price="250.0">
+        <div class="product-card" data-name="blossom blue vase keepsake urn" data-item="283594" data-price="250.0" data-href="keepsakes/283594.html" data-search="#283594 ceramic 55 cu in (~3.8 cups) 10.75 in h x 4.25 in l x 4.25 in w 3.2 lbs ceramic · 55 cu in ceramic keepsake urn">
+          <a class="card-link" href="keepsakes/283594.html" target="_blank" rel="noopener"><h3 class="sr-only">Blossom Blue Vase Keepsake Urn</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Blossom_Blue_Vase_Keepsake_Urn.jpeg" alt="Blossom Blue Vase Keepsake Urn" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Blossom Blue Vase Keepsake Urn</div>
+            <div class="card-sub">Ceramic · 55 cu in</div>
             <div class="product-price">$250.00</div>
             <div class="product-detail">Ceramic</div>
             <div class="product-detail">55 cu in (~3.8 cups)</div>
@@ -1096,10 +1159,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="adams amber wheat keepsake" data-item="284181" data-price="250.0">
+        <div class="product-card" data-name="adams amber wheat keepsake" data-item="284181" data-price="250.0" data-href="keepsakes/284181.html" data-search="#284181 ceramic 25 cu in (~1.7 cups) 4.5 in h x 4.5 in l x 4.5 in w 0.74 lbs ceramic · 25 cu in ceramic keepsake urn">
+          <a class="card-link" href="keepsakes/284181.html" target="_blank" rel="noopener"><h3 class="sr-only">Adams Amber Wheat Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/284181.jpeg" alt="Adams Amber Wheat Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Adams Amber Wheat Keepsake</div>
+            <div class="card-sub">Ceramic · 25 cu in</div>
             <div class="product-price">$250.00</div>
             <div class="product-detail">Ceramic</div>
             <div class="product-detail">25 cu in (~1.7 cups)</div>
@@ -1112,10 +1177,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="adams sagebrush keepsake" data-item="284183" data-price="250.0">
+        <div class="product-card" data-name="adams sagebrush keepsake" data-item="284183" data-price="250.0" data-href="keepsakes/284183.html" data-search="#284183 ceramic 27 cu in (~1.9 cups) 4.5 in h x 4.5 in l x 4.5 in w 0.74 lbs ceramic · 27 cu in ceramic keepsake urn">
+          <a class="card-link" href="keepsakes/284183.html" target="_blank" rel="noopener"><h3 class="sr-only">Adams Sagebrush Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Adams_Sagebrush_Keepsake.jpeg" alt="Adams Sagebrush Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Adams Sagebrush Keepsake</div>
+            <div class="card-sub">Ceramic · 27 cu in</div>
             <div class="product-price">$250.00</div>
             <div class="product-detail">Ceramic</div>
             <div class="product-detail">27 cu in (~1.9 cups)</div>
@@ -1128,10 +1195,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="adams gypsum keepsake" data-item="284185" data-price="250.0">
+        <div class="product-card" data-name="adams gypsum keepsake" data-item="284185" data-price="250.0" data-href="keepsakes/284185.html" data-search="#284185 ceramic 27 cu in (~1.9 cups) 4.5 in h x 4.5 in l x 4.5 in w 0.74 lbs ceramic · 27 cu in ceramic keepsake urn">
+          <a class="card-link" href="keepsakes/284185.html" target="_blank" rel="noopener"><h3 class="sr-only">Adams Gypsum Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Adams_Gypsum_Keepsake.jpeg" alt="Adams Gypsum Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Adams Gypsum Keepsake</div>
+            <div class="card-sub">Ceramic · 27 cu in</div>
             <div class="product-price">$250.00</div>
             <div class="product-detail">Ceramic</div>
             <div class="product-detail">27 cu in (~1.9 cups)</div>
@@ -1144,10 +1213,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="stonecrest carrera candle kpsk" data-item="285778" data-price="250.0">
+        <div class="product-card" data-name="stonecrest carrera candle kpsk" data-item="285778" data-price="250.0" data-href="keepsakes/285778.html" data-search="#285778 natural marble 32 cu in (~2.2 cups) 8.5 in h x 5 in l x 5 in w 6.18 lbs natural marble · 32 cu in natural marble keepsake urn">
+          <a class="card-link" href="keepsakes/285778.html" target="_blank" rel="noopener"><h3 class="sr-only">Stonecrest Carrera Candle Kpsk</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Stonecrest_Carrera_Candle_Kpsk.jpeg" alt="Stonecrest Carrera Candle Kpsk" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Stonecrest Carrera Candle Kpsk</div>
+            <div class="card-sub">Natural Marble · 32 cu in</div>
             <div class="product-price">$250.00</div>
             <div class="product-detail">Natural Marble</div>
             <div class="product-detail">32 cu in (~2.2 cups)</div>
@@ -1160,10 +1231,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="stonecrest golden ebony candle kpsk" data-item="285781" data-price="250.0">
+        <div class="product-card" data-name="stonecrest golden ebony candle kpsk" data-item="285781" data-price="250.0" data-href="keepsakes/285781.html" data-search="#285781 natural marble 32 cu in (~2.2 cups) 8.5 in h x 5 in l x 5 in w 6.18 lbs natural marble · 32 cu in natural marble keepsake urn">
+          <a class="card-link" href="keepsakes/285781.html" target="_blank" rel="noopener"><h3 class="sr-only">Stonecrest Golden Ebony Candle Kpsk</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Stonecrest_Golden_Ebony_Candle_Kpsk.jpeg" alt="Stonecrest Golden Ebony Candle Kpsk" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Stonecrest Golden Ebony Candle Kpsk</div>
+            <div class="card-sub">Natural Marble · 32 cu in</div>
             <div class="product-price">$250.00</div>
             <div class="product-detail">Natural Marble</div>
             <div class="product-detail">32 cu in (~2.2 cups)</div>
@@ -1176,10 +1249,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="stonecrest verde candle kpsk" data-item="285784" data-price="250.0">
+        <div class="product-card" data-name="stonecrest verde candle kpsk" data-item="285784" data-price="250.0" data-href="keepsakes/285784.html" data-search="#285784 natural marble 32 cu in (~2.2 cups) 8.5 in h x 5 in l x 5 in w 6.18 lbs natural marble · 32 cu in natural marble keepsake urn">
+          <a class="card-link" href="keepsakes/285784.html" target="_blank" rel="noopener"><h3 class="sr-only">Stonecrest Verde Candle Kpsk</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Stonecrest_Verde_Candle_Kpsk.jpeg" alt="Stonecrest Verde Candle Kpsk" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Stonecrest Verde Candle Kpsk</div>
+            <div class="card-sub">Natural Marble · 32 cu in</div>
             <div class="product-price">$250.00</div>
             <div class="product-detail">Natural Marble</div>
             <div class="product-detail">32 cu in (~2.2 cups)</div>
@@ -1192,10 +1267,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="glencoe bronze candle keepsake" data-item="285962" data-price="250.0">
+        <div class="product-card" data-name="glencoe bronze candle keepsake" data-item="285962" data-price="250.0" data-href="keepsakes/285962.html" data-search="#285962 brass 25 cu in (~1.7 cups) 5.5 in h x 3.5 in l x 3.5 in w 1.9 lbs brass · 25 cu in brass keepsake urn">
+          <a class="card-link" href="keepsakes/285962.html" target="_blank" rel="noopener"><h3 class="sr-only">Glencoe Bronze Candle Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Glencoe_Bronze_Candle_Keepsake.jpeg" alt="Glencoe Bronze Candle Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Glencoe Bronze Candle Keepsake</div>
+            <div class="card-sub">Brass · 25 cu in</div>
             <div class="product-price">$250.00</div>
             <div class="product-detail">Brass</div>
             <div class="product-detail">25 cu in (~1.7 cups)</div>
@@ -1208,10 +1285,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="hawthorne pewt candle keepsake" data-item="285964" data-price="250.0">
+        <div class="product-card" data-name="hawthorne pewt candle keepsake" data-item="285964" data-price="250.0" data-href="keepsakes/285964.html" data-search="#285964 brass 40 cu in (~2.8 cups) 5.7 in h x 4.2 in l x 4.2 in w 2.85 lbs brass · 40 cu in brass keepsake urn">
+          <a class="card-link" href="keepsakes/285964.html" target="_blank" rel="noopener"><h3 class="sr-only">Hawthorne Pewt Candle Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Hawthorne_Pewt_Candle_Keepsake.jpeg" alt="Hawthorne Pewt Candle Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Hawthorne Pewt Candle Keepsake</div>
+            <div class="card-sub">Brass · 40 cu in</div>
             <div class="product-price">$250.00</div>
             <div class="product-detail">Brass</div>
             <div class="product-detail">40 cu in (~2.8 cups)</div>
@@ -1224,10 +1303,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="artful ashes heart" data-item="artful-ashes-heart" data-vendor="artful-ashes" data-price="275.0" data-gallery="keepsake-images/artful-ashes/heart-01.jpg~keepsake-images/artful-ashes/heart-01-t.jpg~|keepsake-images/artful-ashes/heart-02.jpg~keepsake-images/artful-ashes/heart-02-t.jpg~|keepsake-images/artful-ashes/heart-03.jpg~keepsake-images/artful-ashes/heart-03-t.jpg~|keepsake-images/artful-ashes/heart-04.jpg~keepsake-images/artful-ashes/heart-04-t.jpg~|keepsake-images/artful-ashes/heart-05.jpg~keepsake-images/artful-ashes/heart-05-t.jpg~|keepsake-images/artful-ashes/heart-06.jpg~keepsake-images/artful-ashes/heart-06-t.jpg~|keepsake-images/artful-ashes/heart-07.jpg~keepsake-images/artful-ashes/heart-07-t.jpg~|keepsake-images/artful-ashes/heart-08.jpg~keepsake-images/artful-ashes/heart-08-t.jpg~|keepsake-images/artful-ashes/heart-09.jpg~keepsake-images/artful-ashes/heart-09-t.jpg~|keepsake-images/artful-ashes/heart-10.jpg~keepsake-images/artful-ashes/heart-10-t.jpg~|keepsake-images/artful-ashes/heart-11.jpg~keepsake-images/artful-ashes/heart-11-t.jpg~|keepsake-images/artful-ashes/heart-12.jpg~keepsake-images/artful-ashes/heart-12-t.jpg~|keepsake-images/artful-ashes/heart-13.jpg~keepsake-images/artful-ashes/heart-13-t.jpg~|keepsake-images/artful-ashes/heart-14.jpg~keepsake-images/artful-ashes/heart-14-t.jpg~|keepsake-images/artful-ashes/heart-15.jpg~keepsake-images/artful-ashes/heart-15-t.jpg~Gold &amp; Silver|keepsake-images/artful-ashes/heart-16.jpg~keepsake-images/artful-ashes/heart-16-t.jpg~|keepsake-images/artful-ashes/heart-17.jpg~keepsake-images/artful-ashes/heart-17-t.jpg~Teal &amp; Silver">
+        <div class="product-card" data-name="artful ashes heart" data-item="artful-ashes-heart" data-vendor="artful-ashes" data-price="275.0" data-gallery="keepsake-images/artful-ashes/heart-01.jpg~keepsake-images/artful-ashes/heart-01-t.jpg~|keepsake-images/artful-ashes/heart-02.jpg~keepsake-images/artful-ashes/heart-02-t.jpg~|keepsake-images/artful-ashes/heart-03.jpg~keepsake-images/artful-ashes/heart-03-t.jpg~|keepsake-images/artful-ashes/heart-04.jpg~keepsake-images/artful-ashes/heart-04-t.jpg~|keepsake-images/artful-ashes/heart-05.jpg~keepsake-images/artful-ashes/heart-05-t.jpg~|keepsake-images/artful-ashes/heart-06.jpg~keepsake-images/artful-ashes/heart-06-t.jpg~|keepsake-images/artful-ashes/heart-07.jpg~keepsake-images/artful-ashes/heart-07-t.jpg~|keepsake-images/artful-ashes/heart-08.jpg~keepsake-images/artful-ashes/heart-08-t.jpg~|keepsake-images/artful-ashes/heart-09.jpg~keepsake-images/artful-ashes/heart-09-t.jpg~|keepsake-images/artful-ashes/heart-10.jpg~keepsake-images/artful-ashes/heart-10-t.jpg~|keepsake-images/artful-ashes/heart-11.jpg~keepsake-images/artful-ashes/heart-11-t.jpg~|keepsake-images/artful-ashes/heart-12.jpg~keepsake-images/artful-ashes/heart-12-t.jpg~|keepsake-images/artful-ashes/heart-13.jpg~keepsake-images/artful-ashes/heart-13-t.jpg~|keepsake-images/artful-ashes/heart-14.jpg~keepsake-images/artful-ashes/heart-14-t.jpg~|keepsake-images/artful-ashes/heart-15.jpg~keepsake-images/artful-ashes/heart-15-t.jpg~Gold &amp; Silver|keepsake-images/artful-ashes/heart-16.jpg~keepsake-images/artful-ashes/heart-16-t.jpg~|keepsake-images/artful-ashes/heart-17.jpg~keepsake-images/artful-ashes/heart-17-t.jpg~Teal &amp; Silver" data-href="keepsakes/artful-ashes-heart.html" data-search="artful ashes glass glass glass keepsake urn">
+          <a class="card-link" href="keepsakes/artful-ashes-heart.html" target="_blank" rel="noopener"><h3 class="sr-only">Artful Ashes Heart</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/artful-ashes-heart.jpeg" alt="Artful Ashes Heart" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Artful Ashes Heart</div>
+            <div class="card-sub">Glass</div>
             <div class="product-price">$275.00</div>
             <div class="product-detail">Glass</div>
             <div class="product-gallery-badge"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>See 17 colors</div>
@@ -1238,10 +1319,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="artful ashes orb" data-item="artful-ashes-orb" data-vendor="artful-ashes" data-price="275.0" data-gallery="keepsake-images/artful-ashes/orb-01.jpg~keepsake-images/artful-ashes/orb-01-t.jpg~Amber, Brown &amp; Gold|keepsake-images/artful-ashes/orb-02.jpg~keepsake-images/artful-ashes/orb-02-t.jpg~Amber &amp; Gold|keepsake-images/artful-ashes/orb-03.jpg~keepsake-images/artful-ashes/orb-03-t.jpg~Aqua &amp; Gold|keepsake-images/artful-ashes/orb-04.jpg~keepsake-images/artful-ashes/orb-04-t.jpg~Aqua, Navy &amp; Silver|keepsake-images/artful-ashes/orb-05.jpg~keepsake-images/artful-ashes/orb-05-t.jpg~Aqua, Purple &amp; Gold|keepsake-images/artful-ashes/orb-06.jpg~keepsake-images/artful-ashes/orb-06-t.jpg~|keepsake-images/artful-ashes/orb-07.jpg~keepsake-images/artful-ashes/orb-07-t.jpg~Burgundy &amp; Gold|keepsake-images/artful-ashes/orb-08.jpg~keepsake-images/artful-ashes/orb-08-t.jpg~Burgundy, Purple &amp; Gold|keepsake-images/artful-ashes/orb-09.jpg~keepsake-images/artful-ashes/orb-09-t.jpg~Clear, Gold &amp; Silver|keepsake-images/artful-ashes/orb-10.jpg~keepsake-images/artful-ashes/orb-10-t.jpg~|keepsake-images/artful-ashes/orb-11.jpg~keepsake-images/artful-ashes/orb-11-t.jpg~Green, Aqua, Purple &amp; Gold|keepsake-images/artful-ashes/orb-12.jpg~keepsake-images/artful-ashes/orb-12-t.jpg~Green &amp; Gold|keepsake-images/artful-ashes/orb-13.jpg~keepsake-images/artful-ashes/orb-13-t.jpg~Navy, Lime &amp; Silver|keepsake-images/artful-ashes/orb-14.jpg~keepsake-images/artful-ashes/orb-14-t.jpg~Pink, Gold &amp; Silver|keepsake-images/artful-ashes/orb-15.jpg~keepsake-images/artful-ashes/orb-15-t.jpg~Purple &amp; Gold|keepsake-images/artful-ashes/orb-16.jpg~keepsake-images/artful-ashes/orb-16-t.jpg~Red &amp; Blue|keepsake-images/artful-ashes/orb-17.jpg~keepsake-images/artful-ashes/orb-17-t.jpg~Teal &amp; Silver">
+        <div class="product-card" data-name="artful ashes orb" data-item="artful-ashes-orb" data-vendor="artful-ashes" data-price="275.0" data-gallery="keepsake-images/artful-ashes/orb-01.jpg~keepsake-images/artful-ashes/orb-01-t.jpg~Amber, Brown &amp; Gold|keepsake-images/artful-ashes/orb-02.jpg~keepsake-images/artful-ashes/orb-02-t.jpg~Amber &amp; Gold|keepsake-images/artful-ashes/orb-03.jpg~keepsake-images/artful-ashes/orb-03-t.jpg~Aqua &amp; Gold|keepsake-images/artful-ashes/orb-04.jpg~keepsake-images/artful-ashes/orb-04-t.jpg~Aqua, Navy &amp; Silver|keepsake-images/artful-ashes/orb-05.jpg~keepsake-images/artful-ashes/orb-05-t.jpg~Aqua, Purple &amp; Gold|keepsake-images/artful-ashes/orb-06.jpg~keepsake-images/artful-ashes/orb-06-t.jpg~|keepsake-images/artful-ashes/orb-07.jpg~keepsake-images/artful-ashes/orb-07-t.jpg~Burgundy &amp; Gold|keepsake-images/artful-ashes/orb-08.jpg~keepsake-images/artful-ashes/orb-08-t.jpg~Burgundy, Purple &amp; Gold|keepsake-images/artful-ashes/orb-09.jpg~keepsake-images/artful-ashes/orb-09-t.jpg~Clear, Gold &amp; Silver|keepsake-images/artful-ashes/orb-10.jpg~keepsake-images/artful-ashes/orb-10-t.jpg~|keepsake-images/artful-ashes/orb-11.jpg~keepsake-images/artful-ashes/orb-11-t.jpg~Green, Aqua, Purple &amp; Gold|keepsake-images/artful-ashes/orb-12.jpg~keepsake-images/artful-ashes/orb-12-t.jpg~Green &amp; Gold|keepsake-images/artful-ashes/orb-13.jpg~keepsake-images/artful-ashes/orb-13-t.jpg~Navy, Lime &amp; Silver|keepsake-images/artful-ashes/orb-14.jpg~keepsake-images/artful-ashes/orb-14-t.jpg~Pink, Gold &amp; Silver|keepsake-images/artful-ashes/orb-15.jpg~keepsake-images/artful-ashes/orb-15-t.jpg~Purple &amp; Gold|keepsake-images/artful-ashes/orb-16.jpg~keepsake-images/artful-ashes/orb-16-t.jpg~Red &amp; Blue|keepsake-images/artful-ashes/orb-17.jpg~keepsake-images/artful-ashes/orb-17-t.jpg~Teal &amp; Silver" data-href="keepsakes/artful-ashes-orb.html" data-search="artful ashes glass glass glass keepsake urn">
+          <a class="card-link" href="keepsakes/artful-ashes-orb.html" target="_blank" rel="noopener"><h3 class="sr-only">Artful Ashes Orb</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/artful-ashes-orb.jpeg" alt="Artful Ashes Orb" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Artful Ashes Orb</div>
+            <div class="card-sub">Glass</div>
             <div class="product-price">$275.00</div>
             <div class="product-detail">Glass</div>
             <div class="product-gallery-badge"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>See 17 colors</div>
@@ -1252,10 +1335,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="artful ashes star" data-item="artful-ashes-star" data-vendor="artful-ashes" data-price="275.0" data-gallery="keepsake-images/artful-ashes/star-01.jpg~keepsake-images/artful-ashes/star-01-t.jpg~|keepsake-images/artful-ashes/star-02.jpg~keepsake-images/artful-ashes/star-02-t.jpg~|keepsake-images/artful-ashes/star-03.jpg~keepsake-images/artful-ashes/star-03-t.jpg~|keepsake-images/artful-ashes/star-04.jpg~keepsake-images/artful-ashes/star-04-t.jpg~|keepsake-images/artful-ashes/star-05.jpg~keepsake-images/artful-ashes/star-05-t.jpg~|keepsake-images/artful-ashes/star-06.jpg~keepsake-images/artful-ashes/star-06-t.jpg~|keepsake-images/artful-ashes/star-07.jpg~keepsake-images/artful-ashes/star-07-t.jpg~|keepsake-images/artful-ashes/star-08.jpg~keepsake-images/artful-ashes/star-08-t.jpg~|keepsake-images/artful-ashes/star-09.jpg~keepsake-images/artful-ashes/star-09-t.jpg~|keepsake-images/artful-ashes/star-10.jpg~keepsake-images/artful-ashes/star-10-t.jpg~|keepsake-images/artful-ashes/star-11.jpg~keepsake-images/artful-ashes/star-11-t.jpg~|keepsake-images/artful-ashes/star-12.jpg~keepsake-images/artful-ashes/star-12-t.jpg~|keepsake-images/artful-ashes/star-13.jpg~keepsake-images/artful-ashes/star-13-t.jpg~|keepsake-images/artful-ashes/star-14.jpg~keepsake-images/artful-ashes/star-14-t.jpg~|keepsake-images/artful-ashes/star-15.jpg~keepsake-images/artful-ashes/star-15-t.jpg~|keepsake-images/artful-ashes/star-16.jpg~keepsake-images/artful-ashes/star-16-t.jpg~">
+        <div class="product-card" data-name="artful ashes star" data-item="artful-ashes-star" data-vendor="artful-ashes" data-price="275.0" data-gallery="keepsake-images/artful-ashes/star-01.jpg~keepsake-images/artful-ashes/star-01-t.jpg~|keepsake-images/artful-ashes/star-02.jpg~keepsake-images/artful-ashes/star-02-t.jpg~|keepsake-images/artful-ashes/star-03.jpg~keepsake-images/artful-ashes/star-03-t.jpg~|keepsake-images/artful-ashes/star-04.jpg~keepsake-images/artful-ashes/star-04-t.jpg~|keepsake-images/artful-ashes/star-05.jpg~keepsake-images/artful-ashes/star-05-t.jpg~|keepsake-images/artful-ashes/star-06.jpg~keepsake-images/artful-ashes/star-06-t.jpg~|keepsake-images/artful-ashes/star-07.jpg~keepsake-images/artful-ashes/star-07-t.jpg~|keepsake-images/artful-ashes/star-08.jpg~keepsake-images/artful-ashes/star-08-t.jpg~|keepsake-images/artful-ashes/star-09.jpg~keepsake-images/artful-ashes/star-09-t.jpg~|keepsake-images/artful-ashes/star-10.jpg~keepsake-images/artful-ashes/star-10-t.jpg~|keepsake-images/artful-ashes/star-11.jpg~keepsake-images/artful-ashes/star-11-t.jpg~|keepsake-images/artful-ashes/star-12.jpg~keepsake-images/artful-ashes/star-12-t.jpg~|keepsake-images/artful-ashes/star-13.jpg~keepsake-images/artful-ashes/star-13-t.jpg~|keepsake-images/artful-ashes/star-14.jpg~keepsake-images/artful-ashes/star-14-t.jpg~|keepsake-images/artful-ashes/star-15.jpg~keepsake-images/artful-ashes/star-15-t.jpg~|keepsake-images/artful-ashes/star-16.jpg~keepsake-images/artful-ashes/star-16-t.jpg~" data-href="keepsakes/artful-ashes-star.html" data-search="artful ashes glass glass glass keepsake urn">
+          <a class="card-link" href="keepsakes/artful-ashes-star.html" target="_blank" rel="noopener"><h3 class="sr-only">Artful Ashes Star</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/artful-ashes-star.jpeg" alt="Artful Ashes Star" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Artful Ashes Star</div>
+            <div class="card-sub">Glass</div>
             <div class="product-price">$275.00</div>
             <div class="product-detail">Glass</div>
             <div class="product-gallery-badge"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>See 16 colors</div>
@@ -1266,10 +1351,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="solaris keepsake" data-item="272095" data-price="295.0">
+        <div class="product-card" data-name="solaris keepsake" data-item="272095" data-price="295.0" data-href="keepsakes/272095.html" data-search="#272095 select hardwood solid 20 cu in (~1.4 cups) 5.25 in h x 3.75 in l x 3.75 in w 1.5 lbs select hardwood solid · 20 cu in select hardwood solid keepsake urn">
+          <a class="card-link" href="keepsakes/272095.html" target="_blank" rel="noopener"><h3 class="sr-only">Solaris Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Solaris_Keepsake.jpeg" alt="Solaris Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Solaris Keepsake</div>
+            <div class="card-sub">Select Hardwood Solid · 20 cu in</div>
             <div class="product-price">$295.00</div>
             <div class="product-detail">Select Hardwood Solid</div>
             <div class="product-detail">20 cu in (~1.4 cups)</div>
@@ -1282,10 +1369,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="celestial moonlit keepsake" data-item="284187" data-price="295.0">
+        <div class="product-card" data-name="celestial moonlit keepsake" data-item="284187" data-price="295.0" data-href="keepsakes/284187.html" data-search="#284187 ceramic 40 cu in (~2.8 cups) 5 in h x 3.75 in l x 3.75 in w 1.02 lbs ceramic · 40 cu in ceramic keepsake urn">
+          <a class="card-link" href="keepsakes/284187.html" target="_blank" rel="noopener"><h3 class="sr-only">Celestial Moonlit Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Celestial_Moonlit_Keepsake.jpeg" alt="Celestial Moonlit Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Celestial Moonlit Keepsake</div>
+            <div class="card-sub">Ceramic · 40 cu in</div>
             <div class="product-price">$295.00</div>
             <div class="product-detail">Ceramic</div>
             <div class="product-detail">40 cu in (~2.8 cups)</div>
@@ -1298,10 +1387,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="celestial eventide keepsake" data-item="284189" data-price="295.0">
+        <div class="product-card" data-name="celestial eventide keepsake" data-item="284189" data-price="295.0" data-href="keepsakes/284189.html" data-search="#284189 ceramic 40 cu in (~2.8 cups) 5 in h x 3.75 in l x 3.75 in w 1.02 lbs ceramic · 40 cu in ceramic keepsake urn">
+          <a class="card-link" href="keepsakes/284189.html" target="_blank" rel="noopener"><h3 class="sr-only">Celestial Eventide Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Celestial_Eventide_Keepsake.jpeg" alt="Celestial Eventide Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Celestial Eventide Keepsake</div>
+            <div class="card-sub">Ceramic · 40 cu in</div>
             <div class="product-price">$295.00</div>
             <div class="product-detail">Ceramic</div>
             <div class="product-detail">40 cu in (~2.8 cups)</div>
@@ -1314,10 +1405,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="celestial nightfall keepsake" data-item="284191" data-price="295.0">
+        <div class="product-card" data-name="celestial nightfall keepsake" data-item="284191" data-price="295.0" data-href="keepsakes/284191.html" data-search="#284191 ceramic 40 cu in (~2.8 cups) 5 in h x 3.75 in l x 3.75 in w 1.02 lbs ceramic · 40 cu in ceramic keepsake urn">
+          <a class="card-link" href="keepsakes/284191.html" target="_blank" rel="noopener"><h3 class="sr-only">Celestial Nightfall Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Celestial_Nightfall_Keepsake.jpeg" alt="Celestial Nightfall Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Celestial Nightfall Keepsake</div>
+            <div class="card-sub">Ceramic · 40 cu in</div>
             <div class="product-price">$295.00</div>
             <div class="product-detail">Ceramic</div>
             <div class="product-detail">40 cu in (~2.8 cups)</div>
@@ -1330,10 +1423,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="stonecrest carrera vase kpsk" data-item="285777" data-price="295.0">
+        <div class="product-card" data-name="stonecrest carrera vase kpsk" data-item="285777" data-price="295.0" data-href="keepsakes/285777.html" data-search="#285777 natural marble 22 cu in (~1.5 cups) 13.25 in h x 4.25 in l x 4.25 in w 7.04 lbs natural marble · 22 cu in natural marble keepsake urn">
+          <a class="card-link" href="keepsakes/285777.html" target="_blank" rel="noopener"><h3 class="sr-only">Stonecrest Carrera Vase Kpsk</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Stonecrest_Carrera_Vase_Kpsk.jpeg" alt="Stonecrest Carrera Vase Kpsk" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Stonecrest Carrera Vase Kpsk</div>
+            <div class="card-sub">Natural Marble · 22 cu in</div>
             <div class="product-price">$295.00</div>
             <div class="product-detail">Natural Marble</div>
             <div class="product-detail">22 cu in (~1.5 cups)</div>
@@ -1346,10 +1441,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="stonecrest golden ebony vase keepsake" data-item="285780" data-price="295.0">
+        <div class="product-card" data-name="stonecrest golden ebony vase keepsake" data-item="285780" data-price="295.0" data-href="keepsakes/285780.html" data-search="#285780 natural marble 22 cu in (~1.5 cups) 13.25 in h x 4.25 in l x 4.25 in w 7.04 lbs natural marble · 22 cu in natural marble keepsake urn">
+          <a class="card-link" href="keepsakes/285780.html" target="_blank" rel="noopener"><h3 class="sr-only">Stonecrest Golden Ebony Vase Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Stonecrest_Golden_Ebony_Vase_Keepsake.jpeg" alt="Stonecrest Golden Ebony Vase Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Stonecrest Golden Ebony Vase Keepsake</div>
+            <div class="card-sub">Natural Marble · 22 cu in</div>
             <div class="product-price">$295.00</div>
             <div class="product-detail">Natural Marble</div>
             <div class="product-detail">22 cu in (~1.5 cups)</div>
@@ -1362,10 +1459,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="stonecrest verde vase keepsake" data-item="285783" data-price="295.0">
+        <div class="product-card" data-name="stonecrest verde vase keepsake" data-item="285783" data-price="295.0" data-href="keepsakes/285783.html" data-search="#285783 natural marble 22 cu in (~1.5 cups) 13.25 in h x 4.25 in l x 4.25 in w 7.04 lbs natural marble · 22 cu in natural marble keepsake urn">
+          <a class="card-link" href="keepsakes/285783.html" target="_blank" rel="noopener"><h3 class="sr-only">Stonecrest Verde Vase Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Stonecrest_Verde_Vase_Keepsake.jpeg" alt="Stonecrest Verde Vase Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Stonecrest Verde Vase Keepsake</div>
+            <div class="card-sub">Natural Marble · 22 cu in</div>
             <div class="product-price">$295.00</div>
             <div class="product-detail">Natural Marble</div>
             <div class="product-detail">22 cu in (~1.5 cups)</div>
@@ -1378,10 +1477,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="westfield antique cop keepsake" data-item="285958" data-price="295.0">
+        <div class="product-card" data-name="westfield antique cop keepsake" data-item="285958" data-price="295.0" data-href="keepsakes/285958.html" data-search="#285958 brass 15 cu in (~1.0 cups) 4 in h x 4 in l x 2 in w 2.1 lbs brass · 15 cu in brass keepsake urn">
+          <a class="card-link" href="keepsakes/285958.html" target="_blank" rel="noopener"><h3 class="sr-only">Westfield Antique Cop Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Westfield_Antique_Cop_Keepsake.jpeg" alt="Westfield Antique Cop Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Westfield Antique Cop Keepsake</div>
+            <div class="card-sub">Brass · 15 cu in</div>
             <div class="product-price">$295.00</div>
             <div class="product-detail">Brass</div>
             <div class="product-detail">15 cu in (~1.0 cups)</div>
@@ -1394,10 +1495,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="aberdeen dark bronze keepsake" data-item="285960" data-price="295.0">
+        <div class="product-card" data-name="aberdeen dark bronze keepsake" data-item="285960" data-price="295.0" data-href="keepsakes/285960.html" data-search="#285960 brass 15 cu in (~1.0 cups) 4 in h x 4 in l x 2 in w 1.65 lbs brass · 15 cu in brass keepsake urn">
+          <a class="card-link" href="keepsakes/285960.html" target="_blank" rel="noopener"><h3 class="sr-only">Aberdeen Dark Bronze Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Aberdeen_Dark_Bronze_Keepsake.jpeg" alt="Aberdeen Dark Bronze Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Aberdeen Dark Bronze Keepsake</div>
+            <div class="card-sub">Brass · 15 cu in</div>
             <div class="product-price">$295.00</div>
             <div class="product-detail">Brass</div>
             <div class="product-detail">15 cu in (~1.0 cups)</div>
@@ -1410,10 +1513,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="midnight swirl cloisonne keepsake" data-item="270108" data-price="350.0">
+        <div class="product-card" data-name="midnight swirl cloisonne keepsake" data-item="270108" data-price="350.0" data-href="keepsakes/270108.html" data-search="#270108 cloisonne 46 cu in (~3.2 cups) 6.25 in h x 3.75 in l x 3.75 in w 1.5 lbs cloisonne · 46 cu in cloisonne keepsake urn">
+          <a class="card-link" href="keepsakes/270108.html" target="_blank" rel="noopener"><h3 class="sr-only">Midnight Swirl Cloisonne Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Midnight_Swirl_Cloisonne_Keepsake.jpeg" alt="Midnight Swirl Cloisonne Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Midnight Swirl Cloisonne Keepsake</div>
+            <div class="card-sub">Cloisonne · 46 cu in</div>
             <div class="product-price">$350.00</div>
             <div class="product-detail">Cloisonne</div>
             <div class="product-detail">46 cu in (~3.2 cups)</div>
@@ -1426,10 +1531,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="blue butterfly cloisonne keepsake" data-item="270110" data-price="350.0">
+        <div class="product-card" data-name="blue butterfly cloisonne keepsake" data-item="270110" data-price="350.0" data-href="keepsakes/270110.html" data-search="#270110 cloisonne 60 cu in (~4.2 cups) 5.5 in h x 5.5 in l x 5.5 in w 1.5 lbs cloisonne · 60 cu in cloisonne keepsake urn">
+          <a class="card-link" href="keepsakes/270110.html" target="_blank" rel="noopener"><h3 class="sr-only">Blue Butterfly Cloisonne Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Blue_Butterfly_Cloisonne_Keepsake.jpeg" alt="Blue Butterfly Cloisonne Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Blue Butterfly Cloisonne Keepsake</div>
+            <div class="card-sub">Cloisonne · 60 cu in</div>
             <div class="product-price">$350.00</div>
             <div class="product-detail">Cloisonne</div>
             <div class="product-detail">60 cu in (~4.2 cups)</div>
@@ -1442,10 +1549,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="amber butterfly cloisonne keepsake" data-item="270112" data-price="350.0">
+        <div class="product-card" data-name="amber butterfly cloisonne keepsake" data-item="270112" data-price="350.0" data-href="keepsakes/270112.html" data-search="#270112 cloisonne 60 cu in (~4.2 cups) 5.5 in h x 5.5 in l x 5.5 in w 1.5 lbs cloisonne · 60 cu in cloisonne keepsake urn">
+          <a class="card-link" href="keepsakes/270112.html" target="_blank" rel="noopener"><h3 class="sr-only">Amber Butterfly Cloisonne Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Amber_Butterfly_Cloisonne_Keepsake.jpeg" alt="Amber Butterfly Cloisonne Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Amber Butterfly Cloisonne Keepsake</div>
+            <div class="card-sub">Cloisonne · 60 cu in</div>
             <div class="product-price">$350.00</div>
             <div class="product-detail">Cloisonne</div>
             <div class="product-detail">60 cu in (~4.2 cups)</div>
@@ -1458,10 +1567,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="red rosette cloisonne keepsake" data-item="270114" data-price="350.0">
+        <div class="product-card" data-name="red rosette cloisonne keepsake" data-item="270114" data-price="350.0" data-href="keepsakes/270114.html" data-search="#270114 cloisonne 46 cu in (~3.2 cups) 6.25 in h x 3.75 in l x 3.75 in w 1.5 lbs cloisonne · 46 cu in cloisonne keepsake urn">
+          <a class="card-link" href="keepsakes/270114.html" target="_blank" rel="noopener"><h3 class="sr-only">Red Rosette Cloisonne Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Red_Rosette_Cloisonne_Keepsake.jpeg" alt="Red Rosette Cloisonne Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Red Rosette Cloisonne Keepsake</div>
+            <div class="card-sub">Cloisonne · 46 cu in</div>
             <div class="product-price">$350.00</div>
             <div class="product-detail">Cloisonne</div>
             <div class="product-detail">46 cu in (~3.2 cups)</div>
@@ -1474,10 +1585,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="melrose pink cloisonne keepsake" data-item="270116" data-price="350.0">
+        <div class="product-card" data-name="melrose pink cloisonne keepsake" data-item="270116" data-price="350.0" data-href="keepsakes/270116.html" data-search="#270116 cloisonne 60 cu in (~4.2 cups) 7 in h x 5.25 in l x 5.25 in w 1.5 lbs cloisonne · 60 cu in cloisonne keepsake urn">
+          <a class="card-link" href="keepsakes/270116.html" target="_blank" rel="noopener"><h3 class="sr-only">Melrose Pink Cloisonne Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Melrose_Pink_Cloisonne_Keepsake.jpeg" alt="Melrose Pink Cloisonne Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Melrose Pink Cloisonne Keepsake</div>
+            <div class="card-sub">Cloisonne · 60 cu in</div>
             <div class="product-price">$350.00</div>
             <div class="product-detail">Cloisonne</div>
             <div class="product-detail">60 cu in (~4.2 cups)</div>
@@ -1490,10 +1603,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="ivory cloisonne keepsake" data-item="272052" data-price="350.0">
+        <div class="product-card" data-name="ivory cloisonne keepsake" data-item="272052" data-price="350.0" data-href="keepsakes/272052.html" data-search="#272052 cloisonne 60 cu in (~4.2 cups) 5.5 in h x 5.5 in l x 5.5 in w 2 lbs cloisonne · 60 cu in cloisonne keepsake urn">
+          <a class="card-link" href="keepsakes/272052.html" target="_blank" rel="noopener"><h3 class="sr-only">Ivory Cloisonne Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Ivory_Cloisonne_Keepsake.jpeg" alt="Ivory Cloisonne Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Ivory Cloisonne Keepsake</div>
+            <div class="card-sub">Cloisonne · 60 cu in</div>
             <div class="product-price">$350.00</div>
             <div class="product-detail">Cloisonne</div>
             <div class="product-detail">60 cu in (~4.2 cups)</div>
@@ -1506,10 +1621,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="longworth arcadia keepsake" data-item="284193" data-price="350.0">
+        <div class="product-card" data-name="longworth arcadia keepsake" data-item="284193" data-price="350.0" data-href="keepsakes/284193.html" data-search="#284193 ceramic 70 cu in (~4.9 cups) 6.75 in h x 3 in l x 6.5 in w 1.27 lbs ceramic · 70 cu in ceramic keepsake urn">
+          <a class="card-link" href="keepsakes/284193.html" target="_blank" rel="noopener"><h3 class="sr-only">Longworth Arcadia Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Longworth_Arcadia_Keepsake.jpeg" alt="Longworth Arcadia Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Longworth Arcadia Keepsake</div>
+            <div class="card-sub">Ceramic · 70 cu in</div>
             <div class="product-price">$350.00</div>
             <div class="product-detail">Ceramic</div>
             <div class="product-detail">70 cu in (~4.9 cups)</div>
@@ -1522,10 +1639,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="longworth cafe keepsake" data-item="284195" data-price="350.0">
+        <div class="product-card" data-name="longworth cafe keepsake" data-item="284195" data-price="350.0" data-href="keepsakes/284195.html" data-search="#284195 ceramic 70 cu in (~4.9 cups) 6.75 in h x 3 in l x 6.5 in w 1.27 lbs ceramic · 70 cu in ceramic keepsake urn">
+          <a class="card-link" href="keepsakes/284195.html" target="_blank" rel="noopener"><h3 class="sr-only">Longworth Cafe Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Longworth_Cafe_Keepsake.jpeg" alt="Longworth Cafe Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Longworth Cafe Keepsake</div>
+            <div class="card-sub">Ceramic · 70 cu in</div>
             <div class="product-price">$350.00</div>
             <div class="product-detail">Ceramic</div>
             <div class="product-detail">70 cu in (~4.9 cups)</div>
@@ -1538,10 +1657,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="longworth angel falls keepsake" data-item="284197" data-price="350.0">
+        <div class="product-card" data-name="longworth angel falls keepsake" data-item="284197" data-price="350.0" data-href="keepsakes/284197.html" data-search="#284197 ceramic 70 cu in (~4.9 cups) 6.75 in h x 3 in l x 6.5 in w 1.27 lbs ceramic · 70 cu in ceramic keepsake urn">
+          <a class="card-link" href="keepsakes/284197.html" target="_blank" rel="noopener"><h3 class="sr-only">Longworth Angel Falls Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Longworth_Angel_Falls_Keepsake.jpeg" alt="Longworth Angel Falls Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Longworth Angel Falls Keepsake</div>
+            <div class="card-sub">Ceramic · 70 cu in</div>
             <div class="product-price">$350.00</div>
             <div class="product-detail">Ceramic</div>
             <div class="product-detail">70 cu in (~4.9 cups)</div>
@@ -1554,10 +1675,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="blue painted bronze kpsk" data-item="148360" data-price="395.0">
+        <div class="product-card" data-name="blue painted bronze kpsk" data-item="148360" data-price="395.0" data-href="keepsakes/148360.html" data-search="#148360 sheet bronze 64 oz. 45 cu in (~3.1 cups) 3.81 in h x 3.75 in l x 3.75 in w 2.5 lbs sheet bronze 64 oz. · 45 cu in sheet bronze 64 oz. keepsake urn">
+          <a class="card-link" href="keepsakes/148360.html" target="_blank" rel="noopener"><h3 class="sr-only">Blue Painted Bronze Kpsk</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Blue_Painted_Bronze_Kpsk.jpeg" alt="Blue Painted Bronze Kpsk" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Blue Painted Bronze Kpsk</div>
+            <div class="card-sub">Sheet Bronze 64 oz. · 45 cu in</div>
             <div class="product-price">$395.00</div>
             <div class="product-detail">Sheet Bronze 64 oz.</div>
             <div class="product-detail">45 cu in (~3.1 cups)</div>
@@ -1570,10 +1693,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="brushed bronze cube keepsake" data-item="148361" data-price="395.0">
+        <div class="product-card" data-name="brushed bronze cube keepsake" data-item="148361" data-price="395.0" data-href="keepsakes/148361.html" data-search="#148361 sheet bronze 64 oz. 45 cu in (~3.1 cups) 3.81 in h x 3.75 in l x 3.75 in w 2.5 lbs sheet bronze 64 oz. · 45 cu in sheet bronze 64 oz. keepsake urn">
+          <a class="card-link" href="keepsakes/148361.html" target="_blank" rel="noopener"><h3 class="sr-only">Brushed Bronze Cube Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Brushed_Bronze_Cube_Keepsake.jpeg" alt="Brushed Bronze Cube Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Brushed Bronze Cube Keepsake</div>
+            <div class="card-sub">Sheet Bronze 64 oz. · 45 cu in</div>
             <div class="product-price">$395.00</div>
             <div class="product-detail">Sheet Bronze 64 oz.</div>
             <div class="product-detail">45 cu in (~3.1 cups)</div>
@@ -1586,10 +1711,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="pink painted bronze kpsk" data-item="148362" data-price="395.0">
+        <div class="product-card" data-name="pink painted bronze kpsk" data-item="148362" data-price="395.0" data-href="keepsakes/148362.html" data-search="#148362 sheet bronze 64 oz. 45 cu in (~3.1 cups) 3.81 in h x 3.75 in l x 3.75 in w 2.5 lbs sheet bronze 64 oz. · 45 cu in sheet bronze 64 oz. keepsake urn">
+          <a class="card-link" href="keepsakes/148362.html" target="_blank" rel="noopener"><h3 class="sr-only">Pink Painted Bronze Kpsk</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Pink_Painted_Bronze_Kpsk.jpeg" alt="Pink Painted Bronze Kpsk" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Pink Painted Bronze Kpsk</div>
+            <div class="card-sub">Sheet Bronze 64 oz. · 45 cu in</div>
             <div class="product-price">$395.00</div>
             <div class="product-detail">Sheet Bronze 64 oz.</div>
             <div class="product-detail">45 cu in (~3.1 cups)</div>
@@ -1602,10 +1729,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="leaf token biodegradable" data-item="240069" data-price="395.0">
+        <div class="product-card" data-name="leaf token biodegradable" data-item="240069" data-price="395.0" data-href="keepsakes/240069.html" data-search="#240069 pressed cotton 1 cu in (~0.1 cups) 0.75 in h x 4.13 in l x 4.13 in w 0.05 lbs pressed cotton · 1 cu in pressed cotton keepsake urn">
+          <a class="card-link" href="keepsakes/240069.html" target="_blank" rel="noopener"><h3 class="sr-only">Leaf Token Biodegradable</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Leaf_Token_Biodegradable.jpeg" alt="Leaf Token Biodegradable" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Leaf Token Biodegradable</div>
+            <div class="card-sub">Pressed Cotton · 1 cu in</div>
             <div class="product-price">$395.00</div>
             <div class="product-detail">Pressed Cotton</div>
             <div class="product-detail">1 cu in (~0.1 cups)</div>
@@ -1618,10 +1747,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="shell token biodegradable" data-item="252361" data-price="395.0">
+        <div class="product-card" data-name="shell token biodegradable" data-item="252361" data-price="395.0" data-href="keepsakes/252361.html" data-search="#252361 pressed cotton 1 cu in (~0.1 cups) 0.75 in h x 4.13 in l x 4.13 in w 0.05 lbs pressed cotton · 1 cu in pressed cotton keepsake urn">
+          <a class="card-link" href="keepsakes/252361.html" target="_blank" rel="noopener"><h3 class="sr-only">Shell Token Biodegradable</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Shell_Token_Biodegradable.jpeg" alt="Shell Token Biodegradable" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Shell Token Biodegradable</div>
+            <div class="card-sub">Pressed Cotton · 1 cu in</div>
             <div class="product-price">$395.00</div>
             <div class="product-detail">Pressed Cotton</div>
             <div class="product-detail">1 cu in (~0.1 cups)</div>
@@ -1634,10 +1765,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="butterfly token biodegradable" data-item="252362" data-price="395.0">
+        <div class="product-card" data-name="butterfly token biodegradable" data-item="252362" data-price="395.0" data-href="keepsakes/252362.html" data-search="#252362 pressed cotton 22 cu in (~1.5 cups) 2 in h x 2.88 in l x 4.13 in w 0.05 lbs pressed cotton · 22 cu in pressed cotton keepsake urn">
+          <a class="card-link" href="keepsakes/252362.html" target="_blank" rel="noopener"><h3 class="sr-only">Butterfly Token Biodegradable</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Butterfly_Token_Biodegradable.jpeg" alt="Butterfly Token Biodegradable" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Butterfly Token Biodegradable</div>
+            <div class="card-sub">Pressed Cotton · 22 cu in</div>
             <div class="product-price">$395.00</div>
             <div class="product-detail">Pressed Cotton</div>
             <div class="product-detail">22 cu in (~1.5 cups)</div>
@@ -1650,10 +1783,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="whittaker hardwood keepsake" data-item="255709" data-price="395.0">
+        <div class="product-card" data-name="whittaker hardwood keepsake" data-item="255709" data-price="395.0" data-href="keepsakes/255709.html" data-search="#255709 maple solid 30 cu in (~2.1 cups) 2.75 in h x 4.25 in l x 5.75 in w 4 lbs maple solid · 30 cu in maple solid keepsake urn">
+          <a class="card-link" href="keepsakes/255709.html" target="_blank" rel="noopener"><h3 class="sr-only">Whittaker Hardwood Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Whittaker_Hardwood_Keepsake.jpeg" alt="Whittaker Hardwood Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Whittaker Hardwood Keepsake</div>
+            <div class="card-sub">Maple Solid · 30 cu in</div>
             <div class="product-price">$395.00</div>
             <div class="product-detail">Maple Solid</div>
             <div class="product-detail">30 cu in (~2.1 cups)</div>
@@ -1666,10 +1801,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="granville classic keepsake" data-item="granville-classic-keepsake" data-vendor="granville" data-price="415.0" data-gallery="keepsake-images/granville/classic-keepsake-lucinda.jpg~keepsake-images/granville/classic-keepsake-lucinda-t.jpg~Lucinda|keepsake-images/granville/classic-keepsake-stephen.jpg~keepsake-images/granville/classic-keepsake-stephen-t.jpg~Stephen|keepsake-images/granville/classic-keepsake-holden.jpg~keepsake-images/granville/classic-keepsake-holden-t.jpg~Holden|keepsake-images/granville/classic-keepsake-charlotte.jpg~keepsake-images/granville/classic-keepsake-charlotte-t.jpg~Charlotte">
+        <div class="product-card" data-name="granville classic keepsake" data-item="granville-classic-keepsake" data-vendor="granville" data-price="415.0" data-gallery="keepsake-images/granville/classic-keepsake-lucinda.jpg~keepsake-images/granville/classic-keepsake-lucinda-t.jpg~Lucinda|keepsake-images/granville/classic-keepsake-stephen.jpg~keepsake-images/granville/classic-keepsake-stephen-t.jpg~Stephen|keepsake-images/granville/classic-keepsake-holden.jpg~keepsake-images/granville/classic-keepsake-holden-t.jpg~Holden|keepsake-images/granville/classic-keepsake-charlotte.jpg~keepsake-images/granville/classic-keepsake-charlotte-t.jpg~Charlotte" data-href="keepsakes/granville-classic-keepsake.html" data-search="granville urns wood inlay 10 cu in (~0.7 cups) 1.88 in h x 4.5 in l x 3.5 in w 9 oz hand-inlaid in italy; 4 designs wood inlay · 10 cu in wood inlay keepsake urn">
+          <a class="card-link" href="keepsakes/granville-classic-keepsake.html" target="_blank" rel="noopener"><h3 class="sr-only">Granville Classic Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/granville-classic-keepsake.jpeg" alt="Granville Classic Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Granville Classic Keepsake</div>
+            <div class="card-sub">Wood Inlay · 10 cu in</div>
             <div class="product-price">$415.00</div>
             <div class="product-detail">Wood Inlay</div>
             <div class="product-detail">10 cu in (~0.7 cups)</div>
@@ -1684,10 +1821,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="granville signature memento frame" data-item="granville-signature-frame" data-vendor="granville" data-price="490.0" data-gallery="keepsake-images/granville/signature-frame-alexandra.jpg~keepsake-images/granville/signature-frame-alexandra-t.jpg~Alexandra|keepsake-images/granville/signature-frame-carolina.jpg~keepsake-images/granville/signature-frame-carolina-t.jpg~Carolina|keepsake-images/granville/signature-frame-fortune.jpg~keepsake-images/granville/signature-frame-fortune-t.jpg~Fortune|keepsake-images/granville/signature-frame-greer.jpg~keepsake-images/granville/signature-frame-greer-t.jpg~Greer|keepsake-images/granville/signature-frame-augustus.jpg~keepsake-images/granville/signature-frame-augustus-t.jpg~Augustus">
+        <div class="product-card" data-name="granville signature memento frame" data-item="granville-signature-frame" data-vendor="granville" data-price="490.0" data-gallery="keepsake-images/granville/signature-frame-alexandra.jpg~keepsake-images/granville/signature-frame-alexandra-t.jpg~Alexandra|keepsake-images/granville/signature-frame-carolina.jpg~keepsake-images/granville/signature-frame-carolina-t.jpg~Carolina|keepsake-images/granville/signature-frame-fortune.jpg~keepsake-images/granville/signature-frame-fortune-t.jpg~Fortune|keepsake-images/granville/signature-frame-greer.jpg~keepsake-images/granville/signature-frame-greer-t.jpg~Greer|keepsake-images/granville/signature-frame-augustus.jpg~keepsake-images/granville/signature-frame-augustus-t.jpg~Augustus" data-href="keepsakes/granville-signature-frame.html" data-search="granville urns wood inlay holds a 5 x 7 in photo 9.5 in h x 7.5 in w x 0.75 in d 1.2 lbs recessed space for remains on the back wood inlay wood inlay keepsake urn">
+          <a class="card-link" href="keepsakes/granville-signature-frame.html" target="_blank" rel="noopener"><h3 class="sr-only">Granville Signature Memento Frame</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/granville-signature-frame.jpeg" alt="Granville Signature Memento Frame" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Granville Signature Memento Frame</div>
+            <div class="card-sub">Wood Inlay</div>
             <div class="product-price">$490.00</div>
             <div class="product-detail">Wood Inlay</div>
             <div class="product-detail">Holds a 5 x 7 in photo</div>
@@ -1702,10 +1841,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="jefferson mahogany keepsake" data-item="100115" data-price="495.0">
+        <div class="product-card" data-name="jefferson mahogany keepsake" data-item="100115" data-price="495.0" data-href="keepsakes/100115.html" data-search="#100115 mahogany solid 14 cu in (~1.0 cups) 5 in h x 4.25 in l x 4.25 in w 0.7 lbs mahogany solid · 14 cu in mahogany solid keepsake urn">
+          <a class="card-link" href="keepsakes/100115.html" target="_blank" rel="noopener"><h3 class="sr-only">Jefferson Mahogany Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Jefferson_Mahogany_Keepsake.jpeg" alt="Jefferson Mahogany Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Jefferson Mahogany Keepsake</div>
+            <div class="card-sub">Mahogany Solid · 14 cu in</div>
             <div class="product-price">$495.00</div>
             <div class="product-detail">Mahogany Solid</div>
             <div class="product-detail">14 cu in (~1.0 cups)</div>
@@ -1718,10 +1859,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="fredericksburg cherry kpsk" data-item="100117" data-price="495.0">
+        <div class="product-card" data-name="fredericksburg cherry kpsk" data-item="100117" data-price="495.0" data-href="keepsakes/100117.html" data-search="#100117 cherry solid 18 cu in (~1.2 cups) 5 in h x 4.63 in l x 4.63 in w 1.5 lbs cherry solid · 18 cu in cherry solid keepsake urn">
+          <a class="card-link" href="keepsakes/100117.html" target="_blank" rel="noopener"><h3 class="sr-only">Fredericksburg Cherry Kpsk</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Fredericksburg_Cherry_Kpsk.jpeg" alt="Fredericksburg Cherry Kpsk" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Fredericksburg Cherry Kpsk</div>
+            <div class="card-sub">Cherry Solid · 18 cu in</div>
             <div class="product-price">$495.00</div>
             <div class="product-detail">Cherry Solid</div>
             <div class="product-detail">18 cu in (~1.2 cups)</div>
@@ -1734,10 +1877,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="granville signature memento keepsake" data-item="granville-signature-memento" data-vendor="granville" data-price="900.0" data-gallery="keepsake-images/granville/signature-memento-alexandra.jpg~keepsake-images/granville/signature-memento-alexandra-t.jpg~Alexandra|keepsake-images/granville/signature-memento-carolina.jpg~keepsake-images/granville/signature-memento-carolina-t.jpg~Carolina|keepsake-images/granville/signature-memento-fortune.jpg~keepsake-images/granville/signature-memento-fortune-t.jpg~Fortune|keepsake-images/granville/signature-memento-greer.jpg~keepsake-images/granville/signature-memento-greer-t.jpg~Greer|keepsake-images/granville/signature-memento-augustus.jpg~keepsake-images/granville/signature-memento-augustus-t.jpg~Augustus">
+        <div class="product-card" data-name="granville signature memento keepsake" data-item="granville-signature-memento" data-vendor="granville" data-price="900.0" data-gallery="keepsake-images/granville/signature-memento-alexandra.jpg~keepsake-images/granville/signature-memento-alexandra-t.jpg~Alexandra|keepsake-images/granville/signature-memento-carolina.jpg~keepsake-images/granville/signature-memento-carolina-t.jpg~Carolina|keepsake-images/granville/signature-memento-fortune.jpg~keepsake-images/granville/signature-memento-fortune-t.jpg~Fortune|keepsake-images/granville/signature-memento-greer.jpg~keepsake-images/granville/signature-memento-greer-t.jpg~Greer|keepsake-images/granville/signature-memento-augustus.jpg~keepsake-images/granville/signature-memento-augustus-t.jpg~Augustus" data-href="keepsakes/granville-signature-memento.html" data-search="granville urns wood inlay 10 cu in (~0.7 cups) 4.25 in h x 3.5 in l x 3.5 in w 1 lb velvet-lined top compartment; remains in the base wood inlay · 10 cu in wood inlay keepsake urn">
+          <a class="card-link" href="keepsakes/granville-signature-memento.html" target="_blank" rel="noopener"><h3 class="sr-only">Granville Signature Memento Keepsake</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/granville-signature-memento.jpeg" alt="Granville Signature Memento Keepsake" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Granville Signature Memento Keepsake</div>
+            <div class="card-sub">Wood Inlay · 10 cu in</div>
             <div class="product-price">$900.00</div>
             <div class="product-detail">Wood Inlay</div>
             <div class="product-detail">10 cu in (~0.7 cups)</div>
@@ -1760,10 +1905,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
     <h2>Miniature Urns</h2>
     <div class="section-rule"></div>
     <div class="product-grid" id="grid-cat-miniature">
-<div class="product-card" data-name="comet meteor gray mini" data-item="Comet_Meteor_Gray_Mini" data-price="49">
+<div class="product-card" data-name="comet meteor gray mini" data-item="Comet_Meteor_Gray_Mini" data-price="49" data-href="keepsakes/Comet_Meteor_Gray_Mini.html" data-search="cast aluminum 2 cu in (~0.1 cups) cast aluminum · 2 cu in cast aluminum miniature urn">
+          <a class="card-link" href="keepsakes/Comet_Meteor_Gray_Mini.html" target="_blank" rel="noopener"><h3 class="sr-only">Comet Meteor Gray Mini</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Comet_Meteor_Gray_Mini.jpeg" alt="Comet Meteor Gray Mini" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Comet Meteor Gray Mini</div>
+            <div class="card-sub">Cast Aluminum · 2 cu in</div>
             <div class="product-price">$49.00</div>
             <div class="product-detail">Cast Aluminum</div>
             <div class="product-detail">2 cu in (~0.1 cups)</div>
@@ -1773,10 +1920,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-<div class="product-card" data-name="tempest copper mini" data-item="Tempest_Copper_Mini" data-price="49">
+<div class="product-card" data-name="tempest copper mini" data-item="Tempest_Copper_Mini" data-price="49" data-href="keepsakes/Tempest_Copper_Mini.html" data-search="cast aluminum 2 cu in (~0.1 cups) cast aluminum · 2 cu in cast aluminum miniature urn">
+          <a class="card-link" href="keepsakes/Tempest_Copper_Mini.html" target="_blank" rel="noopener"><h3 class="sr-only">Tempest Copper Mini</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Tempest_Copper_Mini.jpeg" alt="Tempest Copper Mini" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Tempest Copper Mini</div>
+            <div class="card-sub">Cast Aluminum · 2 cu in</div>
             <div class="product-price">$49.00</div>
             <div class="product-detail">Cast Aluminum</div>
             <div class="product-detail">2 cu in (~0.1 cups)</div>
@@ -1786,10 +1935,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-<div class="product-card" data-name="comet soft pink mini" data-item="Comet_Soft_Pink_Mini" data-price="49">
+<div class="product-card" data-name="comet soft pink mini" data-item="Comet_Soft_Pink_Mini" data-price="49" data-href="keepsakes/Comet_Soft_Pink_Mini.html" data-search="cast aluminum 2 cu in (~0.1 cups) cast aluminum · 2 cu in cast aluminum miniature urn">
+          <a class="card-link" href="keepsakes/Comet_Soft_Pink_Mini.html" target="_blank" rel="noopener"><h3 class="sr-only">Comet Soft Pink Mini</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Comet_Soft_Pink_Mini.jpeg" alt="Comet Soft Pink Mini" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Comet Soft Pink Mini</div>
+            <div class="card-sub">Cast Aluminum · 2 cu in</div>
             <div class="product-price">$49.00</div>
             <div class="product-detail">Cast Aluminum</div>
             <div class="product-detail">2 cu in (~0.1 cups)</div>
@@ -1799,10 +1950,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-<div class="product-card" data-name="tempest silver mini" data-item="Tempest_Silver_Mini" data-price="49">
+<div class="product-card" data-name="tempest silver mini" data-item="Tempest_Silver_Mini" data-price="49" data-href="keepsakes/Tempest_Silver_Mini.html" data-search="cast aluminum 2 cu in (~0.1 cups) cast aluminum · 2 cu in cast aluminum miniature urn">
+          <a class="card-link" href="keepsakes/Tempest_Silver_Mini.html" target="_blank" rel="noopener"><h3 class="sr-only">Tempest Silver Mini</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Tempest_Silver_Mini.jpeg" alt="Tempest Silver Mini" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Tempest Silver Mini</div>
+            <div class="card-sub">Cast Aluminum · 2 cu in</div>
             <div class="product-price">$49.00</div>
             <div class="product-detail">Cast Aluminum</div>
             <div class="product-detail">2 cu in (~0.1 cups)</div>
@@ -1812,10 +1965,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-<div class="product-card" data-name="ellipse blue mini" data-item="Ellipse_Blue_Mini" data-price="49">
+<div class="product-card" data-name="ellipse blue mini" data-item="Ellipse_Blue_Mini" data-price="49" data-href="keepsakes/Ellipse_Blue_Mini.html" data-search="cast aluminum 2 cu in (~0.1 cups) cast aluminum · 2 cu in cast aluminum miniature urn">
+          <a class="card-link" href="keepsakes/Ellipse_Blue_Mini.html" target="_blank" rel="noopener"><h3 class="sr-only">Ellipse Blue Mini</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Ellipse_Blue_Mini.jpeg" alt="Ellipse Blue Mini" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Ellipse Blue Mini</div>
+            <div class="card-sub">Cast Aluminum · 2 cu in</div>
             <div class="product-price">$49.00</div>
             <div class="product-detail">Cast Aluminum</div>
             <div class="product-detail">2 cu in (~0.1 cups)</div>
@@ -1825,10 +1980,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="atlas onyx mini" data-item="282811" data-price="59.0">
+        <div class="product-card" data-name="atlas onyx mini" data-item="282811" data-price="59.0" data-href="keepsakes/282811.html" data-search="#282811 metal alloy 3 cu in (~0.2 cups) 3.25 in h x 2 in l x 2 in w 0.4 lbs metal alloy · 3 cu in metal alloy miniature urn">
+          <a class="card-link" href="keepsakes/282811.html" target="_blank" rel="noopener"><h3 class="sr-only">Atlas Onyx Mini</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Atlas_Onyx_Mini.jpeg" alt="Atlas Onyx Mini" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Atlas Onyx Mini</div>
+            <div class="card-sub">Metal Alloy · 3 cu in</div>
             <div class="product-price">$59.00</div>
             <div class="product-detail">Metal Alloy</div>
             <div class="product-detail">3 cu in (~0.2 cups)</div>
@@ -1841,10 +1998,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="atlas ivory mini" data-item="282814" data-price="59.0">
+        <div class="product-card" data-name="atlas ivory mini" data-item="282814" data-price="59.0" data-href="keepsakes/282814.html" data-search="#282814 metal alloy 3 cu in (~0.2 cups) 3.25 in h x 2 in l x 2 in w 0.4 lbs metal alloy · 3 cu in metal alloy miniature urn">
+          <a class="card-link" href="keepsakes/282814.html" target="_blank" rel="noopener"><h3 class="sr-only">Atlas Ivory Mini</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Atlas_Ivory_Mini.jpeg" alt="Atlas Ivory Mini" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Atlas Ivory Mini</div>
+            <div class="card-sub">Metal Alloy · 3 cu in</div>
             <div class="product-price">$59.00</div>
             <div class="product-detail">Metal Alloy</div>
             <div class="product-detail">3 cu in (~0.2 cups)</div>
@@ -1857,10 +2016,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="nebula royal plum mini" data-item="282820" data-price="59.0">
+        <div class="product-card" data-name="nebula royal plum mini" data-item="282820" data-price="59.0" data-href="keepsakes/282820.html" data-search="#282820 metal alloy 3 cu in (~0.2 cups) 3.25 in h x 2 in l x 2 in w 0.45 lbs metal alloy · 3 cu in metal alloy miniature urn">
+          <a class="card-link" href="keepsakes/282820.html" target="_blank" rel="noopener"><h3 class="sr-only">Nebula Royal Plum Mini</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Nebula_Royal_Plum_Mini.jpeg" alt="Nebula Royal Plum Mini" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Nebula Royal Plum Mini</div>
+            <div class="card-sub">Metal Alloy · 3 cu in</div>
             <div class="product-price">$59.00</div>
             <div class="product-detail">Metal Alloy</div>
             <div class="product-detail">3 cu in (~0.2 cups)</div>
@@ -1873,10 +2034,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="nebula silver claret miniature" data-item="285899" data-price="59.0">
+        <div class="product-card" data-name="nebula silver claret miniature" data-item="285899" data-price="59.0" data-href="keepsakes/285899.html" data-search="#285899 metal alloy 3 cu in (~0.2 cups) 3.25 in h x 2 in l x 2 in w 0.45 lbs metal alloy · 3 cu in metal alloy miniature urn">
+          <a class="card-link" href="keepsakes/285899.html" target="_blank" rel="noopener"><h3 class="sr-only">Nebula Silver Claret Miniature</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/285899.jpeg" alt="Nebula Silver Claret Miniature" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Nebula Silver Claret Miniature</div>
+            <div class="card-sub">Metal Alloy · 3 cu in</div>
             <div class="product-price">$59.00</div>
             <div class="product-detail">Metal Alloy</div>
             <div class="product-detail">3 cu in (~0.2 cups)</div>
@@ -1889,10 +2052,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="nebula indigo blue mini" data-item="285902" data-price="59.0">
+        <div class="product-card" data-name="nebula indigo blue mini" data-item="285902" data-price="59.0" data-href="keepsakes/285902.html" data-search="#285902 metal alloy 3 cu in (~0.2 cups) 3.25 in h x 2 in l x 2 in w 0.45 lbs metal alloy · 3 cu in metal alloy miniature urn">
+          <a class="card-link" href="keepsakes/285902.html" target="_blank" rel="noopener"><h3 class="sr-only">Nebula Indigo Blue Mini</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/285902.jpeg" alt="Nebula Indigo Blue Mini" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Nebula Indigo Blue Mini</div>
+            <div class="card-sub">Metal Alloy · 3 cu in</div>
             <div class="product-price">$59.00</div>
             <div class="product-detail">Metal Alloy</div>
             <div class="product-detail">3 cu in (~0.2 cups)</div>
@@ -1905,10 +2070,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="atlas sagebrush miniature" data-item="285905" data-price="59.0">
+        <div class="product-card" data-name="atlas sagebrush miniature" data-item="285905" data-price="59.0" data-href="keepsakes/285905.html" data-search="#285905 metal alloy 3 cu in (~0.2 cups) 3.25 in h x 2 in l x 2 in w 0.4 lbs metal alloy · 3 cu in metal alloy miniature urn">
+          <a class="card-link" href="keepsakes/285905.html" target="_blank" rel="noopener"><h3 class="sr-only">Atlas Sagebrush Miniature</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/285905.jpeg" alt="Atlas Sagebrush Miniature" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Atlas Sagebrush Miniature</div>
+            <div class="card-sub">Metal Alloy · 3 cu in</div>
             <div class="product-price">$59.00</div>
             <div class="product-detail">Metal Alloy</div>
             <div class="product-detail">3 cu in (~0.2 cups)</div>
@@ -1921,10 +2088,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="starlight ebony miniature" data-item="285908" data-price="75.0">
+        <div class="product-card" data-name="starlight ebony miniature" data-item="285908" data-price="75.0" data-href="keepsakes/285908.html" data-search="#285908 metal alloy 1.5 cu in (~0.1 cups) 2.5 in h x 2 in l x 2 in w 0.35 lbs metal alloy · 1.5 cu in metal alloy miniature urn">
+          <a class="card-link" href="keepsakes/285908.html" target="_blank" rel="noopener"><h3 class="sr-only">Starlight Ebony Miniature</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/285908.jpeg" alt="Starlight Ebony Miniature" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Starlight Ebony Miniature</div>
+            <div class="card-sub">Metal Alloy · 1.5 cu in</div>
             <div class="product-price">$75.00</div>
             <div class="product-detail">Metal Alloy</div>
             <div class="product-detail">1.5 cu in (~0.1 cups)</div>
@@ -1937,10 +2106,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="starlight patriot miniature" data-item="285911" data-price="75.0">
+        <div class="product-card" data-name="starlight patriot miniature" data-item="285911" data-price="75.0" data-href="keepsakes/285911.html" data-search="#285911 metal alloy 1.5 cu in (~0.1 cups) 2.5 in h x 2 in l x 2 in w 0.35 lbs metal alloy · 1.5 cu in metal alloy miniature urn">
+          <a class="card-link" href="keepsakes/285911.html" target="_blank" rel="noopener"><h3 class="sr-only">Starlight Patriot Miniature</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Starlight_Patriot_Miniature.jpeg" alt="Starlight Patriot Miniature" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Starlight Patriot Miniature</div>
+            <div class="card-sub">Metal Alloy · 1.5 cu in</div>
             <div class="product-price">$75.00</div>
             <div class="product-detail">Metal Alloy</div>
             <div class="product-detail">1.5 cu in (~0.1 cups)</div>
@@ -1953,10 +2124,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="ashen pewter miniature kpsk" data-item="205401" data-price="125.0">
+        <div class="product-card" data-name="ashen pewter miniature kpsk" data-item="205401" data-price="125.0" data-href="keepsakes/205401.html" data-search="#205401 brass 3 cu in (~0.2 cups) 2.88 in h x 2 in l x 2 in w 0.35 lbs brass · 3 cu in brass miniature urn">
+          <a class="card-link" href="keepsakes/205401.html" target="_blank" rel="noopener"><h3 class="sr-only">Ashen Pewter Miniature Kpsk</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Ashen_Pewter_Miniature_Kpsk.jpeg" alt="Ashen Pewter Miniature Kpsk" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Ashen Pewter Miniature Kpsk</div>
+            <div class="card-sub">Brass · 3 cu in</div>
             <div class="product-price">$125.00</div>
             <div class="product-detail">Brass</div>
             <div class="product-detail">3 cu in (~0.2 cups)</div>
@@ -1969,10 +2142,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="chestnut bronze mini kpsk" data-item="205406" data-price="125.0">
+        <div class="product-card" data-name="chestnut bronze mini kpsk" data-item="205406" data-price="125.0" data-href="keepsakes/205406.html" data-search="#205406 brass 3 cu in (~0.2 cups) 2.88 in h x 2 in l x 2 in w 0.35 lbs brass · 3 cu in brass miniature urn">
+          <a class="card-link" href="keepsakes/205406.html" target="_blank" rel="noopener"><h3 class="sr-only">Chestnut Bronze Mini Kpsk</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Chestnut_Bronze_Mini_Kpsk.jpeg" alt="Chestnut Bronze Mini Kpsk" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Chestnut Bronze Mini Kpsk</div>
+            <div class="card-sub">Brass · 3 cu in</div>
             <div class="product-price">$125.00</div>
             <div class="product-detail">Brass</div>
             <div class="product-detail">3 cu in (~0.2 cups)</div>
@@ -1985,10 +2160,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="blue delphia miniature kpsk" data-item="235707" data-price="125.0">
+        <div class="product-card" data-name="blue delphia miniature kpsk" data-item="235707" data-price="125.0" data-href="keepsakes/235707.html" data-search="#235707 brass 5 cu in (~0.3 cups) 2.81 in h x 1.31 in l x 1.31 in w 0.35 lbs brass · 5 cu in brass miniature urn">
+          <a class="card-link" href="keepsakes/235707.html" target="_blank" rel="noopener"><h3 class="sr-only">Blue Delphia Miniature Kpsk</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Blue_Delphia_Miniature_Kpsk.jpeg" alt="Blue Delphia Miniature Kpsk" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Blue Delphia Miniature Kpsk</div>
+            <div class="card-sub">Brass · 5 cu in</div>
             <div class="product-price">$125.00</div>
             <div class="product-detail">Brass</div>
             <div class="product-detail">5 cu in (~0.3 cups)</div>
@@ -2001,10 +2178,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="crimson delphia mini kpsk" data-item="235711" data-price="125.0">
+        <div class="product-card" data-name="crimson delphia mini kpsk" data-item="235711" data-price="125.0" data-href="keepsakes/235711.html" data-search="#235711 brass 5 cu in (~0.3 cups) 2.81 in h x 1.31 in l x 1.31 in w 0.35 lbs brass · 5 cu in brass miniature urn">
+          <a class="card-link" href="keepsakes/235711.html" target="_blank" rel="noopener"><h3 class="sr-only">Crimson Delphia Mini Kpsk</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Crimson_Delphia_Mini_Kpsk.jpeg" alt="Crimson Delphia Mini Kpsk" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Crimson Delphia Mini Kpsk</div>
+            <div class="card-sub">Brass · 5 cu in</div>
             <div class="product-price">$125.00</div>
             <div class="product-detail">Brass</div>
             <div class="product-detail">5 cu in (~0.3 cups)</div>
@@ -2017,10 +2196,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="delphia wings miniature kpsk" data-item="235718" data-price="125.0">
+        <div class="product-card" data-name="delphia wings miniature kpsk" data-item="235718" data-price="125.0" data-href="keepsakes/235718.html" data-search="#235718 brass 5 cu in (~0.3 cups) 2.81 in h x 1.31 in l x 1.31 in w 0.35 lbs brass · 5 cu in brass miniature urn">
+          <a class="card-link" href="keepsakes/235718.html" target="_blank" rel="noopener"><h3 class="sr-only">Delphia Wings Miniature Kpsk</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Delphia_Wings_Miniature_Kpsk.jpeg" alt="Delphia Wings Miniature Kpsk" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Delphia Wings Miniature Kpsk</div>
+            <div class="card-sub">Brass · 5 cu in</div>
             <div class="product-price">$125.00</div>
             <div class="product-detail">Brass</div>
             <div class="product-detail">5 cu in (~0.3 cups)</div>
@@ -2033,10 +2214,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="cooper burnished gold mini" data-item="282867" data-price="125.0">
+        <div class="product-card" data-name="cooper burnished gold mini" data-item="282867" data-price="125.0" data-href="keepsakes/282867.html" data-search="#282867 brass 5 cu in (~0.3 cups) 3.1 in h x 1.9 in l x 1.9 in w 0.3 lbs brass · 5 cu in brass miniature urn">
+          <a class="card-link" href="keepsakes/282867.html" target="_blank" rel="noopener"><h3 class="sr-only">Cooper Burnished Gold Mini</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Cooper_Burnished_Gold_Mini.jpeg" alt="Cooper Burnished Gold Mini" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Cooper Burnished Gold Mini</div>
+            <div class="card-sub">Brass · 5 cu in</div>
             <div class="product-price">$125.00</div>
             <div class="product-detail">Brass</div>
             <div class="product-detail">5 cu in (~0.3 cups)</div>
@@ -2049,10 +2232,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="cooper charcoal mini" data-item="282869" data-price="125.0">
+        <div class="product-card" data-name="cooper charcoal mini" data-item="282869" data-price="125.0" data-href="keepsakes/282869.html" data-search="#282869 brass 5 cu in (~0.3 cups) 3.1 in h x 1.9 in l x 1.9 in w 0.3 lbs brass · 5 cu in brass miniature urn">
+          <a class="card-link" href="keepsakes/282869.html" target="_blank" rel="noopener"><h3 class="sr-only">Cooper Charcoal Mini</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Cooper_Charcoal_Mini.jpeg" alt="Cooper Charcoal Mini" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Cooper Charcoal Mini</div>
+            <div class="card-sub">Brass · 5 cu in</div>
             <div class="product-price">$125.00</div>
             <div class="product-detail">Brass</div>
             <div class="product-detail">5 cu in (~0.3 cups)</div>
@@ -2065,10 +2250,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="eco scattering urn mini" data-item="282921" data-price="125.0">
+        <div class="product-card" data-name="eco scattering urn mini" data-item="282921" data-price="125.0" data-href="keepsakes/282921.html" data-search="#282921 bamboo 50 cu in (~3.5 cups) 9.88 in h x 2.56 in l x 2.56 in w 0.25 lbs bamboo · 50 cu in bamboo miniature urn">
+          <a class="card-link" href="keepsakes/282921.html" target="_blank" rel="noopener"><h3 class="sr-only">Eco Scattering Urn Mini</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/282921.jpeg" alt="Eco Scattering Urn Mini" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Eco Scattering Urn Mini</div>
+            <div class="card-sub">Bamboo · 50 cu in</div>
             <div class="product-price">$125.00</div>
             <div class="product-detail">Bamboo</div>
             <div class="product-detail">50 cu in (~3.5 cups)</div>
@@ -2081,10 +2268,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="cresthaven blue miniature urn" data-item="285970" data-price="125.0">
+        <div class="product-card" data-name="cresthaven blue miniature urn" data-item="285970" data-price="125.0" data-href="keepsakes/285970.html" data-search="#285970 metal alloy 9 cu in (~0.6 cups) 4.06 in h x 2.65 in l x 2.65 in w 0.74 lbs metal alloy · 9 cu in metal alloy miniature urn">
+          <a class="card-link" href="keepsakes/285970.html" target="_blank" rel="noopener"><h3 class="sr-only">Cresthaven Blue Miniature Urn</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Cresthaven_Blue_Miniature_Urn.jpeg" alt="Cresthaven Blue Miniature Urn" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Cresthaven Blue Miniature Urn</div>
+            <div class="card-sub">Metal Alloy · 9 cu in</div>
             <div class="product-price">$125.00</div>
             <div class="product-detail">Metal Alloy</div>
             <div class="product-detail">9 cu in (~0.6 cups)</div>
@@ -2097,10 +2286,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="cresthaven pink miniature urn" data-item="285972" data-price="125.0">
+        <div class="product-card" data-name="cresthaven pink miniature urn" data-item="285972" data-price="125.0" data-href="keepsakes/285972.html" data-search="#285972 metal alloy 9 cu in (~0.6 cups) 4.06 in h x 2.65 in l x 2.65 in w 0.74 lbs metal alloy · 9 cu in metal alloy miniature urn">
+          <a class="card-link" href="keepsakes/285972.html" target="_blank" rel="noopener"><h3 class="sr-only">Cresthaven Pink Miniature Urn</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/285972.jpeg" alt="Cresthaven Pink Miniature Urn" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Cresthaven Pink Miniature Urn</div>
+            <div class="card-sub">Metal Alloy · 9 cu in</div>
             <div class="product-price">$125.00</div>
             <div class="product-detail">Metal Alloy</div>
             <div class="product-detail">9 cu in (~0.6 cups)</div>
@@ -2113,10 +2304,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="cresthaven black miniature urn" data-item="285974" data-price="125.0">
+        <div class="product-card" data-name="cresthaven black miniature urn" data-item="285974" data-price="125.0" data-href="keepsakes/285974.html" data-search="#285974 metal alloy 9 cu in (~0.6 cups) 4.06 in h x 2.65 in l x 2.65 in w 0.74 lbs metal alloy · 9 cu in metal alloy miniature urn">
+          <a class="card-link" href="keepsakes/285974.html" target="_blank" rel="noopener"><h3 class="sr-only">Cresthaven Black Miniature Urn</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Cresthaven_Black_Miniature_Urn.jpeg" alt="Cresthaven Black Miniature Urn" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Cresthaven Black Miniature Urn</div>
+            <div class="card-sub">Metal Alloy · 9 cu in</div>
             <div class="product-price">$125.00</div>
             <div class="product-detail">Metal Alloy</div>
             <div class="product-detail">9 cu in (~0.6 cups)</div>
@@ -2129,10 +2322,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="cresthaven ivory miniature urn" data-item="285976" data-price="125.0">
+        <div class="product-card" data-name="cresthaven ivory miniature urn" data-item="285976" data-price="125.0" data-href="keepsakes/285976.html" data-search="#285976 metal alloy 9 cu in (~0.6 cups) 4.06 in h x 2.65 in l x 2.65 in w 0.74 lbs metal alloy · 9 cu in metal alloy miniature urn">
+          <a class="card-link" href="keepsakes/285976.html" target="_blank" rel="noopener"><h3 class="sr-only">Cresthaven Ivory Miniature Urn</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Cresthaven_Ivory_Miniature_Urn.jpeg" alt="Cresthaven Ivory Miniature Urn" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Cresthaven Ivory Miniature Urn</div>
+            <div class="card-sub">Metal Alloy · 9 cu in</div>
             <div class="product-price">$125.00</div>
             <div class="product-detail">Metal Alloy</div>
             <div class="product-detail">9 cu in (~0.6 cups)</div>
@@ -2145,10 +2340,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="cresthaven lavender mini urn" data-item="285978" data-price="125.0">
+        <div class="product-card" data-name="cresthaven lavender mini urn" data-item="285978" data-price="125.0" data-href="keepsakes/285978.html" data-search="#285978 metal alloy 9 cu in (~0.6 cups) 4.06 in h x 2.65 in l x 2.65 in w 0.74 lbs metal alloy · 9 cu in metal alloy miniature urn">
+          <a class="card-link" href="keepsakes/285978.html" target="_blank" rel="noopener"><h3 class="sr-only">Cresthaven Lavender Mini Urn</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/285978.jpeg" alt="Cresthaven Lavender Mini Urn" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Cresthaven Lavender Mini Urn</div>
+            <div class="card-sub">Metal Alloy · 9 cu in</div>
             <div class="product-price">$125.00</div>
             <div class="product-detail">Metal Alloy</div>
             <div class="product-detail">9 cu in (~0.6 cups)</div>
@@ -2161,10 +2358,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="blue butterfly cloisonne miniature" data-item="272046" data-price="195.0">
+        <div class="product-card" data-name="blue butterfly cloisonne miniature" data-item="272046" data-price="195.0" data-href="keepsakes/272046.html" data-search="#272046 cloisonne 10 cu in (~0.7 cups) 1.25 in h x 4.5 in l x 4.5 in w 1 lbs cloisonne · 10 cu in cloisonne miniature urn">
+          <a class="card-link" href="keepsakes/272046.html" target="_blank" rel="noopener"><h3 class="sr-only">Blue Butterfly Cloisonne Miniature</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Blue_Butterfly_Cloisonne_Miniature.jpeg" alt="Blue Butterfly Cloisonne Miniature" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Blue Butterfly Cloisonne Miniature</div>
+            <div class="card-sub">Cloisonne · 10 cu in</div>
             <div class="product-price">$195.00</div>
             <div class="product-detail">Cloisonne</div>
             <div class="product-detail">10 cu in (~0.7 cups)</div>
@@ -2177,10 +2376,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="amber butterfly cloisonne miniature" data-item="272047" data-price="195.0">
+        <div class="product-card" data-name="amber butterfly cloisonne miniature" data-item="272047" data-price="195.0" data-href="keepsakes/272047.html" data-search="#272047 cloisonne 10 cu in (~0.7 cups) 1.25 in h x 4.5 in l x 4.5 in w 1 lbs cloisonne · 10 cu in cloisonne miniature urn">
+          <a class="card-link" href="keepsakes/272047.html" target="_blank" rel="noopener"><h3 class="sr-only">Amber Butterfly Cloisonne Miniature</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Amber_Butterfly_Cloisonne_Miniature.jpeg" alt="Amber Butterfly Cloisonne Miniature" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Amber Butterfly Cloisonne Miniature</div>
+            <div class="card-sub">Cloisonne · 10 cu in</div>
             <div class="product-price">$195.00</div>
             <div class="product-detail">Cloisonne</div>
             <div class="product-detail">10 cu in (~0.7 cups)</div>
@@ -2193,10 +2394,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="melrose pink cloisonne miniature" data-item="272048" data-price="195.0">
+        <div class="product-card" data-name="melrose pink cloisonne miniature" data-item="272048" data-price="195.0" data-href="keepsakes/272048.html" data-search="#272048 cloisonne 10 cu in (~0.7 cups) 1.25 in h x 4.5 in l x 4.5 in w 1 lbs cloisonne · 10 cu in cloisonne miniature urn">
+          <a class="card-link" href="keepsakes/272048.html" target="_blank" rel="noopener"><h3 class="sr-only">Melrose Pink Cloisonne Miniature</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Melrose_Pink_Cloisonne_Miniature.jpeg" alt="Melrose Pink Cloisonne Miniature" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Melrose Pink Cloisonne Miniature</div>
+            <div class="card-sub">Cloisonne · 10 cu in</div>
             <div class="product-price">$195.00</div>
             <div class="product-detail">Cloisonne</div>
             <div class="product-detail">10 cu in (~0.7 cups)</div>
@@ -2209,10 +2412,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="midnight swirl cloisonne miniature" data-item="272049" data-price="195.0">
+        <div class="product-card" data-name="midnight swirl cloisonne miniature" data-item="272049" data-price="195.0" data-href="keepsakes/272049.html" data-search="#272049 cloisonne 10 cu in (~0.7 cups) 1.25 in h x 4.5 in l x 4.5 in w 1 lbs cloisonne · 10 cu in cloisonne miniature urn">
+          <a class="card-link" href="keepsakes/272049.html" target="_blank" rel="noopener"><h3 class="sr-only">Midnight Swirl Cloisonne Miniature</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Midnight_Swirl_Cloisonne_Miniature.jpeg" alt="Midnight Swirl Cloisonne Miniature" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Midnight Swirl Cloisonne Miniature</div>
+            <div class="card-sub">Cloisonne · 10 cu in</div>
             <div class="product-price">$195.00</div>
             <div class="product-detail">Cloisonne</div>
             <div class="product-detail">10 cu in (~0.7 cups)</div>
@@ -2225,10 +2430,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="red rosette cloisonne miniature" data-item="272050" data-price="195.0">
+        <div class="product-card" data-name="red rosette cloisonne miniature" data-item="272050" data-price="195.0" data-href="keepsakes/272050.html" data-search="#272050 cloisonne 10 cu in (~0.7 cups) 1.25 in h x 4.5 in l x 4.5 in w 1 lbs cloisonne · 10 cu in cloisonne miniature urn">
+          <a class="card-link" href="keepsakes/272050.html" target="_blank" rel="noopener"><h3 class="sr-only">Red Rosette Cloisonne Miniature</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Red_Rosette_Cloisonne_Miniature.jpeg" alt="Red Rosette Cloisonne Miniature" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Red Rosette Cloisonne Miniature</div>
+            <div class="card-sub">Cloisonne · 10 cu in</div>
             <div class="product-price">$195.00</div>
             <div class="product-detail">Cloisonne</div>
             <div class="product-detail">10 cu in (~0.7 cups)</div>
@@ -2241,10 +2448,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="ivory cloisonne miniature" data-item="272053" data-price="195.0">
+        <div class="product-card" data-name="ivory cloisonne miniature" data-item="272053" data-price="195.0" data-href="keepsakes/272053.html" data-search="#272053 cloisonne 10 cu in (~0.7 cups) 1.25 in h x 4.5 in l x 4.5 in w 1 lbs cloisonne · 10 cu in cloisonne miniature urn">
+          <a class="card-link" href="keepsakes/272053.html" target="_blank" rel="noopener"><h3 class="sr-only">Ivory Cloisonne Miniature</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Ivory_Cloisonne_Miniature.jpeg" alt="Ivory Cloisonne Miniature" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Ivory Cloisonne Miniature</div>
+            <div class="card-sub">Cloisonne · 10 cu in</div>
             <div class="product-price">$195.00</div>
             <div class="product-detail">Cloisonne</div>
             <div class="product-detail">10 cu in (~0.7 cups)</div>
@@ -2257,10 +2466,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="jefferson mahogany mini kpsk" data-item="195161" data-price="295.0">
+        <div class="product-card" data-name="jefferson mahogany mini kpsk" data-item="195161" data-price="295.0" data-href="keepsakes/195161.html" data-search="#195161 mahogany solid 0.5 cu in (~0.0 cups) 2 in h x 1.75 in l x 1.75 in w 0.1 lbs mahogany solid · 0.5 cu in mahogany solid miniature urn">
+          <a class="card-link" href="keepsakes/195161.html" target="_blank" rel="noopener"><h3 class="sr-only">Jefferson Mahogany Mini Kpsk</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Jefferson_Mahogany_Mini_Kpsk.jpeg" alt="Jefferson Mahogany Mini Kpsk" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Jefferson Mahogany Mini Kpsk</div>
+            <div class="card-sub">Mahogany Solid · 0.5 cu in</div>
             <div class="product-price">$295.00</div>
             <div class="product-detail">Mahogany Solid</div>
             <div class="product-detail">0.5 cu in (~0.0 cups)</div>
@@ -2273,10 +2484,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-        <div class="product-card" data-name="fredericksburg cherry mini kpsk" data-item="195163" data-price="295.0">
+        <div class="product-card" data-name="fredericksburg cherry mini kpsk" data-item="195163" data-price="295.0" data-href="keepsakes/195163.html" data-search="#195163 cherry solid 0.5 cu in (~0.0 cups) 2.33 in h x 1.81 in l x 1.81 in w 0.15 lbs cherry solid · 0.5 cu in cherry solid miniature urn">
+          <a class="card-link" href="keepsakes/195163.html" target="_blank" rel="noopener"><h3 class="sr-only">Fredericksburg Cherry Mini Kpsk</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Fredericksburg_Cherry_Mini_Kpsk.jpeg" alt="Fredericksburg Cherry Mini Kpsk" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Fredericksburg Cherry Mini Kpsk</div>
+            <div class="card-sub">Cherry Solid · 0.5 cu in</div>
             <div class="product-price">$295.00</div>
             <div class="product-detail">Cherry Solid</div>
             <div class="product-detail">0.5 cu in (~0.0 cups)</div>
@@ -2297,10 +2510,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
     <h2>Pendants & Jewelry</h2>
     <div class="section-rule"></div>
     <div class="product-grid" id="grid-cat-pendants">
-<div class="product-card" data-name="gold urn engraving pendant" data-item="Gold_Urn_Engraving_Pendant" data-price="49">
+<div class="product-card" data-name="gold urn engraving pendant" data-item="Gold_Urn_Engraving_Pendant" data-price="49" data-href="keepsakes/Gold_Urn_Engraving_Pendant.html" data-search="metal alloy 0 cu in (~0.0 cups) metal alloy · 0 cu in metal alloy pendant or jewelry">
+          <a class="card-link" href="keepsakes/Gold_Urn_Engraving_Pendant.html" target="_blank" rel="noopener"><h3 class="sr-only">Gold Urn Engraving Pendant</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Gold_Urn_Engraving_Pendant.jpeg" alt="Gold Urn Engraving Pendant" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Gold Urn Engraving Pendant</div>
+            <div class="card-sub">Metal Alloy · 0 cu in</div>
             <div class="product-price">$49.00</div>
             <div class="product-detail">Metal Alloy</div>
             <div class="product-detail">0 cu in (~0.0 cups)</div>
@@ -2310,10 +2525,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
             </label>
           </div>
         </div>
-<div class="product-card" data-name="silver urn engraving pendant" data-item="Silver_Urn_Engraving_Pendant" data-price="49">
+<div class="product-card" data-name="silver urn engraving pendant" data-item="Silver_Urn_Engraving_Pendant" data-price="49" data-href="keepsakes/Silver_Urn_Engraving_Pendant.html" data-search="metal alloy 0 cu in (~0.0 cups) metal alloy · 0 cu in metal alloy pendant or jewelry">
+          <a class="card-link" href="keepsakes/Silver_Urn_Engraving_Pendant.html" target="_blank" rel="noopener"><h3 class="sr-only">Silver Urn Engraving Pendant</h3><span class="sr-only">(opens in a new tab)</span></a>
           <div class="product-img"><img src="keepsake-images/Silver_Urn_Engraving_Pendant.jpeg" alt="Silver Urn Engraving Pendant" loading="lazy"></div>
           <div class="product-body">
             <div class="product-name">Silver Urn Engraving Pendant</div>
+            <div class="card-sub">Metal Alloy · 0 cu in</div>
             <div class="product-price">$49.00</div>
             <div class="product-detail">Metal Alloy</div>
             <div class="product-detail">0 cu in (~0.0 cups)</div>
@@ -2327,11 +2544,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
   </div>
 
 
+<!--cr:layout-close--></div></div><!--/cr-->
   <div class="doc-footer">
     <img src="logo-navy.svg" alt="Bonney Watson" class="footer-logo">
     <div class="footer-hours">Serving Seattle families since 1868 &middot; Washington Memorial Park</div>
     <a href="https://www.bonneywatson.com" target="_blank" rel="noopener" class="footer-url" style="text-decoration:none;">bonneywatson.com</a>
-    <div class="footer-legal">16445 International Blvd, SeaTac, WA 98188 &middot; 206-445-9794<br>Urns by Batesville, Granville, Oberg and Artful Ashes. Prices subject to change.</div>
+    <div class="footer-legal">16445 International Blvd, SeaTac, WA 98188 &middot; 206-445-9794<br>Keepsakes by Batesville, Granville, Oberg, Gerri Walters and Artful Ashes. Prices subject to change.</div>
   </div>
 
 </div>
@@ -2428,13 +2646,13 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
   };
 
   function applyFilters(){
-    var q = document.getElementById('searchInput').value.trim().toLowerCase();
+    var q = document.getElementById('searchInput').value.trim().toLowerCase().replace(/^#\s*/, ''); /*cr-q*/
     var sort = document.getElementById('sortSelect').value;
     var visible = 0;
     function matches(card){
       var name = card.getAttribute('data-name')||'';
       var item = card.getAttribute('data-item')||'';
-      if(q && name.indexOf(q)===-1 && item.indexOf(q)===-1) return false;
+      if(q && name.indexOf(q)===-1 && item.indexOf(q)===-1 && (card.getAttribute('data-search')||'').indexOf(q)===-1) return false; /*cr-search*/
       for(var i=0;i<FACETS.length;i++){
         var f=FACETS[i], sel=selected[f.key];
         if(Object.keys(sel).length && !sel[f.value(card)]) return false;
@@ -2468,121 +2686,20 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
   }
 
   window.filterCards = applyFilters;
+  window.bwFacetApi = { facets: FACETS, selected: selected, cards: allCards, vals: (typeof facetVals === 'function') ? facetVals : function(f, card){ var v = f.value(card); return Array.isArray(v) ? v.filter(Boolean) : (v ? [v] : []); } }; /*cr-api*/
   applyFilters();
 })();
 </script>
 
 
-<!-- Product Detail Modal -->
-<div class="product-modal-overlay" id="productModal">
-  <div class="product-modal">
-    <button class="product-modal-close" id="modalClose">&times;</button>
-    <div class="product-modal-imgwrap" id="modalImgWrap">
-      <img class="product-modal-img" id="modalImg" src="" alt="">
-      <span class="product-modal-zoom-hint" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"></circle><line x1="21" y1="21" x2="15.5" y2="15.5"></line><line x1="10.5" y1="7.5" x2="10.5" y2="13.5"></line><line x1="7.5" y1="10.5" x2="13.5" y2="10.5"></line></svg>Click to enlarge</span>
-    </div>
-    <div class="product-modal-body">
-      <div class="product-modal-name" id="modalName"></div>
-      <div class="product-modal-price" id="modalPrice"></div>
-      <ul class="product-modal-specs" id="modalSpecs"></ul>
-      <div class="product-modal-item" id="modalItem"></div>
-      <button class="product-modal-print" id="modalPrint">
-        <svg viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-        Print This Product
-      </button>
-    </div>
-  </div>
-</div>
 
-<div id="printSheet">
-  <div class="ps-masthead">
-    <img src="logo.svg" alt="Bonney Watson">
-    <div class="ps-masthead-right">
-      <div class="ps-masthead-title">Keepsake Selection</div>
-      <div class="ps-masthead-addr">16445 International Blvd, SeaTac WA 98188 &middot; 206-445-9794</div>
-    </div>
-  </div>
-  <div class="ps-eyebrow">Keepsakes</div>
-  <div class="ps-photo-wrap"><img id="psImg" src="" alt=""></div>
-  <div class="ps-name-row">
-    <div class="ps-name" id="psName"></div>
-    <div class="ps-price-wrap"><div class="ps-price-label">Price</div><div class="ps-price" id="psPrice"></div></div>
-  </div>
-  <ul class="ps-specs" id="psSpecs"></ul>
-  <div class="ps-item-line" id="psItem"></div>
-  <div class="ps-footer">
-    <div><div class="ps-advisor-name">Martice Morrison</div><div class="ps-advisor-role">Family Service Advisor &middot; Bonney Watson</div></div>
-    <div class="ps-advisor-contact">mmorrison@bonneywatson.com &middot; 206-445-9794</div>
-  </div>
-</div>
 
-<!-- Compare tray -->
-<div class="compare-tray no-print" id="compareTray">
-  <div class="compare-tray-inner">
-    <div class="compare-tray-items" id="compareTrayItems"></div>
-    <div class="compare-tray-actions">
-      <span class="compare-tray-msg" id="compareTrayMsg"></span>
-      <button class="compare-tray-clear" id="compareClearBtn" type="button">Clear all</button>
-      <button class="compare-tray-btn" id="compareOpenBtn" type="button">Compare (<span id="compareCount">0</span>)</button>
-    </div>
-  </div>
-</div>
 
-<!-- Compare side-by-side view (full screen) -->
-<div class="compare-overlay no-print" id="compareOverlay">
-  <div class="compare-modal">
-    <div class="compare-header">
-      <img src="logo.svg" alt="Bonney Watson" class="compare-logo">
-      <div class="compare-title">Compare Keepsakes</div>
-      <div class="compare-tabs">
-        <button class="compare-tab active" id="compareTabSpecs" type="button">Specs &amp; Differences</button>
-        <button class="compare-tab" id="compareTabPhotos" type="button">Photos</button>
-      </div>
-      <button class="compare-print-btn" id="comparePrintBtn" type="button">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-        Print Comparison
-      </button>
-      <button class="compare-close" id="compareClose" type="button">&times;</button>
-    </div>
-    <div class="compare-body">
-      <div class="compare-panel active" id="compareSpecsPanel">
-        <div class="compare-table" id="compareTable"></div>
-      </div>
-      <div class="compare-panel" id="comparePhotoPanel">
-        <div class="compare-photo-grid" id="comparePhotoGrid"></div>
-      </div>
-    </div>
-  </div>
-</div>
 
-<!-- Compare: photo lightbox -->
-<div class="photo-lightbox no-print" id="photoLightbox">
-  <button class="photo-lightbox-close" id="lightboxClose" type="button">&times;</button>
-  <div class="photo-lightbox-stage">
-    <img id="lightboxImg" src="" alt="">
-  </div>
-  <div class="photo-lightbox-caption" id="lightboxCaption"></div>
-</div>
 
-<div id="compareSheet">
-  <div class="cmp-masthead">
-    <img src="logo.svg" alt="Bonney Watson">
-    <div class="cmp-masthead-right">
-      <div class="cmp-masthead-title">Keepsake Comparison</div>
-      <div class="cmp-masthead-addr">16445 International Blvd, SeaTac WA 98188 &middot; 206-445-9794</div>
-    </div>
-  </div>
-  <div class="cmp-eyebrow">Keepsakes</div>
-  <div class="cmp-title" id="cmpTitle">Side-by-Side Comparison</div>
-  <div class="cmp-table" id="cmpTable"></div>
-  <div class="cmp-photo-row" id="cmpPhotoRow"></div>
-  <div class="cmp-footer">
-    <div><div class="cmp-advisor-name">Martice Morrison</div><div class="cmp-advisor-role">Family Service Advisor &middot; Bonney Watson</div></div>
-    <div class="cmp-advisor-contact">mmorrison@bonneywatson.com &middot; 206-445-9794</div>
-  </div>
-</div>
 
 <!-- Filtered print sheet — pages are built on demand by printFiltered(). -->
+<!--cr:tray--><div class="compare-tray no-print" id="compareTray" role="region" aria-label="Compare keepsakes" data-store="keepsakes" data-root=""><div class="tray-in"><div class="tray-title">Compare keepsakes<span><span id="compareCount">0</span> of 4 picked</span></div><div class="slots"><div class="slots-filled" id="compareTrayItems"></div><div class="slots-empty" id="compareTrayEmpty"></div></div><span class="compare-tray-msg" id="compareTrayMsg" role="status"></span><button class="btn btn-ghost" id="compareClearBtn" type="button">Clear</button><a class="btn btn-orange" id="compareOpenBtn" href="catalog/compare.html?type=keepsakes" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="7" height="16" rx="1"/><rect x="14" y="4" width="7" height="16" rx="1"/></svg> <span id="compareOpenLabel">Compare</span><span class="sr-only"> (opens in a new tab)</span></a></div></div><!--/cr-->
 <div id="filterSheet"></div>
 
 <script>
@@ -2696,7 +2813,7 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
       var foot = el('div', 'fs-footer');
       var fl = document.createElement('div');
       fl.appendChild(el('div', 'fs-advisor-name', 'Martice Morrison'));
-      fl.appendChild(el('div', 'fs-advisor-role', 'Family Service Advisor \u00b7 Bonney Watson'));
+      fl.appendChild(el('div', 'fs-advisor-role', 'Family Service Director \u00b7 Bonney Watson'));
       foot.appendChild(fl);
       var fr = el('div', 'fs-footer-right');
       fr.appendChild(el('div', 'fs-advisor-contact', 'mmorrison@bonneywatson.com \u00b7 206-445-9794'));
@@ -2757,494 +2874,12 @@ body{font-family:'Source Sans 3',sans-serif;font-size:15px;background:var(--offw
 </script>
 
 
-<script>
-(function(){
-  var overlay = document.getElementById('productModal');
-  var modalImg = document.getElementById('modalImg');
-  var modalName = document.getElementById('modalName');
-  var modalPrice = document.getElementById('modalPrice');
-  var modalSpecs = document.getElementById('modalSpecs');
-  var modalItem = document.getElementById('modalItem');
-
-  document.querySelectorAll('.product-card').forEach(function(card){
-    card.style.cursor = 'pointer';
-    card.addEventListener('click', function(){
-      var img = card.querySelector('.product-img img');
-      var name = card.querySelector('.product-name');
-      var price = card.querySelector('.product-price');
-      var details = card.querySelectorAll('.product-detail');
-      var meta = card.querySelector('.product-meta');
-
-      modalImg.src = img ? img.src : '';
-      modalImg.alt = name ? name.textContent : '';
-      modalName.textContent = name ? name.textContent : '';
-      modalPrice.textContent = price ? price.textContent : '';
-
-      modalSpecs.innerHTML = '';
-      details.forEach(function(d){
-        var li = document.createElement('li');
-        li.textContent = d.textContent;
-        modalSpecs.appendChild(li);
-      });
-
-      modalItem.textContent = meta ? meta.textContent : '';
-      overlay.classList.add('active');
-      document.body.style.overflow = 'hidden';
-    });
-  });
-
-  document.getElementById('modalClose').addEventListener('click', closeModal);
-  var mLightbox = document.getElementById('photoLightbox');
-  var mLightboxImg = document.getElementById('lightboxImg');
-  var mLightboxCaption = document.getElementById('lightboxCaption');
-  modalImg.addEventListener('click', function(){
-    mLightboxImg.src = modalImg.src;
-    mLightboxImg.alt = modalImg.alt;
-    mLightboxCaption.textContent = modalName.textContent;
-    mLightbox.classList.add('active');
-  });
-  overlay.addEventListener('click', function(e){
-    if(e.target === overlay) closeModal();
-  });
-  document.addEventListener('keydown', function(e){
-    if(e.key === 'Escape' && overlay.classList.contains('active') && !document.getElementById('photoLightbox').classList.contains('active')) closeModal();
-  });
-
-  function closeModal(){
-    overlay.classList.remove('active');
-    document.body.style.overflow = '';
-    document.body.classList.remove('modal-printing');
-  }
-
-  var specLabels = ['Material', 'Capacity', 'Dimensions', 'Weight'];
-
-  document.getElementById('modalPrint').addEventListener('click', function(){
-    document.getElementById('psImg').src = modalImg.src;
-    document.getElementById('psName').textContent = modalName.textContent;
-    document.getElementById('psPrice').textContent = modalPrice.textContent;
-
-    var specsList = document.getElementById('psSpecs');
-    specsList.innerHTML = '';
-    var items = modalSpecs.querySelectorAll('li');
-    items.forEach(function(li, i){
-      var row = document.createElement('li');
-      var lbl = document.createElement('span');
-      lbl.className = 'ps-spec-label';
-      lbl.textContent = i < specLabels.length ? specLabels[i] : '';
-      var val = document.createElement('span');
-      val.className = 'ps-spec-value';
-      val.textContent = li.textContent;
-      row.appendChild(lbl);
-      row.appendChild(val);
-      specsList.appendChild(row);
-    });
-
-    var sku = modalItem.textContent.replace('#','').trim();
-    document.getElementById('psItem').textContent = 'Item #' + sku + ' · Prices shown pre-tax and subject to change.';
-
-    window.bwPrintWithTitle(modalName.textContent.trim() + (sku ? ' #' + sku : '') + ' - Bonney Watson', 'modal-printing');
-  });
-})();
-</script>
 
 <!-- Compare feature: single catalog for now, architected so the
      lookup (getCardData) is the only catalog-specific seam if this ever needs
      to span multiple catalog pages. -->
-<script>
-(function(){
-  var ROW_LABELS = ['Price', 'Material', 'Capacity', 'Dimensions', 'Weight', 'Item #'];
-  // Item # is always unique per product, so it's excluded from difference highlighting —
-  // it would "differ" on every comparison and that's not an interesting distinction.
-  var DIFF_ELIGIBLE = [true, true, true, true, true, false];
-  var MAX_COMPARE = 4;
-  var selected = [];
-  var currentView = 'specs'; // 'specs' | 'photos'
-
-  var tray = document.getElementById('compareTray');
-  var trayItems = document.getElementById('compareTrayItems');
-  var trayMsg = document.getElementById('compareTrayMsg');
-  var clearBtn = document.getElementById('compareClearBtn');
-  var openBtn = document.getElementById('compareOpenBtn');
-  var countEl = document.getElementById('compareCount');
-  var overlay = document.getElementById('compareOverlay');
-  var closeBtn = document.getElementById('compareClose');
-  var specsTableEl = document.getElementById('compareTable');
-  var photoGridEl = document.getElementById('comparePhotoGrid');
-  var printBtn = document.getElementById('comparePrintBtn');
-  var specsTab = document.getElementById('compareTabSpecs');
-  var photosTab = document.getElementById('compareTabPhotos');
-  var specsPanel = document.getElementById('compareSpecsPanel');
-  var photosPanel = document.getElementById('comparePhotoPanel');
-  var lightbox = document.getElementById('photoLightbox');
-  var lightboxImg = document.getElementById('lightboxImg');
-  var lightboxCaption = document.getElementById('lightboxCaption');
-  var lightboxClose = document.getElementById('lightboxClose');
-
-  function getCardData(sku){
-    var card = document.querySelector('.product-card[data-item="' + sku + '"]');
-    if (!card) return null;
-    var img = card.querySelector('.product-img img');
-    var name = card.querySelector('.product-name');
-    var price = card.querySelector('.product-price');
-    var details = Array.prototype.map.call(card.querySelectorAll('.product-detail'), function(d){ return d.textContent; });
-    var meta = card.querySelector('.product-meta');
-    return {
-      sku: sku,
-      img: img ? img.src : '',
-      alt: name ? name.textContent : '',
-      name: name ? name.textContent : '',
-      price: price ? price.textContent : '',
-      details: details,
-      item: meta ? meta.textContent : ''
-    };
-  }
-
-  function rowValues(data){
-    var vals = [data.price];
-    for (var i = 0; i < 4; i++) vals.push(data.details[i] || '—');
-    vals.push(data.item);
-    return vals;
-  }
-
-  function computeDiffRows(datas){
-    return ROW_LABELS.map(function(_, i){
-      if (!DIFF_ELIGIBLE[i]) return false;
-      var vals = datas.map(function(d){ return rowValues(d)[i]; });
-      return vals.some(function(v){ return v !== vals[0]; });
-    });
-  }
-
-  function openLightbox(src, alt){
-    lightboxImg.src = src;
-    lightboxImg.alt = alt;
-    lightboxCaption.textContent = alt;
-    lightbox.classList.add('active');
-  }
-  function closeLightbox(){
-    lightbox.classList.remove('active');
-  }
-  lightboxClose.addEventListener('click', closeLightbox);
-  lightbox.addEventListener('click', function(e){ if (e.target === lightbox) closeLightbox(); });
-
-  function updateCheckboxStates(){
-    document.querySelectorAll('.compare-cb').forEach(function(cb){
-      var card = cb.closest('.product-card');
-      var sku = card ? card.getAttribute('data-item') : null;
-      var isSelected = !!sku && selected.indexOf(sku) > -1;
-      cb.checked = isSelected;
-      cb.disabled = !isSelected && selected.length >= MAX_COMPARE;
-      if (card) card.classList.toggle('comparing', isSelected);
-    });
-  }
-
-  function renderTray(){
-    trayItems.innerHTML = '';
-    selected.forEach(function(sku){
-      var data = getCardData(sku);
-      if (!data) return;
-      var chip = document.createElement('div');
-      chip.className = 'compare-chip';
-      var img = document.createElement('img');
-      img.src = data.img; img.alt = data.alt;
-      var nm = document.createElement('span');
-      nm.className = 'compare-chip-name';
-      nm.textContent = data.name;
-      var rm = document.createElement('button');
-      rm.type = 'button';
-      rm.className = 'compare-chip-remove';
-      rm.innerHTML = '&times;';
-      rm.setAttribute('aria-label', 'Remove ' + data.name + ' from compare');
-      rm.addEventListener('click', function(){ removeSku(sku); });
-      chip.appendChild(img); chip.appendChild(nm); chip.appendChild(rm);
-      trayItems.appendChild(chip);
-    });
-    countEl.textContent = selected.length;
-    openBtn.disabled = selected.length < 2;
-    tray.classList.toggle('visible', selected.length > 0);
-    trayMsg.textContent = selected.length >= MAX_COMPARE
-      ? 'Maximum of ' + MAX_COMPARE + ' reached — remove one to add another.'
-      : '';
-  }
-
-  function addSku(sku){
-    if (selected.indexOf(sku) > -1) return true;
-    if (selected.length >= MAX_COMPARE) return false;
-    selected.push(sku);
-    updateCheckboxStates();
-    renderTray();
-    return true;
-  }
-
-  function removeSku(sku){
-    var idx = selected.indexOf(sku);
-    if (idx === -1) return;
-    selected.splice(idx, 1);
-    updateCheckboxStates();
-    renderTray();
-    if (overlay.classList.contains('active')){
-      if (selected.length < 2) closeCompare();
-      else renderActivePanel();
-    }
-  }
-
-  document.querySelectorAll('.product-card').forEach(function(card){
-    var cb = card.querySelector('.compare-cb');
-    var label = card.querySelector('.compare-toggle');
-    if (!cb || !label) return;
-    label.addEventListener('click', function(e){ e.stopPropagation(); });
-    cb.addEventListener('change', function(){
-      var sku = card.getAttribute('data-item');
-      if (cb.checked) addSku(sku);
-      else removeSku(sku);
-    });
-  });
-
-  clearBtn.addEventListener('click', function(){
-    selected = [];
-    updateCheckboxStates();
-    renderTray();
-  });
-
-  function renderSpecsTable(container, isPrint){
-    container.innerHTML = '';
-    var n = selected.length;
-    container.style.gridTemplateColumns = (isPrint ? '88px' : '150px') + ' repeat(' + n + ', 1fr)';
-    // The photo size scales with how many items are being compared, and CSS can't
-    // count siblings across a display:contents grid — so the count goes on the
-    // table as a class. Same call renders both the screen and the print table.
-    container.classList.remove('cmp-cols-2', 'cmp-cols-3', 'cmp-cols-4');
-    container.classList.add('cmp-cols-' + Math.min(Math.max(n, 2), 4));
-    var datas = selected.map(getCardData);
-    var diffRows = computeDiffRows(datas);
-    var rowClass = isPrint ? 'cmp-row' : 'compare-table-row';
-    var diffClass = isPrint ? 'cmp-diff' : 'diff';
-    var cornerClass = isPrint ? 'cmp-corner' : 'compare-corner';
-    var headerClass = isPrint ? 'cmp-col-header' : 'compare-col-header';
-    var imgClass = isPrint ? 'cmp-col-img' : 'compare-col-img';
-    var nameClass = isPrint ? 'cmp-col-name' : 'compare-col-name';
-    var labelClass = isPrint ? 'cmp-label-cell' : 'compare-label-cell';
-    var valueClass = isPrint ? 'cmp-value-cell' : 'compare-value-cell';
-
-    var headerRow = document.createElement('div');
-    headerRow.className = rowClass;
-    var corner = document.createElement('div');
-    corner.className = cornerClass;
-    headerRow.appendChild(corner);
-    datas.forEach(function(data){
-      var h = document.createElement('div');
-      h.className = headerClass;
-      var img = document.createElement('img');
-      img.className = imgClass;
-      img.src = data.img; img.alt = data.alt;
-      if (!isPrint) img.addEventListener('click', function(){ openLightbox(data.img, data.alt); });
-      var nm = document.createElement('div');
-      nm.className = nameClass;
-      nm.textContent = data.name;
-      h.appendChild(img); h.appendChild(nm);
-      if (!isPrint){
-        var rm = document.createElement('button');
-        rm.type = 'button';
-        rm.className = 'compare-col-remove';
-        rm.textContent = 'Remove';
-        rm.addEventListener('click', function(){ removeSku(data.sku); });
-        h.appendChild(rm);
-      }
-      headerRow.appendChild(h);
-    });
-    container.appendChild(headerRow);
-
-    ROW_LABELS.forEach(function(label, i){
-      var row = document.createElement('div');
-      row.className = rowClass + (diffRows[i] ? ' ' + diffClass : '');
-      var lbl = document.createElement('div');
-      lbl.className = labelClass;
-      lbl.textContent = label;
-      row.appendChild(lbl);
-      datas.forEach(function(data){
-        var vals = rowValues(data);
-        var val = document.createElement('div');
-        val.className = valueClass;
-        val.textContent = vals[i];
-        row.appendChild(val);
-      });
-      container.appendChild(row);
-    });
-  }
-
-  function renderPhotoPanel(container, isPrint){
-    container.innerHTML = '';
-    var n = selected.length;
-    if (!isPrint) {
-      // Fill the full panel height at every count instead of a single row
-      // that only ever uses the top of the screen:
-      //  - 2-3 items: one row, side by side, each full height. All panels
-      //    end up equal size this way since they all share the same single
-      //    row's height budget. (A 2x2 grid for 3 items — 2 on top, 1 below
-      //    — was tried, but splitting into two rows halves everyone's height
-      //    budget, making all three noticeably SMALLER than a single row of
-      //    3 does — equal sizing plus "biggest possible" both point to one row.)
-      //  - 4 items: a plain 2x2 quadrant grid (a single row of 4 would make
-      //    everyone width-limited and smaller than 2x2 does).
-      if (n <= 3) {
-        container.style.gridTemplateColumns = 'repeat(' + n + ', 1fr)';
-        container.style.gridTemplateRows = '1fr';
-      } else {
-        container.style.gridTemplateColumns = 'repeat(2, 1fr)';
-        container.style.gridTemplateRows = 'repeat(2, 1fr)';
-      }
-    } else {
-      // With square source photos, a single row is always width-limited, so a
-      // lone row (n<=2, one row of the 2-col grid) would stay short and leave
-      // the row's stretched-to-fill height mostly empty below the image.
-      // Center that single row instead of stretching it. Two rows (n=3-4)
-      // genuinely benefit from stretching — that's what fills the page.
-      if (n <= 2) {
-        container.style.gridAutoRows = 'auto';
-        container.style.alignContent = 'center';
-      } else {
-        container.style.gridAutoRows = '1fr';
-        container.style.alignContent = 'stretch';
-      }
-    }
-    var datas = selected.map(getCardData);
-    var colClass = isPrint ? 'cmp-photo-col' : 'compare-photo-col';
-    var wrapClass = isPrint ? 'cmp-photo-imgwrap' : 'compare-photo-img-wrap';
-    var nameClass = isPrint ? 'cmp-photo-name' : 'compare-photo-name';
-    var priceClass = isPrint ? 'cmp-photo-price' : 'compare-photo-price';
-    var itemClass = isPrint ? 'cmp-photo-item' : 'compare-photo-item';
-
-    datas.forEach(function(data){
-      var col = document.createElement('div');
-      col.className = colClass;
-
-      var wrap = document.createElement('div');
-      wrap.className = wrapClass;
-      var img = document.createElement('img');
-      img.src = data.img; img.alt = data.alt;
-      wrap.appendChild(img);
-      if (!isPrint) wrap.addEventListener('click', function(){ openLightbox(data.img, data.alt); });
-      col.appendChild(wrap);
-
-      var nm = document.createElement('div');
-      nm.className = nameClass;
-      nm.textContent = data.name;
-      col.appendChild(nm);
-
-      var pr = document.createElement('div');
-      pr.className = priceClass;
-      pr.textContent = data.price;
-      col.appendChild(pr);
-
-      var it = document.createElement('div');
-      it.className = itemClass;
-      it.textContent = data.item;
-      col.appendChild(it);
-
-      if (!isPrint){
-        var rm = document.createElement('button');
-        rm.type = 'button';
-        rm.className = 'compare-photo-remove';
-        rm.textContent = 'Remove';
-        rm.addEventListener('click', function(){ removeSku(data.sku); });
-        col.appendChild(rm);
-      }
-
-      container.appendChild(col);
-    });
-  }
-
-  function renderActivePanel(){
-    if (currentView === 'specs') renderSpecsTable(specsTableEl, false);
-    else renderPhotoPanel(photoGridEl, false);
-  }
-
-  function switchView(view){
-    currentView = view;
-    specsTab.classList.toggle('active', view === 'specs');
-    photosTab.classList.toggle('active', view === 'photos');
-    specsPanel.classList.toggle('active', view === 'specs');
-    photosPanel.classList.toggle('active', view === 'photos');
-    renderActivePanel();
-  }
-  specsTab.addEventListener('click', function(){ switchView('specs'); });
-  photosTab.addEventListener('click', function(){ switchView('photos'); });
-
-  openBtn.addEventListener('click', function(){
-    if (selected.length < 2) return;
-    renderActivePanel();
-    overlay.classList.add('active');
-    document.body.style.overflow = 'hidden';
-  });
-
-  function closeCompare(){
-    overlay.classList.remove('active');
-    document.body.style.overflow = '';
-  }
-  closeBtn.addEventListener('click', closeCompare);
-  overlay.addEventListener('click', function(e){ if (e.target === overlay) closeCompare(); });
-  document.addEventListener('keydown', function(e){
-    if (e.key !== 'Escape') return;
-    if (lightbox.classList.contains('active')) closeLightbox();
-    else if (overlay.classList.contains('active')) closeCompare();
-  });
-
-  printBtn.addEventListener('click', function(){
-    var sheet = document.getElementById('compareSheet');
-    var titleEl = document.getElementById('cmpTitle');
-    if (currentView === 'photos'){
-      renderPhotoPanel(document.getElementById('cmpPhotoRow'), true);
-      titleEl.textContent = 'Photo Comparison';
-      sheet.classList.add('cmp-mode-photos');
-      sheet.classList.remove('cmp-mode-specs');
-    } else {
-      renderSpecsTable(document.getElementById('cmpTable'), true);
-      titleEl.textContent = 'Side-by-Side Comparison';
-      sheet.classList.add('cmp-mode-specs');
-      sheet.classList.remove('cmp-mode-photos');
-    }
-    window.bwPrintWithTitle('Compare ' + selected.map(function(k){ var d = getCardData(k); return d ? d.name.trim() : k; }).join(' vs ') + (currentView === 'photos' ? ' photos' : ' specs') + ' - Bonney Watson', 'compare-printing');
-  });
-
-  updateCheckboxStates();
-})();
-</script>
 
 <script src="guide-nav.js" defer></script>
-<script>
-/* aa-gallery:js — color gallery in the product modal for cards with data-gallery */
-(function(){
-  var specs = document.getElementById('modalSpecs'), mImg = document.getElementById('modalImg');
-  if (!specs || !mImg) return;
-  var box = document.createElement('div'); box.className = 'aa-gallery'; box.hidden = true;
-  specs.parentNode.insertBefore(box, specs);
-  document.querySelectorAll('.product-card').forEach(function(card){
-    card.addEventListener('click', function(){
-      var g = card.getAttribute('data-gallery');
-      box.innerHTML = '';
-      if (!g){ box.hidden = true; return; }
-      box.hidden = false;
-      var items = g.split('|').map(function(x){ var p = x.split('~'); return { big:p[0], th:p[1], cap:p[2]||'' }; });
-      var name = (card.querySelector('.product-name')||{}).textContent || '';
-      var h = document.createElement('h4'); h.textContent = items.length + ' color & pattern examples'; box.appendChild(h);
-      var strip = document.createElement('div'); strip.className = 'aa-gallery-strip'; box.appendChild(strip);
-      var cap = document.createElement('div'); cap.className = 'aa-gallery-cap'; box.appendChild(cap);
-      items.forEach(function(it, i){
-        var b = document.createElement('button'); b.type = 'button';
-        b.setAttribute('aria-label', name + ' example ' + (i+1) + (it.cap ? ' (' + it.cap + ')' : ''));
-        var t = document.createElement('img'); t.src = it.th; t.alt = ''; t.loading = 'lazy'; b.appendChild(t);
-        b.addEventListener('click', function(e){
-          e.stopPropagation();
-          mImg.src = it.big; mImg.alt = name + (it.cap ? ' \u2014 ' + it.cap : '');
-          var on = strip.querySelector('.on'); if (on) on.classList.remove('on'); b.classList.add('on');
-          cap.textContent = it.cap ? it.cap : 'Example ' + (i+1) + ' of ' + items.length;
-        });
-        strip.appendChild(b);
-      });
-      cap.textContent = 'Tap a photo to see it larger.';
-    });
-  });
-})();
-</script>
-<!-- aa-gallery:js-end -->
+<!--cr:js--><script src="catalog/catalog.js" defer></script><!--/cr-->
 </body>
 </html>
