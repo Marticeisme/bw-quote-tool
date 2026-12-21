@@ -263,9 +263,17 @@ for (const file of ['metal-caskets.html', 'urns-guide.html', 'keepsake-urns-guid
   await page.close();
 }
 
-// ------------------------------------------------------------- 4. compare regression
+// ------------------------------------------------------------- 4. compare (catalog refresh 12/21)
+// The in-page compare overlay was replaced by catalog/compare.html (its own URL, picks kept
+// in localStorage so every tab agrees). Selection, the tray and the 4-item cap are the same
+// contract as before; what changed is where "Compare" goes.
 for (const file of ['metal-caskets.html', 'urns-guide.html']) {
-  const { page, errs } = await open(file);
+  const ctx = await browser.newContext({ viewport: { width: 1400, height: 950 } });
+  const page = await ctx.newPage();
+  const errs = [];
+  page.on('pageerror', e => errs.push(e.message));
+  page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+  await page.goto(BASE + file, { waitUntil: 'networkidle' });
   const cmp = await page.evaluate(() => {
     // .click(), not .checked = true — a disabled checkbox ignores a click but happily
     // accepts an assignment, so assigning would test the assertion, not the cap.
@@ -289,66 +297,74 @@ for (const file of ['metal-caskets.html', 'urns-guide.html']) {
   ok(`${file}: compare still caps at 4 and locks the rest out`,
      capped.count === '4' && capped.checked === 4 && capped.lockedOut > 0 && capped.msg.length > 0, capped);
 
-  const opened = await page.evaluate(() => {
-    document.getElementById('compareOpenBtn').click();
-    return { open: document.getElementById('compareOverlay').classList.contains('active'),
-             rows: document.querySelectorAll('#compareTable .compare-row').length ||
-                   document.querySelectorAll('#compareTable > *').length };
-  });
-  ok(`${file}: compare view still opens with spec rows`, opened.open && opened.rows > 0, opened);
+  await page.reload({ waitUntil: 'networkidle' });
+  const after = await page.evaluate(() => ({ count: document.getElementById('compareCount').textContent,
+    checked: [...document.querySelectorAll('.compare-cb')].filter(c => c.checked).length }));
+  ok(`${file}: picks survive a reload`, after.count === '4' && after.checked === 4, after);
+
+  const tab2 = await ctx.newPage();
+  await tab2.goto(BASE + file, { waitUntil: 'networkidle' });
+  const t2 = await tab2.evaluate(() => document.getElementById('compareCount').textContent);
+  await page.evaluate(() => { [...document.querySelectorAll('.compare-cb')].filter(c => c.checked)[0].click(); });
+  await tab2.waitForTimeout(200);
+  const t2b = await tab2.evaluate(() => document.getElementById('compareCount').textContent);
+  ok(`${file}: a second tab shows the same picks and follows a change made in the first`, t2 === '4' && t2b === '3', { t2, t2b });
+  await tab2.close();
+
+  const href = await page.evaluate(() => document.getElementById('compareOpenBtn').href);
+  const tgt = await page.evaluate(() => document.getElementById('compareOpenBtn').target);
+  ok(`${file}: Compare opens catalog/compare.html in a new tab with the picks in the URL`,
+     /catalog\/compare\.html\?type=\w+&items=[^&]+(,[^&,]+){2}$/.test(href) && tgt === '_blank', { href, tgt });
+  await page.goto(href, { waitUntil: 'networkidle' });
+  const opened = await page.evaluate(() => ({
+    cols: document.querySelectorAll('.crow.hdr .chdr-name').length,
+    rows: document.querySelectorAll('.crow:not(.hdr):not(.group)').length,
+    diff: document.querySelectorAll('.crow.diff').length }));
+  ok(`${file}: compare page shows the 3 picks with spec rows`, opened.cols === 3 && opened.rows > 2, opened);
+  await page.click('#diffToggle');
+  const only = await page.evaluate(() => ({
+    shown: [...document.querySelectorAll('.crow:not(.hdr):not(.group)')].filter(r => r.offsetParent !== null).length,
+    diff: document.querySelectorAll('.crow.diff').length }));
+  ok(`${file}: "Only show differences" leaves exactly the differing rows`, only.shown === only.diff && only.shown <= opened.rows && only.diff > 0, { only, opened });
   ok(`${file}: no page errors during compare`, errs.length === 0, errs);
-  await page.close();
+  await ctx.close();
 }
 
-// ----------------------------- 5. compare sheet: one page, nothing clipped, all six
-for (const file of FILES) {
-  const { page, errs } = await open(file);
-  await page.setViewportSize({ width: 816, height: 1056 });
-  await page.evaluate(() => {
-    window.print = () => {};        // the real button calls window.print()
-    [...document.querySelectorAll('.compare-cb')].slice(0, 4)
-      .forEach(cb => { if (!cb.checked) cb.click(); });
-    document.getElementById('compareOpenBtn').click();
-  });
+// ------------------------- 5. compare page prints on one Letter page, no links, every store
+const STORE_FILES = { caskets: 'all-caskets.html', urns: 'urns-guide.html', keepsakes: 'keepsake-urns-guide.html' };
+for (const [store, file] of Object.entries(STORE_FILES)) {
+  const ctx = await browser.newContext({ viewport: { width: 816, height: 1056 } });
+  const page = await ctx.newPage();
+  const errs = [];
+  page.on('pageerror', e => errs.push(e.message));
+  // the four items with the most features: the tallest comparison this store can print
+  await page.goto(BASE + file, { waitUntil: 'networkidle' });
+  const keys = await page.evaluate(() => [...document.querySelectorAll('.product-card')]
+    .map(c => ({ k: c.dataset.href.replace(/\.html$/, ''), n: (c.dataset.bvf || '').split('|').length + c.querySelectorAll('.product-detail').length }))
+    .sort((a, b) => b.n - a.n).slice(0, 4).map(x => x.k));
+  await page.goto(BASE + 'catalog/compare.html?type=' + store + '&items=' + keys.map(encodeURIComponent).join(','), { waitUntil: 'networkidle' });
+  await page.evaluate(() => { window.print = () => {}; });
   for (const mode of ['specs', 'photos']) {
-    await page.evaluate((mode) => {
-      document.getElementById(mode === 'photos' ? 'compareTabPhotos' : 'compareTabSpecs').click();
-      document.getElementById('comparePrintBtn').click();
-    }, mode);
+    await page.click(`.tabs button[data-view=${mode}]`);
+    await page.click('#cmpPrint');
     await page.waitForTimeout(250);
     await page.emulateMedia({ media: 'print' });
-    await page.waitForTimeout(120);
-    const g = await page.evaluate(() => {
-      const s = document.getElementById('compareSheet');
-      const photos = s.classList.contains('cmp-mode-photos');
-      const box = s.querySelector(photos ? '.cmp-photo-row' : '.cmp-table');
-      const cells = [...s.querySelectorAll(photos ? '.cmp-photo-col' : '.cmp-value-cell')];
-      const last = cells[cells.length - 1];
-      const foot = s.querySelector('.cmp-footer');
-      return {
-        modeOn: photos ? 'photos' : 'specs',
-        printing: document.body.classList.contains('compare-printing'),
-        over: s.scrollHeight - s.clientHeight,
-        imgs: s.querySelectorAll(photos
-          ? '.cmp-photo-row .cmp-photo-imgwrap img' : '.cmp-table .cmp-col-img').length,
-        spill: last && box
-          ? Math.round(last.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom)
-          : 999,
-        footSpill: foot ? Math.round(foot.getBoundingClientRect().bottom - s.clientHeight) : 999,
-      };
-    });
-    const pdf = await page.pdf({ format: 'Letter', printBackground: true });
-    const pdfPages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
+    const g = await page.evaluate((mode) => ({
+      items: mode === 'specs' ? [...document.querySelectorAll('.crow.hdr .chdr-name')].length : document.querySelectorAll('.cphotos figure').length,
+      title: document.title,
+      mast: getComputedStyle(document.querySelector('.cmp-print-mast')).display,
+    }), mode);
+    const pdf = await page.pdf({ format: 'Letter', printBackground: true, preferCSSPageSize: true });
+    const raw = pdf.toString('latin1');
+    const pdfPages = (raw.match(/\/Type\s*\/Page[^s]/g) || []).length;
+    const links = (raw.match(/\/Subtype\s*\/Link/g) || []).length;
     await page.emulateMedia({ media: 'screen' });
-    await page.evaluate(() => document.body.classList.remove('compare-printing'));
-    ok(`${file}: compare sheet (${mode}, 4 items) — last row ends ${-g.spill}px inside the ` +
-       `table, footer ${-g.footSpill}px inside the page, real PDF is ${pdfPages} page`,
-       g.modeOn === mode && g.printing && g.over === 0 && g.spill <= 1 && g.footSpill <= 1 &&
-       pdfPages === 1, g);
-    ok(`${file}: …all 4 selected items reach the ${mode} sheet`, g.imgs === 4, g.imgs);
+    ok(`${store}: compare print (${mode}, 4 items) is ${pdfPages} page, ${links} link annotations, all 4 on it`,
+       pdfPages === 1 && links === 0 && g.items === 4 && g.mast === 'flex', { ...g, pdfPages, links });
+    ok(`${store}: …print title names what was compared`, /^Compare .+ vs .+ - Bonney Watson$/.test(g.title), g.title);
   }
-  ok(`${file}: no page errors during compare print`, errs.length === 0, errs);
-  await page.close();
+  ok(`${store}: no page errors during compare print`, errs.length === 0, errs);
+  await ctx.close();
 }
 
 await browser.close();
