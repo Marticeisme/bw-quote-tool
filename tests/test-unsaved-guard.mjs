@@ -90,6 +90,9 @@ console.log('\n2. Edit, then save / load / reset');
   });
   ok('saveQuoteRecord() cleans', afterSave === false);
 
+  // Opening over typed work now asks first (gap #40, 12/21); OK opens it and the result is clean.
+  let openAsked = '';
+  page.once('dialog', async d => { openAsked = d.message(); await d.accept(); });
   const afterEditThenLoad = await page.evaluate(async () => {
     document.getElementById('cemClientName').value = 'x';
     document.getElementById('cemClientName').dispatchEvent(new Event('input', { bubbles: true }));
@@ -99,6 +102,7 @@ console.log('\n2. Edit, then save / load / reset');
     return { wasDirty, now: window.bwIsDirty() };
   });
   ok('loading a saved quote cleans', afterEditThenLoad.wasDirty === true && afterEditThenLoad.now === false, afterEditThenLoad);
+  ok('opening over typed work asked first', /unsaved changes/.test(openAsked), openAsked);
 
   const afterReset = await page.evaluate(async () => {
     document.getElementById('cemClientName').value = 'y';

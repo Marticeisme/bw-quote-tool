@@ -1,0 +1,89 @@
+// Gap #6 (app X1): the previous family's payment details never carry into the next quote.
+// Every reset (cemetery, FH, combined) and every saved-quote load starts from a clean payment
+// state: WA Maxima DOB / age / down, and the Combined tab's picked down, term and FH plan.
+import { boot } from './_gap-boot.mjs';
+const { page, ok, done } = await boot();
+
+const r = await page.evaluate(() => {
+  const out = {};
+  const pay = () => ({ dob: val('fhInsDOB'), age: val('fhInsAge'), down: val('fhInsDown'),
+    cAge: val('combFhAge'), cDown: val('combFhDown'), cDownAmt: val('combCemDownAmt'), cMonths: val('combCemMonths'),
+    pick: JSON.stringify(_combPay) });
+  const CLEAN = JSON.stringify({ down: 'all', downAmt: 0, months: 0, fhPlan: '', fhSign: 'both' });
+  const dirtyPay = () => {
+    el('fhInsDOB').value = '06/1954'; el('fhInsAge').value = '72'; el('fhInsDown').value = '1000';
+    el('combFhAge').value = '72'; el('combFhDown').value = '1000';
+    el('combCemDownAmt').value = '1500'; el('combCemMonths').value = '36';
+    _combPay = { down: 'other', downAmt: 1500, months: 36, fhPlan: '5 Pay', fhSign: 'down' };
+  };
+  show('fh-quote', null);
+  resetFHQuote();
+  el('fhBurialPlan').value = '7220'; fhPlanChange('burial'); fhUpdate();
+  dirtyPay(); fhInsCalc();
+  out.planBefore = !!(bwFhQuoteModel() || {}).maxima;
+
+  // FH reset
+  resetFHQuote();
+  out.afterFhReset = pay();
+  out.cleanPick = CLEAN;
+  el('fhBurialPlan').value = '7220'; fhPlanChange('burial'); fhUpdate();
+  out.nextFamilyMaxima = (bwFhQuoteModel() || {}).maxima || null;
+
+  // Cemetery reset clears the combined picks too
+  dirtyPay();
+  resetCemQuote();
+  out.afterCemReset = pay();
+
+  // Saved FH quote load: an old record without Maxima fields comes back with none; one with
+  // its own age keeps its own.
+  resetFHQuote();
+  el('fhBurialPlan').value = '7220'; fhPlanChange('burial'); fhUpdate();
+  const st = captureFhState();
+  const stNoPay = JSON.parse(JSON.stringify(st));
+  ['fhInsDOB', 'fhInsAge', 'fhInsDown'].forEach(k => delete stNoPay.fields[k]);
+  const stOwn = JSON.parse(JSON.stringify(st)); stOwn.fields.fhInsAge = '65'; stOwn.fields.fhInsDown = '';
+  _fhSavedQuotes.push({ id: 960601, label: 'ZZ TEST gap6 old', total: _fhTotal, state: stNoPay, date: '12/21/2026' });
+  _fhSavedQuotes.push({ id: 960602, label: 'ZZ TEST gap6 own', total: _fhTotal, state: stOwn, date: '12/21/2026' });
+  resetFHQuote();
+  dirtyPay();
+  loadSavedFhQuote(960601);
+  out.afterLoadOld = pay();
+  dirtyPay();
+  loadSavedFhQuote(960602);
+  out.afterLoadOwn = pay();
+
+  // Saved cemetery quote load
+  resetCemQuote();
+  addCemLine();
+  const row = el('cemCustomLines').lastElementChild;
+  row.querySelector('.cl-desc').value = 'ZZ gap6 item'; row.querySelector('.cl-amt').value = '5000'; cemUpdate();
+  _cemSavedQuotes.push({ id: 960603, label: 'ZZ TEST gap6 cem', total: _cemTotal, state: captureCemState(), date: '12/21/2026' });
+  resetCemQuote();
+  dirtyPay();
+  loadSavedCemQuote(960603);
+  out.afterCemLoad = pay();
+
+  // Combined reset (already worked) still does
+  dirtyPay();
+  resetCombQuote();
+  out.afterCombReset = pay();
+
+  _fhSavedQuotes.splice(_fhSavedQuotes.findIndex(q => q.id === 960601), 1);
+  _fhSavedQuotes.splice(_fhSavedQuotes.findIndex(q => q.id === 960602), 1);
+  _cemSavedQuotes.splice(_cemSavedQuotes.findIndex(q => q.id === 960603), 1);
+  resetFHQuote(); resetCemQuote();
+  return out;
+});
+
+const blankFh = p => p.dob === '' && p.age === '' && p.down === '' && p.cAge === '' && p.cDown === '';
+const blankComb = p => p.cDownAmt === '' && p.cMonths === '' && p.pick === r.cleanPick;
+ok('setup: the first family had Maxima plans on its quote', r.planBefore === true);
+ok('FH reset clears Maxima DOB / age / down (and the Combined mirrors)', blankFh(r.afterFhReset), r.afterFhReset);
+ok('FH reset clears the Combined tab picks', blankComb(r.afterFhReset), r.afterFhReset);
+ok('next family\'s FH quote has no Maxima plans from the last family', r.nextFamilyMaxima === null, r.nextFamilyMaxima);
+ok('cemetery reset clears the Combined tab picks (down, term, FH plan)', blankComb(r.afterCemReset), r.afterCemReset);
+ok('loading an old saved FH quote (no Maxima fields) starts with none', blankFh(r.afterLoadOld) && blankComb(r.afterLoadOld), r.afterLoadOld);
+ok('loading a saved FH quote restores its own age, nothing else', r.afterLoadOwn.age === '65' && r.afterLoadOwn.down === '' && r.afterLoadOwn.dob === '' && blankComb(r.afterLoadOwn), r.afterLoadOwn);
+ok('loading a saved cemetery quote clears the Combined tab picks', blankComb(r.afterCemLoad), r.afterCemLoad);
+ok('Combined reset still clears its picks and typed boxes', blankComb(r.afterCombReset), r.afterCombReset);
+await done();

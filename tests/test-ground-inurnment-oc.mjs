@@ -300,6 +300,9 @@ console.log('\n9. A lawn quote saved at the old $875 combination-urn rate');
     // The real Open path (loadSavedCemQuote) on an in-memory record; nothing is written anywhere.
     const snap = { id: 'zz-old-lawn-combo', date: 'Dec 1, 2026', state: JSON.parse(JSON.stringify(s)) };
     _cemSavedQuotes.push(snap);
+    // Section 7 typed into the builder (input events), so Open would now ask "You have unsaved
+    // changes..." (gap #40) and the headless dialog would cancel it. That work is throwaway here.
+    if (typeof bwMarkClean === 'function') bwMarkClean();
     try { loadSavedCemQuote(snap.id); } finally { _cemSavedQuotes.splice(_cemSavedQuotes.indexOf(snap), 1); }
     const out = {
       banner: ($('bwVintageBanner') || {}).textContent || '',

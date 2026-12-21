@@ -295,7 +295,9 @@ console.log('\n8. Contracted linkage');
     printFh:     String(printFhQuote).includes("bwStampExport('fh')"),
     pdfCem:      String(downloadCemQuotePDF).includes("bwStampExport('cem')"),
     pdfFh:       String(downloadFhQuotePDF).includes("bwStampExport('fh')"),
-    printSaved:  String(printSavedQuote).includes("bwStampRecord(type, id, 'exportedAt')"),
+    // Saved-list Print now prints the real family quote through printCemQuote / printFhQuote,
+    // which stamp it (gap #45, 12/21); the contracts' reference sheet no longer stamps.
+    printSaved:  /printCemQuote\(\)/.test(String(printSavedQuote)) && /printFhQuote\(\)/.test(String(printSavedQuote)) && !String(printSavedQuote).includes("'exportedAt'"),
   }));
   Object.keys(wired).forEach(k => ok('stamp site wired: ' + k, wired[k], wired));
   await ctx.close();
