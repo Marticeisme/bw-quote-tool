@@ -243,7 +243,7 @@ for (const [name, o, first] of [['cemetery larger', { down: '0.1', months: 48, f
   ok(name + ': the PDF is two Letter pages (quote + ONE payment page)', r.pages === 2, r.pages);
   ok(name + ': the printed payment page fits one sheet after the fit pass', r.printed <= 1056.5, r.printed);
   ok(name + ': every payment figure on the print is in the PDF and back (' + r.nMoney + ')', r.nMoney > 20 && r.onlyHtml.length === 0 && r.onlyPdf.length === 0, { html: r.onlyHtml.slice(0, 5), pdf: r.onlyPdf.slice(0, 5) });
-  ok(name + ': FH named as Global Atlantic pre-need insurance, with the Q5 note', /Pre-need funeral/.test(r.p2) && /Global Atlantic/.test(r.p2) && r.p2.includes('After two years of payments the funeral home plan is guaranteed even if passing occurs before it is paid off in full; ask your funeral director for more details.'));
+  ok(name + ': FH named as Global Atlantic pre-need insurance, with the Q5 note', /Pre-need funeral/.test(r.p2) && /Global Atlantic/.test(r.p2) && r.p2.includes('After two years of payments the funeral home plan is guaranteed even if passing occurs before it is paid off in full; ask your Family Service Director for more details.'));   // FSD, not funeral director (gap batch 3, Martice 12/21)
   ok(name + ': the Q4 special and its end date print', r.p2.includes('Q4 2026 special, through January 31, 2027:') && r.rest.includes('Q4 2026 special, through January 31, 2027:'));
   ok(name + ': "price quote, not a contract", not a financing offer; no em dash, no "planning", no "Ways to plan"',
      /price quote, not a contract/.test(r.note) && /not a financing offer or contract/.test(r.p2) && !/—/.test(r.p2) && !/planning|Ways to plan/i.test(r.p2), r.note);

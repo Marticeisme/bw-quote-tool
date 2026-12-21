@@ -80,13 +80,17 @@ const blankComb = p => p.cDownAmt === '' && p.cMonths === '' && p.pick === r.cle
 // Since gap #20 (12/21) the funeral home's picked plan is saved with the FH quote, so a cemetery
 // reset / load clears only the cemetery picks and leaves the FH pick with the FH quote.
 const blankCemKeepFh = p => { const k = JSON.parse(p.pick); return p.cDownAmt === '' && p.cMonths === '' && k.down === 'all' && k.downAmt === 0 && k.months === 0 && k.fhPlan === '5 Pay'; };
+// Since gap #29 (batch 3, 12/21) the cemetery picks are saved with the cemetery quote, so it is
+// symmetric: a funeral home reset / load clears the funeral home picks (plan, due at signing) and
+// leaves the cemetery picks with the cemetery quote still in the cemetery builder.
+const blankFhKeepCem = p => { const k = JSON.parse(p.pick); return k.fhPlan === '' && k.fhPlan2 === '' && k.fhSign === 'both' && k.down === 'other' && k.downAmt === 1500 && k.months === 36 && p.cDownAmt === '1500' && p.cMonths === '36'; };
 ok('setup: the first family had Maxima plans on its quote', r.planBefore === true);
 ok('FH reset clears Maxima DOB / age / down (and the Combined mirrors)', blankFh(r.afterFhReset), r.afterFhReset);
-ok('FH reset clears the Combined tab picks', blankComb(r.afterFhReset), r.afterFhReset);
+ok('FH reset clears the Combined tab funeral home picks, keeps the cemetery quote\'s picks (gap #29)', blankFhKeepCem(r.afterFhReset), r.afterFhReset);
 ok('next family\'s FH quote has no Maxima plans from the last family', r.nextFamilyMaxima === null, r.nextFamilyMaxima);
 ok('cemetery reset clears the Combined tab cemetery picks (down, term), keeps the FH quote\'s plan pick', blankCemKeepFh(r.afterCemReset), r.afterCemReset);
-ok('loading an old saved FH quote (no Maxima fields) starts with none', blankFh(r.afterLoadOld) && blankComb(r.afterLoadOld), r.afterLoadOld);
-ok('loading a saved FH quote restores its own age, nothing else', r.afterLoadOwn.age === '65' && r.afterLoadOwn.down === '' && r.afterLoadOwn.dob === '' && blankComb(r.afterLoadOwn), r.afterLoadOwn);
+ok('loading an old saved FH quote (no Maxima fields) starts with none (FH side; cemetery picks stay, gap #29)', blankFh(r.afterLoadOld) && blankFhKeepCem(r.afterLoadOld), r.afterLoadOld);
+ok('loading a saved FH quote restores its own age, nothing else', r.afterLoadOwn.age === '65' && r.afterLoadOwn.down === '' && r.afterLoadOwn.dob === '' && blankFhKeepCem(r.afterLoadOwn), r.afterLoadOwn);
 ok('loading a saved cemetery quote clears the Combined tab cemetery picks, keeps the FH plan pick', blankCemKeepFh(r.afterCemLoad), r.afterCemLoad);
 ok('Combined reset still clears its picks and typed boxes', blankComb(r.afterCombReset), r.afterCombReset);
 await done();

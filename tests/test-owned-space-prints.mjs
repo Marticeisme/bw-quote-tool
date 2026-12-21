@@ -1,4 +1,10 @@
-// Owned space prints on the family quote (Martice 12/05/2026).
+// Owned space on the family quote. 12/05/2026: printed as a row with no price. SUPERSEDED 12/15
+// (Martice, BINDING: "you simply dont put them on a quote if they already own it"; app-gap batch 3
+// #26, 12/21): the owned text is still built for the staff builder, and no family output (quote
+// print + PDF, combined, compare, copy / email / text) names it. The assertions below were turned
+// around on 12/21; totals and saved records are checked exactly as before.
+//
+// Original 12/05 description:
 //
 // With "Space already owned?" ticked, the space and its ECF stay off the bill, but the family
 // still has to see WHICH space the services are tied to. Until 12/05 the tool pushed no line at
@@ -176,11 +182,11 @@ async function shootHTML(html, file) {
              html, pdfHas: p.texts.some((t) => t === 'Space already owned: Garden 6 - Sunrise · Block 12, Lot 4, Space 2'),
              moneySame: money(p.joined) === money(p0.joined), b64: p.b64 };
   });
-  ok('first group is Cemetery Property and its first row is the owned space', r.kicker === 'Cemetery Property' && r.first.name === 'Space already owned: Garden 6 – Sunrise · Block 12, Lot 4, Space 2', r);
-  ok('the row carries no price (noPrice, amount 0)', r.first.noPrice === true && r.first.amount === 0, r.first);
-  ok('print page: the row is there', r.rowName === WANT, r.rowName);
-  ok('print page: its amount cell is empty (no $0.00)', r.rowAmt === '', r.rowAmt);
-  ok('PDF draws the owned row', r.pdfHas);
+  ok('12/15: no family-quote row names the owned space', r.first.name !== WANT && !/already owned/i.test(r.html), r.first);
+  ok('12/15: no unpriced (noPrice) row is left behind', !r.first.noPrice, r.first);
+  ok('12/15: print page has no owned row', r.rowName === null, r.rowName);
+  ok('12/15: print page has no empty amount cell for it', r.rowAmt === null, r.rowAmt);
+  ok('12/15: PDF does not draw the owned row', !r.pdfHas);
   ok('PDF draws exactly the same money figures as without the row (no $0.00 added)', r.moneySame);
   const f = path.join(SHOT_DIR, 'family-quote-owned-single.pdf');
   fs.writeFileSync(f, Buffer.from(r.b64, 'base64'));
@@ -191,8 +197,8 @@ async function shootHTML(html, file) {
   // A Second Right on the owned space still bills and sits under the owned row.
   await quote({ garden: G6, owned: true, loc: LOC, second: true });
   const s = await page.evaluate(() => { const g0 = bwCemQuoteModel().surfaces[0].groups[0]; return { k: g0.kicker, rows: g0.rows.map((x) => [x.name, x.amount, !!x.noPrice]) }; });
-  ok('owned + Second Right: owned row first, then the priced Second Right in the same group',
-    s.k === 'Cemetery Property' && s.rows[0][2] === true && /^Second Right – Garden 6/.test(s.rows[1][0]) && s.rows[1][1] > 0, s);
+  ok('owned + Second Right: the priced Second Right opens Cemetery Property, no owned row (12/15)',
+    s.k === 'Cemetery Property' && /^Second Right – Garden 6/.test(s.rows[0][0]) && s.rows[0][1] > 0 && !s.rows.some((x) => x[2]), s);
   // Unticked: no owned row anywhere in the model.
   await quote({ garden: G6, owned: false, loc: LOC });
   const u = await page.evaluate(() => JSON.stringify(bwCemQuoteModel()));
@@ -216,12 +222,12 @@ console.log('\n4. Combined quote');
              text: buildCombExportText(), shortText: bwQuoteText('comb') };
   }, FH);
   ok('combined pull carries the owned text', r.owned === WANT, r.owned);
-  ok('combined cemetery section opens with the owned row, no price', r.k === 'Cemetery Property' && r.first.name === WANT && r.first.noPrice === true, r);
+  ok('12/15: combined cemetery section has no owned row', r.first.name !== WANT && !r.first.noPrice && !/already owned/i.test(r.html), r.first);
   ok('not on the funeral-home section', r.fhOwned === false);
   ok('combined totals unchanged (cemetery section = the pulled cemetery total)', c2(r.cemTotal) === c2(r.combCem) && c2(r.grand) === c2(r.cemTotal + r.fhTotal), r);
-  ok('combined PDF draws the owned row', r.pdfHas);
-  ok('combined copy text names it under CEMETERY SERVICES', /CEMETERY SERVICES\n/.test(r.text) && r.text.indexOf('CEMETERY SERVICES\n' + WANT + '\n') > -1, r.text.slice(0, 600));
-  ok('combined short text quote names it', r.shortText.indexOf(WANT) > -1, r.shortText.slice(0, 400));
+  ok('12/15: combined PDF does not draw the owned row', !r.pdfHas);
+  ok('12/15: combined copy text does not name it', /CEMETERY SERVICES\n/.test(r.text) && r.text.indexOf(WANT) === -1, r.text.slice(0, 600));
+  ok('12/15: combined short text quote does not name it', r.shortText.indexOf(WANT) === -1, r.shortText.slice(0, 400));
   const f = path.join(SHOT_DIR, 'family-quote-owned-combined.pdf');
   fs.writeFileSync(f, Buffer.from(r.b64, 'base64'));
   const pngs = raster(f);
@@ -246,11 +252,11 @@ console.log('\n5. Text outputs and the compare sheet');
     return { exp, short, aFirst: a.groups[0].rows[0], aK: a.groups[0].kicker, aTotal: a.total, cemTotal: _cemTotal,
              bFirst: b.groups.length ? b.groups[0].rows[0] : null, bTotal: b.total };
   });
-  ok('copy / email text: the owned row right under the header, no price', r.exp.indexOf('\n' + WANT + '\n') > -1 && !new RegExp(WANT.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' +\\$').test(r.exp), r.exp.slice(0, 500));
-  ok('short text quote: the owned row first, no price', r.short.split('\n').indexOf(WANT) > -1, r.short.slice(0, 400));
-  ok('compare Option A: Cemetery Property opens with the owned row, no price', r.aK === 'Cemetery Property' && r.aFirst.name === WANT && r.aFirst.noPrice, r);
+  ok('12/15: copy / email text does not name it', r.exp.indexOf(WANT) === -1 && !/already owned/i.test(r.exp), r.exp.slice(0, 500));
+  ok('12/15: short text quote does not name it', r.short.indexOf(WANT) === -1, r.short.slice(0, 400));
+  ok('12/15: compare Option A has no owned row', r.aFirst.name !== WANT && !r.aFirst.noPrice, r);
   ok('compare Option A total unchanged', c2(r.aTotal) === c2(r.cemTotal), [r.aTotal, r.cemTotal]);
-  ok('compare Option B (owned Garden 8, Lot 9): its own owned row', r.bFirst && r.bFirst.name === 'Space already owned: Garden 8 – Memories · Lot 9' && r.bFirst.noPrice, r.bFirst);
+  ok('12/15: compare Option B (owned Garden 8, Lot 9) has no owned row either', !r.bFirst || (!/already owned/i.test(r.bFirst.name) && !r.bFirst.noPrice), r.bFirst);
   await page.evaluate(() => { const $ = (id) => document.getElementById(id); $('cmpB_garden').value = ''; $('cmpB_spaceOwned').checked = false; $('cmpB_loc').value = ''; });
 }
 
@@ -270,7 +276,7 @@ console.log('\n6. Saved-quote reload');
              savedHasOwned: JSON.stringify(s.lines).indexOf('already owned') > -1 };
   });
   ok('reset clears the owned text', r.cleared === '', r.cleared);
-  ok('reload brings the owned row back from the restored fields', r.owned === WANT && r.first === WANT, r);
+  ok('reload brings the owned text back for the staff builder; it stays off the family quote (12/15)', r.owned === WANT && r.first !== WANT, r);
   ok('reload: no vintage difference, same total', r.missing === 0 && r.changed === 0 && r.same, r);
   ok('the saved lines carry no owned row (saved records keep their shape)', r.savedHasOwned === false);
 }

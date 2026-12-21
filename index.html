@@ -1594,7 +1594,7 @@ tr:hover td{background:var(--navy-100);}
             <div class="q-row" id="qSpaceOwnedRow" style="display:none;">
               <label style="font-size:11px;color:var(--text-light);">Space already owned?</label>
               <input type="checkbox" id="qSpaceOwned" onchange="cemUpdateD()" style="width:15px;height:15px;">
-              <span style="font-size:11px;color:var(--text-light);margin-left:4px;">No charge for space &amp; ECF; quote lists it as owned</span>
+              <span style="font-size:11px;color:var(--text-light);margin-left:4px;">No charge for space &amp; ECF; it stays off the family quote</span>
             </div>
             <div id="qScatterItemsGroup" style="display:none;margin-bottom:6px;padding:8px 10px;background:rgba(59,130,246,.06);border:1px solid var(--blue);border-radius:8px;">
               <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--navy);margin-bottom:6px;">Scattering Package Items</div>
@@ -11280,7 +11280,8 @@ function addFhDiscount() {
 
 function buildExportText(lines, total, clientName, quoteType, owned, credit) {
   var d = new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
-  var out = 'BONNEY WATSON · Washington Memorial Park\n';
+  // A funeral-home-only quote names the funeral home (gap #25, Martice 12/14 ruling).
+  var out = /^Funeral Home/i.test(String(quoteType || '')) ? 'BONNEY WATSON FUNERAL HOME\n' : 'BONNEY WATSON · Washington Memorial Park\n';
   out += quoteType + '\n';
   if (clientName) out += 'Prepared for: ' + clientName + '\n';
   out += d + '\n';
@@ -11288,14 +11289,15 @@ function buildExportText(lines, total, clientName, quoteType, owned, credit) {
   var exempt  = lines.filter(function(l){return !l.taxable && !l.isDiscount;});
   var taxable = lines.filter(function(l){return  l.taxable && !l.isDiscount;});
   var discs   = lines.filter(function(l){return  l.isDiscount;});
-  function fmtLine(lbl, amt) {
+  function fmtLine(lbl, amt, noCharge) {
+    lbl = bwFamilyLabel(lbl);   // staff-only wording off the family text (gap #30)
     var pad = Math.max(1, 42 - lbl.length);
-    return lbl + ' '.repeat(pad) + ('$'+Math.abs(amt).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})) + '\n';
+    return lbl + ' '.repeat(pad) + (noCharge ? 'No charge' : ('$'+Math.abs(amt).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}))) + '\n';
   }
-  // Owned space (12/05/2026): named, never priced.
-  (owned || []).filter(Boolean).forEach(function(t){ out += '\n' + t + '\n'; });
-  if (exempt.length)  { out += '\nTAX-EXEMPT SERVICES\n'; exempt.forEach(function(l){out+=fmtLine(l.label,l.amount);}); }
-  if (taxable.length) { out += '\nTAXABLE MERCHANDISE\n'; taxable.forEach(function(l){out+=fmtLine(l.label,l.amount);}); }
+  // Owned space: never on a family quote or its text (Martice 12/15 BINDING, gap #26). `owned`
+  // is still accepted from the callers and ignored, so no total, line or contract moves.
+  if (exempt.length)  { out += '\nTAX-EXEMPT SERVICES\n'; exempt.forEach(function(l){out+=fmtLine(l.label,l.amount,_fqIsNoCharge(l));}); }
+  if (taxable.length) { out += '\nTAXABLE MERCHANDISE\n'; taxable.forEach(function(l){out+=fmtLine(l.label,l.amount,_fqIsNoCharge(l));}); }
   if (discs.length)   { out += '\nDISCOUNTS\n'; discs.forEach(function(l){out+='- '+fmtLine(l.label,l.amount);}); }
   // Was taxable × TAX with discounts ignored, so the copied text overstated tax whenever a
   // merchandise discount applied. Same figure as the summary card now.
@@ -12234,19 +12236,41 @@ function _fqShortDate(d){ return d.toLocaleDateString('en-US',{year:'numeric',mo
 function _fqDedupeRows(items){
   var out=[], idx={};
   items.forEach(function(l){
-    var full=String(l.label||'').trim();
+    var full=bwFamilyLabel(l.label).trim();
     var base=full.replace(/\s*\([^)]*\)\s*$/,'').trim();
     var amt=Math.round((l.amount||0)*100)/100;
-    var key=base.toLowerCase()+'|'+amt;
+    var nc=_fqIsNoCharge(l);
+    var key=base.toLowerCase()+'|'+amt+(nc?'|nc':'');
     if(idx[key]!=null){ var r=out[idx[key]]; r.qty+=1; r.amount+=amt; }
-    else { idx[key]=out.length; out.push({full:full,base:base,qty:1,amount:amt}); }
+    else { idx[key]=out.length; out.push({full:full,base:base,qty:1,amount:amt,noCharge:nc}); }
   });
   return out.map(function(r){
-    if(r.qty>1) return {name:r.base, note:'×'+r.qty, amount:r.amount};
-    var m=r.full.match(/^(.*?)\s*\(([^)]*)\)\s*$/);
-    if(m) return {name:m[1].trim(), note:m[2].trim(), amount:r.amount};
-    return {name:r.full, note:'', amount:r.amount};
+    var row;
+    if(r.qty>1) row={name:r.base, note:'×'+r.qty, amount:r.amount};
+    else {
+      var m=r.full.match(/^(.*?)\s*\(([^)]*)\)\s*$/);
+      row=m ? {name:m[1].trim(), note:m[2].trim(), amount:r.amount} : {name:r.full, note:'', amount:r.amount};
+    }
+    if(r.noCharge) row.noCharge=true;
+    return row;
   });
+}
+// The amount column of a family-quote row: the money, or "No charge" for an included $0 item.
+function _fqRowAmt(r){ return r.noCharge ? 'No charge' : _fqMoney(r.amount); }
+// A family quote never carries staff-only wording in a line label (gap #30): the Pierce County $15
+// option's "(Prepaid in Full Before 1/1/2026)" stays on the builder (the contracts and saved
+// quotes read that line) and comes off the family quote, its comparison and its text.
+function bwFamilyLabel(label){
+  return String(label==null?'':label).replace(/\s*\(Prepaid in Full Before 1\/1\/2026\)/i,'');
+}
+// "No charge" (gap #31, app r89m): a $0 line that is a real included item prints "No charge"
+// instead of being dropped. The website's one such line today is the Scattering Service Fee of the
+// scattering gardens (included with the space; cemUpdate pushes it at $0 for the contracts). A
+// builder can also flag a line { noCharge:true }. Every other $0 row is still left off.
+var _FQ_NO_CHARGE_LABEL = /^Scattering Service Fee\b/i;
+function _fqIsNoCharge(l){
+  return !!l && !l.isDiscount && !l.isTax && Math.round((l.amount||0)*100)===0
+    && (!!l.noCharge || _FQ_NO_CHARGE_LABEL.test(String(l.label||'')));
 }
 // Family-quote disclosures (orchestrator 12/02, wording left to it by Martice; source
 // scratch/orchestrator/research/funeral-rule-check-1202.md S1, S2, S4, S6). Every family output
@@ -12278,20 +12302,12 @@ function _fqIsCasketVaultLine(l){
   return !!l && !l.isDiscount && (l.amount||0)>0 && /burial vault|triune|oversized vault/i.test(t) && !/\burn\b|cremation/i.test(t);
 }
 // Group a surface's raw lines into kicker sections (reusing the existing categorizers) + pull out a
-// single combined discount credit. Zero-amount rows are dropped. `owned` (cemetery only): the
-// "Space already owned: ..." texts (_cemOwnedSpace), each printed as the first Cemetery Property
-// row with no price (r.noPrice) — never a line, so no total, subtotal or tax moves.
-function _fqOwnedRows(owned){
-  return (owned||[]).filter(Boolean).map(function(t){ return {name:String(t), note:'', amount:0, noPrice:true}; });
-}
+// single combined discount credit. Zero-amount rows are dropped, except a "No charge" item (gap
+// #31). `owned` (the "Space already owned: ..." text) is accepted and ignored: owned items never
+// print on a family quote (Martice 12/15 BINDING, gap #26; it printed as a row from 12/05). It was
+// never a line, so no total, subtotal or tax moves. The staff builder still shows it.
 function _fqSurfaceGroups(lines, kind, owned){
-  var g=_fqSurfaceGroupsCore(lines, kind), own=kind==='cem'?_fqOwnedRows(owned):[];
-  if(own.length){
-    var prop=g.groups.filter(function(x){ return x.kicker==='Cemetery Property'; })[0];
-    if(prop) prop.rows=own.concat(prop.rows);
-    else g.groups.unshift({kicker:'Cemetery Property', rows:own});
-  }
-  return g;
+  return _fqSurfaceGroupsCore(lines, kind);
 }
 function _fqSurfaceGroupsCore(lines, kind){
   var sections=(kind==='cem'?categorizeCemLines:categorizeFHLines)(lines);
@@ -12306,7 +12322,7 @@ function _fqSurfaceGroupsCore(lines, kind){
       }
       return;
     }
-    var rows=_fqDedupeRows(sec.items).filter(function(r){return Math.round(r.amount*100)!==0;});
+    var rows=_fqDedupeRows(sec.items).filter(function(r){return r.noCharge || Math.round(r.amount*100)!==0;});
     if(!rows.length) return;
     var g={kicker:sec.title, rows:rows};
     if(kind==='fh' && !embalmNoted){                                                     // S2
@@ -12357,9 +12373,23 @@ function _fqMaximaPlans(age, down, total){
     if(rate===null || (plan.maxAge && age>plan.maxAge)) return;
     var oneTime=plan.months===1;
     var monthly=oneTime?net:Math.round(net*rate*100)/100;
-    plans.push({name:plan.name, months:plan.months, monthly:monthly, totalPaid:oneTime?net:monthly*plan.months, oneTime:oneTime});
+    // Total paid includes the down payment (gap #28, app bughunt94fh L4), as the combined page's
+    // figures always have: the same plan reads the same total on both quotes.
+    plans.push({name:plan.name, months:plan.months, monthly:monthly, totalPaid:down+(oneTime?net:monthly*plan.months), oneTime:oneTime});
   });
   return plans.length?{age:age, down:down||0, net:net, plans:plans}:null;
+}
+// The line under the family name (gap #25, Martice 12/14 ruling, app fxt4): a funeral-home-only
+// quote or comparison names the funeral home; cemetery-only and combined keep the park.
+function _fqVenueLine(fhOnly){
+  return (fhOnly?'Bonney Watson Funeral Home':'Washington Memorial Park')+' · Prepared by '+bwCurrentAdvisor().name+', Family Service Director';
+}
+// The combined quote's notes (gap #31): the cemetery quote's and the funeral home quote's, in that
+// order, once each (the same note typed on both sides prints once). '' = the standard sentence.
+function _fqCombNotes(){
+  var a=[val('cemQuoteNotes'), val('fhQuoteNotes')].map(function(t){ return String(t||'').trim(); }).filter(Boolean);
+  if(a.length===2 && a[0]===a[1]) a.pop();
+  return a.join(' ');
 }
 function _fqArrangements(opts){
   if(opts.notes && opts.notes.trim()) return opts.notes.trim();
@@ -12440,7 +12470,7 @@ function _fqBuildModel(opts){
     typeLabel:opts.typeLabel,
     scopeLine:opts.scopeLabel+' · '+_fqLongDate(now)+' · Valid through '+_fqShortDate(valid),
     clientName:opts.clientName||'',
-    venueLine:'Washington Memorial Park · Prepared by '+bwCurrentAdvisor().name+', Family Service Director',
+    venueLine:_fqVenueLine((opts.surfaces||[]).length>0 && opts.surfaces.every(function(s){ return s.kind==='fh'; })),
     arrangements:_fqArrangements(opts),
     surfaces:surfaces,
     taxAmount:taxAmt,
@@ -12589,8 +12619,8 @@ function _fqSectLabelHTML(kick, title){
     +(title?'<div class="seclab-t">'+_fqEsc(title)+'</div>':'')+'</div>';
 }
 function _fqDiscHTML(txt){ return '<div class="disc"><p>'+_fqEsc(txt)+'</p></div>'; }
-// Shared card chrome — the PDF's tierCard(): 1pt border, warm header strip with an orange
-// keyline, right-aligned figure block, then the four-column table. Cells arrive as built HTML.
+// Shared card chrome — the PDF's tierCard(): 1pt border, header strip (no fill since 12/21, gap
+// #27) with an orange keyline, right-aligned figure block, then the four-column table. Cells arrive as built HTML.
 function _fqPayCardHTML(title, figs, cols, rows){
   var h='<div class="payopt"><div class="pay-hd"><div class="pay-hd-t">'+_fqEsc(title)+'</div><div class="pay-figs">';
   figs.forEach(function(f){
@@ -12643,7 +12673,7 @@ function _fqFinCardsHTML(base, plan){
   if(minNote) out+='<p class="fin-min-note" style="font-size:8.25pt;line-height:1.4;color:'+_FQ2.grey+';margin:-4pt 0 10pt;">'+_fqEsc(minNote)+'</p>';
   return out;
 }
-// The counselor's custom plan (2026-11-30): the PDF's planCard(), one warm strip.
+// The counselor's custom plan (2026-11-30): the PDF's planCard(), one strip (no fill, gap #27).
 function _fqPlanCardHTML(plan){
   return '<div class="payopt plan"><div class="pay-hd"><div class="pay-hd-t">Your plan'
     +'<span class="plan-term">'+plan.months+' months</span>'
@@ -12670,7 +12700,25 @@ function _fqMaximaPlansCardHTML(plans, pick, title, figs){
     ];
   });
   return _fqPayCardHTML(title, figs,
-    [{label:'Plan'},{label:'Monthly',align:'right'},{label:'Term',align:'right'},{label:'Total',align:'right'}], rows);
+    [{label:'Plan'},{label:'Monthly',align:'right'},{label:'Term',align:'right'},{label:'Total paid',align:'right'}], rows);
+}
+// What is due at signing on the funeral-home-only payment page (gap #28), in the combined page's
+// approved words (_fqPay2FhBlocks, "down payment + first payment", the default there). null when
+// there are no plans to pay.
+function _fqFhSignNote(mx){
+  if(!mx) return null;
+  if(mx.persons){
+    var withPlans=mx.persons.filter(function(p){ return p.plans && p.plans.length; });
+    if(!withPlans.length) return null;
+    var downs=mx.persons.filter(function(p){ return p.down>0; }).map(function(p){ return _fqMoney(p.down); });
+    return downs.length
+      ? 'Due at signing: the down payment ('+downs.join(' and ')+') and the first payments. Total paid includes the down payment.'
+      : 'The first payments are due at signing.';
+  }
+  if(!mx.plans || !mx.plans.length) return null;
+  return mx.down>0
+    ? 'Due at signing: the '+_fqMoney(mx.down)+' down payment and the first payment. Total paid includes the down payment.'
+    : 'The first payment is due at signing.';
 }
 // One line for a person with no table: their down payment covers their share, or no plan is
 // offered at their age (app fx95k wording). Nothing when the age is blank.
@@ -12897,7 +12945,7 @@ function _fqFineHTML(txt){ return txt ? '<div class="fine">'+_fqEsc(txt)+'</div>
 function _fqRowHTML(r){
   return '<div class="row"><div class="row-n">'+_fqEsc(r.name)
     +(r.note?'<span class="row-note">'+_fqEsc(r.note)+'</span>':'')
-    +'</div><div class="row-a">'+(r.noPrice?'':_fqMoney(r.amount))+'</div></div>'+_fqFineHTML(r.fine);
+    +'</div><div class="row-a">'+_fqRowAmt(r)+'</div></div>'+_fqFineHTML(r.fine);
 }
 // Combined quotes only: the band's fine line names both halves so the family sees the split up top.
 function _fqSplitText(model){
@@ -13037,10 +13085,13 @@ function _fqSheetCSS(){
   +'.seclab{margin:14pt 0 8pt;}'
   +'.seclab .kick{font-size:8.25pt;letter-spacing:.22em;}'
   +'.seclab-t{font-family:'+_FQ2_SERIF+';font-weight:600;font-size:15pt;color:'+F.slate+';margin-top:4pt;}'
-  +'.disc{background:'+F.warm+';border-left:2.25pt solid '+F.slate+';padding:9pt 15pt;margin-bottom:10pt;}'
+  // No tan callout boxes on family outputs (Martice 12/12 BINDING, gap #27): notes and disclaimers
+  // are plain small text under a thin rule; card / table headers and picked rows keep their
+  // keylines and lose the fill.
+  +'.disc{border-top:0.5pt solid '+F.hair+';padding:7pt 0 0;margin-bottom:10pt;}'
   +'.disc p{margin:0;font-size:8.25pt;line-height:12.8pt;color:'+F.grey+';}'
   +'.payopt{border:1pt solid '+F.tierbrd+';background:'+F.cream+';margin-bottom:10pt;}'
-  +'.pay-hd{background:'+F.warm+';border-left:2.25pt solid '+F.orange+';border-bottom:0.7pt solid '+F.tierbrd+';'
+  +'.pay-hd{border-left:2.25pt solid '+F.orange+';border-bottom:0.7pt solid '+F.tierbrd+';'
   +'padding:4pt 15pt 3pt;display:flex;align-items:flex-end;justify-content:space-between;gap:24pt;}'
   +'.pay-hd-t{font-family:'+_FQ2_SERIF+';font-weight:600;font-size:15pt;line-height:1;color:'+F.slate+';}'
   +'.pay-figs{display:flex;gap:24pt;}'
@@ -13066,7 +13117,7 @@ function _fqSheetCSS(){
   +'.c-pick{font-size:7.4pt;font-weight:700;color:'+F.orange+';margin-left:6pt;}'
   +'.bud{display:flex;align-items:baseline;justify-content:space-between;gap:20pt;padding:8pt 12pt;'
   +'border-left:2.25pt solid transparent;border-bottom:0.5pt solid '+F.rowline+';}'
-  +'.bud.best{background:'+F.warm+';border-left-color:'+F.orange+';}.bud.last{border-bottom:none;}'
+  +'.bud.best{border-left-color:'+F.orange+';}.bud.last{border-bottom:none;}'
   +'.bud-l{font-size:10pt;font-weight:700;color:'+F.ink+';}'
   +'.bud-s{font-size:8.25pt;color:'+F.grey+';margin-top:2pt;}'
   +'.bud-v{font-size:13pt;font-weight:700;color:'+F.slate+';font-variant-numeric:tabular-nums;white-space:nowrap;}'
@@ -13078,21 +13129,21 @@ function _fqSheetCSS(){
   +'.v-sect-row{display:flex;align-items:baseline;justify-content:space-between;gap:12pt;margin-top:3pt;}'
   +'.v-sect-t{font-family:'+_FQ2_SERIF+';font-weight:600;font-size:13.5pt;line-height:1.1;color:'+F.head+';}'
   +'.v-sect-tag{font-size:8.25pt;color:'+F.muted+';white-space:nowrap;}'
-  +'.v-banner{background:#FDF1EC;border-left:2.25pt solid '+F.orange+';padding:4.5pt 12pt 3pt;font-size:8.25pt;line-height:11.5pt;color:'+F.ink+';margin:0 0 5pt;}'
+  +'.v-banner{padding:2pt 0 3pt;font-size:8.25pt;line-height:11.5pt;color:'+F.ink+';margin:0 0 5pt;}'
   +'.v-banner-h{font-weight:700;color:'+F.orange+';}'
   +'.v-t{width:100%;border-collapse:collapse;border:1pt solid '+F.tierbrd+';background:'+F.cream+';table-layout:fixed;font-variant-numeric:tabular-nums;}'
-  +'.v-t th{background:'+F.warm+';font-size:6.8pt;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:'+F.muted+';'
+  +'.v-t th{font-size:6.8pt;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:'+F.muted+';'
   +'padding:4.3pt 8pt 3.9pt;line-height:1;border-bottom:0.7pt solid '+F.tierbrd+';white-space:nowrap;}'
   +'.v-t th:first-child{border-left:2.25pt solid '+F.orange+';padding-left:10pt;}.v-t td:first-child{padding-left:10pt;}'
   +'.v-t th.l,.v-t td.l{text-align:left;}.v-t th.r,.v-t td.r{text-align:right;}'
   +'.v-t td{padding:2.2pt 8pt;border-bottom:0.5pt solid '+F.rowline+';vertical-align:top;}'
-  +'.v-t tr:last-child td{border-bottom:none;}.v-t tr.hl td{background:'+F.warm+';}.v-t tr.hl td:first-child{box-shadow:inset 2.25pt 0 0 '+F.orange+';}'
+  +'.v-t tr:last-child td{border-bottom:none;}.v-t tr.hl td:first-child{box-shadow:inset 2.25pt 0 0 '+F.orange+';}'
   +'.v-ln{line-height:11.5pt;white-space:nowrap;}.v-ln.sm{line-height:9pt;}'
   +'.v-plan{font-size:9.4pt;font-weight:700;color:'+F.ink+';}.v-mo{font-size:9.4pt;font-weight:700;color:'+F.slate+';}'
   +'.v-tx{font-size:9.4pt;color:'+F.bodytx+';}.v-sm{font-size:7.4pt;color:'+F.grey+';}.v-apr{font-size:7.4pt;color:'+F.aprgrey+';}'
   +'.v-tag{display:inline-block;width:42pt;text-align:left;margin-left:4pt;}.v-tag .pill{font-size:7.1pt;padding:0.6pt 5pt;line-height:1.1;}'
   +'.v-note{font-size:7.9pt;line-height:10.8pt;color:'+F.grey+';margin:4pt 0 0;}'
-  +'.v-chosen{display:flex;justify-content:space-between;gap:16pt;align-items:center;background:'+F.warm+';border-left:2.25pt solid '+F.orange+';padding:6pt 12pt;margin:8pt 0 2pt;}'
+  +'.v-chosen{display:flex;justify-content:space-between;gap:16pt;align-items:center;border-left:2.25pt solid '+F.orange+';padding:6pt 12pt;margin:8pt 0 2pt;}'
   +'.v-chosen .kick{font-size:7.1pt;letter-spacing:.2em;}.v-chosen-t{font-size:10.5pt;line-height:13pt;font-weight:700;color:'+F.slate+';margin-top:3pt;}'
   +'.v-chosen-s{font-size:7.6pt;line-height:10pt;color:'+F.grey+';}'
   +'.p2v .disc{margin:10pt 0 0;}'
@@ -13107,10 +13158,11 @@ function _fqSheetCSS(){
 }
 function _fqRenderHTML(model){
   // PAGE 1 — the quote
+  // No family name: no "Prepared with care for" and no name line, never "Your Family" (gap #31, app r67).
   var p1='<div class="sheet">'+_fqHeaderHTML(model.typeLabel, model.scopeLine)+'<div class="body">'
-    +'<div class="eyebrow">Prepared with care for</div>'
-    +'<h1 class="fam">'+_fqEsc(model.clientName||'Your Family')+'</h1>'
-    +'<div class="venue">'+_fqEsc(model.venueLine)+'</div>';
+    +(model.clientName
+      ? '<div class="eyebrow">Prepared with care for</div><h1 class="fam">'+_fqEsc(model.clientName)+'</h1><div class="venue">'+_fqEsc(model.venueLine)+'</div>'
+      : '<div class="venue" style="margin-top:0;padding-top:24.5pt;">'+_fqEsc(model.venueLine)+'</div>');
   p1+='<div class="band"><div><div class="band-t">Your arrangements</div>'
     +'<div class="band-d">'+_fqEsc(model.arrangements)+'</div></div>'
     +'<div class="band-r"><div class="band-l">'+_fqEsc(model.totalLabel||'Estimated total')+'</div>'
@@ -13142,12 +13194,12 @@ function _fqRenderHTML(model){
   if(model.hasPage2 && model.pay.v2){
     // Combined quote (2026-12-01): the same blocks the PDF draws, one Letter page.
     p2='<div class="sheet page2 p2v">'
-      +_fqHeaderHTML('Payment Options','For '+_fqEsc(model.clientName||'Your Family')+' &nbsp;·&nbsp; '+_fqPaySubtitle(model,' &nbsp;·&nbsp; '))
+      +_fqHeaderHTML('Payment Options',(model.clientName?'For '+_fqEsc(model.clientName)+' &nbsp;·&nbsp; ':'')+_fqPaySubtitle(model,' &nbsp;·&nbsp; '))
       +'<div class="body">'+_fqPay2HTML(model)+'</div>'+_fqFooterHTML()+'</div>';
   } else if(model.hasPage2){
     var pay=model.pay;
     p2='<div class="sheet page2">'
-      +_fqHeaderHTML('Payment Options','For '+_fqEsc(model.clientName||'Your Family')+' &nbsp;·&nbsp; '+_fqPaySubtitle(model,' &nbsp;·&nbsp; '))
+      +_fqHeaderHTML('Payment Options',(model.clientName?'For '+_fqEsc(model.clientName)+' &nbsp;·&nbsp; ':'')+_fqPaySubtitle(model,' &nbsp;·&nbsp; '))
       +'<div class="body"><div class="p2-head"><div class="kick" style="font-size:8.25pt;letter-spacing:.24em;">Ways to plan for this</div>'
       +'<h2>'+_fqEsc(_fqPayHeadline(pay))+'</h2>'
       +'<p>'+_fqEsc(_fqPayIntro(pay,model))+'</p></div>';
@@ -13157,6 +13209,8 @@ function _fqRenderHTML(model){
     } else { p2+='<div style="height:12pt;"></div>'; }
     if(pay.scope==='fh'){
       p2+=_fqMaximaCardHTML(pay.maxima);
+      var _sn=_fqFhSignNote(pay.maxima);
+      if(_sn) p2+='<p class="fh-sign-note" style="font-size:9.4pt;line-height:1.55;color:'+_FQ2.grey+';margin:0 0 10pt;">'+_fqEsc(_sn)+'</p>';
       p2+=_fqDiscHTML('These estimates are for illustration only and are not a contract. Amounts depend on age and may change. Your Family Service Director will provide exact figures and terms when you are ready.');
     } else if(pay.scope==='cem'){
       p2+=_fqFinCardsHTML(pay.cemBase, pay.cemPlan);
@@ -13313,7 +13367,7 @@ function _fqCompareModel(opts){
     kind: opts.kind,
     scopeLine: opts.scopeLabel + ' · ' + _fqLongDate(now) + ' · Valid through ' + _fqShortDate(valid),
     clientName: opts.clientName || '',
-    venueLine: 'Washington Memorial Park · Prepared by ' + bwCurrentAdvisor().name + ', Family Service Director',
+    venueLine: _fqVenueLine(opts.kind === 'fh'),
     options: options,
     anySublabel: anySub,
     diff: diff,
@@ -13341,7 +13395,7 @@ function _fqCmpRowHTML(r, t){
   return '<div style="display:flex;align-items:baseline;justify-content:space-between;gap:20px;padding:'+t.rowPad+'px 0;border-bottom:1px solid '+_FQ.hair+';">'
     +'<div><span style="font-size:'+t.base+'px;font-weight:600;color:'+_FQ.bodyDark+';">'+_fqEsc(r.name)+'</span>'
     +(r.note?'<span style="font-size:'+(t.base-2.5)+'px;color:'+_FQ.m2+';margin-left:8px;">'+_fqEsc(r.note)+'</span>':'')
-    +'</div><div style="font-variant-numeric:tabular-nums;font-size:'+t.base+'px;color:'+_FQ.navy+';font-weight:600;">'+(r.noPrice?'':_fqMoney(r.amount))+'</div></div>';
+    +'</div><div style="font-variant-numeric:tabular-nums;font-size:'+t.base+'px;color:'+_FQ.navy+';font-weight:600;">'+_fqRowAmt(r)+'</div></div>';
 }
 function _fqCompareFigHTML(label, value, accent, t){
   return '<div style="text-align:right;white-space:nowrap;">'
@@ -13353,7 +13407,7 @@ function _fqCompareFigHTML(label, value, accent, t){
 function _fqCompareColHTML(o, t, model){
   var accent = (o.letter === 'A') ? _FQ.navy : _FQ.orange;
   var h = '<div class="cmpcol" style="flex:1 1 0;min-width:0;border:1px solid ' + _FQ.cardBorder + ';background:' + _FQ.sheet + ';">'
-    + '<div style="background:' + _FQ2.warm + ';border-left:3px solid ' + accent + ';border-bottom:1px solid ' + _FQ.cardBorder + ';padding:11px 14px;">'
+    + '<div style="border-left:3px solid ' + accent + ';border-bottom:1px solid ' + _FQ.cardBorder + ';padding:11px 14px;">'
     + '<div style="font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:' + _FQ.orange + ';font-weight:700;">Option ' + _fqEsc(o.letter)
     + (o.note ? '<span style="color:' + _FQ.m2 + ';font-weight:600;letter-spacing:.1em;"> · ' + _fqEsc(o.note) + '</span>' : '') + '</div>'
     + '<div style="font-family:' + _FQ2_SERIF + ';font-weight:600;font-size:' + t.sName + 'px;color:' + _FQ.navyDark + ';margin-top:4px;line-height:1.2;">' + _fqEsc(o.label) + '</div>'
@@ -13402,9 +13456,11 @@ function _fqRenderCompareHTML(model){
   var t = _fqPickCompareTier(model);
   var sheet = 'width:850px;margin:0 auto;background:' + _FQ.sheet + ';box-shadow:0 1px 3px rgba(26,35,50,.12),0 22px 60px rgba(26,35,50,.13);';
   var p = '<div class="sheet" style="' + sheet + '">' + _fqHeaderHTML(model.typeLabel, model.scopeLine);
-  p += '<div style="padding:26px 56px 0;"><div style="font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:' + _FQ.orange + ';font-weight:700;">Prepared with care for</div>'
-    + '<h1 style="font-family:' + _FQ2_SERIF + ';font-weight:600;font-size:22px;color:' + _FQ.navyDark + ';margin:6px 0 0;">' + _fqEsc(model.clientName || 'Your Family') + '</h1>'
-    + '<div style="font-size:13.5px;color:' + _FQ.m1 + ';margin-top:6px;">' + _fqEsc(model.venueLine) + '</div></div>';
+  // No family name: no "Prepared with care for" and no name line (gap #31, app r67).
+  p += '<div style="padding:26px 56px 0;">'
+    + (model.clientName ? '<div style="font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:' + _FQ.orange + ';font-weight:700;">Prepared with care for</div>'
+      + '<h1 style="font-family:' + _FQ2_SERIF + ';font-weight:600;font-size:22px;color:' + _FQ.navyDark + ';margin:6px 0 0;">' + _fqEsc(model.clientName) + '</h1>' : '')
+    + '<div style="font-size:13.5px;color:' + _FQ.m1 + ';margin-top:' + (model.clientName ? '6px' : '0') + ';">' + _fqEsc(model.venueLine) + '</div></div>';
   // Difference callout — the one number the family is looking for, said in words and in figures.
   var a = model.options[0], b = model.options[1];
   var diffTxt, diffColor = _FQ.navy;
@@ -13699,9 +13755,12 @@ async function _fqBuildPDFBytes(model){
   newPage();
   masthead(model.typeLabel, model.scopeLine);
 
-  track('Prepared with care for', M, y-8.25, sansH, 8.25, ORANGE, 0.24);
-  y -= 8.25 + 3.75 + tier.name*0.78;
-  page.drawText(clean(model.clientName||'Your Family'),{x:M,y:y,size:tier.name,font:serif,color:HEAD});
+  // No family name: no "Prepared with care for" and no name line, never "Your Family" (gap #31, app r67).
+  if(model.clientName){
+    track('Prepared with care for', M, y-8.25, sansH, 8.25, ORANGE, 0.24);
+    y -= 8.25 + 3.75 + tier.name*0.78;
+    page.drawText(clean(model.clientName),{x:M,y:y,size:tier.name,font:serif,color:HEAD});
+  } else y -= 8.25;
   y -= 4.5 + tier.subl;
   page.drawText(clean(model.venueLine),{x:M,y:y,size:tier.subl,font:sans,color:GREY});
 
@@ -13738,12 +13797,11 @@ async function _fqBuildPDFBytes(model){
       y -= 1.5;
       g.rows.forEach(function(r){
         y -= tier.rowPad + tier.row*0.78;
-        // An owned-space row (r.noPrice) has no amount column, so it may run the full width.
-        var rName = r.noPrice ? trunc(r.name, sansB, tier.row, RX-M) : clean(r.name);
+        var rName = clean(r.name);
         var nameW = sansB.widthOfTextAtSize(rName, tier.row);
         page.drawText(rName,{x:M,y:y,size:tier.row,font:sansB,color:INK});
         if(r.note) page.drawText(clean(r.note),{x:M+nameW+5,y:y,size:tier.sub,font:sans,color:SUBTLE});
-        if(!r.noPrice) rt(_fqMoney(r.amount), RX, y, sansB, tier.row, SLATE);
+        rt(_fqRowAmt(r), RX, y, sansB, tier.row, SLATE);   // "No charge" for an included $0 item (gap #31)
         y -= tier.rowPad*0.6;
         page.drawLine({start:{x:M,y:y},end:{x:RX,y:y},thickness:0.5,color:LINE});
         drawFine(r.fine);
@@ -13860,7 +13918,7 @@ async function _fqBuildPDFBytes(model){
   if(model.hasPage2){
     var pay=model.pay;
     function payPage(sub){
-      newPage(); masthead('Payment Options', sub||('For '+clean(model.clientName||'Your Family')+'  \xb7  '+_fqPaySubtitle(model,'  \xb7  ')));
+      newPage(); masthead('Payment Options', sub||((model.clientName?'For '+clean(model.clientName)+'  \xb7  ':'')+_fqPaySubtitle(model,'  \xb7  ')));
     }
     function need(h){ if(y-h < 74){ payPage('Payment options, continued'); return true; } return false; }
     function pill(txt,x,yy,sz){
@@ -13869,15 +13927,15 @@ async function _fqBuildPDFBytes(model){
       page.drawText(clean(txt),{x:x+7.5,y:yy,size:sz,font:sansH,color:ORANGE});
       return pw;
     }
+    // Plain small text under a thin rule, no tan box (Martice 12/12 BINDING, gap #27).
     function discBlock(txt){
-      var lines=wrap(txt,sans,8.25,RX-M-30), h=lines.length*12.8+18;
+      var lines=wrap(txt,sans,8.25,RX-M), h=lines.length*12.8+12;
       need(h+8);
-      page.drawRectangle({x:M,y:y-h,width:RX-M,height:h,color:WARM});
-      page.drawRectangle({x:M,y:y-h,width:2.25,height:h,color:SLATE});
-      var fy=y-15; lines.forEach(function(ln){ page.drawText(ln,{x:M+15,y:fy,size:8.25,font:sans,color:GREY}); fy-=12.8; });
+      page.drawLine({start:{x:M,y:y},end:{x:RX,y:y},thickness:0.5,color:HAIR});
+      var fy=y-14; lines.forEach(function(ln){ page.drawText(ln,{x:M,y:fy,size:8.25,font:sans,color:GREY}); fy-=12.8; });
       y-=(h+10);
     }
-    // Cemetery financing: one bordered card per down tier, warm header + orange left keyline.
+    // Cemetery financing: one bordered card per down tier, header + orange left keyline (no fill, gap #27).
     function tierCard(label, base, key){
       // Only the plans we offer: a term under the $50/mo minimum is left out, and a card with no
       // plan left is not drawn (2026-12-04; _fqFinCardsHTML does the same for print).
@@ -13888,7 +13946,6 @@ async function _fqBuildPDFBytes(model){
       need(cardH+10);
       var top=y, bot=y-cardH;
       page.drawRectangle({x:M,y:bot,width:RX-M,height:cardH,borderColor:TIERBRD,borderWidth:1});
-      page.drawRectangle({x:M,y:top-hdrH,width:RX-M,height:hdrH,color:WARM});
       page.drawRectangle({x:M,y:top-hdrH,width:2.25,height:hdrH,color:ORANGE});
       page.drawLine({start:{x:M,y:top-hdrH},end:{x:RX,y:top-hdrH},thickness:0.7,color:TIERBRD});
       page.drawText(clean(label),{x:M+15,y:top-17.5,size:15,font:serif,color:SLATE});
@@ -13931,7 +13988,7 @@ async function _fqBuildPDFBytes(model){
       var hdrH=32;
       need(hdrH+10);
       var top=y, bot=y-hdrH;
-      page.drawRectangle({x:M,y:bot,width:RX-M,height:hdrH,color:WARM,borderColor:TIERBRD,borderWidth:1});
+      page.drawRectangle({x:M,y:bot,width:RX-M,height:hdrH,borderColor:TIERBRD,borderWidth:1});   // no tan fill (gap #27)
       page.drawRectangle({x:M,y:bot,width:2.25,height:hdrH,color:ORANGE});
       var ty=top-20.5;
       page.drawText(clean('Your plan'),{x:M+15,y:ty,size:15,font:serif,color:SLATE});
@@ -13981,7 +14038,6 @@ async function _fqBuildPDFBytes(model){
       need(cardH+10);
       var top=y, bot=y-cardH;
       page.drawRectangle({x:M,y:bot,width:RX-M,height:cardH,borderColor:TIERBRD,borderWidth:1});
-      page.drawRectangle({x:M,y:top-hdrH,width:RX-M,height:hdrH,color:WARM});
       page.drawRectangle({x:M,y:top-hdrH,width:2.25,height:hdrH,color:ORANGE});
       page.drawLine({start:{x:M,y:top-hdrH},end:{x:RX,y:top-hdrH},thickness:0.7,color:TIERBRD});
       page.drawText(clean(title),{x:M+15,y:top-17.5,size:15,font:serif,color:SLATE});
@@ -13996,7 +14052,7 @@ async function _fqBuildPDFBytes(model){
       track('Plan', cPlan, hy, sansB, 7.9, MUTED, 0.12);
       var a=trackW('Monthly',sansB,7.9,0.12); track('Monthly', cMoR-a, hy, sansB, 7.9, MUTED, 0.12);
       var b=trackW('Term',sansB,7.9,0.12);    track('Term', cTermR-b, hy, sansB, 7.9, MUTED, 0.12);
-      var c=trackW('Total',sansB,7.9,0.12);   track('Total', cTotR-c, hy, sansB, 7.9, MUTED, 0.12);
+      var c=trackW('Total paid',sansB,7.9,0.12);   track('Total paid', cTotR-c, hy, sansB, 7.9, MUTED, 0.12);
       page.drawLine({start:{x:cPlan,y:hy-5},end:{x:cTotR,y:hy-5},thickness:0.6,color:LINE});
       var ry=hy-5-rowH+3;
       plans.forEach(function(p,i){
@@ -14040,7 +14096,7 @@ async function _fqBuildPDFBytes(model){
       var ry=y-21;
       top5.forEach(function(r){
         var best=(r.total===bestVal);
-        if(best){ page.drawRectangle({x:M+1,y:ry-9,width:RX-M-2,height:rowH-4,color:WARM}); page.drawRectangle({x:M+1,y:ry-9,width:2.25,height:rowH-4,color:ORANGE}); }
+        if(best){ page.drawRectangle({x:M+1,y:ry-9,width:2.25,height:rowH-4,color:ORANGE}); }   // keyline only, no tan fill (gap #27)
         page.drawText(trunc(r.label,sansB,10.1,RX-M-150),{x:M+13,y:ry,size:10.1,font:sansB,color:HEAD});
         rt(_fqMoney(r.total)+'/mo', RX-13, ry, sansH, 12, best?ORANGE:SLATE);
         page.drawText(clean('cemetery '+_fqMoney(r.cemMo)+'/mo  +  funeral plan '+_fqMoney(r.fhMo)+'/mo'+(best?'    \xb7  closest to your target':'')),
@@ -14054,7 +14110,7 @@ async function _fqBuildPDFBytes(model){
     // page draws the same blocks). No pagination: if the blocks run long, the body is scaled to
     // fit above the footer, the same last resort page 1 uses.
     async function drawPay2(){
-      var W=RX-M, PAD=8, TAG=46, BANNERBG=C('#FDF1EC');
+      var W=RX-M, PAD=8, TAG=46;
       payPage();
       var p2Index=doc.getPageCount()-1;
       function segFont(s){ return (s==='plan'||s==='mo')?sansH:sans; }
@@ -14093,7 +14149,6 @@ async function _fqBuildPDFBytes(model){
         var tot=hdrH; b.rows.forEach(function(r){ tot+=rowH(r); });
         var top=y;
         page.drawRectangle({x:M,y:top-tot,width:W,height:tot,color:CREAM,borderColor:TIERBRD,borderWidth:1});
-        page.drawRectangle({x:M,y:top-hdrH,width:W,height:hdrH,color:WARM});
         page.drawRectangle({x:M,y:top-hdrH,width:2.25,height:hdrH,color:ORANGE});
         page.drawLine({start:{x:M,y:top-hdrH},end:{x:RX,y:top-hdrH},thickness:0.7,color:TIERBRD});
         b.cols.forEach(function(c,i){
@@ -14103,7 +14158,7 @@ async function _fqBuildPDFBytes(model){
         var ry=top-hdrH;
         b.rows.forEach(function(r,ri){
           var h=rowH(r);
-          if(r.hl){ page.drawRectangle({x:M+0.5,y:ry-h,width:W-1,height:h,color:WARM}); page.drawRectangle({x:M+0.5,y:ry-h,width:2.25,height:h,color:ORANGE}); }
+          if(r.hl){ page.drawRectangle({x:M+0.5,y:ry-h,width:2.25,height:h,color:ORANGE}); }   // keyline only, no tan fill (gap #27)
           r.cells.forEach(function(cell,ci){
             var span=r.span&&ci===1, x0=xs[ci], xR=span?RX:x0+b.cols[ci].w*W, right=span?true:!!b.cols[ci].r;
             var ly=ry-2.2;
@@ -14128,8 +14183,7 @@ async function _fqBuildPDFBytes(model){
           var tl=wrap(b.text,sansH,10.5,tw), sl=wrap(b.parts,sans,7.6,tw);
           var hh=6+7.1+3+tl.length*13+sl.length*10+6;
           y-=8;
-          page.drawRectangle({x:M,y:y-hh,width:W,height:hh,color:WARM});
-          page.drawRectangle({x:M,y:y-hh,width:2.25,height:hh,color:ORANGE});
+          page.drawRectangle({x:M,y:y-hh,width:2.25,height:hh,color:ORANGE});   // keyline only, no tan fill (gap #27)
           var cy=y-6-7.1;
           track(b.title, M+12, cy, sansH, 7.1, ORANGE, 0.2);
           cy-=3;
@@ -14151,12 +14205,11 @@ async function _fqBuildPDFBytes(model){
           if(b.tag) rt(b.tag, RX, y, sans, 8.25, MUTED);
           y-=6;
         } else if(b.type==='banner'){
-          var bl=wrap(b.body,sans,8.25,W-24), bh=4.5+11.5*(1+bl.length)+3;
-          page.drawRectangle({x:M,y:y-bh,width:W,height:bh,color:BANNERBG});
-          page.drawRectangle({x:M,y:y-bh,width:2.25,height:bh,color:ORANGE});
-          var by=y-4.5-8.6;
-          page.drawText(clean(b.head),{x:M+12,y:by,size:8.25,font:sansH,color:ORANGE});
-          bl.forEach(function(ln){ by-=11.5; page.drawText(ln,{x:M+12,y:by,size:8.25,font:sans,color:INK}); });
+          // Plain small text, no tinted box (Martice 12/12 BINDING, gap #27).
+          var bl=wrap(b.body,sans,8.25,W), bh=2+11.5*(1+bl.length)+3;
+          var by=y-2-8.6;
+          page.drawText(clean(b.head),{x:M,y:by,size:8.25,font:sansH,color:ORANGE});
+          bl.forEach(function(ln){ by-=11.5; page.drawText(ln,{x:M,y:by,size:8.25,font:sans,color:INK}); });
           y-=bh+5;
         } else if(b.type==='table'){
           vTable(b);
@@ -14164,11 +14217,11 @@ async function _fqBuildPDFBytes(model){
           y-=4;
           wrap(b.text,sans,7.9,W).forEach(function(ln){ y-=10.8; page.drawText(ln,{x:M,y:y+2,size:7.9,font:sans,color:GREY}); });
         } else if(b.type==='disc'){
-          var dl=wrap(b.text,sans,8.25,W-30), dh=dl.length*12.8+18;
+          // Plain small text under a thin rule, no tan box (gap #27).
+          var dl=wrap(b.text,sans,8.25,W), dh=dl.length*12.8+12;
           y-=10;
-          page.drawRectangle({x:M,y:y-dh,width:W,height:dh,color:WARM});
-          page.drawRectangle({x:M,y:y-dh,width:2.25,height:dh,color:SLATE});
-          var dy=y-15; dl.forEach(function(ln){ page.drawText(ln,{x:M+15,y:dy,size:8.25,font:sans,color:GREY}); dy-=12.8; });
+          page.drawLine({start:{x:M,y:y},end:{x:RX,y:y},thickness:0.5,color:HAIR});
+          var dy=y-14; dl.forEach(function(ln){ page.drawText(ln,{x:M,y:dy,size:8.25,font:sans,color:GREY}); dy-=12.8; });
           y-=dh;
         }
       });
@@ -14200,6 +14253,8 @@ async function _fqBuildPDFBytes(model){
 
     if(pay.scope==='fh'){
       maximaCard(pay.maxima);
+      var sn=_fqFhSignNote(pay.maxima);   // what is due at signing (gap #28)
+      if(sn){ wrap(sn,sans,9.4,RX-M).forEach(function(ln){ need(14); y-=13; page.drawText(ln,{x:M,y:y,size:9.4,font:sans,color:GREY}); }); y-=10; }
       discBlock('These estimates are for illustration only and are not a contract. Amounts depend on age and may change. Your Family Service Director will provide exact figures and terms when you are ready.');
     } else if(pay.scope==='cem'){
       financeCards(pay.cemBase, pay.cemPlan);
@@ -14354,15 +14409,17 @@ function buildCombExportText() {
   out += d + '\n' + '-'.repeat(48) + '\n';
   function fmtA(n){ return '$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
   function fmtLn(lbl, amt){ var pad=Math.max(1,42-lbl.length); return lbl+' '.repeat(pad)+fmtA(amt)+'\n'; }
+  // Family text: no owned space (gap #26), no staff-only label wording (gap #30), an included $0
+  // item reads "No charge" (gap #31).
+  function itemLn(l){ return _fqIsNoCharge(l) ? (function(lb){ return lb+' '.repeat(Math.max(1,42-lb.length))+'No charge\n'; })(bwFamilyLabel(l.label)) : fmtLn(bwFamilyLabel(l.label),l.amount); }
   if (_combCemLines && _combCemLines.length) {
     out += '\nCEMETERY SERVICES\n';
-    if (_combCemOwned) out += _combCemOwned + '\n';
-    _combCemLines.filter(function(l){return !l.isDiscount&&l.amount>0;}).forEach(function(l){out+=fmtLn(l.label,l.amount);});
+    _combCemLines.filter(function(l){return !l.isDiscount&&(l.amount>0||_fqIsNoCharge(l));}).forEach(function(l){out+=itemLn(l);});
     _combCemLines.filter(function(l){return l.isDiscount;}).forEach(function(l){out+='- '+fmtLn(l.label,l.amount);});
   }
   if (_combFhLines && _combFhLines.length) {
     out += '\nFUNERAL HOME SERVICES\n';
-    _combFhLines.filter(function(l){return !l.isDiscount&&l.amount>0;}).forEach(function(l){out+=fmtLn(l.label,l.amount);});
+    _combFhLines.filter(function(l){return !l.isDiscount&&l.amount>0;}).forEach(function(l){out+=itemLn(l);});
     _combFhLines.filter(function(l){return l.isDiscount;}).forEach(function(l){out+='- '+fmtLn(l.label,l.amount);});
   }
   // Totals come from the globals combUpdate() computes, not from scraping the panel's DOM back
@@ -14421,7 +14478,7 @@ function printCombQuote() {
     typeLabel:  'Combined Family Quote',
     scopeLabel: 'Cemetery & Funeral Home',
     clientName: clientName,
-    notes:      '',
+    notes:      _fqCombNotes(),   // the cemetery and funeral home quote notes (gap #31)
     showPayment: true,
     cemAtNeed:  _bwCombAtNeed(), fhAtNeed: _bwCombAtNeed(),   // one need type per combined quote
     maxima:     _fhMaximaForPdf(fhTotal),   // per person, $500 minimum down, picked plan (12/18, gap #19/#20)
@@ -15455,10 +15512,11 @@ function resetFHQuote() {
   // A new family starts with no payment details (app X1, Martice 12/21): the WA Maxima date of
   // birth, age and down payment (and their mirrors on the Combined tab), and the Combined
   // tab's picked down / term / funeral home plan. A saved quote restores its own after this.
-  // Person 2's WA Maxima boxes too (two-person quotes, Martice 12/18). All of the Combined tab's
-  // picks, the funeral home's picked plans included (a saved quote restores its own after this).
+  // Person 2's WA Maxima boxes too (two-person quotes, Martice 12/18). The Combined tab's funeral
+  // home picks (plans, due at signing): since gap #29 the cemetery picks are saved with the
+  // cemetery quote and cleared by its own reset, as the funeral home's are by this one.
   ['fhInsDOB','fhInsAge','fhInsDown','combFhAge','combFhDown','fhInsDOB2','fhInsAge2','fhInsDown2','combFhAge2','combFhDown2'].forEach(function(id){ var e = el(id); if (e) e.value = ''; });
-  if (typeof _combPayReset === 'function') _combPayReset();
+  if (typeof _combPayReset === 'function') _combPayReset('fh');
   fhUpdate();
 }
 
@@ -17010,7 +17068,7 @@ function captureCemState() {
       if (e.id) fieldIds.push(e.id);
     });
   }
-  return {
+  var st = {
     fields: captureFieldState(fieldIds),
     customLines: captureCustomLines('cemCustomLines'),
     discounts: captureDiscountRows('cemDiscountList'),
@@ -17023,6 +17081,10 @@ function captureCemState() {
     lines: _bwCaptureLines(typeof _cemLines !== 'undefined' ? _cemLines : []),
     total: _cemTotal || 0
   };
+  // The Combined panel's cemetery picks (gap #29), only when one is picked.
+  var cp = (typeof _combPayCemPick === 'function') ? _combPayCemPick() : null;
+  if (cp) st.combPick = cp;
+  return st;
 }
 function captureFhState() {
   var section = el('section-fh-quote');
@@ -17068,6 +17130,8 @@ function captureFhState() {
   if (typeof _combPay !== 'undefined' && _combPay && (_combPay.fhPlan || _combPay.fhPlan2)) {
     fhState.maximaPick = { p1: _combPay.fhPlan || '', p2: _combPay.fhPlan2 || '' };
   }
+  // "Due at signing: down payment only" on the Combined panel (gap #29), only when chosen.
+  if (typeof _combPay !== 'undefined' && _combPay && _combPay.fhSign === 'down') fhState.fhSign = 'down';
   return fhState;
 }
 
@@ -22806,6 +22870,8 @@ function _bwRestoreCemState(s) {
   if (typeof cemQuoteTypeChange === 'function') cemQuoteTypeChange();
   // restoreFieldState fires no onchange: re-show the 3rd-party breakdown and witness rows.
   if (typeof cem3pUpdate === 'function') cem3pUpdate();
+  // The Combined panel's cemetery picks come back with the quote (gap #29); older saves have none.
+  if (typeof _combPayRestoreCem === 'function') _combPayRestoreCem(s.combPick);
 }
 // Opening a saved quote replaces what is in that builder. When the counselor has typed into a
 // quote that was never saved, ask first (gap #40, Martice 12/21): Open, PDF, Send and Print on
@@ -22863,6 +22929,7 @@ function _bwRestoreFhState(s) {
   if (s.maximaPick && typeof _combPay !== 'undefined' && _combPay) {
     _combPay.fhPlan = s.maximaPick.p1 || ''; _combPay.fhPlan2 = s.maximaPick.p2 || '';
   }
+  if (typeof _combPayRestoreFhSign === 'function') _combPayRestoreFhSign(s.fhSign);   // gap #29
   fhQuoteTypeChange();
 }
 function loadSavedFhQuote(id) {
@@ -22985,7 +23052,7 @@ function _bwRepriceSnap(type, snap) {
   try { r = _bwRepriceSnapRun(type, s); }
   finally {
     payIds.forEach(function(id, i){ var e = el(id); if (e && payVals[i] !== null) e.value = payVals[i]; });
-    if (payPick) _combPay = payPick;
+    if (payPick) { _combPay = payPick; if (typeof _combPaySyncSign === 'function') _combPaySyncSign(); }
   }
   return r;
 }
@@ -23483,9 +23550,10 @@ function fhCompareUpdate() {
   if (el('fhCmpA_label')) el('fhCmpA_label').textContent = aLabel;
   if (el('fhCmpA_total')) el('fhCmpA_total').textContent = aTotal > 0 ? fmt(aTotal) : '—';
   var _fhCmpAtNeed = typeof fhQuoteType === 'function' && fhQuoteType() === 'atneed';
-  if (el('fhCmpA_monthly') && aTotal > 0 && !_fhCmpAtNeed) {
-    el('fhCmpA_monthly').textContent = finEstimateText(aTotal);
-  } else if (el('fhCmpA_monthly')) { el('fhCmpA_monthly').textContent = ''; }
+  // No monthly estimate on a funeral home option (gap #32): finEstimateText is the CEMETERY
+  // financing grid; funeral home arrangements are paid through WA Maxima (age-based), as the
+  // printed FH comparison already says by leaving it off.
+  if (el('fhCmpA_monthly')) el('fhCmpA_monthly').textContent = '';
   if (el('fhCmpA_breakdown') && _fhLines) {
     var abkd = '';
     bwFhShowLines(_fhLines).filter(function(l){return !l.isDiscount && l.amount > 0;}).forEach(function(l){
@@ -23597,9 +23665,7 @@ function calcFhBTotal() {
   if (el('fhCmpB_breakdown')) el('fhCmpB_breakdown').innerHTML = bkd;
   if (el('fhCmpB_total'))     el('fhCmpB_total').textContent   = bTotal > 0 ? fmt(bTotal) : '—';
   var _fhCmpBAtNeed = typeof fhQuoteType === 'function' && fhQuoteType() === 'atneed';
-  if (el('fhCmpB_monthly') && bTotal > 0 && !_fhCmpBAtNeed) {
-    el('fhCmpB_monthly').textContent = finEstimateText(bTotal);
-  } else if (el('fhCmpB_monthly')) { el('fhCmpB_monthly').textContent = ''; }
+  if (el('fhCmpB_monthly')) el('fhCmpB_monthly').textContent = '';   // no cemetery estimate on an FH option (gap #32)
 
   // Difference badge
   var aTotal = _fhTotal || 0;
@@ -28392,13 +28458,13 @@ var COMB_TERMS = [24, 36, 48, 60, 72];
 var COMB_MATCH = [{months:24, plan:'2 Pay'}, {months:36, plan:'3 Pay'}, {months:60, plan:'5 Pay'}];
 var COMB_FH_MIN_DOWN = 500;
 // Q5, Martice's words. The only Global Atlantic note on the family page.
-var COMB_FH_GUARANTEE = 'After two years of payments the funeral home plan is guaranteed even if passing occurs before it is paid off in full; ask your funeral director for more details.';
+var COMB_FH_GUARANTEE = 'After two years of payments the funeral home plan is guaranteed even if passing occurs before it is paid off in full; ask your Family Service Director for more details.';   // FSD, not funeral director (Martice 12/08)
 var COMB_PAY_DISCLAIMER = 'All figures are estimates for illustration only and are not a financing offer or contract. Your Family Service Director will give you exact figures and terms.';
-// The counselor's picks on the combined Payment Options panel. Not saved with the quote (the old
-// budget box was not either); a reload starts from "all tiers, nothing chosen".
+// The counselor's picks on the combined Payment Options panel. Since 12/21 they are saved with the
+// quotes they belong to: down / downAmt / months with the cemetery quote (gap #29), fhPlan /
+// fhPlan2 (gap #20) and fhSign (gap #29) with the funeral home quote; each comes back on reopen.
 // fhPlan / fhPlan2: the WA Maxima plan picked for person 1 / person 2 of the funeral home quote
-// (picked here or on the funeral home builder's table). Since 12/21 (gap #20) the funeral home
-// picks are saved with the funeral home quote, so they belong to the funeral home side.
+// (picked here or on the funeral home builder's table).
 var _combPay = { down: 'all', downAmt: 0, months: 0, fhPlan: '', fhSign: 'both', fhPlan2: '' };
 // side: 'cem' clears the cemetery picks (a cemetery reset or load), 'fh' the funeral home picks
 // (a funeral home reset or load), nothing = both (the Combined tab's own reset).
@@ -28409,6 +28475,47 @@ function _combPayReset(side) {
                fhPlan: keepFh ? c.fhPlan || '' : '', fhSign: keepFh ? c.fhSign || 'both' : 'both', fhPlan2: keepFh ? c.fhPlan2 || '' : '' };
   // The typed "Other $" down and term boxes too, or the screen keeps showing the last family's.
   if (!keepCem) ['combCemDownAmt', 'combCemMonths'].forEach(function(id) { var e = el(id); if (e) e.value = ''; });
+  if (!keepFh) _combPaySyncSign();
+}
+// Gap #29 (app PaymentTerm + FhPlan): the Combined panel's picks are saved with the quotes they
+// belong to. Cemetery: the down tier (or typed "Other $" down) and the months, with the cemetery
+// quote (captureCemState().combPick). Funeral home: the plan picks (gap #20) and "due at signing:
+// down payment only", with the funeral home quote (captureFhState().fhSign).
+function _combPayCemPick() {
+  var c = (typeof _combPay === 'object' && _combPay) ? _combPay : null;
+  if (!c || ((!c.down || c.down === 'all') && !c.months)) return null;
+  return { down: c.down || 'all', downAmt: c.down === 'other' ? (+c.downAmt || 0) : 0, months: +c.months || 0 };
+}
+function _combPayRestoreCem(pick) {
+  if (typeof _combPay !== 'object' || !_combPay) return;
+  var p = pick || {};
+  _combPay.down = p.down || 'all';
+  _combPay.downAmt = _combPay.down === 'other' ? (+p.downAmt || 0) : 0;
+  _combPay.months = +p.months || 0;
+  var d = el('combCemDownAmt'); if (d) d.value = _combPay.down === 'other' && _combPay.downAmt ? String(_combPay.downAmt) : '';
+  var mo = el('combCemMonths'); if (mo) mo.value = _combPay.months ? String(_combPay.months) : '';
+}
+function _combPayRestoreFhSign(sign) {
+  if (typeof _combPay !== 'object' || !_combPay) return;
+  _combPay.fhSign = sign === 'down' ? 'down' : 'both';
+  _combPaySyncSign();
+}
+function _combPaySyncSign() {
+  var v = (typeof _combPay === 'object' && _combPay && _combPay.fhSign === 'down') ? 'down' : 'both';
+  document.querySelectorAll('input[name="combFhSign"]').forEach(function(r) { r.checked = r.value === v; });
+}
+// The cemetery picks the combined quote uses: the Combined panel's own, else the plan typed on the
+// cemetery builder's Payment Options (guide p90: one cemetery plan), but only when that plan was
+// priced on the same cemetery total the combined quote carries (a builder changed after the pull
+// would otherwise put a plan for another amount on the PDF).
+function _combPayEffective(cemTotal) {
+  var s = (typeof _combPay === 'object' && _combPay) ? _combPay : {};
+  if ((s.down && s.down !== 'all') || s.months) return s;
+  var p = (typeof finCustomPlanFromPanel === 'function') ? finCustomPlanFromPanel() : null;
+  if (!p || !(cemTotal > 0) || Math.abs(p.downAmt + p.balance - cemTotal) >= 0.005) return s;
+  var o = {}; for (var k in s) o[k] = s[k];
+  o.down = 'other'; o.downAmt = p.downAmt; o.months = p.months;
+  return o;
 }
 // Round to the cent ONCE. 437.165 is 437.16499... in floating point; the nudge keeps it 437.17
 // everywhere (screen fmt() and PDF _fqMoney() then format the same number).
@@ -28616,8 +28723,9 @@ function combPayModel(o) {
   return m;
 }
 function combPayModelFromScreen(date) {
+  var cemPay = bwCombCemPay();   // the balance after a cemetery contract credit (gap #21)
   return combPayModel({
-    cemTotal: bwCombCemPay(),   // the balance after a cemetery contract credit (gap #21)
+    cemTotal: cemPay,
     fhTotal:  (typeof _combFhTotal  !== 'undefined' ? _combFhTotal  : 0) || 0,
     cemAtNeed: _bwCombAtNeed(), fhAtNeed: _bwCombAtNeed(),   // one need type per combined quote
     age: parseInt((el('fhInsAge') || {}).value) || 0,
@@ -28625,7 +28733,7 @@ function combPayModelFromScreen(date) {
     // Two-person funeral home quote: person 2's own policy (Martice 12/18).
     p2: (typeof _fhMaximaTwo === 'function' && _fhMaximaTwo())
       ? { age: parseInt((el('fhInsAge2') || {}).value) || 0, down: _fhMaximaDown(2) } : null,
-    sel: _combPay, date: date
+    sel: _combPayEffective(cemPay), date: date   // a cemetery builder's typed plan when the panel has no pick (gap #29)
   });
 }
 // Which parts print on the family PDF (the checkboxes under the panel). Missing box = on.
@@ -29306,7 +29414,7 @@ function bwCombQuoteModel() {
     typeLabel:  'Combined Family Quote',
     scopeLabel: 'Cemetery & Funeral Home',
     clientName: (val('cemClientName') || val('fhClientName') || '').trim(),
-    notes:      '',
+    notes:      _fqCombNotes(),   // the cemetery and funeral home quote notes (gap #31)
     showPayment: true,
     cemAtNeed:  _bwCombAtNeed(), fhAtNeed: _bwCombAtNeed(),   // one need type per combined quote
     maxima:     _fhMaximaForPdf(fhTotalVal),   // per person, $500 minimum down, picked plan (12/18, gap #19/#20)
@@ -29762,6 +29870,7 @@ async function downloadCombQuotePDF() {
         if (cd.bronzeItems)  { bronzeItems  = cd.bronzeItems;  if (typeof bronzeRender === 'function') bronzeRender(); }
         if (cd.markerItems)  { markerItems  = cd.markerItems;  if (typeof markerRender === 'function') markerRender(); }
         if (cd.portraitItems) { portraitItems = cd.portraitItems; if (typeof portraitRender === 'function') portraitRender(); }
+        if (typeof _combPayRestoreCem === 'function') _combPayRestoreCem(cd.combPick);   // gap #29
         if (typeof cemUpdate === 'function') cemUpdate();
       }
       if (fd && fd.fields) {
@@ -29790,6 +29899,7 @@ async function downloadCombQuotePDF() {
         }
         _fhNoPlanSavings = !!(fd.activePlanKey && fd.noPlanSavings);   // "Remove plan savings" (12/12); old saves: off
         if (fd.maximaPick && typeof _combPay !== 'undefined' && _combPay) { _combPay.fhPlan = fd.maximaPick.p1 || ''; _combPay.fhPlan2 = fd.maximaPick.p2 || ''; }   // gap #20
+        if (typeof _combPayRestoreFhSign === 'function') _combPayRestoreFhSign(fd.fhSign);   // gap #29
         if (typeof fhQuoteTypeChange === 'function') fhQuoteTypeChange();
         if (typeof fhUpdate === 'function') fhUpdate();
       }
@@ -31745,10 +31855,10 @@ bwApplyViewMode(bwViewMode());
 // The same lines, discount, tax and total as the summary card, as a short text message. Nothing
 // is saved or stamped: it only fills the sheet, and the counselor edits it before sending.
 function _bwTextRows(lines) {
-  var items = (lines || []).filter(function(l){ return !l.isDiscount && !l.isTax && Math.abs(l.amount || 0) >= 0.005; });
+  var items = (lines || []).filter(function(l){ return !l.isDiscount && !l.isTax && (Math.abs(l.amount || 0) >= 0.005 || _fqIsNoCharge(l)); });
   return _fqDedupeRows(items).map(function(r) {
     var tag = r.note ? (/^\u00d7/.test(r.note) ? ' ' + r.note : ' (' + r.note + ')') : '';
-    return r.name + tag + ': ' + fmt(r.amount);
+    return r.name + tag + ': ' + (r.noCharge ? 'No charge' : fmt(r.amount));
   });
 }
 function _bwTextDiscounts(lines) {
@@ -31763,7 +31873,8 @@ function bwQuoteText(kind) {
   if (kind === 'cem') {
     name  = val('cemClientName');
     title = (typeof cemQuoteType === 'function' && cemQuoteType() === 'atneed') ? 'Cemetery at-need quote' : 'Cemetery quote';
-    rows  = (_cemOwnedSpace && (_cemLines || []).length ? [_cemOwnedSpace] : []).concat(_bwTextRows(_cemLines), _bwTextDiscounts(_cemLines));
+    // Owned space stays off the family text (Martice 12/15 BINDING, gap #26).
+    rows  = _bwTextRows(_cemLines).concat(_bwTextDiscounts(_cemLines));
     tax = _bwTaxOfLines(_cemLines || []); total = _cemTotal || 0;
   } else if (kind === 'fh') {
     name  = val('fhClientName');
@@ -31773,7 +31884,7 @@ function bwQuoteText(kind) {
   } else {
     name  = val('cemClientName') || val('fhClientName');
     title = 'Cemetery and funeral home quote';
-    rows  = (_combCemOwned && (_combCemLines || []).length ? [_combCemOwned] : []).concat(_bwTextRows(_combCemLines), _bwTextRows(_combFhLines),
+    rows  = _bwTextRows(_combCemLines).concat(_bwTextRows(_combFhLines),
               _bwTextDiscounts(_combCemLines), _bwTextDiscounts(_combFhLines));
     document.querySelectorAll('#combCustomLines .custom-line-row').forEach(function(row) {
       var amt = parseFloat((row.querySelector('.cl-amt') || {}).value) || 0;

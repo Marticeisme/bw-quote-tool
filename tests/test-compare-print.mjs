@@ -358,8 +358,10 @@ console.log('\n7. FH At-Need panel');
   });
   ok('At-Need FH panel shows no monthly for Option A', r.an.a === '', r);
   ok('At-Need FH panel shows no monthly for Option B', r.an.b === '', r);
-  ok('pre-need FH panel still shows one for Option A', /\/mo/.test(r.pn), r);
-  ok('pre-need FH panel still shows one for Option B', /\/mo/.test(r.pnB), r);
+  // Gap #32 (Martice 12/21): that estimate was the CEMETERY financing grid; funeral home options are
+  // paid through WA Maxima, so pre-need shows none either now (the printed FH comparison never did).
+  ok('pre-need FH panel shows no cemetery estimate for Option A (gap #32)', r.pn === '', r);
+  ok('pre-need FH panel shows no cemetery estimate for Option B (gap #32)', r.pnB === '', r);
 }
 
 // ── 8. It still fits one page at a realistic length, and says so when B is empty ───────────
