@@ -108,6 +108,8 @@ async function open(browser) {
           cemDiscModeChange(row.querySelector('.disc-mode'));
           if (s.efg) row.querySelector('.disc-efg').checked = true;
           if (s.dd214) { const dd = row.querySelector('.disc-dd214'); if (dd) dd.checked = true; }
+          // Family 45-Day needs a date of passing, day 1-45 (gap #4, 12/21): 10 days ago.
+          if (s.mode === 'promo_family45') { const t = new Date(Date.now() - 10 * 864e5); row.querySelector('.disc-f45-date').value = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); }
         }
         (s.own || []).forEach(id => { const e = document.getElementById(id); if (e) e.checked = true; });
         cemUpdate();

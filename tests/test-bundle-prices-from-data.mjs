@@ -46,6 +46,13 @@
 //      Monticello urn vault (the vintage banner names it as taken off by the section rule), the
 //      marble urn in its place, and every other line identical.
 //
+// AMENDED 2026-12-21, gap list #5 (at-need quotes get no pre-need promotion money). At need, a Q4
+// row (promo_burial / promo_crem / promo_property) now gives $0 and prints no line; the app has
+// never priced them at need. The intended difference:
+//   f. at-need cases with a Q4 row equal the recording with its discount line removed and the
+//      total up by that discount (an exempt discount; tax is unchanged). The Veteran Space Credit
+//      still applies at need and is held to the recording as before.
+//
 // Fake Firebase only; production is never contacted. Nothing here saves or persists: the
 // "saved quotes" are state objects read from the fixture and restored in memory.
 import { chromium } from 'playwright';
@@ -242,7 +249,11 @@ console.log('\n1. Every bundle total is identical to the pre-change baseline (' 
     if (c.b === 'mausIndoor') continue;   // (a) above
     if (c.b === 'urnGarden') { if (c.p === 'none') lugNone.push(c); continue; }   // (d) above
     const r = await build(c, false);
-    const want = FIXD.quotes[key(c)];
+    let want = FIXD.quotes[key(c)];
+    if (want && c.need === 'atneed' && /^promo_(burial|crem|property)$/.test(c.p)) {   // (f) above
+      const off = want.lines.filter((l) => l.isDiscount).reduce((a, l) => a - l.amount, 0);
+      want = { ...want, lines: want.lines.filter((l) => !l.isDiscount), total: Math.round((want.total + off) * 100) / 100 };
+    }
     n++;
     const g = c.b;
     groups[g] = groups[g] || { n: 0, bad: 0 };

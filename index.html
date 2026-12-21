@@ -543,6 +543,8 @@ tr:hover td{background:var(--navy-100);}
 .disc-row .disc-dd214-wrap.on{color:#1a6b45;}
 .disc-row .disc-dd214-wrap input[type=checkbox]{margin:0;width:auto;}
 .disc-row .disc-dd214-hint{display:none;font-size:10.5px;font-weight:700;color:var(--stop);white-space:nowrap;}
+.disc-row .disc-f45-wrap{display:none;align-items:center;gap:4px;font-size:10.5px;color:var(--navy);font-weight:600;white-space:nowrap;}
+.disc-row .disc-f45-wrap input[type=date]{margin:0;width:auto;padding:4px 6px;border:1px solid var(--gray-mid);border-radius:5px;font-size:11px;}
 .disc-row .cl-remove{border:none;background:var(--red);color:#fff;border-radius:5px;padding:3px 7px;font-size:11px;cursor:pointer;white-space:nowrap;}
 .pcm-group-toggle{display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;padding:5px 0;border-bottom:1px solid var(--gray-light);margin-bottom:4px;}
 .pcm-group-toggle:hover{color:var(--navy);}
@@ -2060,6 +2062,7 @@ tr:hover td{background:var(--navy-100);}
             <label for="qWWOversize">Wilbert Way Oversized Vault Fee — $575</label>
           </div>
           <div style="font-size:11px;color:var(--text-light);margin-top:2px;">The Wilbert Bronze Burial Vault already includes Wilbert Way set-up.</div>
+          <div id="qWWNote" style="display:none;font-size:11px;font-weight:600;color:#7f1d1d;margin-top:4px;"></div>
         </div>
       </div>
 
@@ -8810,6 +8813,23 @@ function el(id) { return document.getElementById(id); }
 function val(id) { var e = el(id); return e ? e.value : ''; }
 function chk(id) { var e = el(id); return e ? e.checked : false; }
 function qty(id) { var e = el(id); return e ? (Math.max(1, parseInt(e.value) || 1)) : 1; }
+// Cemetery quantity box: blank or not a number reads 1 (as qty() does); 0 or a negative reads 0,
+// which charges nothing (app fx95d M3, 12/21). cemUpdate() uses it in place of qty().
+function _bwCemQty(id) {
+  var e = el(id); if (!e) return 1;
+  var s = String(e.value == null ? '' : e.value).trim(); if (s === '') return 1;
+  var n = parseInt(s, 10); if (isNaN(n)) return 1;
+  return n > 0 ? n : 0;
+}
+// A typed dollar amount to the cent, decimal-exact: 10.005 -> 10.01, 99.995 -> 100.00 (plain
+// Math.round(x * 100) gives 99.99 there). Blank or not a number = 0. (app fx95d M4, 12/21)
+function _bwCents(v) {
+  var n = parseFloat(v); if (!isFinite(n)) return 0;
+  var r = Math.round(Number(n + 'e2'));
+  return (isFinite(r) ? r : Math.round(n * 100)) / 100;
+}
+// Same rule for the quantity box on a cemetery list row (vault, inscription, bronze, marker, portrait).
+function _bwListQty(v) { var n = parseInt(v, 10); if (isNaN(n)) return 1; return n > 0 ? n : 0; }
 function num(id) { var e = el(id); return e ? (parseFloat(e.value) || 0) : 0; }
 function setDisp(id, n) { var e = el(id); if (e) e.textContent = (n > 0) ? fmt(n) : '—'; }
 
@@ -9788,7 +9808,8 @@ function cem3pPieces() {
     var p = v.split('|');
     pieces.push({ size: p.slice(3).join('|') || 'Memorial', install: parseFloat(p[0]) || 0, inspect: parseFloat(p[1]) || 0, admin: parseFloat(p[2]) || 250, qty: 1 });
   });
-  if (chk('q3pVaseBlock')) { var vq = qty('q3pVaseBlockQty') || 1; pieces.push({ size: 'Vase Block 12″×12″', install: 350, inspect: 175, admin: 250, qty: vq }); }
+  // Quantity 0 or below = no vase block piece (gap #13, 12/21), as on every cemetery quantity box.
+  if (chk('q3pVaseBlock') && _bwCemQty('q3pVaseBlockQty') > 0) { var vq = _bwCemQty('q3pVaseBlockQty'); pieces.push({ size: 'Vase Block 12″×12″', install: 350, inspect: 175, admin: 250, qty: vq }); }
   return pieces;
 }
 function cem3pWitnessFill(amt) {
@@ -9826,13 +9847,25 @@ function cemUpdate() {
   try {
   var lines = [];
   qsBegin(lines);
+  // A quantity box at 0 or below charges nothing (app fx95d M3, 12/21). Inside this function
+  // qty() reads 0 for 0 or a negative (blank still reads 1, as before), and the line that the
+  // box priced at $0 is left off the quote instead of printing as a $0 row. Space quantities
+  // (garden / niche / crypt) keep their floor of 1. _q0 clears on the next charged line, so a
+  // deliberately $0 line elsewhere (Scattering Service Fee) is untouched.
+  var _q0 = false;
+  var qty = function(id) { var n = _bwCemQty(id); _q0 = n === 0; return n; };
+  lines.push = function(l) {
+    if (_q0 && l && !l.isDiscount && l.amount === 0) return lines.length;
+    if (l && l.amount) _q0 = false;
+    return Array.prototype.push.apply(lines, arguments);
+  };
 
   qsAt('cem:space');
   _cemOwnedSpace = '';
   // Garden / Space
   var gardenVal = val('qGarden');
   var gardenPrice = 0, gardenEcf = 0, gardenLabel = '';
-  var gardenQty = qty('qGardenQty') || 1;
+  var gardenQty = Math.max(1, _bwCemQty('qGardenQty'));
   var spacePrice = 0;
   // Hoisted to function scope: the Burial/Urn Arrangement guards below read both, so they
   // must stay evaluable on every path through this function, not just the garden branch.
@@ -9844,7 +9877,7 @@ function cemUpdate() {
     var gSelect = el('qGarden');
     gardenLabel = gSelect ? gSelect.options[gSelect.selectedIndex].text.replace(/ \$[\d,]+$/, '') : '';
     // parts[1] = space (excl. ECF), parts[2] = exact ECF from price table
-    gardenQty = qty('qGardenQty');
+    gardenQty = Math.max(1, _bwCemQty('qGardenQty'));
     spacePrice = gardenPrice;                    // parts[1] = space-only price
     gardenEcf = parseFloat(parts[2]) || 0;           // parts[2] = exact ECF amount
     if (/^fam_/.test(parts[0]) && !FAM_ECF_ON_TOP) gardenEcf = 0;   // list price includes ECF
@@ -9922,7 +9955,7 @@ function cemUpdate() {
     // from the DOM (old markup) counts as INCLUDED so behavior can't silently change.
     var pkgItem = function(id){ var e = el(id); return !e || e.checked; };
     if (el('qBurialArrange') && chk('qBurialArrange') && scatterPlaques[gardenKey] === undefined) {
-      var baQty = qty('qBurialArrangeQty') || 1;
+      var baQty = qty('qBurialArrangeQty');
       var baTotal = 0;
       if (pkgItem('qBAItemVault'))     { var baV = bwVaultPrice('Monticello Burial Vault'); baTotal += baV * baQty; lines.push({label: 'Monticello Burial Vault' + (baQty > 1 ? ' ×' + baQty : ''), amount: baV * baQty, taxable: true}); }
       if (pkgItem('qBAItemSetting'))   { var baS = bwSettingPrice('burial'); baTotal += baS * baQty;  lines.push({label: 'Burial Vault Setting' + (baQty > 1 ? ' ×' + baQty : ''), amount: baS * baQty, taxable: true}); }
@@ -9936,7 +9969,7 @@ function cemUpdate() {
     // setting; Garden of Verses = nothing (the space only). The item boxes follow the garden.
     bwUrnBurialItemsUI(gardenKey);
     if (el('qUrnArrange') && chk('qUrnArrange') && scatterPlaques[gardenKey] === undefined) {
-      var uaQty = qty('qUrnArrangeQty') || 1;
+      var uaQty = qty('qUrnArrangeQty');
       var uaTotal = 0;
       var uaIds = { vault: 'qUAItemVault', setting: 'qUAItemSetting', recording: 'qUAItemRecording', oc: 'qUAItemOC' };
       bwUrnBurialLines(gardenKey, uaQty, function(it) { return pkgItem(uaIds[it]); }).forEach(function(l) { uaTotal += l.amount; lines.push(l); });
@@ -9985,7 +10018,7 @@ function cemUpdate() {
   }
 
   // Niche
-  var nicheP = num('qNichePrice'), nicheQ = qty('qNicheQty');
+  var nicheP = _bwCents(val('qNichePrice')), nicheQ = Math.max(1, _bwCemQty('qNicheQty'));
   // "Niche already purchased?" \u2014 mirrors qSpaceOwned for burial space: exclude the niche price &
   // ECF from the quote, but keep the inurnment arrangement items (O&C/recording/inscription) below.
   var nicheOwned = chk('qNicheOwned');
@@ -10086,7 +10119,7 @@ function cemUpdate() {
   }
 
   // Mausoleum
-  var mausP = num('qMausPrice'), mausQ = qty('qMausQty');
+  var mausP = _bwCents(val('qMausPrice')), mausQ = Math.max(1, _bwCemQty('qMausQty'));
   var mausLoc = el('qMausLocation') ? el('qMausLocation').value.trim() : '';
   var mausName = _spaceName('qMausName', 'qMausNameOther', 'qMausNameOtherRow');
   if (mausP > 0) {
@@ -10184,7 +10217,7 @@ function cemUpdate() {
   qsAt('cem:recording');
   // Surcharges
   if (chk('qAfter3'))   { var q=qty('qAfter3Qty');   lines.push({label:'After 3:00 PM Surcharge'+(q>1?' ×'+q:''),    amount:455*q, taxable:false}); }
-  if (chk('qFriSatSun')) lines.push({label:'Fri/Sat/Sun Surcharge' + (qty('qFriSatSunQty')>1?' ×'+qty('qFriSatSunQty'):''), amount:575*qty('qFriSatSunQty'), taxable:false});
+  if (chk('qFriSatSun')) { var q=qty('qFriSatSunQty'); lines.push({label:'Fri/Sat/Sun Surcharge' + (q>1?' ×'+q:''), amount:575*q, taxable:false}); }
   if (chk('qHoliday'))  { var q=qty('qHolidayQty');  lines.push({label:'Holiday Surcharge'+(q>1?' ×'+q:''),           amount:805*q, taxable:false}); }
   if (chk('qWitnessMon') && !chk('qWitnessSpecMon')) { var q=qty('qWitnessMonQty'); lines.push({label:'Witness Placement (Mon–Thu)'+(q>1?' ×'+q:''), amount:455*q, taxable:false}); }
   if (chk('qWitnessFri') && !chk('qWitnessSpecFri')) { var q=qty('qWitnessFriQty'); lines.push({label:'Witness Placement (Fri–Sun)'+(q>1?' ×'+q:''), amount:575*q, taxable:false}); }
@@ -10209,7 +10242,26 @@ function cemUpdate() {
   if (chk('qSettingCrem'))   { var q=qty('qSettingCremQty');   lines.push({label:'Cremation Vault Setting'+(q>1?' ×'+q:''), amount:bwSettingPrice('crem')*q, taxable:true}); }
   // Wilbert Way set-up — 11/04/2026 price list. Taxed like the vault settings above.
   var wwSel = el('qWWSetup');
-  if (wwSel && wwSel.value) { var wwOpt = wwSel.options[wwSel.selectedIndex]; lines.push({label:'Wilbert Way Set-Up – ' + wwOpt.text.replace(/\s*\$[\d,]+$/, ''), amount: parseFloat(wwSel.value) || 0, taxable:true}); }
+  // The Wilbert Bronze Burial Vault already includes its Wilbert Way set-up (price list; app Guide
+  // p.36). Gap #14 (12/21): picking both billed the set-up twice. A burial-vault set-up is not
+  // charged while every burial vault on the list is a Wilbert Bronze; with another burial vault on
+  // the quote the set-up may be for that one, so it is charged and the staff note asks to check.
+  // Urn-vault set-ups are never included in the Wilbert Bronze and are always charged.
+  var wwNote = '';
+  if (wwSel && wwSel.value) {
+    var wwOpt = wwSel.options[wwSel.selectedIndex];
+    var wwBurial = /Burial/i.test((wwOpt.parentNode && wwOpt.parentNode.label) || '');
+    var wwBV = vaultItems.filter(function(v){ var n = v.name.toLowerCase(); return v.qty > 0 && !(n.indexOf('urn')>-1||n.indexOf('loved')>-1||n.indexOf('cherished')>-1); });
+    var wwBronze = wwBV.some(function(v){ return /wilbert bronze/i.test(v.name); });
+    var wwOther  = wwBV.some(function(v){ return !/wilbert bronze/i.test(v.name); });
+    if (wwBurial && wwBronze && !wwOther) {
+      wwNote = 'Wilbert Way set-up not charged: the Wilbert Bronze Burial Vault already includes it.';
+    } else {
+      if (wwBurial && wwBronze) wwNote = 'Wilbert Bronze already includes its Wilbert Way set-up. Charged here for the other burial vault: check that is right.';
+      lines.push({label:'Wilbert Way Set-Up – ' + wwOpt.text.replace(/\s*\$[\d,]+$/, ''), amount: parseFloat(wwSel.value) || 0, taxable:true});
+    }
+  }
+  if (el('qWWNote')) { el('qWWNote').textContent = wwNote ? '\u26a0\ufe0f ' + wwNote : ''; el('qWWNote').style.display = wwNote ? 'block' : 'none'; }
   if (chk('qWWOversize')) lines.push({label:'Wilbert Way Oversized Vault Fee', amount:575, taxable:true});
 
   qsAt('cem:vault');
@@ -10370,7 +10422,8 @@ function cemUpdate() {
   // Custom lines
   el('cemCustomLines').querySelectorAll('.custom-line-row').forEach(function(row) {
     var d = row.querySelector('.cl-desc').value;
-    var a = parseFloat(row.querySelector('.cl-amt').value) || 0;
+    // Rounded to the cent (app fx95d M4): 10.005 typed is $10.01 on every line and in the totals.
+    var a = _bwCents(row.querySelector('.cl-amt').value);
     var t = row.querySelector('.cl-tax').value === 'taxable';
     if (a > 0) lines.push({label: d || 'Custom Item', amount: a, taxable: t});
   });
@@ -10408,6 +10461,16 @@ function cemUpdate() {
   var taxableTotal = lines.filter(function(l){return l.taxable && !l.isDiscount;}).reduce(function(s,l){return s+l.amount;},0);
   var exemptTotal  = lines.filter(function(l){return !l.taxable && !l.isDiscount;}).reduce(function(s,l){return s+l.amount;},0);
   var allTotal     = taxableTotal + exemptTotal;
+  // What an "Exempt only" discount may come off (gap #3, 12/21): the exempt items EXCEPT the
+  // Endowment Care Fund and 2nd/3rd (additional) interment rights and their ECF. The app never
+  // discounts ECF or rights, by anything; a manager % or $ "Exempt only" used to take its share
+  // of both (10% exempt on a G11 quote took $135 off the ECF).
+  var _bwNoDiscLine = function(l) { return /ECF/i.test(l.label || '') || l.isSecondRight || /^(Second|Third|Additional) Right/i.test(l.label || ''); };
+  var exemptEligible = lines.filter(function(l){ return !l.taxable && !l.isDiscount && !_bwNoDiscLine(l); }).reduce(function(s,l){ return s + l.amount; }, 0);
+  var spaceEligible  = lines.filter(function(l){ return l.isSpace && !l.isDiscount && !_bwNoDiscLine(l); }).reduce(function(s,l){ return s + l.amount; }, 0);
+  // At need, pre-need promotions (Q4 incentives, Family 45-Day) give $0 (gap #5, 12/21; app Guide
+  // p.25/p.47). The Veteran Space Credit still applies at need (ruling 11/29).
+  var discAtNeed = typeof cemQuoteType === 'function' && cemQuoteType() === 'atneed';
   // Property (space) total so far, used below to attribute each discount's property-specific
   // portion for the Commission Worksheet — clPropertyTotal() must subtract this, per policy
   // ("Commissionable Sale does not include ECF or discounts applied").
@@ -10441,8 +10504,28 @@ function cemUpdate() {
   // is discounted ONCE, by the certificate's 15%; a Q4 row on the same quote then adds only its
   // O&C credit. Before this, a Q4 row beside the certificate also took its own 10%/20% off the
   // same property (15% + 10% = 25% off), so the stack could not be quoted as sold.
+  // Only a certificate that actually APPLIES counts here (app bughunt94cem F15: a 45-Day row that
+  // gives nothing, e.g. on a private estate, must not cut the Q4 row to its O&C credit).
+  // Family 45-Day Certificate (gap #4, 12/21): private estates are excluded (Family Estates and
+  // Cascade Court lots, ESTATE_NOTES), and the date of passing must be day 1-45 before the quote
+  // date (today; reopened quotes reprice to today). Blank, future, same-day or day 46+ = $0.
+  var f45GroundSP = (spacePrice > 0 && gardenQty > 0 && !chk('qSpaceOwned') && !ESTATE_NOTES[gardenKey]) ? spacePrice * gardenQty : 0;
+  var f45Base = f45GroundSP
+              + ((nicheP > 0 && nicheQ > 0 && !chk('qNicheOwned')) ? nicheP * nicheQ : 0)
+              + ((mausP > 0 && mausQ > 0) ? mausP * mausQ : 0);
+  var f45Estate = !!ESTATE_NOTES[gardenKey] && spacePrice > 0 && !chk('qSpaceOwned');
+  var f45State = function(row) {
+    var d = _bwF45Days((row.querySelector('.disc-f45-date') || {}).value || '');
+    if (discAtNeed)       return { ok: false, note: 'Family 45-Day is pre-need only: not applied ($0) on an at-need quote.' };
+    if (d === null)       return { ok: false, note: 'Enter the date of passing. Not applied ($0) until it is day 1-45.' };
+    if (d < 1)            return { ok: false, note: 'Date of passing must be before today (day 1-45). Not applied ($0).' };
+    if (d > 45)           return { ok: false, note: 'Day ' + d + ': past the 45 days. Not applied ($0).' };
+    if (!(f45Base > 0))   return { ok: false, note: f45Estate ? 'Private estates are excluded from the certificate. Not applied ($0).' : 'No new property on the quote. Not applied ($0).' };
+    return { ok: true, note: 'Day ' + d + ' of 45' + (f45Estate ? '. Private estate not included.' : '.') };
+  };
   var hasFamily45Row = false;
-  el('cemDiscountList').querySelectorAll('.disc-row .disc-mode').forEach(function(s) { if (s.value === 'promo_family45') hasFamily45Row = true; });
+  el('cemDiscountList').querySelectorAll('.disc-row').forEach(function(r) { var s = r.querySelector('.disc-mode'); if (s && s.value === 'promo_family45' && f45State(r).ok) hasFamily45Row = true; });
+  var discPend = [];          // discount lines, pushed after the exempt-only cap below
   el('cemDiscountList').querySelectorAll('.disc-row').forEach(function(row) {
     var mode = row.querySelector('.disc-mode').value;
     _bwDiscPickHint(row, !mode);
@@ -10469,8 +10552,17 @@ function cemUpdate() {
     var ddOn   = !!(ddEl && ddEl.checked);
     if (ddWrap) { ddWrap.className = 'disc-dd214-wrap' + (ddOn ? ' on' : ''); ddWrap.style.display = isVeteran ? 'inline-flex' : 'none'; }
     if (ddHint) ddHint.style.display = (isVeteran && !ddOn) ? 'inline' : 'none';
+    // Family 45-Day: the date of passing sits on the row (staff only; never printed).
+    var isF45Row = mode === 'promo_family45';
+    var f45Wrap = row.querySelector('.disc-f45-wrap');
+    if (f45Wrap) f45Wrap.style.display = isF45Row ? 'inline-flex' : 'none';
+    var rowNote = '', rowNoteOk = false;
     var dAmt = 0, dLabel = '';
-    if (isVeteran) {
+    if (isPromo && !isVeteran && (discAtNeed || (isF45Row && !f45State(row).ok))) {
+      // Not applied: at need (every pre-need promotion), or a 45-Day row that fails its checks.
+      // The row stays so the counselor sees why; it gives $0 and prints nothing.
+      rowNote = isF45Row ? f45State(row).note : 'At-need quote: pre-need promotions are not applied ($0).';
+    } else if (isVeteran) {
       // $5,995 off ONE space: the highest-priced single space actually on the quote. A space the
       // family already owns is not on the quote and cannot be credited. Quantity is deliberately
       // ignored — one credit is one veteran, one space; a second veteran is a second row.
@@ -10488,8 +10580,9 @@ function cemUpdate() {
       hasPromo = true;
       // Family 45-Day Certificate (cert #1390): 15% off pre-need PROPERTY within 45 days of a
       // family member's death. It EXCLUDES 2nd/3rd rights, and — per the certificate — property
-      // exchanges, private estates, and group sales; the tool tracks none of those as property,
-      // so they never enter totalSP. ECF is excluded on every promo (it is never in totalSP).
+      // exchanges, private estates, and group sales. Private estates (Family Estates, Cascade
+      // Court) ARE garden picks here, so they are taken out of the base below (gap #4, 12/21);
+      // the date of passing is checked in f45State(). ECF is excluded on every promo.
       // The 10% minimum down is a payment-plan rule, enforced on the financing side, not here.
       var isFamily45 = mode.indexOf('promo_family45') === 0;
       // Q4 2026 incentive, October 1 – January 31, 2027 (replaces September 2026; extended from
@@ -10513,6 +10606,8 @@ function cemUpdate() {
       var newGround = spacePrice > 0 && gardenQty > 0 && !chk('qSpaceOwned');
       var newNiche  = nicheP > 0 && nicheQ > 0 && !chk('qNicheOwned');
       var groundSP = newGround ? spacePrice * gardenQty : 0;
+      // Private estates never enter the 45-Day base (certificate; app F15 'estates excluded').
+      if (isFamily45 && ESTATE_NOTES[gardenKey]) groundSP = 0;
       var nicheSP  = newNiche  ? nicheP * nicheQ        : 0;
       var mausSP   = (mausP > 0 && mausQ > 0)          ? mausP * mausQ           : 0;
       var totalSP  = groundSP + nicheSP + mausSP;
@@ -10564,6 +10659,7 @@ function cemUpdate() {
       if (isFamily45) {
         dAmt = propDisc;
         dLabel = propLbl + ' — Family 45-Day Certificate';
+        rowNote = f45State(row).note; rowNoteOk = true;
       } else if (mode.indexOf('promo_burial') === 0) {
         // One $1,000 credit per opening, and only with a matching NEW full-body space (a new lawn
         // space or crypt). No new burial space, no credit: an owned space, a 2nd/3rd right or an
@@ -10598,50 +10694,76 @@ function cemUpdate() {
       var discNoteEl = row.querySelector('.disc-note');
       var dv  = discAmtEl  ? (parseFloat(discAmtEl.value)  || 0) : 0;
       var dn  = discNoteEl ? (discNoteEl.value || 'Discount') : 'Discount';
+      // A % discount stops at 100% (app fx95a F3): 150% used to take money off the other bucket
+      // through the overflow. A $ amount is figured to the cent.
+      var isPct = mode === 'percent' || mode === 'percent_taxable' || mode === 'percent_exempt';
+      if (isPct && dv > 100) { dv = 100; rowNote = 'Capped at 100%.'; }
+      if (!isPct) dv = _bwCents(dv);
       if      (mode === 'percent')              { dAmt = allTotal     * (dv/100); dLabel = dn + ' (' + dv + '% all items)'; }
       else if (mode === 'flat')                 { dAmt = dv > 0 ? Math.min(dv, allTotal) : 0;  dLabel = dn; }
       else if (mode === 'percent_taxable')      { dAmt = taxableTotal * (dv/100); dLabel = dn + ' (' + dv + '% taxable)'; }
       else if (mode === 'flat_taxable')         { dAmt = dv > 0 ? Math.min(dv, taxableTotal) : 0; dLabel = dn + ' (taxable only)'; }
-      else if (mode === 'percent_exempt')       { dAmt = exemptTotal  * (dv/100); dLabel = dn + ' (' + dv + '% exempt)'; }
-      else if (mode === 'flat_exempt')          { dAmt = dv > 0 ? Math.min(dv, exemptTotal) : 0; dLabel = dn + ' (exempt only)'; }
+      // Exempt only: off the exempt items EXCEPT ECF and 2nd/3rd rights (exemptEligible, gap #3).
+      // The cap across every row is applied after this loop.
+      else if (mode === 'percent_exempt')       { dAmt = exemptEligible * (dv/100); dLabel = dn + ' (' + dv + '% exempt)'; }
+      else if (mode === 'flat_exempt')          { dAmt = dv > 0 ? dv : 0; dLabel = dn + ' (exempt only)'; }
     }
+    _bwDiscRowNote(row, rowNote, rowNoteOk);
     if (dAmt > 0) {
-      totalDiscAmt += dAmt;
-      discLabels.push(dLabel);
       var isTaxableDisc = (mode === 'percent_taxable' || mode === 'flat_taxable' || mode === 'pct10_merch');
-      // Property's share of this specific discount, for the Commission Worksheet's Property
-      // Commissionable Sale (must exclude discounts, per policy). Promo modes already compute
-      // the exact property-only dollar amount (propDisc); the manual %/$ modes proportion it by
-      // property's share of whichever base the discount was computed against — taxable-only
-      // discounts never touch property (which is exempt), so they get zero.
-      var propDiscPortion = 0;
-      if (isPromo) propDiscPortion = propDisc;
-      else if (mode === 'percent' || mode === 'flat')             propDiscPortion = allTotal    > 0 ? (spaceTotalForDisc / allTotal)    * dAmt : 0;
-      else if (mode === 'percent_exempt' || mode === 'flat_exempt') propDiscPortion = exemptTotal > 0 ? (spaceTotalForDisc / exemptTotal) * dAmt : 0;
       // Structured breakdown of a combined promo discount (property % + a flat O&C/Inurnment
       // dollar amount), so the RIC output can label each component clearly instead of trying to
       // regex-parse the prose dLabel back apart (which mislabeled the whole thing "Service
       // Discount" whenever the sentence merely contained the substring "O&C").
-      lines.push({
+      discPend.push({ mode: mode, isPromo: isPromo, row: row, line: {
         label: dLabel, amount: -dAmt, taxable: false, isDiscount: true, taxableDiscount: isTaxableDisc,
-        propertyDiscPortion: propDiscPortion,
+        propertyDiscPortion: isPromo ? propDisc : 0,
         propDiscPct:     isPromo ? propPctDisp : null,
         vetCreditAmount: isVeteran ? dAmt : 0,
         ocDiscAmount:    (isPromo && mode.indexOf('promo_burial') === 0) ? ocDisc    : 0,
         inurnDiscAmount: (isPromo && (mode.indexOf('promo_crem') === 0 || mode.indexOf('promo_burial') === 0)) ? (inurnDisc || 0) : 0
-      });
+      }});
     }
   });  // end forEach discount rows
+  // "Exempt only" discounts are CAPPED at the exempt items they may come off (Martice 12/21:
+  // "cap it at the exempt total"): exemptEligible (no ECF, no 2nd/3rd rights), less what the
+  // promotions on this quote already took off that same property and O&C. Nothing spills onto
+  // taxed merchandise, so an exempt-only discount never lowers sales tax. Rows are filled in
+  // order; what does not fit is dropped and the staff warning says how much.
+  var exRoom = exemptEligible - discPend.reduce(function(s, d) { return s + (d.isPromo ? -d.line.amount : 0); }, 0);
+  exRoom = Math.max(0, Math.round(exRoom * 100) / 100);
+  var exCut = 0;
+  discPend.forEach(function(d) {
+    if (d.mode !== 'percent_exempt' && d.mode !== 'flat_exempt') return;
+    var want = -d.line.amount, got = Math.min(want, exRoom);
+    exRoom -= got;
+    if (got < want - 0.004) { exCut += want - got; d.line.amount = -got; _bwDiscRowNote(d.row, 'Capped at the exempt items: $' + (want - got).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' not applied.', false); }
+  });
+  discPend.forEach(function(d) {
+    var dAmt = -d.line.amount;
+    if (!(dAmt > 0)) return;
+    // Property's share of this specific discount, for the Commission Worksheet's Property
+    // Commissionable Sale (must exclude discounts, per policy). Promo modes already compute
+    // the exact property-only dollar amount (propDisc); the manual %/$ modes proportion it by
+    // property's share of whichever base the discount was computed against — taxable-only
+    // discounts never touch property (which is exempt), so they get zero.
+    if      (d.mode === 'percent' || d.mode === 'flat')             d.line.propertyDiscPortion = allTotal       > 0 ? (spaceTotalForDisc / allTotal)    * dAmt : 0;
+    else if (d.mode === 'percent_exempt' || d.mode === 'flat_exempt') d.line.propertyDiscPortion = exemptEligible > 0 ? (spaceEligible / exemptEligible) * dAmt : 0;
+    totalDiscAmt += dAmt;
+    discLabels.push(d.line.label);
+    lines.push(d.line);
+  });
   if (el('aprilPromoNote')) el('aprilPromoNote').style.display = hasPromo ? 'block' : 'none';
   // Warn, never block: the incentive sheet says the monthly property incentive does not combine
   // with a credited Veteran space, and that at-need property is not eligible for it at all.
   var vetWarnEl = el('cemVetPromoWarn');
   if (vetWarnEl) {
-    var vwAtNeed = typeof cemQuoteType === 'function' && cemQuoteType() === 'atneed';
+    var vwAtNeed = discAtNeed;
     var vwMsgs = [];
-    if (hasVetRow && hasMonthlyRow) vwMsgs.push('The Veteran Space Credit does not combine with the monthly property incentive. Both are priced here — remove one before the contract is written.');
-    if (vwAtNeed && hasMonthlyRow)  vwMsgs.push('At-Need property is not eligible for the monthly Pre-Need incentives.');
+    if (hasVetRow && hasMonthlyRow && !vwAtNeed) vwMsgs.push('The Veteran Space Credit does not combine with the monthly property incentive. Both are priced here — remove one before the contract is written.');
+    if (vwAtNeed && hasMonthlyRow)  vwMsgs.push('At-Need property is not eligible for the monthly Pre-Need incentives. Those rows are not applied ($0) on this quote.');
     if (hasFamily45Row && hasMonthlyRow) vwMsgs.push('Family 45-Day Certificate + Q4 incentive: the property is discounted once, at the certificate\'s 15%. The Q4 row adds only its O&amp;C credit.');
+    if (exCut > 0.004) vwMsgs.push('Exempt-only discounts stop at the exempt items (never the ECF or 2nd/3rd rights): $' + exCut.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' not applied.');
     vetWarnEl.innerHTML = vwMsgs.length ? '⚠️ ' + vwMsgs.join('<br>⚠️ ') : '';
     vetWarnEl.style.display = vwMsgs.length ? 'block' : 'none';
   }
@@ -10728,6 +10850,7 @@ function cemUpdate() {
     setDisp('qMonuSealDisp', monuSealVal * q);
     lines.push({label:'MONU-SEAL – '+monuLabel+(q>1?' ×'+q:''), amount:monuSealVal*q, taxable:true});
   } else { setDisp('qMonuSealDisp', 0); }
+  delete lines.push;   // the zero-quantity guard above ends with the item lines
   _cemDiscData = {amount: discAmt, mode: discMode, label: discLabel};
   _cemLines = lines.slice();
   _cemTotal = renderSummary('cemSummary', lines, discAmt, discLabel, discMode);
@@ -10792,6 +10915,26 @@ function _bwDiscPickHint(row, blank) {
   row.appendChild(h);
 }
 
+// A short staff note on a cemetery discount row (why a row gives $0, a cap, the 45-Day day count).
+// It lives in the builder only: the family quote, PDF and copy text are built from the priced
+// lines, never from the row, and captureDiscountRows() saves inputs only.
+function _bwDiscRowNote(row, text, okTone) {
+  var n = row.querySelector('.disc-staff-note');
+  if (!text) { if (n) n.remove(); return; }
+  if (!n) { n = document.createElement('span'); n.className = 'disc-staff-note'; row.appendChild(n); }
+  n.style.cssText = 'flex-basis:100%;font-size:11px;font-weight:600;color:' + (okTone ? '#1a6b45' : '#7f1d1d') + ';';
+  n.textContent = text;
+}
+// Family 45-Day: whole days from the date of passing (YYYY-MM-DD) to today, local dates. null when
+// blank or not a date. 1 = the day after the passing.
+function _bwF45Days(iso) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || '').trim()); if (!m) return null;
+  var t = /^(\d{4})-(\d{2})-(\d{2})$/.exec(bwToday());
+  var d0 = Date.UTC(+m[1], +m[2] - 1, +m[3]), d1 = Date.UTC(+t[1], +t[2] - 1, +t[3]);
+  if (isNaN(d0)) return null;
+  return Math.round((d1 - d0) / 86400000);
+}
+
 function addCemDiscount() {
   var div = document.createElement('div');
   div.className = 'disc-row';
@@ -10811,6 +10954,7 @@ function addCemDiscount() {
     + '<label class="disc-efg-wrap" title="Q4 2026: mausoleum Rows E, F and G are discounted 25% instead of 10%."><input type="checkbox" class="disc-efg" onchange="cemUpdate()"><span>Crypt in Row E, F or G — 25%</span></label>'
     + '<label class="disc-dd214-wrap" title="Veteran Space Credit: the counselor attests a copy of the DD-214 was received."><input type="checkbox" class="disc-dd214" onchange="cemUpdate()"><span>DD-214 received</span></label>'
     + '<span class="disc-dd214-hint">DD-214 required</span>'
+    + '<label class="disc-f45-wrap" title="Family 45-Day Certificate: the date of passing. The certificate applies on day 1-45 after it. Staff only, not printed."><span>Date of passing</span><input type="date" class="disc-f45-date" onchange="cemUpdate()"></label>'
     + '<button class="cl-remove" onclick="this.parentElement.remove();cemUpdate()">✕</button>';
   el('cemDiscountList').appendChild(div);
 }
@@ -15079,8 +15223,7 @@ function inscLineLabel(lbl) { var n = inscName(lbl); return /^(Final Inscription
 function inscRemove(idx) { inscriptions.splice(idx, 1); inscRender(); cemUpdate(); }
 
 function inscQtyChange(idx, v) {
-  var q = parseInt(v); if (q < 1) q = 1;
-  inscriptions[idx].qty = q; cemUpdate();
+  inscriptions[idx].qty = _bwListQty(v); cemUpdate();
 }
 
 function inscRender() {
@@ -15132,9 +15275,8 @@ function vaultAdd() {
 }
 function vaultRemove(i) { vaultItems.splice(i,1); syncSettingQty(); vaultRender(); cemUpdate(); }
 function vaultQtyChange(i,v) {
-  var q=parseInt(v)||1; if(q<1)q=1;
-  vaultItems[i].qty=q;
-  // Sync setting fee qty to match the highest qty among burial/urn vaults
+  vaultItems[i].qty=_bwListQty(v);
+  // Sync setting fee qty to one setting per list vault (the sum of their quantities)
   syncSettingQty();
   cemUpdate();
 }
@@ -15171,23 +15313,27 @@ function _pkgSpareSettings(kind) {
   if (kind === 'urn' && !bwUrnBurialItems(bwUrnBurialMode((val('qGarden') || '').split('|')[0])).setting) return 0;
   return parseInt((el(arr[3]) || {}).value, 10) || 1;
 }
-// Standalone settings the list vaults still need after the package's spare settings.
+// Standalone settings the list vaults still need after the package's spare settings. One setting
+// per vault: the SUM of the list quantities (gap #15, 12/21). It used to take the highest quantity
+// of any one vault, so Monticello x1 + Venetian x1 billed one $685 setting instead of two.
 function _vaultSettingsNeeded(kind) {
-  var max = 0;
+  var sum = 0;
   vaultItems.forEach(function(v){
     var n = v.name.toLowerCase();
     var isUrn = n.indexOf('urn')>-1||n.indexOf('loved')>-1||n.indexOf('cherished')>-1;
-    if ((kind === 'urn') === isUrn && v.qty > max) max = v.qty;
+    if ((kind === 'urn') === isUrn && v.qty > 0) sum += v.qty;
   });
-  return Math.max(0, max - _pkgSpareSettings(kind));
+  return Math.max(0, sum - _pkgSpareSettings(kind));
 }
 function syncSettingQty() {
   var maxBurial=0, maxUrn=0;
   vaultItems.forEach(function(v){
     var n=v.name.toLowerCase();
     var isUrn = n.indexOf('urn')>-1||n.indexOf('loved')>-1||n.indexOf('cherished')>-1;
-    if (isUrn) { if(v.qty>maxUrn) maxUrn=v.qty; }
-    else        { if(v.qty>maxBurial) maxBurial=v.qty; }
+    // one setting per vault: the sum of the list quantities (see _vaultSettingsNeeded)
+    if (!(v.qty > 0)) return;
+    if (isUrn) maxUrn += v.qty;
+    else       maxBurial += v.qty;
   });
   // Less any setting the package already supplies for a list vault (see _pkgSpareSettings).
   maxBurial = maxBurial > 0 ? Math.max(1, maxBurial - _pkgSpareSettings('burial')) : 0;
@@ -15231,7 +15377,7 @@ function bronzeAdd() {
   bronzeRender(); cemUpdate();
 }
 function bronzeRemove(i) { bronzeItems.splice(i,1); bronzeRender(); cemUpdate(); }
-function bronzeQtyChange(i,v) { var q=parseInt(v)||1; if(q<1)q=1; bronzeItems[i].qty=q; cemUpdate(); }
+function bronzeQtyChange(i,v) { bronzeItems[i].qty=_bwListQty(v); cemUpdate(); }
 function bronzeRender() {
   var list=el('bronzeList'); if(!list) return;
   if(!bronzeItems.length){list.innerHTML='';return;}
@@ -15274,7 +15420,7 @@ function markerAdd() {
   markerRender(); cemUpdate();
 }
 function markerRemove(i) { markerItems.splice(i,1); markerRender(); cemUpdate(); }
-function markerQtyChange(i,v) { var q=parseInt(v)||1; if(q<1)q=1; markerItems[i].qty=q; cemUpdate(); }
+function markerQtyChange(i,v) { markerItems[i].qty=_bwListQty(v); cemUpdate(); }
 function markerRender() {
   var list=el('markerList'); if(!list) return;
   if(!markerItems.length){list.innerHTML='';return;}
@@ -15306,7 +15452,7 @@ function portraitAdd() {
   portraitRender(); cemUpdate();
 }
 function portraitRemove(i) { portraitItems.splice(i,1); portraitRender(); cemUpdate(); }
-function portraitQtyChange(i,v) { var q=parseInt(v)||1; if(q<1)q=1; portraitItems[i].qty=q; cemUpdate(); }
+function portraitQtyChange(i,v) { portraitItems[i].qty=_bwListQty(v); cemUpdate(); }
 function portraitRender() {
   var list=el('portraitList'); if(!list) return;
   if(!portraitItems.length){list.innerHTML='';return;}

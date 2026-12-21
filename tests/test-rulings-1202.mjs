@@ -276,7 +276,7 @@ console.log('\nRIC: Memorial Path posts and benches print their rows and their o
 
 console.log('\nRIC: Family 45-Day + Q4 O&C discount note is the structured form');
 {
-  const addDisc = (page, mode) => page.evaluate((md) => { addCemDiscount(); const s = document.querySelector('#cemDiscountList .disc-row:last-child .disc-mode'); s.value = md; cemDiscModeChange(s); }, mode);
+  const addDisc = (page, mode) => page.evaluate((md) => { addCemDiscount(); const s = document.querySelector('#cemDiscountList .disc-row:last-child .disc-mode'); s.value = md; cemDiscModeChange(s); if (md === 'promo_family45') { const t = new Date(Date.now() - 10 * 864e5); s.closest('.disc-row').querySelector('.disc-f45-date').value = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); } }, mode);
   const { f, errs } = await ricFor(async (p) => {
     await set(p, { qGarden: '8|6995|1050', qOCLawnSingle: true });
     await addDisc(p, 'promo_family45');
@@ -412,7 +412,7 @@ console.log('\nR3 on the CIRGAS packet: the additional right goes on Addendum A'
 console.log('\nR4. Family 45-Day Certificate + Q4 O&C credit stack');
 {
   const { ctx, page, errs } = await open();
-  const addDisc = (mode) => page.evaluate((md) => { addCemDiscount(); const s = document.querySelector('#cemDiscountList .disc-row:last-child .disc-mode'); s.value = md; cemDiscModeChange(s); }, mode);
+  const addDisc = (mode) => page.evaluate((md) => { addCemDiscount(); const s = document.querySelector('#cemDiscountList .disc-row:last-child .disc-mode'); s.value = md; cemDiscModeChange(s); if (md === 'promo_family45') { const t = new Date(Date.now() - 10 * 864e5); s.closest('.disc-row').querySelector('.disc-f45-date').value = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); } }, mode);
   const discs = async () => (await model(page)).lines.filter(l => l.isDiscount);
 
   // WMP202650175: a $6,995 garden space, one burial O&C: 15% + $1,000 = $2,049.25
