@@ -4450,3 +4450,12 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   at-need locked to 1 person; casket replaces casket on 1 person; FH qty 0 = none, cents, % <= 100; Infant/Clergy suggestions removed
   (his ruling, Courtesy stays); unsaved-work question before Open/PDF/Send/Print; saved-list Print prints the real family quote.
   Full suite 6537/0 across 113 suites; syntax 9/0.
+- 2026-12-21 App gap list, batch 2: Martice's 12/18 rulings on the website (93085407 cemetery + bb9140f1 FH, merged). Cemetery: Q4 Cremation
+  20% only on cremation placements (crypts $0, lawn only with an urn; G19 + urn burial -2,299.00); Garden 21 lawn crypt 1st/2nd
+  placements (double-depth O&C + recording, no vault/setting); two urns in one lawn space (one $985 O&C + 2 recordings); "Credit
+  from an old contract" after tax ("Balance after credit", combined "Total after cemetery credit", non-blocking no-other-discounts
+  warning); Existing Plans 15% (owned space/niche, markers, vault + setting, O&C + recording, tax split, never the $325 deed fee,
+  1/31/2027 label only); nonprofit donation = no deed fee (quote + Deed Transfer tab); Option B gets the batch-1 discount rules.
+  FH: urn allowance is a floor ("Urn allowance balance"); allowance + urn staff note; secondary graveside staff warning (chapel =
+  rows 10/13, pkg items 7/27); Maxima per person on 2-person quotes; picked plan "Plan we talked about" + "Monthly from" on FH and
+  combined PDFs (wording OK by Martice 12/21); plan item twice note; FH $500-or-$0 down. Full suite 6783/0 across 127; syntax 9/0.
