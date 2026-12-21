@@ -183,12 +183,15 @@ console.log('\n3. Cremation property — 20%, 2nd rights excluded');
   ok('structured propDiscPct is 20', r.disc.propDiscPct === 20, r.disc.propDiscPct);
   ok('niche ECF (10%) is untouched by the promo', near(r.ecfSum, 1000), r.ecfSum);
 
+  // 12/21 (app-gap #16, Martice 12/18 ruling): Q4 Cremation is for CREMATION PLACEMENTS only. A
+  // lawn space with no urn placed in it is no longer in the base (it was 20% of the lawn space +
+  // the niche here); the niche alone is. The lawn-space-with-an-urn case is tests/test-gap-16.mjs.
   const r2 = await page.evaluate(() => __T.build({ garden: true, niche: 10000, mode: 'promo_crem', check: ['q2ndRight'] }));
-  ok('with a 2nd right present, the right is not in the base',
-     near(-r2.disc.amount, r2.spaceSum * 0.20), { amt: r2.disc.amount, space: r2.spaceSum, rights: r2.rightsSum });
+  ok('with a 2nd right present, the right is not in the base (niche only: no urn in the lawn space)',
+     near(-r2.disc.amount, 10000 * 0.20), { amt: r2.disc.amount, space: r2.spaceSum, rights: r2.rightsSum });
   ok('and the label says so', /additional rights not included/.test(r2.disc.label), r2.disc.label);
-  ok('a ground space under the cremation promo takes the 20% cremation rate',
-     /20% off cremation property/.test(r2.disc.label) && !/off burial property/.test(r2.disc.label), r2.disc.label);
+  ok('a lawn space with no urn placement is not discounted by the cremation promo (12/18)',
+     /20% off cremation property/.test(r2.disc.label) && !/off burial property|lawn space/.test(r2.disc.label), r2.disc.label);
 }
 
 // ── 4. Mausoleum Rows E/F/G — 25% vs 10%, in one quote with ground at 10% ──
@@ -291,6 +294,8 @@ console.log('\n9. A quote saved under an earlier promo still loads');
     await new Promise(r => setTimeout(r, 60));
     const objForm = (window._cemLines || []).find(l => l.isDiscount);
     document.getElementById('cemDiscountList').innerHTML = '';
+    // 12/21 (app-gap #16): Q4 Cremation needs a cremation placement; an urn in the lawn space.
+    document.getElementById('qUrnArrange').checked = true;
     restoreDiscountRows('cemDiscountList', ['promo_crem']);
     cemUpdate();
     await new Promise(r => setTimeout(r, 60));
@@ -814,6 +819,8 @@ console.log('\n21. Owned spaces earn nothing; O&C credit needs a matching new sp
     }
     own.checked = false;
     document.getElementById('cmpB_discType').value = 'promo_family45';
+    // 12/21 (batch 2): the compare panel's Family 45-Day needs a date of passing on day 1-45, as the builder's does.
+    { const t = new Date(Date.now() - 10 * 864e5); document.getElementById('cmpB_f45Date').value = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); }
     out.newSpace = calcBTotal().lines.filter(l => l.isDiscount).map(l => -l.amount)[0] || 0;
     if (std) std.checked = false;
     document.getElementById('cmpB_discType').value = ''; g.value = ''; calcBTotal();

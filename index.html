@@ -545,6 +545,8 @@ tr:hover td{background:var(--navy-100);}
 .disc-row .disc-dd214-hint{display:none;font-size:10.5px;font-weight:700;color:var(--stop);white-space:nowrap;}
 .disc-row .disc-f45-wrap{display:none;align-items:center;gap:4px;font-size:10.5px;color:var(--navy);font-weight:600;white-space:nowrap;}
 .disc-row .disc-f45-wrap input[type=date]{margin:0;width:auto;padding:4px 6px;border:1px solid var(--gray-mid);border-radius:5px;font-size:11px;}
+.disc-row .disc-credit-wrap{display:none;align-items:center;gap:4px;font-size:10.5px;color:var(--navy);font-weight:600;white-space:nowrap;}
+.disc-row .disc-credit-wrap input[type=text]{margin:0;width:120px;padding:4px 6px;border:1px solid var(--gray-mid);border-radius:5px;font-size:11px;}
 .disc-row .cl-remove{border:none;background:var(--red);color:#fff;border-radius:5px;padding:3px 7px;font-size:11px;cursor:pointer;white-space:nowrap;}
 .pcm-group-toggle{display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;padding:5px 0;border-bottom:1px solid var(--gray-light);margin-bottom:4px;}
 .pcm-group-toggle:hover{color:var(--navy);}
@@ -1463,6 +1465,8 @@ tr:hover td{background:var(--navy-100);}
             </select>
             <input type="number" id="cmpB_discAmt" min="0" placeholder="Value" oninput="calcBTotal()" style="width:80px;padding:6px 8px;border:1px solid var(--gray-mid);border-radius:6px;font-size:12px;">
           </div>
+          <label id="cmpB_f45Wrap" title="Family 45-Day Certificate: the date of passing. It applies on day 1-45 after it. Staff only, not printed." style="display:none;align-items:center;gap:6px;font-size:11px;color:var(--muted);margin:-6px 0 8px;">Date of passing <input type="date" id="cmpB_f45Date" onchange="calcBTotal()" style="padding:4px 6px;border:1px solid var(--gray-mid);border-radius:6px;font-size:12px;"></label>
+          <div id="cmpB_discNote" style="display:none;font-size:11px;font-weight:600;color:#7f1d1d;margin:-6px 0 8px;"></div>
 
           <!-- Custom Line Items -->
           <div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Custom Items</div>
@@ -1628,11 +1632,14 @@ tr:hover td{background:var(--navy-100);}
                 <span id="qBurialArrangeDisp" class="q-price-disp" style="color:var(--navy);">—</span>
               </div>
               <div style="font-size:10px;color:var(--text-light);line-height:1.9;margin-left:22px;">
-                <label style="display:block;cursor:pointer;"><input type="checkbox" id="qBAItemVault" checked onchange="cemUpdateD()" style="width:12px;height:12px;accent-color:var(--navy);vertical-align:-2px;"> Monticello Burial Vault <span data-item-price="vault:Monticello Burial Vault"></span></label>
-                <label style="display:block;cursor:pointer;"><input type="checkbox" id="qBAItemSetting" checked onchange="cemUpdateD()" style="width:12px;height:12px;accent-color:var(--navy);vertical-align:-2px;"> Burial Vault Setting <span data-item-price="setting:burial"></span></label>
-                <label style="display:block;cursor:pointer;"><input type="checkbox" id="qBAItemRecording" checked onchange="cemUpdateD()" style="width:12px;height:12px;accent-color:var(--navy);vertical-align:-2px;"> Recording Fee <span data-fee="RECORDING:all"></span></label>
-                <label style="display:block;cursor:pointer;"><input type="checkbox" id="qBAItemOC" checked onchange="cemUpdateD()" style="width:12px;height:12px;accent-color:var(--navy);vertical-align:-2px;"> Lawn Interment Single Depth <span data-fee="OC:lawn_single"></span></label>
+                <label id="qBAItemVaultLbl" style="display:block;cursor:pointer;"><input type="checkbox" id="qBAItemVault" checked onchange="cemUpdateD()" style="width:12px;height:12px;accent-color:var(--navy);vertical-align:-2px;"> Monticello Burial Vault <span data-item-price="vault:Monticello Burial Vault"></span></label>
+                <label id="qBAItemSettingLbl" style="display:block;cursor:pointer;"><input type="checkbox" id="qBAItemSetting" checked onchange="cemUpdateD()" style="width:12px;height:12px;accent-color:var(--navy);vertical-align:-2px;"> Burial Vault Setting <span data-item-price="setting:burial"></span></label>
+                <label id="qBAItemRecordingLbl" style="display:block;cursor:pointer;"><input type="checkbox" id="qBAItemRecording" checked onchange="cemUpdateD()" style="width:12px;height:12px;accent-color:var(--navy);vertical-align:-2px;"> Recording Fee <span data-fee="RECORDING:all"></span></label>
+                <label id="qBAItemOCLbl" style="display:block;cursor:pointer;"><input type="checkbox" id="qBAItemOC" checked onchange="cemUpdateD()" style="width:12px;height:12px;accent-color:var(--navy);vertical-align:-2px;"> Lawn Interment Single Depth <span data-fee="OC:lawn_single"></span></label>
+                <label id="qBALC1Lbl" style="display:none;cursor:pointer;"><input type="checkbox" id="qBALC1" checked onchange="cemUpdateD()" style="width:12px;height:12px;accent-color:var(--navy);vertical-align:-2px;"> 1st placement (bottom): Double Depth O&amp;C <span data-fee="OC:lawn_double_1st"></span> + Recording <span data-fee="RECORDING:all"></span></label>
+                <label id="qBALC2Lbl" style="display:none;cursor:pointer;"><input type="checkbox" id="qBALC2" checked onchange="cemUpdateD()" style="width:12px;height:12px;accent-color:var(--navy);vertical-align:-2px;"> 2nd placement (top): Double Depth O&amp;C (2nd) <span data-fee="OC:lawn_double_2nd"></span> + Recording <span data-fee="RECORDING:all"></span></label>
               </div>
+              <div id="qBurialArrangeNote" style="display:none;font-size:10.5px;color:var(--navy);line-height:1.5;margin:4px 0 0 22px;"></div>
             </div>
             <div id="qUrnArrangeRow" style="display:none;margin-top:8px;padding:10px 12px;background:rgba(27,42,74,.05);border:1px solid var(--navy);border-radius:8px;">
               <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--navy);margin-bottom:8px;">Standard Urn Burial Arrangement</div>
@@ -1642,6 +1649,14 @@ tr:hover td{background:var(--navy-100);}
                 <label style="font-size:11px;color:var(--text-light);margin-left:10px;">Qty</label>
                 <input type="number" id="qUrnArrangeQty" min="1" max="10" value="1" oninput="cemUpdateD()" style="width:52px;margin-left:4px;">
                 <span id="qUrnArrangeDisp" class="q-price-disp" style="color:var(--navy);">—</span>
+              </div>
+              <div id="qUATwoUrnsRow" style="display:none;margin:0 0 4px 22px;font-size:11px;">
+                <label for="qUATwoUrns" style="color:var(--text-light);">Urns in this lawn space</label>
+                <select id="qUATwoUrns" onchange="cemUpdateD()" style="margin-left:6px;padding:3px 6px;font-size:11px;">
+                  <option value="">One urn</option>
+                  <option value="vault">Two urns, one urn vault (1 opening, 2 recordings)</option>
+                  <option value="combo">Two urns, combination urns (1 opening, 2 recordings, no vault)</option>
+                </select>
               </div>
               <div style="font-size:10px;color:var(--text-light);line-height:1.9;margin-left:22px;">
                 <label id="qUAItemVaultLbl" style="display:block;cursor:pointer;"><input type="checkbox" id="qUAItemVault" checked onchange="cemUpdateD()" style="width:12px;height:12px;accent-color:var(--navy);vertical-align:-2px;"> <span id="qUAItemVaultName">Monticello Urn Vault</span> <span id="qUAItemVaultPrice" data-item-price="vault:Monticello Urn Vault"></span></label>
@@ -1981,6 +1996,7 @@ tr:hover td{background:var(--navy-100);}
             <div class="q-check-row"><input type="checkbox" id="qAnnivFri" onchange="cemUpdateD()"><label for="qAnnivFri">Anniversary Gathering Fri–Sun (1 hr, tent + up to 12 chairs) — $495</label><span class="qty-x">×</span><input type="number" id="qAnnivFriQty" class="qty-input" min="1" max="9" value="1" oninput="cemUpdateD()"></div>
             <div style="font-size:11px;color:var(--text-light);margin:-2px 0 6px 24px;">Unveiling, witness installation and anniversary gathering are each scheduled and charged separately. Fees are due 6 weeks (42 days) before the event; no start at or after 3:00 PM without management approval.</div>
             <div class="q-check-row"><input type="checkbox" id="qDeedChange" onchange="cemUpdateD()"><label for="qDeedChange">Deed Transfer Fee — $325</label><span class="qty-x">×</span><input type="number" id="qDeedChangeQty" class="qty-input" min="1" max="9" value="1" oninput="cemUpdateD()"></div>
+            <div class="q-check-row" id="qDeedDonatedRow" style="display:none;margin-left:24px;"><input type="checkbox" id="qDeedDonated" onchange="cemUpdateD()"><label for="qDeedDonated">Donated to a nonprofit: no deed transfer fee</label></div>
           </div>
         </div>
       </div>
@@ -4298,9 +4314,11 @@ tr:hover td{background:var(--navy-100);}
         <label style="display:flex;align-items:center;gap:7px;cursor:pointer;"><input type="checkbox" id="dtChkPropertyCards" style="width:15px;height:15px;cursor:pointer;">Property card(s) for the current owner</label>
         <label style="display:flex;align-items:center;gap:7px;cursor:pointer;"><input type="checkbox" id="dtChkFeeReceived" style="width:15px;height:15px;cursor:pointer;">Transfer fee / contract and payment received</label>
       </div>
+      <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:13px;font-weight:700;color:var(--text);margin-top:10px;"><input type="checkbox" id="dtDonated" onchange="dtUpdateDocs()" style="width:15px;height:15px;cursor:pointer;">Donated to a nonprofit: no deed transfer fee</label>
       <div style="font-size:12px;color:var(--text-light);margin-top:8px;">
         The Release row and the certificate row are always checked — the transfer needs both.
-        The $325 transfer fee is printed on the statement page; nothing here changes it.
+        The $325 transfer fee is printed on the statement page. Ticking "Donated to a nonprofit" (Martice 12/17) covers it on
+        that page: the fee reads Donated and every total reads 0.
       </div>
     </div>
   </div>
@@ -7874,6 +7892,29 @@ function bwLawnCryptRightsUI(isLc) {
   if (t) t.textContent = isLc ? 'Additional right (½ Garden 21 space + ½ ECF)' : 'Add 3rd Right? (½ space + ½ ECF)';
   if (tip) tip.style.display = isLc ? 'inline-block' : 'none';
 }
+// Garden 21 lawn crypt burial package (gap #11, Martice 12/05 + 9/24; app r42 packages): NO burial
+// vault and NO setting (two liners are already in the ground). One placement per person, each its
+// own opening and its own recording: 1st (bottom) = Double Depth O&C (1st) $2,085; 2nd (top) =
+// Double Depth O&C (2nd) $1,535 (the "normal lawn interment" rate). Amounts from the price file.
+var BW_LC_PKG_NOTE = 'Garden 21 lawn crypt: the two in-ground vaults come with the lawn crypt, so no burial vault and no vault setting. One placement per person, each with its own opening and recording.';
+function bwLawnCryptLines(qty, p1, p2) {
+  var q = qty || 1, sfx = q > 1 ? ' ×' + q : '', out = [];
+  if (p1) {
+    out.push({label: 'Lawn Interment – Double Depth (1st)' + sfx, amount: bwFee('OC:lawn_double_1st') * q, taxable: false, lcPkg: 1});
+    out.push({label: 'Recording Fee – Interment' + sfx, amount: bwFee('RECORDING:all') * q, taxable: false, lcPkg: 1});
+  }
+  if (p2) {
+    out.push({label: 'Lawn Interment – Double Depth (2nd)' + sfx, amount: bwFee('OC:lawn_double_2nd') * q, taxable: false, lcPkg: 2});
+    out.push({label: 'Recording Fee – Interment' + sfx, amount: bwFee('RECORDING:all') * q, taxable: false, lcPkg: 2});
+  }
+  return out;
+}
+function bwLawnCryptPkgUI(isLc) {
+  ['qBAItemVaultLbl', 'qBAItemSettingLbl', 'qBAItemRecordingLbl', 'qBAItemOCLbl'].forEach(function(id) { var e = el(id); if (e) e.style.display = isLc ? 'none' : 'block'; });
+  ['qBALC1Lbl', 'qBALC2Lbl'].forEach(function(id) { var e = el(id); if (e) e.style.display = isLc ? 'block' : 'none'; });
+  var n = el('qBurialArrangeNote'); if (n) { n.textContent = isLc ? BW_LC_PKG_NOTE : ''; n.style.display = isLc ? '' : 'none'; }
+}
+window.bwLawnCryptLines = bwLawnCryptLines;
 function bwCmpLawnCryptRightsUI(isLc) {
   var w2 = document.getElementById('cmpB_2ndRightWrap'), bt = document.getElementById('cmpB_3rdRightTxt'),
       bs = document.getElementById('cmpB_3rdRightSub'), btip = document.getElementById('cmpB_3rdRightTip');
@@ -7922,13 +7963,20 @@ function bwLugUrnPrice() { return bwUrnPrice(BW_LUG_URN_PRICE_FROM); }
 // One section's package lines. on(item) says whether the counselor left that item ticked
 // ('vault' = the container, 'setting', 'recording', 'oc'). The O&C line is tagged for
 // bwResolveGroundOC, which settles $985 (lawn) / $875 (urn garden) once the section is known.
-function bwUrnBurialLines(gardenKey, qty, on) {
-  var inc = bwUrnBurialItems(bwUrnBurialMode(gardenKey)), q = qty || 1, sfx = q > 1 ? ' ×' + q : '', out = [];
+// two (lawn spaces only; gap #12, Martice 12/16 + 12/17, app r93m Packages #22-23): two urns in
+// ONE lawn space are ONE opening and closing ($985) with a recording for each urn.
+//   'vault' = both urns in one Monticello urn vault: 1 vault + 1 setting + 2 recordings + 1 O&C
+//   'combo' = combination urns: no vault, no setting, 2 recordings + 1 O&C
+// qty stays the number of lawn spaces. '' / anything else = one urn per package (unchanged).
+function bwUrnBurialLines(gardenKey, qty, on, two) {
+  var mode = bwUrnBurialMode(gardenKey), inc = bwUrnBurialItems(mode), q = qty || 1, sfx = q > 1 ? ' ×' + q : '', out = [];
   on = on || function() { return true; };
-  if (inc.container === 'vault' && on('vault'))   out.push({label: 'Monticello Urn Vault' + sfx, amount: bwVaultPrice('Monticello Urn Vault') * q, taxable: true, uaPkg: 'vault'});
+  two = (mode === 'lawn' && (two === 'vault' || two === 'combo')) ? two : '';
+  var noVault = two === 'combo', rq = two ? q * 2 : q;
+  if (inc.container === 'vault' && on('vault') && !noVault)   out.push({label: 'Monticello Urn Vault' + sfx, amount: bwVaultPrice('Monticello Urn Vault') * q, taxable: true, uaPkg: 'vault'});
   if (inc.container === 'lug_urn' && on('vault')) out.push({label: BW_LUG_URN_LABEL + sfx, amount: bwLugUrnPrice() * q, taxable: true, uaPkg: 'vault'});
-  if (inc.setting && on('setting'))     out.push({label: 'Cremation Vault Setting' + sfx, amount: bwSettingPrice('crem') * q, taxable: true, uaPkg: 'setting'});
-  if (inc.recording && on('recording')) out.push({label: 'Recording Fee' + sfx, amount: bwFee('RECORDING:all') * q, taxable: false, uaPkg: 'recording'});
+  if (inc.setting && on('setting') && !noVault)     out.push({label: 'Cremation Vault Setting' + sfx, amount: bwSettingPrice('crem') * q, taxable: true, uaPkg: 'setting'});
+  if (inc.recording && on('recording')) out.push({label: 'Recording Fee' + (rq > 1 ? ' ×' + rq : ''), amount: bwFee('RECORDING:all') * rq, taxable: false, uaPkg: 'recording'});
   if (inc.oc && on('oc'))               out.push({label: 'Ground Inurnment' + sfx, amount: bwFee('OC:ground_inurnment') * q, taxable: false, groundOC: 'combo', groundQty: q, groundSrc: 'ua', uaPkg: 'oc'});
   return out;
 }
@@ -9298,6 +9346,60 @@ var _cemDiscData = null;
 // ECF / O&C / merchandise / additional rights, and capped at the price of that one space.
 var VET_SPACE_CREDIT = 5995;
 var _cemTotal = 0;
+// ── Credit from an old contract (gap #21; Martice 12/16-12/18, app r93m fx93b + r94m fx94d) ──
+// Typed on a cemetery discount row (mode 'credit': amount + old contract #). It is not a line and
+// not a discount: it comes off the TOTAL, after sales tax, the way the CIRGAS Rev 11 contract takes
+// it (Total Cash Sales Price -> Credit From Contract # -> unpaid balance), so it never lowers the
+// tax. _cemTotal stays the total before the credit (the contracts read it, and the rows + tax add
+// up to it); _cemCredit is the credit applied, never more than that total. Everything the family
+// pays from (payment plans, the estimate, the saved total, the family quote's balance, the
+// combined total) uses bwCemPayTotal() = the balance after credit.
+var _cemCredit = null;   // { amount, label, contracts } or null
+var BW_CREDIT_WARN = 'No discounts with a contract credit unless approved by management.';
+function bwCreditApplied(credits, total) {
+  var sum = 0, nos = [];
+  (credits || []).forEach(function(c) { if (c && c.amount > 0) { sum += c.amount; if (c.contract && nos.indexOf(c.contract) < 0) nos.push(c.contract); } });
+  sum = Math.round(sum * 100) / 100;
+  if (!(sum > 0)) return null;
+  var amt = Math.min(sum, Math.max(0, Math.round((total || 0) * 100) / 100));
+  return { amount: amt, typed: sum, contracts: nos, label: 'Credit from contract' + (nos.length ? ' ' + nos.join(', ') : '') };
+}
+function bwCemCreditAmt() { return (_cemCredit && _cemCredit.amount > 0) ? _cemCredit.amount : 0; }
+function bwCemPayTotal() { return Math.max(0, Math.round(((_cemTotal || 0) - bwCemCreditAmt()) * 100) / 100); }
+window.bwCemPayTotal = bwCemPayTotal; window.bwCreditApplied = bwCreditApplied;
+// ── Existing Plans Promotion (gap #22; Martice 12/17-12/18, app r93m fx93a + r94m fx94a) ──
+// For a family that already owns its space. Ends 1/31/2027: a label only (Martice: no automatic
+// date switches on the website). Its 0% / 60 mo / 10% down ACH financing runs to the same date as
+// the Q4 special already in FIN_SPECIALS, so the payment options need no change.
+var BW_XP_NAME = 'Existing Plans Promotion', BW_XP_PCT = 15, BW_XP_END_TEXT = 'January 31, 2027';
+var BW_XP_FAMILY = BW_XP_PCT + '% off burial merchandise and services';
+var BW_XP_PICK_TEXT = 'Existing Plans Promotion — 15% off burial merchandise + services (space already owned, through 1/31/2027)';
+// What the promotion comes off, by the builder section that pushed the line (qsAt keys) and its
+// name. 'm' = merchandise (taxed), 's' = service (not taxed), null = not in it.
+var BW_XP_MARKER_SECS = { 'cem:vault': 1, 'cem:setting': 1, 'cem:inscriptions': 1, 'cem:marker': 1, 'cem:vaseblock': 1,
+  'cem:bronze': 1, 'cem:portrait': 1, 'cem:cryptframes': 1, 'cem:vases': 1, 'cem:pcmmisc': 1 };
+function _bwXpKind(l, sec) {
+  if (!l || l.isDiscount || l.isTax || l.isSpace || l.isSecondRight || !(l.amount > 0)) return null;
+  var t = String(l.label || '');
+  if (/ECF|Endowment Care|Deed Transfer/i.test(t)) return null;
+  var ok = false;
+  if (BW_XP_MARKER_SECS[sec]) ok = true;                                   // vaults, settings, every marker item
+  else if (sec === 'cem:oc') ok = !/Disinter|Disinurn/i.test(t);            // openings and closings
+  else if (sec === 'cem:recording') ok = /^Recording Fee/i.test(t);         // not surcharges, witness, unveiling, deed
+  else if (sec === 'cem:space')                                             // the packages' own lines
+    ok = /Vault|Setting|Recording Fee|Interment|Inurnment|Entombment|O&C|Inscription|Name and dates|Monobar|Scroll/i.test(t)
+      && !(/\bUrn\b/i.test(t) && !/Urn Vault/i.test(t));                    // not the Interlude / cultured marble urns
+  return ok ? (l.taxable ? 'm' : 's') : null;
+}
+window._bwXpKind = _bwXpKind;
+// The name a set of discount lines goes by: one line = its label; the two Existing Plans lines
+// alone = the promotion; anything else = "Discounts".
+function _bwDiscName(discountLines) {
+  var d = discountLines || [];
+  if (d.length === 1) return d[0].label;
+  if (d.length > 1 && d.every(function(l) { return l.discGroup === 'xp'; })) return BW_XP_NAME + ' — ' + BW_XP_FAMILY;
+  return 'Discounts';
+}
 var _fhLines  = [];
 var _fhTotal  = 0;
 
@@ -9332,7 +9434,7 @@ function _sumSet(containerId, o) {
   var pane = el(containerId);
   var panel = pane && pane.closest ? pane.closest('.summary-panel') : null;
   if (panel) panel.classList.toggle('is-empty', !!o.empty);
-  if (kickEl) kickEl.textContent = _sumKicker(containerId);
+  if (kickEl) kickEl.textContent = _sumKicker(containerId) + (o.kickerSfx || '');
   if (totEl) totEl.textContent = fmt(o.total || 0);
   if (splitEl) splitEl.innerHTML = o.split || '';
 }
@@ -9400,7 +9502,7 @@ function _bwTaxOfLines(lines) {
   return Math.round(_bwLineBuckets(lines).taxable * TAX * 100) / 100;
 }
 
-function renderSummary(containerId, lines, discountAmt, discountLabel, discountMode) {
+function renderSummary(containerId, lines, discountAmt, discountLabel, discountMode, credits) {
   var body = el(containerId);
   if (!body) return 0;
 
@@ -9428,17 +9530,26 @@ function renderSummary(containerId, lines, discountAmt, discountLabel, discountM
   // Total block: pre-tax net, then discounts, then the tax disclosure, then the total.
   // subtotal - discounts + tax reconciles to the number on the card.
   var split = _sumSplitRow('Subtotal', fmt(totalBeforeDiscount));
-  if (appliedDiscount > 0) split += _sumSplitRow(discountLines.length === 1 ? discountLines[0].label : 'Discounts', '-' + fmt(appliedDiscount), 's-split-disc');
+  if (appliedDiscount > 0) split += _sumSplitRow(_bwDiscName(discountLines), '-' + fmt(appliedDiscount), 's-split-disc');
   split += _sumSplitRow('Sales tax (10.4%)', fmt(tax), 's-split-tax');
-  _sumSet(containerId, { total: grandTotal, split: split, empty: false });
+  // Credit from an old contract (gap #21): after the tax, never more than the total. The big
+  // figure is then the balance after credit, and the payment estimate is figured on it.
+  var cr = bwCreditApplied(credits, grandTotal);
+  var payTotal = grandTotal;
+  if (cr) {
+    split += _sumSplitRow('Total', fmt(grandTotal));
+    split += _sumSplitRow(_ceEsc(cr.label), '-' + fmt(cr.amount), 's-split-disc');
+    payTotal = Math.round((grandTotal - cr.amount) * 100) / 100;
+  }
+  _sumSet(containerId, { total: payTotal, split: split, empty: false, kickerSfx: cr ? ' \u00b7 Balance after credit' : '' });
 
   var html = _sumItems(exemptLines.concat(taxableLines));
 
   // Estimated monthly payment hint (10% down, 60 months, at today's rate: 0% during a dated
   // special, the standard rate otherwise; see FIN_SPECIALS).
   // Never on an at-need quote: at-need is paid in full, not financed (Martice 2026-11-29).
-  if (grandTotal > 0 && containerId === 'cemSummary' && !_bwCemAtNeed()) {
-    var est = finEstimate(grandTotal);
+  if (payTotal > 0 && containerId === 'cemSummary' && !_bwCemAtNeed()) {
+    var est = finEstimate(payTotal);
     var estDown = est.down;
     var estMonthly = Math.ceil(est.monthly);
     // Tightened in s23: this hint sits between the item list and the action buttons and is
@@ -9866,7 +9977,11 @@ function cemUpdate() {
   // deliberately $0 line elsewhere (Scattering Service Fee) is untouched.
   var _q0 = false;
   var qty = function(id) { var n = _bwCemQty(id); _q0 = n === 0; return n; };
+  // Which builder section pushed each line (qsAt keys), for the Existing Plans Promotion's scope
+  // (_bwXpKind). Kept beside the lines, never on them: saved lines and contracts are unchanged.
+  var _lineSec = new Map();
   lines.push = function(l) {
+    if (l && typeof l === 'object') _lineSec.set(l, (_QS && _QS.key) || '');
     if (_q0 && l && !l.isDiscount && l.amount === 0) return lines.length;
     if (l && l.amount) _q0 = false;
     return Array.prototype.push.apply(lines, arguments);
@@ -9966,7 +10081,16 @@ function cemUpdate() {
     // must allow removing individual items, like the FH side's plans). An item missing
     // from the DOM (old markup) counts as INCLUDED so behavior can't silently change.
     var pkgItem = function(id){ var e = el(id); return !e || e.checked; };
-    if (el('qBurialArrange') && chk('qBurialArrange') && scatterPlaques[gardenKey] === undefined) {
+    bwLawnCryptPkgUI(bwIsLawnCryptKey(gardenKey));
+    if (el('qBurialArrange') && chk('qBurialArrange') && scatterPlaques[gardenKey] === undefined && bwIsLawnCryptKey(gardenKey)) {
+      // Garden 21 lawn crypt (gap #11; Martice 12/05 + 9/24): the crypt already holds its two
+      // in-ground vaults, so NO burial vault and NO setting. One placement per person: 1st
+      // (bottom) = Double Depth O&C (1st) + recording; 2nd (top) = Double Depth O&C (2nd) +
+      // recording. Before, this box added the Monticello vault + setting + single-depth O&C.
+      var lcQty = qty('qBurialArrangeQty'), lcTotal = 0;
+      bwLawnCryptLines(lcQty, pkgItem('qBALC1'), pkgItem('qBALC2')).forEach(function(l) { lcTotal += l.amount; lines.push(l); });
+      setDisp('qBurialArrangeDisp', lcTotal);
+    } else if (el('qBurialArrange') && chk('qBurialArrange') && scatterPlaques[gardenKey] === undefined) {
       var baQty = qty('qBurialArrangeQty');
       var baTotal = 0;
       if (pkgItem('qBAItemVault'))     { var baV = bwVaultPrice('Monticello Burial Vault'); baTotal += baV * baQty; lines.push({label: 'Monticello Burial Vault' + (baQty > 1 ? ' ×' + baQty : ''), amount: baV * baQty, taxable: true}); }
@@ -9979,13 +10103,24 @@ function cemUpdate() {
     // section (Martice 12/05/2026, bwUrnBurialMode): lawn = Monticello urn vault + setting; Lake Urn
     // Garden single = the $395 marble single urn + setting; companion cremorial = no vault, no
     // setting; Garden of Verses = nothing (the space only). The item boxes follow the garden.
-    bwUrnBurialItemsUI(gardenKey);
+    var uaMode = bwUrnBurialItemsUI(gardenKey);
+    // Two urns in one lawn space (gap #12): one opening, a recording per urn (bwUrnBurialLines).
+    var uaTwo = uaMode === 'lawn' ? val('qUATwoUrns') : '';
+    if (el('qUATwoUrnsRow')) el('qUATwoUrnsRow').style.display = uaMode === 'lawn' ? '' : 'none';
+    if (uaTwo === 'combo') { ['qUAItemVaultLbl', 'qUAItemSettingLbl'].forEach(function(id) { var e = el(id); if (e) e.style.display = 'none'; }); }
     if (el('qUrnArrange') && chk('qUrnArrange') && scatterPlaques[gardenKey] === undefined) {
       var uaQty = qty('qUrnArrangeQty');
       var uaTotal = 0;
       var uaIds = { vault: 'qUAItemVault', setting: 'qUAItemSetting', recording: 'qUAItemRecording', oc: 'qUAItemOC' };
-      bwUrnBurialLines(gardenKey, uaQty, function(it) { return pkgItem(uaIds[it]); }).forEach(function(l) { uaTotal += l.amount; lines.push(l); });
+      bwUrnBurialLines(gardenKey, uaQty, function(it) { return pkgItem(uaIds[it]); }, uaTwo).forEach(function(l) { uaTotal += l.amount; lines.push(l); });
       setDisp('qUrnArrangeDisp', uaTotal);
+      // Qty above the number of lawn spaces = two urns in one space priced as two openings: point
+      // staff to the two-urn choice instead (staff only, never printed).
+      var uaNote = el('qUrnArrangeNote');
+      if (uaNote && uaMode === 'lawn' && !uaTwo && uaQty > gardenUnits) {
+        uaNote.textContent = 'Qty ' + uaQty + ' on ' + gardenUnits + ' lawn space' + (gardenUnits > 1 ? 's' : '') + ' prices ' + uaQty + ' openings. Two urns in one lawn space? Pick "Two urns" under Urns in this lawn space: one opening and closing covers both.';
+        uaNote.style.display = '';
+      }
     } else if (el('qUrnArrangeDisp')) { setDisp('qUrnArrangeDisp', 0); }
     // Second Right
     if (chk('q2ndRight') && !estateNote && !lawnCrypt) {
@@ -10242,7 +10377,10 @@ function cemUpdate() {
   if (chk('qUnveilFri')) { var q=qty('qUnveilFriQty'); lines.push({label:'Memorial Unveiling (Fri–Sun)'+(q>1?' ×'+q:''), amount:350*q, taxable:false}); }
   if (chk('qAnnivMon')) { var q=qty('qAnnivMonQty'); lines.push({label:'Anniversary Gathering (Mon–Thu)'+(q>1?' ×'+q:''), amount:395*q, taxable:false}); }
   if (chk('qAnnivFri')) { var q=qty('qAnnivFriQty'); lines.push({label:'Anniversary Gathering (Fri–Sun)'+(q>1?' ×'+q:''), amount:495*q, taxable:false}); }
-  if (chk('qDeedChange')) { var q=qty('qDeedChangeQty'); lines.push({label:'Deed Transfer Fee'+(q>1?' ×'+q:''),              amount:325*q, taxable:false}); }
+  // Donated to a nonprofit: no deed transfer fee (gap #23, Martice 12/17; app r94m fx94b). The fee
+  // is $0 and not printed; it is untaxed, so the tax is unchanged. Saved with the quote.
+  if (el('qDeedDonatedRow')) el('qDeedDonatedRow').style.display = chk('qDeedChange') ? 'flex' : 'none';
+  if (chk('qDeedChange') && !chk('qDeedDonated')) { var q=qty('qDeedChangeQty'); lines.push({label:'Deed Transfer Fee'+(q>1?' ×'+q:''),              amount:325*q, taxable:false}); }
 
   qsAt('cem:setting');
   // A setting the vault list ticked on its own follows the package on every pass, so the ORDER
@@ -10538,10 +10676,32 @@ function cemUpdate() {
   var hasFamily45Row = false;
   el('cemDiscountList').querySelectorAll('.disc-row').forEach(function(r) { var s = r.querySelector('.disc-mode'); if (s && s.value === 'promo_family45' && f45State(r).ok) hasFamily45Row = true; });
   var discPend = [];          // discount lines, pushed after the exempt-only cap below
+  var credits = [];           // "Credit from an old contract" rows: after tax, never a line (gap #21)
+  var xpRows = [];            // Existing Plans Promotion rows: figured after the last item line (gap #22)
   el('cemDiscountList').querySelectorAll('.disc-row').forEach(function(row) {
     var mode = row.querySelector('.disc-mode').value;
     _bwDiscPickHint(row, !mode);
     if (!mode) return;
+    _bwCreditRowUI(row, mode === 'credit');
+    if (mode === 'credit') {
+      // Credit from an old contract (Martice 12/16-12/18; app r93m fx93b + r94m fx94d): a typed $
+      // and the old contract #. It is NOT a discount line: it comes off the total after sales
+      // tax (CIRGAS Rev 11: Total Cash Sales Price -> Credit From Contract # -> balance), so it
+      // never lowers the tax. See _cemCredit below.
+      var cvw = row.querySelector('.disc-val-wrap'); if (cvw) cvw.className = 'disc-val-wrap show';
+      ['.disc-efg-wrap', '.disc-dd214-wrap', '.disc-dd214-hint', '.disc-f45-wrap'].forEach(function(q) { var e = row.querySelector(q); if (e) e.style.display = 'none'; });
+      var cAmt = _bwCents(parseFloat((row.querySelector('.disc-amt') || {}).value) || 0);
+      var cNo = String((row.querySelector('.disc-contract') || {}).value || '').trim();
+      if (cAmt > 0) credits.push({ amount: cAmt, contract: cNo });
+      _bwDiscRowNote(row, 'Comes off the total after sales tax (never lowers the tax).' + (cNo ? '' : ' Enter the old contract #.'), !!cNo);
+      return;
+    }
+    if (mode === 'promo_existing') {
+      ['.disc-efg-wrap', '.disc-dd214-wrap', '.disc-dd214-hint', '.disc-f45-wrap'].forEach(function(q) { var e = row.querySelector(q); if (e) e.style.display = 'none'; });
+      var xvw = row.querySelector('.disc-val-wrap'); if (xvw) xvw.className = 'disc-val-wrap';
+      xpRows.push(row);
+      return;
+    }
     var isPromo = mode.indexOf('promo_') === 0;
     // The Veteran Space Credit rides the promo_ prefix so the manual amount/label inputs stay
     // hidden, but it is NOT a monthly incentive: it has its own branch below, it never sets
@@ -10622,6 +10782,31 @@ function cemUpdate() {
       if (isFamily45 && ESTATE_NOTES[gardenKey]) groundSP = 0;
       var nicheSP  = newNiche  ? nicheP * nicheQ        : 0;
       var mausSP   = (mausP > 0 && mausQ > 0)          ? mausP * mausQ           : 0;
+      // Openings on the quote, for the O&C credits below and the Q4 Cremation scope.
+      // Filter only relevant O&C lines (exclude ECF, exclude isDiscount)
+      // Recording fees are NOT openings — "Recording Fee – Interment" / "– Inurnment" match the
+      // service word and used to be credited as if they were an O&C. Exclude them, same as the
+      // RIC's own O&C split does.
+      var burialOCLines = lines.filter(function(l){ return !l.isDiscount && l.label.match(/Interment|Entombment/i) && !l.label.match(/ECF|Inurn|Recording/i); });
+      var inurnOCLines  = lines.filter(function(l){ return !l.isDiscount && l.label.match(/Inurnment/i) && !l.label.match(/ECF|Recording/i); });
+      // Q4 Cremation = CREMATION PLACEMENTS only (Martice 12/18 ruling; app r95m fx95a "Q4C"):
+      // cremation property and niches as before; a lawn space only when the quote places an urn
+      // in it (lawn spaces not taken by a casket opening, up to the urn openings not already
+      // going into an urn garden or niche); never a casket placement (lawn casket burial, crypt,
+      // private estate), never 2nd/3rd rights (never in any base). It used to give 20% on ANY lawn
+      // space (a casket burial included) and 10% on a crypt.
+      var cremGround = bwIsCremGroundKey(gardenKey);   // (also used for the rates below)
+      var cremRow = mode.indexOf('promo_crem') === 0, lawnUrnN = 0;
+      if (cremRow) {
+        if (newGround && !cremGround && !ESTATE_NOTES[gardenKey]) {
+          var q4bOpen = ocUnitPrices(burialOCLines).length;
+          var q4cOpen = ocUnitPrices(inurnOCLines.filter(function(l){ return !/Non-Inurnment/i.test(l.label); })).length;
+          var q4Crypts = (mausP > 0 && mausQ > 0) ? mausQ : 0;
+          lawnUrnN = Math.max(0, Math.min(gardenQty - Math.max(0, q4bOpen - q4Crypts), q4cOpen - (newNiche ? nicheQ : 0)));
+        }
+        if (!cremGround) groundSP = spacePrice * lawnUrnN;
+        mausSP = 0;
+      }
       var totalSP  = groundSP + nicheSP + mausSP;
       // The quote builder does not know which row a crypt is in, so the counselor says so.
       // The chip only appears once a promo row has mausoleum property with a price.
@@ -10635,7 +10820,6 @@ function cemUpdate() {
       // promo row the counselor picked; it used to fall to the 10% burial rate on the Burial and
       // Property Only rows. A full-size lawn space stays burial property (10%) unless the row is
       // the Cremation promo, where an urn is being placed in it. Niches are always cremation.
-      var cremGround = bwIsCremGroundKey(gardenKey);
       var groundRate = isFamily45 ? 0.15 : ((cremGround || mode.indexOf('promo_crem') === 0) ? SEP_CREM : SEP_BURIAL);
       var nicheRate  = isFamily45 ? 0.15 : SEP_CREM;
       var mausRate   = isFamily45 ? 0.15 : (efgOn ? SEP_EFG : SEP_BURIAL);
@@ -10653,19 +10837,14 @@ function cemUpdate() {
         propLbl = '15% off pre-need property';
       } else {
         var rateParts = [];
-        if (groundSP > 0) rateParts.push((groundRate * 100) + '% off ' + (groundRate === SEP_CREM ? 'cremation' : 'burial') + ' property');
+        if (groundSP > 0) rateParts.push((groundRate * 100) + '% off ' + (cremRow && !cremGround ? 'the lawn space for the urn' : (groundRate === SEP_CREM ? 'cremation' : 'burial') + ' property'));
         if (mausSP  > 0)  rateParts.push((mausRate  * 100) + '% off mausoleum crypt' + (efgOn ? ' (Row E/F/G)' : ''));
         if (nicheSP > 0)  rateParts.push((nicheRate * 100) + '% off cremation property');
         propLbl = rateParts.length ? rateParts.join(' + ') : 'Q4 incentive';
         if (rightsPresent) propLbl += ' — additional rights not included';
         if (q4OcOnly) propLbl = '';
       }
-      // Filter only relevant O&C lines (exclude ECF, exclude isDiscount)
-      // Recording fees are NOT openings — "Recording Fee – Interment" / "– Inurnment" match the
-      // service word and used to be credited as if they were an O&C. Exclude them, same as the
-      // RIC's own O&C split does.
-      var burialOCLines = lines.filter(function(l){ return !l.isDiscount && l.label.match(/Interment|Entombment/i) && !l.label.match(/ECF|Inurn|Recording/i); });
-      var inurnOCLines  = lines.filter(function(l){ return !l.isDiscount && l.label.match(/Inurnment/i) && !l.label.match(/ECF|Recording/i); });
+      // (burialOCLines / inurnOCLines are figured above, with the property bases.)
       // Customer-facing line — describe what's discounted, not the internal promo name
       // ("Q4 Incentive" reads as internal jargon to a family reviewing their quote).
       if (isFamily45) {
@@ -10689,12 +10868,14 @@ function cemUpdate() {
         dLabel = propLbl + (ocDisc > 0 ? ' + −$' + Math.round(ocDisc).toLocaleString() + ' Burial O&C' + (ocCr.count > 1 ? ' — $1,000 × ' + ocCr.count + ' openings' : '') : '')
                          + (inurnDisc > 0 ? ' + −$' + Math.round(inurnDisc).toLocaleString() + ' Cremation O&C' + (inCrB.count > 1 ? ' — $500 × ' + inCrB.count + ' openings' : '') : '');
       } else if (mode.indexOf('promo_crem') === 0) {
-        // One $500 credit per inurnment, only with a matching NEW space or niche (no floor of 1).
-        var inQ = (newGround ? gardenQty : 0) + (newNiche ? nicheQ : 0);
+        // One $500 credit per inurnment, only with a matching NEW cremation placement: an urn
+        // garden space, a lawn space with an urn in it (lawnUrnN, 12/18), or a niche (no floor of 1).
+        var inQ = (newGround ? (cremGround ? gardenQty : lawnUrnN) : 0) + (newNiche ? nicheQ : 0);
         var inCr = ocCredit(inurnOCLines, 500, inQ);
         var inurnDisc = inCr.amount;
         dAmt = propDisc + inurnDisc;
         dLabel = propLbl + (inurnDisc > 0 ? ' + −$' + Math.round(inurnDisc).toLocaleString() + ' Cremation O&C' + (inCr.count > 1 ? ' — $500 × ' + inCr.count + ' openings' : '') : '');
+        if (!(dAmt > 0)) rowNote = 'Q4 Cremation applies to cremation placements only (an urn garden, a niche, or a lawn space with an urn placed in it): never a casket placement, a crypt or an estate. Not applied ($0).';
       } else {
         dAmt = propDisc;
         dLabel = propLbl;
@@ -10862,10 +11043,46 @@ function cemUpdate() {
     setDisp('qMonuSealDisp', monuSealVal * q);
     lines.push({label:'MONU-SEAL – '+monuLabel+(q>1?' ×'+q:''), amount:monuSealVal*q, taxable:true});
   } else { setDisp('qMonuSealDisp', 0); }
+  qsAt('cem:discounts');
+  // ── Existing Plans Promotion (gap #22; Martice 12/17-12/18, app r93m fx93a + r94m fx94a) ──
+  // Figured here, after the last item line, so every marker item counts (PCM services included).
+  // 15% off the burial MERCHANDISE (taxed: vault, vault setting, every marker item) and the burial
+  // SERVICES (not taxed: opening and closing, recording) of a family that already owns its space,
+  // pre-need only. Two lines, one per tax side, so the merchandise part lowers the sales tax and
+  // the contracts see a merchandise discount and a services discount (Jeanine 7/06); the family
+  // quote prints them as one row (discGroup 'xp'). Never the space, ECF or rights, never the $325
+  // deed transfer fee, never custom or third-party lines, never funeral home items.
+  var xpAmt = 0;
+  xpRows.forEach(function(row, i) {
+    var xNote = '', xOk = false;
+    if (discAtNeed)                                   xNote = 'At-need quote: the Existing Plans Promotion is pre-need only. Not applied ($0).';
+    else if (i > 0)                                   xNote = 'The Existing Plans Promotion is already on this quote. Not applied twice ($0).';
+    else if (!chk('qSpaceOwned') && !chk('qNicheOwned')) xNote = 'Only for a family that already owns its space: tick "Space already owned". Not applied ($0).';
+    else {
+      var xm = 0, xs = 0;
+      lines.forEach(function(l) { var k = _bwXpKind(l, _lineSec.get(l)); if (k === 'm') xm += l.amount; else if (k === 's') xs += l.amount; });
+      var dm = Math.round(xm * BW_XP_PCT) / 100, ds = Math.round(xs * BW_XP_PCT) / 100;
+      if (dm > 0) lines.push({label: BW_XP_NAME + ' — ' + BW_XP_PCT + '% off burial merchandise', amount: -dm, taxable: false, isDiscount: true, taxableDiscount: true, discGroup: 'xp'});
+      if (ds > 0) lines.push({label: BW_XP_NAME + ' — ' + BW_XP_PCT + '% off burial services', amount: -ds, taxable: false, isDiscount: true, taxableDiscount: false, discGroup: 'xp'});
+      xpAmt += dm + ds;
+      if (dm + ds > 0) { discLabels.push(BW_XP_NAME + ' — ' + BW_XP_FAMILY); xOk = true; }
+      xNote = (dm + ds > 0 ? BW_XP_PCT + '% of ' + fmt(xm) + ' merchandise + ' + fmt(xs) + ' services. ' : 'Nothing on the quote it applies to yet. ')
+            + 'Ends ' + BW_XP_END_TEXT + '. Never the space, the deed transfer fee or funeral home items.';
+    }
+    _bwDiscRowNote(row, xNote, xOk);
+  });
+  if (xpAmt > 0) { discAmt += xpAmt; discLabel = discLabels.join(' | '); if (!discMode) discMode = 'flat_exempt'; }
+  // ── Credit from an old contract (gap #21): after tax, so it is not a line ─────────────────
+  // Staff-only warning, never blocks (Martice 12/16-12/17; app fx93b Settings "Contract credit warning").
+  if (credits.length && lines.some(function(l) { return l.isDiscount && l.amount < 0; })) {
+    var ccw = el('cemVetPromoWarn');
+    if (ccw) { ccw.innerHTML = (ccw.innerHTML ? ccw.innerHTML + '<br>' : '') + '⚠️ ' + BW_CREDIT_WARN; ccw.style.display = 'block'; }
+  }
   delete lines.push;   // the zero-quantity guard above ends with the item lines
   _cemDiscData = {amount: discAmt, mode: discMode, label: discLabel};
   _cemLines = lines.slice();
-  _cemTotal = renderSummary('cemSummary', lines, discAmt, discLabel, discMode);
+  _cemTotal = renderSummary('cemSummary', lines, discAmt, discLabel, discMode, credits);
+  _cemCredit = bwCreditApplied(credits, _cemTotal);
   qsEnd('section-cem-quote');
   if (typeof cemFinUpdate === 'function') cemFinUpdate();
   if (el('comparePanel') && el('comparePanel').style.display !== 'none') updateCompare();
@@ -10957,6 +11174,8 @@ function addCemDiscount() {
     + '<optgroup label="🏷️ Q4 2026 Incentives, Oct 1 – Jan 31 (New Property PN)"><option value="promo_burial">Q4 Incentive — Burial/Crypt Placement (10% property + $1,000 O&C)</option><option value="promo_crem">Q4 Incentive — Cremation/Inurnment Placement (20% property + $500 O&C)</option><option value="promo_property">Q4 Incentive — Property Only (10% burial / 20% cremation, excl. rights)</option></optgroup>'
     + '<optgroup label="🎟️ Family Certificate"><option value="promo_family45">Family 45-Day Certificate — 15% off pre-need property (excl. ECF, 2nd rights)</option></optgroup>'
     + '<optgroup label="🎖️ Veteran"><option value="promo_veteran">Veteran Space Credit — $5,995 off one space (DD-214 required)</option></optgroup>'
+    + '<optgroup label="Existing Plans (space already owned)"><option value="promo_existing">' + BW_XP_PICK_TEXT + '</option></optgroup>'
+    + '<optgroup label="Credit"><option value="credit">Credit from an old contract (comes off after sales tax)</option></optgroup>'
     + '<option value="percent" disabled hidden>(old) % — All Items</option><option value="flat" disabled hidden>(old) $ — All Items</option>'
     + '</select>'
     + '<div class="disc-val-wrap show">'
@@ -10967,6 +11186,7 @@ function addCemDiscount() {
     + '<label class="disc-dd214-wrap" title="Veteran Space Credit: the counselor attests a copy of the DD-214 was received."><input type="checkbox" class="disc-dd214" onchange="cemUpdate()"><span>DD-214 received</span></label>'
     + '<span class="disc-dd214-hint">DD-214 required</span>'
     + '<label class="disc-f45-wrap" title="Family 45-Day Certificate: the date of passing. The certificate applies on day 1-45 after it. Staff only, not printed."><span>Date of passing</span><input type="date" class="disc-f45-date" onchange="cemUpdate()"></label>'
+    + '<label class="disc-credit-wrap" title="The old contract the credit comes from. Printed on the family quote as Credit from contract #."><span>Old contract #</span><input type="text" class="disc-contract" placeholder="e.g. 18-227-B-4" oninput="cemUpdate()"></label>'
     + '<button class="cl-remove" onclick="this.parentElement.remove();cemUpdate()">✕</button>';
   el('cemDiscountList').appendChild(div);
 }
@@ -10976,6 +11196,13 @@ function cemDiscModeChange(sel) {
   var wrap = row.querySelector('.disc-val-wrap');
   var isPromo = sel.value.indexOf('promo_') === 0;
   wrap.className = 'disc-val-wrap' + (isPromo ? '' : ' show');
+  _bwCreditRowUI(row, sel.value === 'credit');
+}
+// A "Credit from an old contract" row (gap #21) types an amount and the old contract #, no label.
+function _bwCreditRowUI(row, on) {
+  var cw = row.querySelector('.disc-credit-wrap'), nt = row.querySelector('.disc-note');
+  if (cw) cw.style.display = on ? 'inline-flex' : 'none';
+  if (nt) nt.style.display = on ? 'none' : '';
 }
 
 // No "All" discount here either (Martice, 12/04/2026): a discount is on exempt services or on
@@ -11025,7 +11252,7 @@ function addFhDiscount() {
   el('fhDiscountList').appendChild(div);
 }
 
-function buildExportText(lines, total, clientName, quoteType, owned) {
+function buildExportText(lines, total, clientName, quoteType, owned, credit) {
   var d = new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
   var out = 'BONNEY WATSON · Washington Memorial Park\n';
   out += quoteType + '\n';
@@ -11050,13 +11277,18 @@ function buildExportText(lines, total, clientName, quoteType, owned) {
   if (tax > 0) out += fmtLine('Sales Tax (10.4%)', tax);
   out += '-'.repeat(48) + '\n';
   out += fmtLine('TOTAL', total);
+  // Credit from an old contract (gap #21): after the tax, then the balance.
+  if (credit && credit.amount > 0) {
+    out += '- ' + fmtLine(credit.label, credit.amount);
+    out += fmtLine('BALANCE AFTER CREDIT', Math.max(0, Math.round((total - credit.amount) * 100) / 100));
+  }
   return out;
 }
 
 function exportCemQuote() {
   try {
     var qLabel = cemQuoteType() === 'atneed' ? 'Cemetery At-Need Quote' : 'Cemetery Pre-Need Quote';
-    var text = buildExportText(_cemLines || [], _cemTotal || 0, val('cemClientName'), qLabel, [_cemOwnedSpace]);
+    var text = buildExportText(_cemLines || [], _cemTotal || 0, val('cemClientName'), qLabel, [_cemOwnedSpace], _cemCredit);
     var btn = el('cemCopyBtn');
     navigator.clipboard.writeText(text).then(function() {
       if (btn) { btn.textContent = '[OK]'; setTimeout(function(){ btn.textContent = 'Copy'; }, 2000); }
@@ -11104,7 +11336,7 @@ function bwQuoteEmailBody(kind, text, clientName) {
 function emailCemQuote() {
   var clientName = val('cemClientName') || '';
   var qLabel = cemQuoteType() === 'atneed' ? 'Cemetery At-Need Quote' : 'Cemetery Pre-Need Quote';
-  var text = buildExportText(_cemLines || [], _cemTotal || 0, clientName, qLabel, [_cemOwnedSpace]);
+  var text = buildExportText(_cemLines || [], _cemTotal || 0, clientName, qLabel, [_cemOwnedSpace], _cemCredit);
   var subject = encodeURIComponent('Bonney Watson ' + qLabel + (clientName ? ' \u2013 ' + clientName : ''));
   var body = encodeURIComponent(bwQuoteEmailBody('cem', text, clientName));
   if (typeof bwSuppressUnloadPrompt === 'function') bwSuppressUnloadPrompt();  // deliberate navigation, not a close
@@ -11223,6 +11455,7 @@ function resetOptionB() {
   if (el('cmpB_vase')) el('cmpB_vase').value = '';
   if (el('cmpB_discType')) el('cmpB_discType').value = '';
   if (el('cmpB_discAmt')) el('cmpB_discAmt').value = '';
+  if (el('cmpB_f45Date')) el('cmpB_f45Date').value = '';
   if (el('cmpB_customLines')) el('cmpB_customLines').innerHTML = '';
   calcBTotal();
 }
@@ -11344,14 +11577,17 @@ function calcBTotal() {
     if (chk('qUrnArrange') && !/^scatter_/.test((val('qGarden') || '').split('|')[0])) {
       var mIds = { vault: 'qUAItemVault', setting: 'qUAItemSetting', recording: 'qUAItemRecording', oc: 'qUAItemOC' };
       var mOn = function(it) { var e = el(mIds[it]); return !e || e.checked; };
-      bwUrnBurialLines(bKey, parseInt(val('qUrnArrangeQty'), 10) || 1, mOn).forEach(function(l) { lines.push(l); });
+      bwUrnBurialLines(bKey, parseInt(val('qUrnArrangeQty'), 10) || 1, mOn, val('qUATwoUrns')).forEach(function(l) { lines.push(l); });
       bwResolveGroundOC(lines, bKey, val('cmpB_loc'));
     }
   } else {
     // ── Manual mode: quick arrangements + vault + discount + custom ──
 
     // Standard Burial Arrangement
-    if (chk('cmpB_stdBurial')) {
+    // On a Garden 21 lawn crypt it is the lawn crypt's 1st placement: no vault, no setting (gap #11).
+    if (chk('cmpB_stdBurial') && bwIsLawnCryptKey(bKey)) {
+      bwLawnCryptLines(1, true, false).forEach(function(l) { lines.push(l); });
+    } else if (chk('cmpB_stdBurial')) {
       lines.push({label: 'Monticello Burial Vault', amount: bwVaultPrice('Monticello Burial Vault'), taxable: true});
       lines.push({label: 'Burial Vault Setting', amount: bwSettingPrice('burial'), taxable: true});
       lines.push({label: 'Recording Fee – Interment', amount: bwFee('RECORDING:all'), taxable: false});
@@ -11452,10 +11688,23 @@ function calcBTotal() {
     }
 
     // Discount
+    // Same rules as the main builder (app-gap batch 2, 12/21): exempt-only never takes the ECF or
+    // 2nd/3rd rights and stops at the exempt items (#3); Family 45-Day needs a date of passing on
+    // day 1-45 and excludes private estates (#4); at need every pre-need promotion gives $0, the
+    // Veteran credit stays (#5); Q4 Cremation only on cremation placements (#16). Staff note in
+    // cmpB_discNote, never on the comparison print.
     var bDiscType = val('cmpB_discType');
     var bDiscVal  = num('cmpB_discAmt');
-    if (bDiscType) {
+    var bNote = '';
+    if (el('cmpB_f45Wrap')) el('cmpB_f45Wrap').style.display = bDiscType === 'promo_family45' ? 'flex' : 'none';
+    var bAtNeed = typeof cemQuoteType === 'function' && cemQuoteType() === 'atneed';
+    var bKeyD = (bGardenVal || '').split('|')[0];
+    if (bDiscType && bAtNeed && /^promo_/.test(bDiscType) && bDiscType !== 'promo_veteran') {
+      bNote = 'At-need quote: pre-need promotions are not applied ($0).';
+    } else if (bDiscType) {
       var bExempt  = lines.filter(function(l){return !l.taxable && !l.isDiscount;}).reduce(function(s,l){return s+l.amount;},0);
+      // What an exempt-only discount may come off: the exempt items less ECF and 2nd/3rd rights.
+      var bExEl = lines.filter(function(l){ return !l.taxable && !l.isDiscount && !/ECF|Endowment Care/i.test(l.label) && !l.isSecondRight && !/^(2nd|3rd|Second|Third|Additional) Right/i.test(l.label); }).reduce(function(s,l){return s+l.amount;},0);
       var bTaxable = lines.filter(function(l){return  l.taxable && !l.isDiscount;}).reduce(function(s,l){return s+l.amount;},0);
       var bAll = bExempt + bTaxable;
       var bDiscAmt = 0, bDiscLbl = '';
@@ -11465,8 +11714,9 @@ function calcBTotal() {
       if      (bDiscType === 'pct_all')      { bDiscAmt = bAll     * (bDiscVal/100); bDiscLbl = bDiscVal + '% off all items'; }
       else if (bDiscType === 'flat_all')     { bDiscAmt = Math.min(bDiscVal, bAll);  bDiscLbl = 'Discount'; }
       // No All Items choice any more (Martice 12/04/2026): exempt services or taxable merchandise only.
-      else if (bDiscType === 'pct_svc')      { bDiscAmt = bExempt  * (bDiscVal/100); bDiscLbl = bDiscVal + '% off Services'; }
-      else if (bDiscType === 'flat_svc')     { bDiscAmt = Math.min(bDiscVal, bExempt);  bDiscLbl = 'Discount (services)'; }
+      else if (bDiscType === 'pct_svc')      { bDiscAmt = bExEl * (Math.min(100, bDiscVal)/100); bDiscLbl = bDiscVal + '% off Services'; }
+      else if (bDiscType === 'flat_svc')     { bDiscAmt = Math.min(_bwCents(bDiscVal), bExEl); bDiscLbl = 'Discount (services)';
+        if (_bwCents(bDiscVal) > bExEl + 0.004) bNote = 'Exempt-only discounts stop at the exempt items (never the ECF or 2nd/3rd rights): ' + fmt(_bwCents(bDiscVal) - bExEl) + ' not applied.'; }
       else if (bDiscType === 'pct_merch')    { bDiscAmt = bTaxable * (bDiscVal/100); bDiscLbl = bDiscVal + '% off Merchandise'; }
       else if (bDiscType === 'flat_merch')   { bDiscAmt = Math.min(bDiscVal, bTaxable); bDiscLbl = 'Discount (merchandise)'; }
       else if (bDiscType === 'promo_burial') {
@@ -11477,10 +11727,18 @@ function calcBTotal() {
         bDiscAmt = bSpV > 0 ? bSpV * (bCremG ? 0.20 : 0.10) + Math.min(bCremG ? 500 : 1000, bOCA) : 0;
         bDiscLbl = bCremG ? '20% off Cremation Property + $500 O&C (Cremation)' : '10% off Property + $1,000 O&C (Burial)';
       } else if (bDiscType === 'promo_crem') {
+        // Cremation placements only (12/18): an urn garden or niche as before; a lawn space only
+        // with an urn placed in it and no casket opening; never a crypt or an estate.
         var bSpV = bGardenVal ? bGardenSp : bNicheP;
+        if (bGardenVal && !bwIsCremGroundKey(bKeyD)) {
+          var bIsOpen = function(re){ return lines.filter(function(l){ return !l.isDiscount && !l.isSpace && re.test(l.label) && !/Recording|ECF/i.test(l.label); }).length; };
+          var bUrnIn = bIsOpen(/Inurnment/i) > 0 && bIsOpen(/Interment|Entombment/i) === 0 && !ESTATE_NOTES[bKeyD];
+          if (!bUrnIn) bSpV = 0;
+        }
         var bOCA = lines.filter(function(l){return l.label.match(/Inurnment/i)&&!l.isSpace&&!/Recording/i.test(l.label);}).reduce(function(s,l){return s+l.amount;},0);
         bDiscAmt = bSpV > 0 ? bSpV * 0.20 + Math.min(500, bOCA) : 0;
         bDiscLbl = '20% off Property + $500 O&C (Cremation)';
+        if (!(bDiscAmt > 0)) bNote = 'Q4 Cremation applies to cremation placements only (an urn garden, a niche, or a lawn space with an urn placed in it). Not applied ($0).';
       } else if (bDiscType === 'promo_property') {
         var bSpV = bGardenVal ? bGardenSp : (bNicheP || bMausP);
         var bPropPct = bGardenVal ? (bwIsCremGroundKey(bGardenVal.split('|')[0]) ? 0.20 : 0.10) : (bNicheP > 0 ? 0.20 : 0.10);
@@ -11488,7 +11746,11 @@ function calcBTotal() {
         bDiscLbl = (bPropPct * 100) + '% off Property';
       } else if (bDiscType === 'promo_family45') {
         // Family 45-Day Certificate: 15% off pre-need property only (no O&C, excludes ECF).
-        var bSpV = bGardenVal ? bGardenSp : (bNicheP || bMausP);
+        var bSpV = bGardenVal ? (ESTATE_NOTES[bKeyD] ? 0 : bGardenSp) : (bNicheP || bMausP);
+        var bD45 = _bwF45Days(val('cmpB_f45Date'));
+        if (bD45 === null)                 { bSpV = 0; bNote = 'Enter the date of passing. Not applied ($0) until it is day 1-45.'; }
+        else if (bD45 < 1 || bD45 > 45)    { bSpV = 0; bNote = (bD45 < 1 ? 'Date of passing must be before today (day 1-45).' : 'Day ' + bD45 + ': past the 45 days.') + ' Not applied ($0).'; }
+        else if (bGardenVal && ESTATE_NOTES[bKeyD]) bNote = 'Private estates are excluded from the certificate. Not applied ($0).';
         bDiscAmt = bSpV * 0.15;
         bDiscLbl = '15% off Property (Family 45-Day)';
       } else if (bDiscType === 'promo_veteran') {
@@ -11497,14 +11759,17 @@ function calcBTotal() {
         var bVetOne = bSpaceOwned ? 0 : Math.max((bGardenVal ? (parseFloat(bGardenVal.split('|')[1]) || 0) : 0), bNicheP, bMausP);
         bDiscAmt = Math.min(VET_SPACE_CREDIT, bVetOne);
         bDiscLbl = bDiscAmt > 0 ? 'Veteran Space Credit — $' + Math.round(bDiscAmt).toLocaleString() + ' off one space' : '';
-      } else if (bDiscType === 'pct10_svc')  { bDiscAmt = bExempt  * 0.10; bDiscLbl = '10% off Services'; }
+      } else if (bDiscType === 'pct10_svc')  { bDiscAmt = bExEl * 0.10; bDiscLbl = '10% off Services'; }
       else if   (bDiscType === 'pct10_merch'){ bDiscAmt = bTaxable * 0.10; bDiscLbl = '10% off Merchandise'; }
+      bDiscAmt = Math.round(bDiscAmt * 100) / 100;
       if (bDiscAmt > 0) {
         var isTaxDisc = bDiscType === 'pct10_merch' || bDiscType === 'pct_merch' || bDiscType === 'flat_merch';
         lines.push({label: bDiscLbl, amount: -bDiscAmt, taxable: false, isDiscount: true, taxableDiscount: isTaxDisc});
       }
     }
   }
+  var bNoteEl = el('cmpB_discNote');
+  if (bNoteEl) { bNoteEl.textContent = (!isMirror && bNote) || ''; bNoteEl.style.display = (!isMirror && bNote) ? 'block' : 'none'; }
 
   // ── Tax ──────────────────────────────────────────────────────
   var bExemptSub  = lines.filter(function(l){return !l.taxable && !l.isDiscount;}).reduce(function(s,l){return s+l.amount;},0);
@@ -11607,7 +11872,8 @@ function cemQuoteTypeChange() {
     var anDiscList = el('cemDiscountList');
     if (anDiscList) anDiscList.querySelectorAll('.disc-row').forEach(function(r) {
       var m = r.querySelector('.disc-mode');
-      if (!m || m.value !== 'promo_veteran') r.remove();
+      // A contract credit is not a promotion: it stays at need (CIRGAS takes it the same way, gap #21).
+      if (!m || (m.value !== 'promo_veteran' && m.value !== 'credit')) r.remove();
     });
     if (el('aprilPromoNote')) el('aprilPromoNote').style.display = 'none';
     if (el('finDownAmt')) el('finDownAmt').value = '0';
@@ -11728,7 +11994,7 @@ function resetCemQuote() {
   if (el('comparePanel')) el('comparePanel').style.display = 'none';
   if (el('compareToggleBtn')) el('compareToggleBtn').textContent = 'Compare Options';
   ['cmpB_garden','cmpB_vault','cmpB_discType','cmpB_indoorMausKind'].forEach(function(id){ var e=el(id); if(e) e.value=''; });
-  ['cmpB_niche','cmpB_maus','cmpB_discAmt'].forEach(function(id){ var e=el(id); if(e) e.value=''; });
+  ['cmpB_niche','cmpB_maus','cmpB_discAmt','cmpB_f45Date'].forEach(function(id){ var e=el(id); if(e) e.value=''; });
   if (el('cmpB_loc'))    el('cmpB_loc').value = '';
   if (el('cmpB_mirror')) el('cmpB_mirror').checked = false;
   if (el('cmpB_manualItems')) el('cmpB_manualItems').style.display = 'block';
@@ -11745,6 +12011,7 @@ function resetCemQuote() {
    'qReHighlight','qMonuSeal','qNicheName','qMausName','qWWSetup','qMausIndoorKind','qMausIndoorBars'
   ].forEach(function(id) { var e = el(id); if (e) e.value = ''; });
   ['qNicheNameOther','qMausNameOther'].forEach(function(id){ var e = el(id); if (e) e.value = ''; });
+  if (el('qUATwoUrns')) el('qUATwoUrns').value = '';
   ['niche','maus'].forEach(function(k){ var s = el(BW_SPACE_UI[k].space); if (s) { delete s.dataset.filledPrice; delete s.dataset.filledLoc; } bwFillSpaceSelect(k, ''); });
   ['qNicheNameOtherRow','qMausNameOtherRow'].forEach(function(id){ var e = el(id); if (e) e.style.display = 'none'; });
   // Clear number inputs to 0
@@ -11797,7 +12064,7 @@ function resetCemQuote() {
   if (el('qScatterRecording')) el('qScatterRecording').checked = true;
   if (el('qScatterPlaque'))    el('qScatterPlaque').checked    = true;
   // Restore package-item defaults (all included; removal is per-quote, not sticky)
-  ['qBAItemVault','qBAItemSetting','qBAItemRecording','qBAItemOC',
+  ['qBAItemVault','qBAItemSetting','qBAItemRecording','qBAItemOC','qBALC1','qBALC2',
    'qUAItemVault','qUAItemSetting','qUAItemRecording','qUAItemOC',
    'qNGItemRecording','qNGItemOC',
    'qNGrItemRecording','qNGrItemOC','qNGrItemInscription','qNGrItemInterlude'
@@ -11824,7 +12091,8 @@ function resetCemQuote() {
   if (typeof _combPayReset === 'function') _combPayReset();
   // Reset display state
   setDisp('qReHighlightDisp',0); setDisp('qMonuSealDisp',0);
-  _cemLines = []; _cemTotal = 0; _cemOwnedSpace = '';
+  _cemLines = []; _cemTotal = 0; _cemOwnedSpace = ''; _cemCredit = null;
+  if (el('qDeedDonated')) el('qDeedDonated').checked = false;
   // Hide all conditional rows/panels
   ['markerSizeRow','markerColorRow','markerInstallRow','qty_marker_row','benchNote','qEstateNote','qCc2ndRow',
    'qty_foundation_row','qty_portrait_row','portraitSizeRow','portraitFinishRow','portraitRecessRow','portraitPorcNote',
@@ -12005,7 +12273,7 @@ function _fqSurfaceGroupsCore(lines, kind){
     if(/Discount/i.test(sec.title)){
       var dSum=sec.items.reduce(function(s,l){return s+Math.abs(l.amount);},0);
       if(dSum>0){
-        var dName=(sec.items.length===1)?String(sec.items[0].label).replace(/^[\-–—\s]+/,'').trim():'Discounts';
+        var dName=String(_bwDiscName(sec.items)).replace(/^[\-–—\s]+/,'').trim();
         discount={name:dName, amount:dSum};
         if(kind==='fh' && sec.items.some(_fqIsPlanSavingsLine)) discount.fine=_FQ_PLAN_SAVINGS_NOTE;   // S4
       }
@@ -12085,10 +12353,16 @@ function _fqBuildModel(opts){
     if(!g.groups.length && !g.discount) return;
     // subtotal = PRE-tax net (what the printed rows add up to); total = tax-inclusive grand total
     // for this surface (what the payment math has always been based on). Keep them distinct.
+    // A cemetery contract credit (gap #21) comes off this surface's total AFTER its tax: total stays
+    // what the rows + tax add up to; balance = total - credit is what the family pays and what
+    // every payment figure and the headline use.
+    var cr=(s.kind==='cem' && s.credit && s.credit.amount>0) ? {amount:Math.min(s.credit.amount, s.total), label:s.credit.label||'Credit from contract'} : null;
+    var bal=cr ? Math.round((s.total-cr.amount)*100)/100 : s.total;
     surfaces.push({kind:s.kind, name:s.name, tagline:s.tagline, groups:g.groups, discount:g.discount,
-                   subtotal:_fqNetOf(s.lines), tax:_fqTaxOf(s.lines), total:s.total});
-    grand+=s.total; taxAmt+=_fqTaxOf(s.lines);
+                   subtotal:_fqNetOf(s.lines), tax:_fqTaxOf(s.lines), total:s.total, credit:cr, balance:bal});
+    grand+=bal; taxAmt+=_fqTaxOf(s.lines);
   });
+  var credit=surfaces.reduce(function(a,sf){ return a+(sf.credit?sf.credit.amount:0); },0);
   // Payment-options descriptor for page 2. Cemetery arrangements are financed (FIN_TIERS grid);
   // funeral-home expenses ride WA Maxima insurance (age-based) — two different products, never
   // blended. Combined defaults to both as separate sections; with a monthly-budget target it
@@ -12097,7 +12371,7 @@ function _fqBuildModel(opts){
   surfaces.forEach(function(sf){
     // Financing/insurance bases are the TAX-INCLUSIVE surface totals — unchanged by the subtotal
     // fix above (sf.total is the value sf.subtotal used to hold), so no payment figure moves.
-    if(sf.kind==='cem'){ cemBase+=sf.total; if(sf.total>0) hasCem=true; }
+    if(sf.kind==='cem'){ cemBase+=sf.balance; if(sf.total>0) hasCem=true; }
     else if(sf.kind==='fh'){ fhBase+=sf.total; if(sf.total>0) hasFh=true; }
   });
   // At-need is never financed and never shown payment options (Martice 2026-11-29: "should
@@ -12140,6 +12414,9 @@ function _fqBuildModel(opts){
     surfaces:surfaces,
     taxAmount:taxAmt,
     grandTotal:grand,
+    // Contract credit (gap #21): the headline and "Total" read the balance after it.
+    credit:credit,
+    totalLabel:credit>0 ? (surfaces.length>1 ? 'Total after cemetery credit' : 'Balance after credit') : 'Estimated total',
     // Combined quote: cemetery and funeral home are written on separate contracts, so each
     // section closes on its own sales tax and its own total instead of one blended tax line
     // (Martice 2026-09-25: the single tax line confused families).
@@ -12501,7 +12778,7 @@ function _fqRowHTML(r){
 }
 // Combined quotes only: the band's fine line names both halves so the family sees the split up top.
 function _fqSplitText(model){
-  return model.surfaces.map(function(sf){ return sf.name+' '+_fqMoney(sf.total); }).join(' + ');
+  return model.surfaces.map(function(sf){ return sf.name+' '+_fqMoney(sf.balance!=null?sf.balance:sf.total); }).join(' + ');
 }
 var _FQ_COMB_NOTE = 'Cemetery and funeral home are separate contracts, each with its own sales tax.';
 function _fqSurfaceHTML(sf, combined){
@@ -12526,7 +12803,14 @@ function _fqSurfaceHTML(sf, combined){
         +'<span class="subt-v">'+_fqMoney(sf.tax)+'</span></div>';
     }
     h+='<div class="subt subt-tot"><span class="subt-l">'+_fqEsc(sf.name)+' total</span>'
-      +'<span class="subt-v">'+_fqMoney(sf.total)+'</span></div></div>';
+      +'<span class="subt-v">'+_fqMoney(sf.total)+'</span></div>';
+    if(sf.credit){
+      h+='<div class="subt subt-tax"><span class="subt-l">'+_fqEsc(sf.credit.label)+'</span>'
+        +'<span class="subt-v">-'+_fqMoney(sf.credit.amount)+'</span></div>'
+        +'<div class="subt subt-tot"><span class="subt-l">'+_fqEsc(sf.name)+' balance after credit</span>'
+        +'<span class="subt-v">'+_fqMoney(sf.balance)+'</span></div>';
+    }
+    h+='</div>';
     return h;
   }
   // Martice 2026-07-20: the section subtotal shows on EVERY quote, single-section included.
@@ -12703,7 +12987,7 @@ function _fqRenderHTML(model){
     +'<div class="venue">'+_fqEsc(model.venueLine)+'</div>';
   p1+='<div class="band"><div><div class="band-t">Your arrangements</div>'
     +'<div class="band-d">'+_fqEsc(model.arrangements)+'</div></div>'
-    +'<div class="band-r"><div class="band-l">Estimated total</div>'
+    +'<div class="band-r"><div class="band-l">'+_fqEsc(model.totalLabel||'Estimated total')+'</div>'
     +'<div class="band-v">'+_fqMoney(model.grandTotal)+'</div>'
     +(model.combined?'<div class="band-fine">'+_fqEsc(_fqSplitText(model))+'</div>'
       :(model.taxAmount>0?'<div class="band-fine">includes sales tax on merchandise</div>':''))+'</div></div>';
@@ -12714,7 +12998,13 @@ function _fqRenderHTML(model){
     p1+='<div class="recon-tax"><span>Sales tax (10.4% · merchandise only)</span>'
       +'<span>'+_fqMoney(model.taxAmount)+'</span></div>';
   }
-  p1+='<div class="recon-tot"><span class="l">Total</span><span class="v">'+_fqMoney(model.grandTotal)+'</span></div>'
+  if(model.credit>0 && !model.combined){
+    // Contract credit (gap #21): Total (before the credit), the credit, then the balance.
+    var _sf0=model.surfaces[0];
+    p1+='<div class="recon-tax"><span>Total</span><span>'+_fqMoney(_sf0.total)+'</span></div>'
+      +'<div class="recon-tax"><span>'+_fqEsc(_sf0.credit.label)+'</span><span>-'+_fqMoney(_sf0.credit.amount)+'</span></div>';
+  }
+  p1+='<div class="recon-tot"><span class="l">'+(model.credit>0?_fqEsc(model.totalLabel):'Total')+'</span><span class="v">'+_fqMoney(model.grandTotal)+'</span></div>'
     +(model.combined?'<div class="recon-note">'+_FQ_COMB_NOTE+'</div>'
       :(model.taxAmount>0?'<div class="recon-note">'+_taxNoteText(model.pay.scope==='fh')+'</div>':''))+'</div>';
   p1+='<div class="note"><div class="kick">A note</div><p>'+_fqEsc(_fqNoteText(model))+'</p></div>';
@@ -13265,8 +13555,10 @@ async function _fqBuildPDFBytes(model){
       if(sf.discount) h += t.row+t.rowPad*2+1 + fineH(sf.discount.fine,t);
       if(model.surfaces.length>1) h += t.row+t.rowPad*2+6;  // subtotal (combined only)
       if(model.combined && sf.tax>0) h += 2*(t.row*0.95+2);  // own sales tax + own total
+      if(model.combined && sf.credit) h += 2*(t.row*0.95+2); // credit + balance after credit (gap #21)
     });
     h += t.recTop + 10.5 + (model.taxAmount>0&&!model.combined?t.row+4:0) + 6 + 11.25 + 4 + 8.6;
+    if(model.credit>0 && !model.combined) h += 2*(t.row+4);  // Total + credit rows (gap #21)
     h += t.nGap + 7.9 + 5 + wrap(_fqNoteText(model),sans,t.note,RX-M).length*t.note*1.6;
     if(model.atNeed) h += t.nGap + 7 + 7.9 + 5 + wrap(_FQ_ATNEED_PAY_TEXT,sans,t.note,RX-M).length*t.note*1.6;
     h += t.ftGap;
@@ -13295,8 +13587,9 @@ async function _fqBuildPDFBytes(model){
     page.drawText(ln,{x:M+19.5,y:bandBot+BH-16.5-18-6-i*12,size:9.75,font:sans,color:MASTSUB});
   });
   var aR=RX-19.5, aTop=bandBot+BH-16.5;
-  var labW=trackW('Estimated total',sansH,7.9,0.2);
-  track('Estimated total', aR-labW, aTop-7.9, sansH, 7.9, MASTSUB, 0.2);
+  var bandLbl=model.totalLabel||'Estimated total';
+  var labW=trackW(bandLbl,sansH,7.9,0.2);
+  track(bandLbl, aR-labW, aTop-7.9, sansH, 7.9, MASTSUB, 0.2);
   rt(_fqMoney(model.grandTotal), aR, aTop-7.9-4-28.5*0.75, serifB, 28.5, WHITE);
   if(model.combined) rt(_fqSplitText(model), aR, bandBot+9, sans, 7.9, BANDFINE);
   else if(model.taxAmount>0) rt('includes sales tax on merchandise', aR, bandBot+9, sans, 7.9, BANDFINE);
@@ -13354,6 +13647,17 @@ async function _fqBuildPDFBytes(model){
       var ct=sf.name+' total', ctW=trackW(ct,sansB,tier.sub,0.14);
       track(ct, RX-ctW-90, y, sansB, tier.sub, MUTED, 0.14);
       rt(_fqMoney(sf.total), RX, y, sansH, tier.row+0.5, HEAD);
+      if(sf.credit){
+        // Contract credit (gap #21), after this side's own tax: the credit, then the balance.
+        y -= 2 + tier.row*0.95;
+        var crl=clean(sf.credit.label);
+        page.drawText(crl,{x:RX-90-sans.widthOfTextAtSize(crl,tier.row),y:y,size:tier.row,font:sans,color:BODYTX});
+        rt('-'+_fqMoney(sf.credit.amount), RX, y, sans, tier.row+0.5, BODYTX);
+        y -= 2 + tier.row*0.95;
+        var cb=sf.name+' balance after credit', cbW=trackW(cb,sansB,tier.sub,0.14);
+        track(cb, RX-cbW-90, y, sansB, tier.sub, MUTED, 0.14);
+        rt(_fqMoney(sf.balance), RX, y, sansH, tier.row+0.5, HEAD);
+      }
       y -= 6;
     } else {
       y -= tier.rowPad + tier.row*0.9;
@@ -13375,9 +13679,21 @@ async function _fqBuildPDFBytes(model){
     rt(_fqMoney(model.taxAmount), RX, y, sans, tier.row, BODYTX);
     y -= 4;
   }
+  if(model.credit>0 && !model.combined){
+    // Contract credit (gap #21): Total (before the credit), then the credit, then the balance.
+    var s0=model.surfaces[0];
+    [['Total',_fqMoney(s0.total)],[s0.credit.label,'-'+_fqMoney(s0.credit.amount)]].forEach(function(rw){
+      y -= tier.row*0.78;
+      var vw=sans.widthOfTextAtSize(rw[1],tier.row);
+      rt(clean(rw[0]), RX-vw-16.5, y, sans, tier.row, BODYTX);
+      rt(rw[1], RX, y, sans, tier.row, BODYTX);
+      y -= 4;
+    });
+  }
   y -= 6 + 11.25*0.78;
-  var totW=sansB.widthOfTextAtSize(_fqMoney(model.grandTotal),11.25), tlW=trackW('Total',sansB,9,0.14);
-  track('Total', RX-totW-16.5-tlW, y, sansB, 9, MUTED, 0.14);
+  var totLbl=model.credit>0 ? model.totalLabel : 'Total';
+  var totW=sansB.widthOfTextAtSize(_fqMoney(model.grandTotal),11.25), tlW=trackW(totLbl,sansB,9,0.14);
+  track(totLbl, RX-totW-16.5-tlW, y, sansB, 9, MUTED, 0.14);
   rt(_fqMoney(model.grandTotal), RX, y, sansH, 11.25, HEAD);
   if(model.combined){ y -= 2 + 8.6; rt(_FQ_COMB_NOTE, RX, y, sans, 8.6, SUBTLE); }
   else if(model.taxAmount>0){ y -= 2 + 8.6; rt(_taxNoteText(model.pay.scope==='fh'), RX, y, sans, 8.6, SUBTLE); }
@@ -13827,7 +14143,7 @@ function printCemQuote() {
     showPayment: !isAtNeed,
     cemAtNeed:  isAtNeed,
     cemPlan:    isAtNeed ? null : finCustomPlanFromPanel(),
-    surfaces: [{ kind:'cem', name:'Cemetery', tagline:'Washington Memorial Park', lines:_cemLines||[], total:(typeof _cemTotal!=='undefined'?_cemTotal:0), owned:[_cemOwnedSpace] }]
+    surfaces: [{ kind:'cem', name:'Cemetery', tagline:'Washington Memorial Park', lines:_cemLines||[], total:(typeof _cemTotal!=='undefined'?_cemTotal:0), owned:[_cemOwnedSpace], credit:_cemCredit }]
   });
   _fqPrint(model);
 }
@@ -13914,8 +14230,10 @@ function buildCombExportText() {
   // exactly the combined total; the tax line above discloses the component, it is not added.
   out += '\n' + '-'.repeat(48) + '\n';
   if (_combCemTotal > 0) out += fmtLn('CEMETERY TOTAL', _combCemTotal);
+  // Cemetery contract credit (gap #21): after the tax, off the combined total.
+  if (_combCemTotal > 0 && _combCemCredit && _combCemCredit.amount > 0) out += fmtLn('- ' + _combCemCredit.label, Math.min(_combCemCredit.amount, _combCemTotal));
   if (_combFhTotal > 0)  out += fmtLn('FUNERAL HOME TOTAL', _combFhTotal);
-  out += fmtLn('COMBINED TOTAL', _combGrandTotal);
+  out += fmtLn(_combCemCredit && _combCemCredit.amount > 0 && _combCemTotal > 0 ? 'TOTAL AFTER CEMETERY CREDIT' : 'COMBINED TOTAL', _combGrandTotal);
   return out;
 }
 
@@ -13964,7 +14282,7 @@ function printCombQuote() {
     maxima:     _mxAge>0 ? _fqMaximaPlans(_mxAge, _mxDown, fhTotal) : null,
     combPay:    combPayModelFromScreen(), combPayPdf: combPayPdfFlags(),
     surfaces: [
-      { kind:'cem', name:'Cemetery',     tagline:'Washington Memorial Park', lines:cemLines, total:cemTotal, owned:[_combCemOwned] },
+      { kind:'cem', name:'Cemetery',     tagline:'Washington Memorial Park', lines:cemLines, total:cemTotal, owned:[_combCemOwned], credit:_combCemCredit },
       { kind:'fh',  name:'Funeral Home', tagline:'Services & merchandise',    lines:fhLines,  total:fhTotal }
     ]
   });
@@ -14889,6 +15207,10 @@ function resetFHQuote() {
 // COMBINED QUOTE BUILDER
 // ═══════════════════════════════════════════════════════════════
 var _combCemLines = [], _combCemTotal = 0, _combCemOwned = '';   // _combCemOwned: _cemOwnedSpace at the last pull
+// The cemetery contract credit at the last pull (gap #21): it comes off the combined total after
+// tax; the combined box then reads "Total after cemetery credit". _combCemTotal stays before it.
+var _combCemCredit = null;
+function bwCombCemPay() { return Math.max(0, Math.round(((_combCemTotal || 0) - ((_combCemCredit && _combCemCredit.amount) || 0)) * 100) / 100); }
 // Computed by combUpdate(), consumed by buildCombExportText(). See the note there.
 var _combTaxTotal = 0, _combGrandTotal = 0, _combAdditionalTotal = 0, _combDiscountAmt = 0, _combDiscountLabel = '';
 var _combFhLines  = [], _combFhTotal  = 0;
@@ -14904,6 +15226,7 @@ function _syncCombinedCemetery() {
   _combCemLines = _cemLines.slice();
   _combCemTotal = _cemTotal;
   _combCemOwned = _cemOwnedSpace;
+  _combCemCredit = _cemCredit ? JSON.parse(JSON.stringify(_cemCredit)) : null;
   var dispEl = el('combCemDisp'), breakEl = el('combCemBreakdown');
   if (_cemLines.filter(function(l){return !l.isDiscount;}).length === 0) {
     if (dispEl) dispEl.textContent = '\u2014';
@@ -15045,6 +15368,12 @@ function combUpdate() {
     }
   }
   split += _sumSplitRow('Sales tax (10.4% \u00b7 merchandise only)', fmt(taxTotal), 's-split-tax');
+  // The cemetery contract credit (gap #21) comes off last, after every tax.
+  var combCr = (hasCem && _combCemCredit && _combCemCredit.amount > 0) ? Math.min(_combCemCredit.amount, _combCemTotal) : 0;
+  if (combCr > 0) {
+    split += _sumSplitRow(_ceEsc(_combCemCredit.label), '-' + fmt(combCr), 's-split-disc');
+    grandTotal = Math.round((grandTotal - combCr) * 100) / 100;
+  }
   // Published for the export/email path, which used to read these back out of the panel's DOM.
   // A DOM read returns nothing whenever the panel has not been painted, and the email then went
   // out with no tax line and no total at all, silently. These are the same numbers, at source.
@@ -15054,7 +15383,7 @@ function combUpdate() {
     return a + (l.taxable ? Math.round(l.amount * TAX * 100) / 100 : 0); }, 0);
   _combDiscountAmt = discAmt;
   _combDiscountLabel = discLabel;
-  _sumSet('combSummary', { total: grandTotal, split: split, empty: false });
+  _sumSet('combSummary', { total: grandTotal, split: split, empty: false, kickerSfx: combCr > 0 ? ' \u00b7 Total after cemetery credit' : '' });
   body.innerHTML = _sumItems(items);
   qsSet('section-combined-quote', {
     'cmb:cem':        { amt: hasCem ? _combCemTotal : 0, n: hasCem ? _combCemLines.length : 0 },
@@ -15076,7 +15405,7 @@ function addCombLine() {
 }
 
 function resetCombQuote() {
-  _combCemLines = []; _combCemTotal = 0; _combCemOwned = '';
+  _combCemLines = []; _combCemTotal = 0; _combCemOwned = ''; _combCemCredit = null;
   _combFhLines  = []; _combFhTotal  = 0;
   el('combCemBreakdown').style.display = 'none';
   el('combFhBreakdown').style.display = 'none';
@@ -15212,7 +15541,7 @@ function finCustomPlan(total, downAmt, months, date) {
 // The custom plan typed into the cemetery Payment Options panel, or null when there is none or
 // it fails a minimum. Read fresh (today's grid) by the panel and by the family quote print/PDF.
 function finCustomPlanFromPanel(date) {
-  var total = _cemTotal || 0;
+  var total = bwCemPayTotal();   // the balance after a contract credit (gap #21)
   var dEl = el('finDownAmt'), mEl = el('finTermMonths');
   var downAmt = dEl ? (parseFloat(dEl.value) || 0) : 0;
   var raw = mEl ? String(mEl.value).trim() : '';
@@ -15555,7 +15884,7 @@ function _finMoTotCells(monthly, totalCost, pad, C) {
 }
 
 function showAllFinTiers() {
-  var total = _cemTotal || 0;
+  var total = bwCemPayTotal();   // the balance after a contract credit (gap #21)
   var finTable = el('finTable');
   if (!finTable) return;
   if (total <= 0) {
@@ -15622,7 +15951,7 @@ function showAllFinTiers() {
 function cemFinUpdate() {
   _finShowAll = false;
   finSpecialNote();
-  var total = _cemTotal || 0;
+  var total = bwCemPayTotal();   // the balance after a contract credit (gap #21)
   _finTotal = total;
   var finTable  = el('finTable');
   var finInfo   = el('finDownInfo');
@@ -15997,7 +16326,7 @@ function cloudSaveCemQuote() {
       var qtype   = cemQuoteType() === 'atneed' ? 'Cemetery At-Need' : 'Cemetery Pre-Need';
       var loc     = val('qSpaceLocation') || val('qNicheLocation') || val('qMausLocation') || '';
       var notes   = val('cemQuoteNotes') || '';
-      var total   = _cemTotal || 0;
+      var total   = bwCemPayTotal();
       var down    = total > 0 ? Math.ceil(total * 0.10) : 0;
       var monthly = total > 0 ? Math.ceil(finEstimate(total).monthly) : 0;
       var d       = new Date();
@@ -21785,7 +22114,9 @@ function saveCemQuote() {
     var label = window.prompt('Name this quote:', defaultLabel);
     if (label === null) return;
     label = label.trim() || defaultLabel;
-    var snap = { id: Date.now(), label: label, total: _cemTotal || 0, state: captureCemState(), date: d };
+    // total = what the family pays: the balance after a contract credit (gap #21; app fx94d saves
+    // QuoteTotal the same way). state.total stays the pre-credit total the price check compares.
+    var snap = { id: Date.now(), label: label, total: bwCemPayTotal(), state: captureCemState(), date: d };
     // Space and contact link, both optional. bwAttachToSavedRecord writes snap.spaces before the
     // record is saved, and creates the contractRole after — a failed link never costs the quote.
     bwAttachToSavedRecord('cem', snap);
@@ -26490,7 +26821,7 @@ function dtDocList(sel) {
     out.push({ key:'permission', name:'Permission of Use',
                note: pc > 1 ? v + ' \u00b7 one per owner (\u00d7' + pc + ')' : v });
   }
-  out.push({ key:'statement', name:'Statement of Cemetery Interment Rights ($325 transfer fee)', note:'always' });
+  out.push({ key:'statement', name:'Statement of Cemetery Interment Rights (' + (_dtChk('dtDonated') ? 'no transfer fee: donated to a nonprofit' : '$325 transfer fee') + ')', note:'always' });
   out.push({ key:'terms', name:'Terms and Conditions', note:'always' });
   return out;
 }
@@ -27304,6 +27635,32 @@ async function dtDrawSignatureSplit(doc, pageIndex, owners, G) {
   } catch (e) { console.warn('Deed transfer: signature split failed:', e.message); }
 }
 
+// "Donated to a nonprofit: no deed transfer fee" (gap #23; Martice 12/17, app r94m fx94b). The
+// statement page's $325 and its totals are flat text baked into the template (see the PAGE 9
+// notes above), so each one is covered with white and redrawn: the fee cell reads "Donated",
+// the totals read 0 / 0.00, and a line under the services block says why. Boxes are the words'
+// own bounds in MuPDF page coordinates (top-left origin), measured from DT_PDF_B64 page 9.
+var DT_DONATED_STMT = [
+  { x0: 244.8, top: 322.8, x1: 257.1, bottom: 334.0, text: 'Donated', size: 8,  bold: false },   // Other Deed Transfer Fee
+  { x0: 314.2, top: 392.9, x1: 336.9, bottom: 404.3, text: '0.00',    size: 10, bold: true  },   // TOTAL CEMETERY SERVICES
+  { x0: 322.2, top: 593.2, x1: 334.6, bottom: 604.3, text: '0',       size: 10, bold: false },   // TOTAL CEMETERY CHARGES (A + B)
+  { x0: 313.5, top: 627.7, x1: 336.3, bottom: 639.2, text: '0.00',    size: 10, bold: true  },   // TOTAL CASH SALES PRICE
+  { x0: 314.0, top: 649.9, x1: 336.8, bottom: 661.4, text: '0.00',    size: 10, bold: true  }    // PAYMENT RECEIVED AT CONTRACT SIGNING
+];
+var DT_DONATED_NOTE = { x: 38, base: 388, size: 8, text: 'Donated to a nonprofit: no transfer fee' };
+async function dtDrawDonated(doc, pageIndex) {
+  if (pageIndex < 0) return;
+  try {
+    var page = doc.getPage(pageIndex), ax = dtSplitAxes(page), rgb = PDFLib.rgb;
+    var reg = await doc.embedFont(PDFLib.StandardFonts.TimesRoman), bold = await doc.embedFont(PDFLib.StandardFonts.TimesRomanBold);
+    DT_DONATED_STMT.forEach(function(b) {
+      page.drawRectangle({ x: ax.x(b.x0 - 1.5), y: ax.y(b.bottom + 0.5), width: (b.x1 - b.x0) + 3, height: (b.bottom - b.top) + 1, color: rgb(1, 1, 1) });
+      var f = b.bold ? bold : reg, w = f.widthOfTextAtSize(b.text, b.size);
+      page.drawText(b.text, { x: ax.x(b.x1) - w, y: ax.y(b.bottom - 2.4), size: b.size, font: f, color: rgb(0, 0, 0) });
+    });
+    page.drawText(DT_DONATED_NOTE.text, { x: ax.x(DT_DONATED_NOTE.x), y: ax.y(DT_DONATED_NOTE.base), size: DT_DONATED_NOTE.size, font: bold, color: rgb(0, 0, 0) });
+  } catch (e) { console.warn('Deed transfer: donated overlay failed:', e.message); }
+}
 async function generateDeedTransferPDF() {
   var btn = el('dtGenerateBtn');
   try {
@@ -27350,6 +27707,8 @@ async function generateDeedTransferPDF() {
       // the page list is the other half of the guard.
       await dtDrawSignatureSplit(doc, keepAll.indexOf(loss.page), lossOwners, loss);
     }
+    // Donated to a nonprofit (gap #23): the statement's baked-in $325 is covered and reads no fee.
+    if (_dtChk('dtDonated')) await dtDrawDonated(doc, keepAll.indexOf(DT_PAGES.statement));
     // Nothing is drawn on the Permission of Use; it is COPIED instead, one filled page per
     // living owner, contiguous with the first owner's copy already in the packet.
     await dtAppendPermissionCopies(doc, bytes, permOwners, sel);
@@ -27473,8 +27832,8 @@ printGAContract = async function() {
 // COPY SUMMARY TO CLIPBOARD
 // ═══════════════════════════════════════════════════════════════
 
-function copySummaryText(lines, total, clientName, quoteType, btnId, owned) {
-  var text = buildExportText(lines, total, clientName, quoteType, owned);
+function copySummaryText(lines, total, clientName, quoteType, btnId, owned, credit) {
+  var text = buildExportText(lines, total, clientName, quoteType, owned, credit);
   var btn = el(btnId);
   navigator.clipboard.writeText(text).then(function() {
     if (btn) { btn.textContent = 'Copied'; btn.style.color = 'var(--ok)'; }
@@ -27495,7 +27854,7 @@ function copyFhSummary() {
 
 function copyCemSummary() {
   var qLabel = (typeof cemQuoteType === 'function' && cemQuoteType() === 'atneed') ? 'Cemetery At-Need Quote' : 'Cemetery Pre-Need Quote';
-  copySummaryText(_cemLines || [], _cemTotal || 0, val('cemClientName'), qLabel, 'cemCopyBtn', [_cemOwnedSpace]);
+  copySummaryText(_cemLines || [], _cemTotal || 0, val('cemClientName'), qLabel, 'cemCopyBtn', [_cemOwnedSpace], _cemCredit);
 }
 
 
@@ -27861,7 +28220,7 @@ function combPayModel(o) {
 }
 function combPayModelFromScreen(date) {
   return combPayModel({
-    cemTotal: (typeof _combCemTotal !== 'undefined' ? _combCemTotal : 0) || 0,
+    cemTotal: bwCombCemPay(),   // the balance after a cemetery contract credit (gap #21)
     fhTotal:  (typeof _combFhTotal  !== 'undefined' ? _combFhTotal  : 0) || 0,
     cemAtNeed: _bwCombAtNeed(), fhAtNeed: _bwCombAtNeed(),   // one need type per combined quote
     age: parseInt((el('fhInsAge') || {}).value) || 0,
@@ -27923,7 +28282,7 @@ function _cpRateTag(rate) {
 }
 function combInsCalc() {
   var sec = el('combInsSection'); if (!sec) return;
-  var cemT = (typeof _combCemTotal !== 'undefined' ? _combCemTotal : 0) || 0;
+  var cemT = bwCombCemPay();   // the balance after a cemetery contract credit (gap #21)
   var fhT  = (typeof _combFhTotal  !== 'undefined' ? _combFhTotal  : 0) || 0;
   var hasCem = cemT > 0, hasFh = fhT > 0;
   // At need there are no payment options anywhere (Martice 2026-11-29): an at-need combined quote
@@ -28502,7 +28861,7 @@ function bwCemQuoteModel() {
     showPayment: !isAtNeed,
     cemAtNeed:  isAtNeed,
     cemPlan:    isAtNeed ? null : finCustomPlanFromPanel(),
-    surfaces: [{ kind:'cem', name:'Cemetery', tagline:'Washington Memorial Park', lines:lines, total:(typeof _cemTotal!=='undefined'?_cemTotal:0), owned:[_cemOwnedSpace] }]
+    surfaces: [{ kind:'cem', name:'Cemetery', tagline:'Washington Memorial Park', lines:lines, total:(typeof _cemTotal!=='undefined'?_cemTotal:0), owned:[_cemOwnedSpace], credit:_cemCredit }]
   });
 }
 function bwFhQuoteModel() {
@@ -28538,16 +28897,16 @@ function bwCombQuoteModel() {
     maxima:     _mxAge>0 ? _fqMaximaPlans(_mxAge, _mxDown, fhTotalVal) : null,
     combPay:    combPayModelFromScreen(), combPayPdf: combPayPdfFlags(),
     surfaces: [
-      { kind:'cem', name:'Cemetery',     tagline:'Washington Memorial Park', lines:cemLines, total:cemTotal, owned:[_combCemOwned] },
+      { kind:'cem', name:'Cemetery',     tagline:'Washington Memorial Park', lines:cemLines, total:cemTotal, owned:[_combCemOwned], credit:_combCemCredit },
       { kind:'fh',  name:'Funeral Home', tagline:'Services & merchandise',    lines:fhLines,  total:fhTotalVal }
     ]
   });
 }
 
 var BW_PACKET_QUOTES = [
-  { key: 'cem',  label: 'Cemetery quote',      model: function(){ return bwCemQuoteModel(); },  total: function(){ return _cemTotal || 0; } },
+  { key: 'cem',  label: 'Cemetery quote',      model: function(){ return bwCemQuoteModel(); },  total: function(){ return bwCemPayTotal(); } },
   { key: 'fh',   label: 'Funeral home quote',  model: function(){ return bwFhQuoteModel(); },   total: function(){ return _fhTotal || 0; } },
-  { key: 'comb', label: 'Combined quote',      model: function(){ return bwCombQuoteModel(); }, total: function(){ return (_combCemTotal || 0) + (_combFhTotal || 0); } }
+  { key: 'comb', label: 'Combined quote',      model: function(){ return bwCombQuoteModel(); }, total: function(){ return bwCombCemPay() + (_combFhTotal || 0); } }
 ];
 
 function bwPacketRender() {
@@ -31013,7 +31372,13 @@ function bwQuoteText(kind) {
              d(now) + ' \u00b7 valid through ' + d(valid), ''];
   out = out.concat(rows);
   if (tax > 0) out.push('Sales tax: ' + fmt(tax));
-  out.push('Total: ' + fmt(total));
+  // Contract credit (gap #21), after the tax. Cemetery: Total, credit, balance (the estimate below
+  // is on the balance). Combined: _combGrandTotal is already after it.
+  var crT = kind === 'cem' ? _cemCredit : (kind === 'fh' ? null : (_combCemTotal > 0 ? _combCemCredit : null));
+  if (crT && crT.amount > 0) {
+    if (kind === 'cem') { out.push('Total: ' + fmt(total)); out.push(crT.label + ': -' + fmt(crT.amount)); total = bwCemPayTotal(); out.push('Balance after credit: ' + fmt(total)); }
+    else { out.push(crT.label + ': -' + fmt(Math.min(crT.amount, _combCemTotal))); out.push('Total after cemetery credit: ' + fmt(total)); }
+  } else out.push('Total: ' + fmt(total));
   // The same payment estimate the cemetery summary card shows (10% down, 60 months, 0%, ACH).
   // Pre-need only: at-need quotes never carry payment options.
   if (kind === 'cem' && total > 0 && !(typeof cemQuoteType === 'function' && cemQuoteType() === 'atneed')) {
