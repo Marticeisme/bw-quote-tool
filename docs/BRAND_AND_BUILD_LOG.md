@@ -4442,3 +4442,11 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   Now: inscription scrape matches "Final Inscription: Flush Marker" (old names as fallbacks), 4 records in CORRECTIONS, MONOBAR:crypt
   retired. Full rebuild = same current/rates/inventory as the committed file; sync-prices date only. prices-source 66/0,
   price-index-golden 6/0, ground-inurnment-oc 82/0, crypt-monobar-vase 65/0, link-all 34/0; syntax 9/0.
+- 2026-12-21 App gap list, batch 1: wrong-money fixes (00903939 cemetery + merge c4e3b6c4 FH/payment/saved; Martice "put those other fixes
+  in place"). Cemetery: Exempt-only discounts skip ECF + 2nd/3rd rights and stop at the exempt items (his ruling: cap, no spill); Family
+  45-Day needs a date of passing day 1-45, private estates out; at-need gives $0 for Q4 + 45-Day (Veteran unchanged); qty 0 = none,
+  typed amounts to the cent, manual % <= 100; Wilbert Bronze no double Wilbert Way set-up; 2nd different vault gets its own setting.
+  FH/payment: every reset/load clears Maxima + combined picks; negative down = $0 with a staff note; cemetery "Nothing to finance";
+  at-need locked to 1 person; casket replaces casket on 1 person; FH qty 0 = none, cents, % <= 100; Infant/Clergy suggestions removed
+  (his ruling, Courtesy stays); unsaved-work question before Open/PDF/Send/Print; saved-list Print prints the real family quote.
+  Full suite 6537/0 across 113 suites; syntax 9/0.
