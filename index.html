@@ -3208,6 +3208,8 @@ tr:hover td{background:var(--navy-100);}
             <div id="fhPlanCasketNote" class="no-print" style="display:none;margin-top:6px;padding:6px 8px;font-size:12px;line-height:1.4;color:#7a4b00;background:#fff6e0;border:1px solid #f0c36d;border-radius:6px;" title="Staff note: not printed on the family quote">This plan's savings apply only when the casket is bought from Bonney Watson. No casket is on this quote yet. If the family is providing their own, use Remove plan savings.</div>
             <!-- Staff-only (Martice 12/12): cremation plan with no container or casket on the quote. Text set by fhUpdate(). -->
             <div id="fhNoContainerNote" class="no-print" style="display:none;margin-top:6px;padding:6px 8px;font-size:12px;line-height:1.4;color:#7a4b00;background:#fff6e0;border:1px solid #f0c36d;border-radius:6px;" title="Staff note: not printed on the family quote"></div>
+            <!-- Staff-only (Martice 12/18 rulings, app r95m): urn allowance still on next to an urn ("pays for both"), and a plan item ticked again from the cards. Text set by fhUpdate(). -->
+            <div id="fhPlanStaffNote" class="no-print" style="display:none;margin-top:6px;padding:6px 8px;font-size:12px;line-height:1.4;color:#7a4b00;background:#fff6e0;border:1px solid #f0c36d;border-radius:6px;" title="Staff note: not printed on the family quote"></div>
           </div>
         </div>
       </div>
@@ -3257,6 +3259,8 @@ tr:hover td{background:var(--navy-100);}
             <div class="q-check-row"><input type="checkbox" id="fhSvcMemorial" onchange="fhUpdateD()"><label for="fhSvcMemorial">Limited Memorial Service (1 director, 3hr) — $445</label><span class="qty-x">×</span><input type="number" id="fhSvcMemorialQty" class="qty-input" min="1" max="99" value="1" oninput="fhUpdateD()"></div>
             <div class="q-check-row"><input type="checkbox" id="fhSvcChapel" onchange="fhUpdateD()"><label for="fhSvcChapel">Chapel Rental (outside funeral home) — $1,955</label><span class="qty-x">×</span><input type="number" id="fhSvcChapelQty" class="qty-input" min="1" max="99" value="1" oninput="fhUpdateD()"></div>
             <div class="q-check-row"><input type="checkbox" id="fhCeremonyHr" onchange="fhUpdateD()"><label for="fhCeremonyHr">Additional Ceremony Hour — $335/hr</label><span class="qty-x">×</span><input type="number" id="fhCeremonyHrQty" class="qty-input" min="1" max="99" value="1" oninput="fhUpdateD()"></div>
+            <!-- Staff-only (Martice 12/18 + 12/21 chapel ruling, app fx95j): secondary graveside with no chapel service. Text set by fhUpdate(). -->
+            <div id="fhGravesideSecNote" class="no-print" style="display:none;margin-top:6px;padding:6px 8px;font-size:12px;line-height:1.4;color:#7a4b00;background:#fff6e0;border:1px solid #f0c36d;border-radius:6px;" title="Staff note: not printed on the family quote"></div>
           </div>
           <div class="q-group">
             <div class="q-group-label">Surcharges</div>
@@ -3744,6 +3748,23 @@ tr:hover td{background:var(--navy-100);}
       <div class="q-row" style="flex:1;min-width:180px;">
         <label>Down Payment <span style="font-size:11px;color:var(--text-light);">(min $500, or $0)</span></label>
         <input type="number" id="fhInsDown" min="0" step="100" placeholder="$0" oninput="fhInsCalc()" style="width:120px;padding:8px 10px;border:1px solid var(--gray-mid);border-radius:6px;font-size:13px;margin-top:4px;">
+      </div>
+    </div>
+    <!-- WA Maxima is always per person (Martice 12/18, app fx95k): a two-person quote is two policies, each
+         with its own age and down payment, on its own half of the funeral home total. Shown only when
+         Number of People = 2 (fhInsCalc). The boxes above are person 1. -->
+    <div id="fhInsP2Row" style="display:none;gap:16px;flex-wrap:wrap;margin:-4px 0 14px;padding-top:10px;border-top:1px dashed var(--gray-mid);">
+      <div class="q-row" style="flex:1;min-width:200px;">
+        <label>Person 2 &middot; Date of Birth <span style="font-size:11px;color:var(--text-light);">(MM/YYYY or MM/DD/YYYY)</span></label>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:4px;">
+          <input type="text" id="fhInsDOB2" placeholder="e.g. 06/1965" oninput="fhDobCalc('2')" style="width:130px;padding:8px 10px;border:1px solid var(--gray-mid);border-radius:6px;font-size:13px;">
+          <span style="font-size:12px;color:var(--text-light);">Age:</span>
+          <input type="number" id="fhInsAge2" min="40" max="99" placeholder="—" oninput="fhInsCalc()" style="width:60px;padding:8px 10px;border:1px solid var(--gray-mid);border-radius:6px;font-size:13px;background:#f8f7f3;">
+        </div>
+      </div>
+      <div class="q-row" style="flex:1;min-width:180px;">
+        <label>Person 2 &middot; Down Payment <span style="font-size:11px;color:var(--text-light);">(min $500, or $0)</span></label>
+        <input type="number" id="fhInsDown2" min="0" step="100" placeholder="$0" oninput="fhInsCalc()" style="width:120px;padding:8px 10px;border:1px solid var(--gray-mid);border-radius:6px;font-size:13px;margin-top:4px;">
       </div>
     </div>
     <div id="fhInsTable"></div>
@@ -4426,6 +4447,11 @@ tr:hover td{background:var(--navy-100);}
             <span class="cpay-lab">Age</span><input type="number" id="combFhAge" min="18" max="99" placeholder="—" oninput="combFhInput()" style="width:64px;">
             <span class="cpay-lab" style="margin-left:8px;">Down</span><input type="number" id="combFhDown" min="0" step="50" placeholder="$0" oninput="combFhInput()">
             <span class="cpay-sm" style="display:inline;">$500 or more, or $0</span>
+          </div>
+          <!-- Person 2 of a two-person funeral home quote: its own WA Maxima policy (Martice 12/18). -->
+          <div class="cpay-row" id="combFhP2Row" style="display:none;">
+            <span class="cpay-lab">Person 2 age</span><input type="number" id="combFhAge2" min="18" max="99" placeholder="—" oninput="combFhInput()" style="width:64px;">
+            <span class="cpay-lab" style="margin-left:8px;">Down</span><input type="number" id="combFhDown2" min="0" step="50" placeholder="$0" oninput="combFhInput()">
           </div>
           <div class="cpay-row" id="combFhSignRow" style="display:none;">
             <span class="cpay-lab">At signing</span>
@@ -12087,8 +12113,9 @@ function resetCemQuote() {
   // Clear financing
   _finShowAll = false; _finData = null; _cemDiscData = null;
   if (el('finTable')) el('finTable').innerHTML = '';
-  // ...and the Combined tab's picked cemetery down / term (app X1, Martice 12/21).
-  if (typeof _combPayReset === 'function') _combPayReset();
+  // ...and the Combined tab's picked cemetery down / term (app X1, Martice 12/21). The funeral
+  // home's picked plans belong to the funeral home quote (saved with it since gap #20).
+  if (typeof _combPayReset === 'function') _combPayReset('cem');
   // Reset display state
   setDisp('qReHighlightDisp',0); setDisp('qMonuSealDisp',0);
   _cemLines = []; _cemTotal = 0; _cemOwnedSpace = ''; _cemCredit = null;
@@ -12405,7 +12432,11 @@ function _fqBuildModel(opts){
   // "A note" to its at-need wording and adds "Paying for these arrangements" (once, even on a
   // combined quote, which is always one need type: Martice 2026-12-02, "Drop mixed cases").
   var atNeed=surfaces.length>0 && surfaces.every(function(sf){ return sf.kind==='cem' ? !!opts.cemAtNeed : sf.kind==='fh' ? !!opts.fhAtNeed : false; });
+  // "Monthly from $X · see Payment Options" under the page-1 total (gap #20, 12/18 ruling, app fx95i):
+  // only when the payment page prints, never at need. Cemetery-only quotes: none (unchanged).
+  var monthlyFrom=(hasPage2 && !atNeed) ? _fqMonthlyFrom(pay) : null;
   return {
+    monthlyFrom:monthlyFrom,
     typeLabel:opts.typeLabel,
     scopeLine:opts.scopeLabel+' · '+_fqLongDate(now)+' · Valid through '+_fqShortDate(valid),
     clientName:opts.clientName||'',
@@ -12430,6 +12461,50 @@ function _fqBuildModel(opts){
     achNote:!opts.cemAtNeed && surfaces.some(function(sf){ return sf.kind==='cem' && !!sf.discount; })
   };
 }
+// "Monthly from" (gap #20; app r56b label "Monthly from" / "see Payment Options"; 12/18 ruling
+// "top monthly = picked", built in the app as fx95i): the picked plan's monthly when one is picked,
+// else the lowest monthly. Funeral home: one figure per insured person, added (a two-person quote is
+// two policies, Martice 12/18); a picked Single Pay has no monthly, so that person keeps the lowest.
+// Combined: picked cemetery + picked funeral home monthly when both are picked, else the lowest
+// Together figure. null = no line (nothing to pay monthly, an age missing, or a cemetery-only quote).
+function _fqFhPersonMonthly(plans, pick, monthlyOf, onceOf){
+  var monthly=(plans||[]).filter(function(p){ return !onceOf(p); });
+  if(!monthly.length) return 0;
+  var picked=pick ? monthly.filter(function(p){ return p.name===pick; })[0] : null;
+  if(picked) return monthlyOf(picked);
+  return Math.min.apply(null, monthly.map(monthlyOf));
+}
+function _fqMonthlyFrom(pay){
+  var sum=0, ok=true;
+  if(pay.v2){
+    var cp=pay.v2.m, fl=pay.v2.pdf;
+    if(cp.cem && cp.fh){
+      if(cp.chosen && cp.chosen.both && fl.chosen) return cp.chosen.firstMonthly>0 ? cp.chosen.firstMonthly : null;
+      if(!cp.together || !fl.tog) return null;
+      var lo=null;
+      cp.together.rows.forEach(function(r){ r.cells.forEach(function(c){ if(c && c.monthly>0 && (lo===null || c.monthly<lo)) lo=c.monthly; }); });
+      return lo;
+    }
+    if(!cp.fh || cp.cem || !fl.fh) return null;
+    var keys=['fhPlan','fhPlan2'];
+    (cp.fh.persons || [cp.fh]).forEach(function(p,i){
+      if(p.covered) return;
+      if(p.needAge || !p.plans.length){ ok=false; return; }
+      sum+=_fqFhPersonMonthly(p.plans, (cp.sel||{})[keys[i]], function(x){ return x.each; }, function(x){ return x.once; });
+    });
+    return (ok && sum>0) ? _cpR2(sum) : null;
+  }
+  if(pay.scope!=='fh' || !pay.maxima) return null;
+  var mx=pay.maxima;
+  (mx.persons || [{plans:mx.plans, pick:mx.pick}]).forEach(function(p){
+    if(p.covered) return;
+    if(!p.plans){ ok=false; return; }
+    sum+=_fqFhPersonMonthly(p.plans, p.pick, function(x){ return x.monthly; }, function(x){ return x.oneTime; });
+  });
+  return (ok && sum>0) ? Math.round(sum*100)/100 : null;
+}
+var _FQ_MONTHLY_FROM='Monthly from', _FQ_MONTHLY_SEE='see Payment Options';
+function _fqMonthlyFromText(model){ return _FQ_MONTHLY_FROM+' '+_fqMoney(model.monthlyFrom)+'  \xb7  '+_FQ_MONTHLY_SEE; }
 // Page-2 subtitle. On a combined quote the family gets all three figures, because one blended
 // "Estimated total" left them unable to see which half was which (operator ruling 2026-08-15).
 // cemBase and fhBase are the TAX-INCLUSIVE surface totals and model.grandTotal is the sum of
@@ -12579,18 +12654,40 @@ function _fqPlanCardHTML(plan){
     +'<div class="pay-fig"><div class="pay-fig-l">Total cost</div><div class="pay-fig-v" style="color:'+_FQ2.slate+';">'+_fqMoney(plan.totalCost)+'</div></div>'
     +'</div></div></div>';
 }
-// Funeral home: WA Maxima insurance plans (age-based), same card language.
-function _fqMaximaCardHTML(mx){
-  var rows=mx.plans.map(function(p){
+// Funeral home: WA Maxima insurance plans (age-based), same card language. Every plan is listed;
+// the one the Family Service Director picked is bold and labelled (12/18 ruling "All, picked
+// marked", app fx95i: bold, a small orange "Plan we talked about", no fill). A two-person quote
+// (Martice 12/18) gets one card per person, each on that person's share at that person's age.
+var _FQ_PICK_LABEL='Plan we talked about';
+function _fqMaximaPlansCardHTML(plans, pick, title, figs){
+  var rows=plans.map(function(p){
+    var on=!!pick && p.name===pick, b=function(h){ return on?'<b>'+h+'</b>':h; };
     return [
-      '<span class="c-term">'+_fqEsc(p.name)+'</span>',
-      p.oneTime?'<span class="c-rate">—</span>':'<span class="c-mo">'+_fqMoney(p.monthly)+'/mo</span>',
-      p.oneTime?'<span class="c-tot">paid once</span>':'<span class="c-tot">'+p.months+' mo</span>',
-      '<span class="c-tot">'+_fqMoney(p.totalPaid)+'</span>'
+      b('<span class="c-term">'+_fqEsc(p.name)+'</span>')+(on?'<span class="c-pick">'+_FQ_PICK_LABEL+'</span>':''),
+      b(p.oneTime?'<span class="c-rate">—</span>':'<span class="c-mo">'+_fqMoney(p.monthly)+'/mo</span>'),
+      b(p.oneTime?'<span class="c-tot">paid once</span>':'<span class="c-tot">'+p.months+' mo</span>'),
+      b('<span class="c-tot">'+_fqMoney(p.totalPaid)+'</span>')
     ];
   });
-  return _fqPayCardHTML('Payment Plans', [{label:'Age', value:String(mx.age)}],
+  return _fqPayCardHTML(title, figs,
     [{label:'Plan'},{label:'Monthly',align:'right'},{label:'Term',align:'right'},{label:'Total',align:'right'}], rows);
+}
+// One line for a person with no table: their down payment covers their share, or no plan is
+// offered at their age (app fx95k wording). Nothing when the age is blank.
+function _fqMaximaPersonLine(p){
+  if(p.plans) return '';
+  if(p.covered) return 'Person '+p.n+': the '+_fqMoney(p.down)+' down payment covers this share.';
+  if(p.age>0) return 'Person '+p.n+': no WA Maxima payment plans at age '+p.age+'.';
+  return '';
+}
+function _fqMaximaCardHTML(mx){
+  if(!mx.persons) return _fqMaximaPlansCardHTML(mx.plans, mx.pick, 'Payment Plans', [{label:'Age', value:String(mx.age)}]);
+  return mx.persons.map(function(p){
+    if(p.plans) return _fqMaximaPlansCardHTML(p.plans, p.pick, 'Person '+p.n+' \xb7 Payment Plans',
+      [{label:'Share', value:_fqMoney(p.share)}].concat(p.down>0?[{label:'Down payment', value:_fqMoney(p.down)}]:[], [{label:'Age', value:String(p.age)}]));
+    var t=_fqMaximaPersonLine(p);
+    return t?'<p class="mx-person-line" style="font-size:9.75pt;line-height:1.55;color:'+_FQ2.grey+';margin:0 0 10pt;">'+_fqEsc(t)+'</p>':'';
+  }).join('');
 }
 // Combined budget grid: cemetery term x FH plan, the five closest to the target monthly.
 function _fqBudgetHTML(base, mx, budget){
@@ -12655,6 +12752,7 @@ function _fqPay2Blocks(model){
   return B;
 }
 function _fqPay2FhBlocks(B, fh, sel){
+  if(fh.persons) return _fqPay2FhBlocks2(B, fh, sel);
   B.push({type:'sect', kick:'Funeral home', title:'Pre-need funeral  \xb7  '+_cpMoney(fh.total),
           tag:'Global Atlantic'+(fh.plans.length?'  \xb7  rates for age '+fh.age:'')});
   var note;
@@ -12672,6 +12770,31 @@ function _fqPay2FhBlocks(B, fh, sel){
                           : 'Due at signing: the '+_cpMoney(fh.down)+' down payment and the first payment.')+' Total paid includes the down payment.'
       : 'The first payment is due at signing.';
   }
+  B.push({type:'note', text:note+' '+COMB_FH_GUARANTEE});
+}
+// Two-person funeral home quote (Martice 12/18: WA Maxima is always per person): one table per
+// person, each on that person's share at that person's age, the picked plan marked as above.
+function _fqPay2FhBlocks2(B, fh, sel){
+  B.push({type:'sect', kick:'Funeral home', title:'Pre-need funeral  \xb7  '+_cpMoney(fh.total), tag:'Global Atlantic  \xb7  one plan per person'});
+  var keys=['fhPlan','fhPlan2'], downs=[];
+  fh.persons.forEach(function(p,i){
+    var who='Person '+p.n;
+    if(p.down>0) downs.push(_cpMoney(p.down));
+    if(p.covered){ B.push({type:'note', text:who+': the '+_cpMoney(p.down)+' down payment covers this share ('+_cpMoney(p.total)+').'}); return; }
+    if(!p.plans.length){ B.push({type:'note', text:who+' ('+_cpMoney(p.total)+'): plan amounts depend on age; your Family Service Director will give you exact figures.'}); return; }
+    B.push({type:'table', cols:[{l:who+'  \xb7  age '+p.age,w:0.31},{l:'Payments',w:0.21,r:1},{l:'Each payment',w:0.24,r:1},{l:'Total paid',w:0.24,r:1}],
+      rows:p.plans.map(function(x){ return { hl:x.name===sel[keys[i]], cells:[
+        [[{t:x.name,s:'plan'}]],
+        [[{t:x.once?'paid once':x.months+' monthly',s:'tx'}]],
+        [[{t:_cpMoney(x.each),s:'mo'}]],
+        [[{t:_cpMoney(x.totalPaid),s:'tx'}]] ]}; })});
+  });
+  var note='Each person has their own plan, on '+(fh.persons[0].total===fh.persons[1].total?'half':'their share')+' of the funeral home total ('
+    +_cpMoney(fh.persons[0].total)+' and '+_cpMoney(fh.persons[1].total)+').';
+  note+=downs.length
+    ? (fh.sign==='down' ? ' Due at signing: the down payment ('+downs.join(' and ')+'); the first payments follow.'
+                        : ' Due at signing: the down payment ('+downs.join(' and ')+') and the first payments.')+' Total paid includes the down payment.'
+    : ' The first payments are due at signing.';
   B.push({type:'note', text:note+' '+COMB_FH_GUARANTEE});
 }
 function _fqPay2CemBlocks(B, c, sel){
@@ -12709,7 +12832,7 @@ function _fqPay2TogBlocks(B, cp){
   var rows=[];
   if(tg.full) rows.push({span:true, cells:[[[{t:'Pay both in full',s:'plan'}]], [[{t:'Paid today: '+_cpMoney(tg.full.dueToday),s:'mo'}]]]});
   tg.rows.forEach(function(r){
-    rows.push({cells:[[[{t:r.months+' months',s:'plan'}],[{t:'cemetery + '+r.plan,s:'sm'}]]].concat(r.cells.map(function(c){
+    rows.push({cells:[[[{t:r.months+' months',s:'plan'}],[{t:'cemetery + '+r.plan+(cp.fh&&cp.fh.persons?' (each person)':''),s:'sm'}]]].concat(r.cells.map(function(c){
       if(!c) return [[{t:'not available',s:'sm'}]];
       var L=[[{t:_cpMoney(c.monthly)+' a month',s:'mo'}]];
       if(one) L.push([{t:(c.cem?'cemetery '+_cpMoney(c.cem)+' + ':'')+'funeral home '+_cpMoney(c.fh),s:'sm'}]);
@@ -12851,6 +12974,8 @@ function _fqSheetCSS(){
   +'.band-l{font-size:7.9pt;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:'+F.mastsub+';}'
   +'.band-v{font-family:'+_FQ2_SERIF+';font-weight:700;font-size:28.5pt;line-height:1.05;color:#fff;margin-top:4pt;}'
   +'.band-fine{font-size:7.9pt;color:'+F.bandfine+';margin-top:4pt;}'
+  // "Monthly from" line (gap #20): two fine lines still fit the 81pt band.
+  +'.band-mo{margin-top:1.5pt;line-height:8.75pt;}.band-mo+.band-fine{margin-top:0;line-height:8.75pt;}'
   // sections / rows
   +'.surface{padding-top:var(--stop);}'
   +'.sect{display:flex;align-items:baseline;justify-content:space-between;gap:16pt;}'
@@ -12938,6 +13063,7 @@ function _fqSheetCSS(){
   +'.payopt th.l,.payopt td.l{text-align:left;}.payopt th.r,.payopt td.r{text-align:right;}'
   +'.c-term{font-weight:700;color:'+F.ink+';}.c-rate{color:'+F.muted+';}.c-apr{font-size:8.5pt;color:'+F.aprgrey+';}'
   +'.c-mo{font-weight:700;color:'+F.slate+';}.c-tot{color:'+F.bodytx+';}'
+  +'.c-pick{font-size:7.4pt;font-weight:700;color:'+F.orange+';margin-left:6pt;}'
   +'.bud{display:flex;align-items:baseline;justify-content:space-between;gap:20pt;padding:8pt 12pt;'
   +'border-left:2.25pt solid transparent;border-bottom:0.5pt solid '+F.rowline+';}'
   +'.bud.best{background:'+F.warm+';border-left-color:'+F.orange+';}.bud.last{border-bottom:none;}'
@@ -12989,6 +13115,7 @@ function _fqRenderHTML(model){
     +'<div class="band-d">'+_fqEsc(model.arrangements)+'</div></div>'
     +'<div class="band-r"><div class="band-l">'+_fqEsc(model.totalLabel||'Estimated total')+'</div>'
     +'<div class="band-v">'+_fqMoney(model.grandTotal)+'</div>'
+    +(model.monthlyFrom?'<div class="band-fine band-mo">'+_fqEsc(_fqMonthlyFromText(model))+'</div>':'')
     +(model.combined?'<div class="band-fine">'+_fqEsc(_fqSplitText(model))+'</div>'
       :(model.taxAmount>0?'<div class="band-fine">includes sales tax on merchandise</div>':''))+'</div></div>';
   model.surfaces.forEach(function(sf){ p1+=_fqSurfaceHTML(sf, model.combined); });
@@ -13591,6 +13718,8 @@ async function _fqBuildPDFBytes(model){
   var labW=trackW(bandLbl,sansH,7.9,0.2);
   track(bandLbl, aR-labW, aTop-7.9, sansH, 7.9, MASTSUB, 0.2);
   rt(_fqMoney(model.grandTotal), aR, aTop-7.9-4-28.5*0.75, serifB, 28.5, WHITE);
+  // "Monthly from" (gap #20) sits between the total and the fine line, as in the print page.
+  if(model.monthlyFrom) rt(_fqMonthlyFromText(model), aR, bandBot+18.5, sans, 7.9, BANDFINE);
   if(model.combined) rt(_fqSplitText(model), aR, bandBot+9, sans, 7.9, BANDFINE);
   else if(model.taxAmount>0) rt('includes sales tax on merchandise', aR, bandBot+9, sans, 7.9, BANDFINE);
   y = bandBot - 4.5;
@@ -13836,18 +13965,33 @@ async function _fqBuildPDFBytes(model){
       }
     }
     // WA Maxima insurance — same card language, but insurance plans instead of financing terms.
+    // Every plan listed; the picked one bold with a small orange "Plan we talked about" (12/18
+    // ruling, app fx95i). A two-person quote (Martice 12/18) draws one card per person.
     function maximaCard(mx){
-      var rowH=15.5, hdrH=26, cardH=hdrH+16+mx.plans.length*rowH+7;
+      if(!mx.persons){ maximaPlansCard(mx.plans, mx.pick, 'Payment Plans', [['Age', String(mx.age)]]); return; }
+      mx.persons.forEach(function(p){
+        if(p.plans){ maximaPlansCard(p.plans, p.pick, 'Person '+p.n+' \xb7 Payment Plans', [['Share', _fqMoney(p.share)]].concat(p.down>0?[['Down payment', _fqMoney(p.down)]]:[], [['Age', String(p.age)]])); return; }
+        var t=_fqMaximaPersonLine(p); if(!t) return;
+        wrap(t,sans,9.4,RX-M).forEach(function(ln){ need(14); y-=13; page.drawText(ln,{x:M,y:y,size:9.4,font:sans,color:GREY}); });
+        y-=10;
+      });
+    }
+    function maximaPlansCard(plans, pick, title, figs){
+      var rowH=15.5, hdrH=26, cardH=hdrH+16+plans.length*rowH+7;
       need(cardH+10);
       var top=y, bot=y-cardH;
       page.drawRectangle({x:M,y:bot,width:RX-M,height:cardH,borderColor:TIERBRD,borderWidth:1});
       page.drawRectangle({x:M,y:top-hdrH,width:RX-M,height:hdrH,color:WARM});
       page.drawRectangle({x:M,y:top-hdrH,width:2.25,height:hdrH,color:ORANGE});
       page.drawLine({start:{x:M,y:top-hdrH},end:{x:RX,y:top-hdrH},thickness:0.7,color:TIERBRD});
-      page.drawText(clean('Payment Plans'),{x:M+15,y:top-17.5,size:15,font:serif,color:SLATE});
-      var agW=trackW('Age',sansH,7.1,0.14);
-      track('Age', RX-15-agW, top-11, sansH, 7.1, MUTED, 0.14);
-      rt(String(mx.age), RX-15, top-23, sansH, 12, HEAD);
+      page.drawText(clean(title),{x:M+15,y:top-17.5,size:15,font:serif,color:SLATE});
+      var colR=RX-15;
+      for(var fi=figs.length-1; fi>=0; fi--){
+        var lw=trackW(figs[fi][0],sansH,7.1,0.14), vw=sansH.widthOfTextAtSize(clean(figs[fi][1]),12);
+        track(figs[fi][0], colR-lw, top-11, sansH, 7.1, MUTED, 0.14);
+        rt(figs[fi][1], colR, top-23, sansH, 12, HEAD);
+        colR-=Math.max(lw,vw)+22;
+      }
       var cPlan=M+15, cMoR=RX-190, cTermR=RX-105, cTotR=RX-15, hy=top-hdrH-11;
       track('Plan', cPlan, hy, sansB, 7.9, MUTED, 0.12);
       var a=trackW('Monthly',sansB,7.9,0.12); track('Monthly', cMoR-a, hy, sansB, 7.9, MUTED, 0.12);
@@ -13855,13 +13999,15 @@ async function _fqBuildPDFBytes(model){
       var c=trackW('Total',sansB,7.9,0.12);   track('Total', cTotR-c, hy, sansB, 7.9, MUTED, 0.12);
       page.drawLine({start:{x:cPlan,y:hy-5},end:{x:cTotR,y:hy-5},thickness:0.6,color:LINE});
       var ry=hy-5-rowH+3;
-      mx.plans.forEach(function(p,i){
+      plans.forEach(function(p,i){
+        var on=!!pick && p.name===pick;
         page.drawText(clean(p.name),{x:cPlan,y:ry,size:10.1,font:sansB,color:INK});
-        if(p.oneTime){ rt('—', cMoR, ry, sans, 10.1, MUTED); rt('paid once', cTermR, ry, sans, 9.4, GREY); }
-        else { rt(_fqMoney(p.monthly)+'/mo', cMoR, ry, sansH, 10.1, SLATE); rt(p.months+' mo', cTermR, ry, sans, 9.4, GREY); }
-        rt(_fqMoney(p.totalPaid), cTotR, ry, sans, 10.1, CONTACTB);
+        if(on) page.drawText(clean(_FQ_PICK_LABEL),{x:cPlan+sansB.widthOfTextAtSize(clean(p.name),10.1)+6,y:ry,size:7.4,font:sansH,color:ORANGE});
+        if(p.oneTime){ rt('—', cMoR, ry, sans, 10.1, MUTED); rt('paid once', cTermR, ry, on?sansH:sans, 9.4, on?INK:GREY); }
+        else { rt(_fqMoney(p.monthly)+'/mo', cMoR, ry, sansH, 10.1, SLATE); rt(p.months+' mo', cTermR, ry, on?sansH:sans, 9.4, on?INK:GREY); }
+        rt(_fqMoney(p.totalPaid), cTotR, ry, on?sansH:sans, 10.1, CONTACTB);
         ry-=rowH;
-        if(i<mx.plans.length-1) page.drawLine({start:{x:cPlan,y:ry+rowH-4},end:{x:cTotR,y:ry+rowH-4},thickness:0.5,color:ROWLINE});
+        if(i<plans.length-1) page.drawLine({start:{x:cPlan,y:ry+rowH-4},end:{x:cTotR,y:ry+rowH-4},thickness:0.5,color:ROWLINE});
       });
       y=bot-10;
     }
@@ -14101,6 +14247,7 @@ var _FQ_ATNEED_PAY_KICK = 'Paying for these arrangements';
 var _FQ_ATNEED_PAY_TEXT = "We know this is a hard time, and we want everything to go smoothly for your family. If you decide to move forward with these arrangements, full payment is due before the first scheduled service, such as a viewing, funeral, graveside service or interment, with enough time for it to clear: at least 5 banking days before for a check, 3 business days before for a card, or 2 business days before for a cashier's check or cash. We aren't able to offer payment plans at the time of need. Items we order for you from others, like death certificates, clergy, flowers and limousines, are paid for before we order them.";
 function _fqPayHeadline(pay){ return 'Options for paying over time.'; }
 function _fqPayIntro(pay, model){
+  if(pay.scope==='fh' && pay.maxima && pay.maxima.persons) return 'Funeral expenses can be prearranged and paid over time. Each person has their own plan, so the estimates below show monthly amounts for each person, at their own age, on their share of the total. Your Family Service Director can walk you through each option.';
   if(pay.scope==='fh') return 'Funeral expenses can be prearranged and paid over time. The estimates below show monthly amounts by plan for age '+pay.maxima.age+(pay.maxima.down>0?(', after a '+_fqMoney(pay.maxima.down)+' initial payment'):'')+'. Your Family Service Director can walk you through each option.';
   if(pay.scope==='cem') return 'The cost can be spread over time. '+(pay.cemPlan?'The first option below is the plan you discussed; the others list the standard down payments and terms. ':'The options below list the standard down payments and terms; other terms up to 72 months are available too. ')+'Your Family Service Director can walk you through any of these.';
   return 'The cemetery and the funeral home are paid through two different programs. Cemetery arrangements can be financed over time; funeral home expenses can be prearranged and paid over time. Both are shown below.';
@@ -14186,7 +14333,6 @@ function printFhQuote() {
   bwStampExport('fh');
   logQuoteHistory('Funeral Home', val('fhClientName') || '(unnamed)', _fhTotal || 0);
   var _fhT = (typeof _fhTotal!=='undefined'?_fhTotal:0);
-  var _mxAge = parseInt((el('fhInsAge')||{}).value)||0, _mxDown = _fhMaximaDown();
   var model = _fqBuildModel({
     typeLabel:  _bwFhAtNeed() ? 'Funeral Home At-Need Quote' : 'Funeral Home Quote',
     scopeLabel: 'Funeral Home Services',
@@ -14194,7 +14340,7 @@ function printFhQuote() {
     notes:      el('fhQuoteNotes') ? el('fhQuoteNotes').value.trim() : '',
     showPayment: !_bwFhAtNeed(),
     fhAtNeed:   _bwFhAtNeed(),
-    maxima:     _mxAge>0 ? _fqMaximaPlans(_mxAge, _mxDown, _fhT) : null,
+    maxima:     _fhMaximaForPdf(_fhT),   // per person, $500 minimum down, picked plan (12/18, gap #19/#20)
     surfaces: [{ kind:'fh', name:'Funeral Home', tagline:'Services & merchandise', lines:_fhLines||[], total:_fhT }]
   });
   _fqPrint(model);
@@ -14271,7 +14417,6 @@ function printCombQuote() {
   var fhTotal  = (typeof _combFhTotal !=='undefined'?_combFhTotal :0);
   var clientName = (val('cemClientName') || val('fhClientName') || '').trim();
   logQuoteHistory('Combined', clientName||'(unnamed)', cemTotal + fhTotal);
-  var _mxAge = parseInt((el('fhInsAge')||{}).value)||0, _mxDown = _fhMaximaDown();
   var model = _fqBuildModel({
     typeLabel:  'Combined Family Quote',
     scopeLabel: 'Cemetery & Funeral Home',
@@ -14279,7 +14424,7 @@ function printCombQuote() {
     notes:      '',
     showPayment: true,
     cemAtNeed:  _bwCombAtNeed(), fhAtNeed: _bwCombAtNeed(),   // one need type per combined quote
-    maxima:     _mxAge>0 ? _fqMaximaPlans(_mxAge, _mxDown, fhTotal) : null,
+    maxima:     _fhMaximaForPdf(fhTotal),   // per person, $500 minimum down, picked plan (12/18, gap #19/#20)
     combPay:    combPayModelFromScreen(), combPayPdf: combPayPdfFlags(),
     surfaces: [
       { kind:'cem', name:'Cemetery',     tagline:'Washington Memorial Park', lines:cemLines, total:cemTotal, owned:[_combCemOwned], credit:_combCemCredit },
@@ -14738,6 +14883,88 @@ function fhFlowerRender() {
 // Combined builder's FH pull panel. Not saved, not printed.
 var _fhNoContainerWarn = '';
 var _fhNoCasketWarn = false;   // burial package with savings and no casket on the quote (fhPlanCasketNote)
+
+// ── 12/18 plan rulings (app r95m) ─────────────────────────────────────────────────────────────
+// Urn allowance FLOOR (Martice 12/18, app fx95h): "any urn can count ... when a plan is selected they
+// are always charged the urn allowance even if the urn is less than that amount. they can go over
+// that 325 allowance and thats charged additionally but never below it." planData = the FH_PLANS
+// package, rowsOn = its plan rows still charged ({label, amount (x people), slot}). The allowance
+// is the package's own URN-slot "allowance" item x people. balance > 0 only when no allowance row
+// is charged and the urns (catalog urns + plan rows swapped into the urn slot) add up to less.
+function _fhUrnAllowanceFloor(planData, rowsOn, people) {
+  var al = (planData && planData.items || []).filter(function(it){ return it[3] === 'URN' && it[1] > 0 && /allowance/i.test(it[0]); });
+  if (!al.length) return null;
+  var isAllow = function(r){ return r.slot === 'URN' && /allowance/i.test(r.label); };
+  var A = Math.round(al.reduce(function(s, it){ return s + it[1]; }, 0) * people * 100) / 100;
+  var U = 0;
+  (fhUrns || []).forEach(function(u){ if (u.price > 0 && u.qty > 0) U += u.price * u.qty * people; });
+  (rowsOn || []).forEach(function(r){ if (r.slot === 'URN' && !isAllow(r)) U += r.amount; });
+  U = Math.round(U * 100) / 100;
+  var allowOn = (rowsOn || []).filter(isAllow);
+  return { allowance: A, urns: U, allowOn: allowOn, name: al[0][0], taxable: !!al[0][2],
+           allowOnAmt: Math.round(allowOn.reduce(function(s, r){ return s + r.amount; }, 0) * 100) / 100,
+           balance: (!allowOn.length && U > 0 && U < A - 0.005) ? Math.round((A - U) * 100) / 100 : 0 };
+}
+// "Click here to take the allowance off; the package savings stay" (live app pays-for-both note).
+function fhUrnAllowanceOff() {
+  el('fhPlanItems').querySelectorAll('.plan-item-row').forEach(function(row) {
+    var l = row.querySelector('.pi-label');
+    if ((row.getAttribute('data-slot') || '') === 'URN' && l && /allowance/i.test(l.value)) row.remove();
+  });
+  fhUpdate();
+}
+// A plan item ticked again from the cards (app r95m fx95d Q2, gap #24): same GPL line as a plan row
+// that is still charged. [card checkbox, its qty box or null, the plan row it repeats].
+var FH_PLAN_DUPS = [
+  ['fhBasicSvc', null, /basic services/i],
+  ['fhEmbalming', null, /^\s*embalming/i],
+  ['fhOtherPrep', null, /^\s*other preparation/i],
+  ['fhLimitedPrep', null, /limited preparation/i],
+  ['fhTransfer', null, /^\s*transfer of deceased/i],
+  ['fhCremProcessing', null, /^\s*cremation (&|and) processing|^\s*cremation fee/i],
+  ['fhHearse', 'fhHearseQty', /^\s*use of hearse/i],
+  ['fhUtilityVeh', 'fhUtilityVehQty', /^\s*use of utility vehicle/i],
+  ['fhSvcGraveside', 'fhSvcGravesideQty', /^(?!.*secondary).*graveside service/i],
+  ['fhSvcGravesideSec', 'fhSvcGravesideSecQty', /graveside service.*secondary/i]
+];
+function _fhPlanDuplicates(rowsOn) {
+  var out = [];
+  FH_PLAN_DUPS.forEach(function(d) {
+    if (!chk(d[0]) || (d[1] && !(fhQty(d[1]) > 0))) return;
+    var r = (rowsOn || []).filter(function(x){ return d[2].test(x.label); })[0];
+    if (r) out.push({ id: d[0], label: r.label });
+  });
+  return out;
+}
+function fhPlanDupsOff() {
+  _fhPlanDuplicates(_fhLastPlanRowsOn).forEach(function(d){ var e = el(d.id); if (e) e.checked = false; });
+  fhUpdate();
+}
+var _fhLastPlanRowsOn = [];
+// Secondary graveside $425 only with a chapel service (Martice 12/18; chapel = 12/20 ruling,
+// confirmed 12/21: price rows 10 and 13 = fhSvcFuneral, fhSvcCeremony; package items 7 and 27 =
+// the "Funeral Ceremony / Use of Facilities" row of the two Viewing & Funeral plans. NOT row 14
+// Limited Memorial Service (fhSvcMemorial), NOT package item 35 "Use of Facilities for Memorial
+// Service", NOT receptions, NOT Chapel Rental). Staff-only, never blocks: the quote is unchanged
+// (app fx95j). A regular graveside on the quote also clears it.
+function _fhSecondaryGravesideWarn(rowsOn) {
+  var on = function(id, q){ return chk(id) && fhQty(q) > 0; };
+  var rows = rowsOn || [];
+  var sec = on('fhSvcGravesideSec', 'fhSvcGravesideSecQty') || rows.some(function(r){ return /graveside/i.test(r.label) && /secondary/i.test(r.label); });
+  if (!sec) return '';
+  var chapel = on('fhSvcFuneral', 'fhSvcFuneralQty') || on('fhSvcCeremony', 'fhSvcCeremonyQty')
+    || rows.some(function(r){ return /^\s*funeral ceremony\b/i.test(r.label); });
+  var regular = on('fhSvcGraveside', 'fhSvcGravesideQty') || rows.some(function(r){ return /graveside/i.test(r.label) && !/secondary/i.test(r.label); });
+  return (chapel || regular) ? '' : '\u26a0  Secondary graveside is only for a graveside after a chapel service. Without a chapel service, use the $655 graveside.';
+}
+function _fhStaffNoteSet(id, html) {
+  var n = el(id); if (!n) return;
+  n.innerHTML = html; n.style.display = html ? 'block' : 'none';
+}
+function _fhNoteLink(fn, txt) {
+  return ' <a href="#" class="fh-note-act" onclick="' + fn + '();return false;" style="color:#7a4b00;font-weight:700;text-decoration:underline;">' + txt + '</a>';
+}
+function _fhNoteEsc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 function _fhFamilyProvidesCont(t) {
   t = String(t || '');
   return /\b(casket|container)\b/i.test(t) && /(customer|family)[- ]provided|provided by (the )?family|family (is )?provid/i.test(t);
@@ -14777,6 +15004,8 @@ function fhUpdate() {
   if (typeof _bwFhAtNeed === 'function' && _bwFhAtNeed()) fhPersonQty = 1;   // at need is one person (fhQuoteTypeChange locks the box)
   var planKey = _activePlanKey;
   var planType = _activePlanType;
+  // Plan rows still charged (amount > 0), for the staff notes and the urn allowance floor below.
+  var _fhPlanRowsOn = [];
   if (planKey && planType) {
     var planData = FH_PLANS[planType][planKey];
     var planSubtotal = 0;
@@ -14787,6 +15016,7 @@ function fhUpdate() {
       if (!labelEl || !amtEl) return;
       var lbl = labelEl.value || 'Service';
       var amt = parseFloat(amtEl.value) || 0;
+      if (amt > 0) _fhPlanRowsOn.push({label: lbl, amount: amt * fhPersonQty, slot: row.getAttribute('data-slot') || '', row: row});
       var taxEl = row.querySelector('.pi-tax');
       var isTaxable;
       if (taxEl) {
@@ -15012,6 +15242,15 @@ function fhUpdate() {
       lines.push({label: 'Urn: ' + u.name + (totalQty > 1 ? ' \xd7' + totalQty : ''), amount: u.price * totalQty, taxable: true});
     }
   });
+  // Urn allowance floor (Martice 12/18, app fx95h): on a plan with an urn allowance, any urn counts
+  // as the plan's urn, but the family never pays less than the allowance. With the allowance row
+  // taken off and the urns adding up to less, one line carries the difference. Urns at or over the
+  // allowance: nothing added (the overage is already in the urn price).
+  var _fhUrnFloor = (planKey && planType) ? _fhUrnAllowanceFloor(FH_PLANS[planType][planKey], _fhPlanRowsOn, fhPersonQty) : null;
+  if (_fhUrnFloor && _fhUrnFloor.balance > 0) {
+    lines.push({label: 'Urn allowance balance (the plan includes a ' + fmt(_fhUrnFloor.allowance) + ' urn allowance)',
+                amount: _fhUrnFloor.balance, taxable: _fhUrnFloor.taxable, planItem: true, urnBalance: true});
+  }
 
   // Urn engraving add-ons (taxable)
   [{id:'fhEngravOptCustom',   price:95,  label:'Engraving — Options Custom'},
@@ -15095,6 +15334,24 @@ function fhUpdate() {
   }
   var fhCasketNote = el('fhPlanCasketNote');
   if (fhCasketNote) fhCasketNote.style.display = _fhNoCasketWarn ? 'block' : 'none';
+
+  // Staff-only notes from the 12/18 rulings (screen only: never a line, never saved, never printed).
+  _fhLastPlanRowsOn = _fhPlanRowsOn;
+  var _fhPlanNotes = [];
+  if (_fhUrnFloor && _fhUrnFloor.allowOn.length && _fhUrnFloor.urns > 0) {
+    // Live app "pays for both" note (gap #8): the allowance is still charged next to a picked urn.
+    _fhPlanNotes.push('\u26a0  ' + _fhNoteEsc(_fhUrnFloor.allowOn[0].label) + ' (' + fmt(_fhUrnFloor.allowOnAmt) + ') is still on the package, and an urn is on the quote too, so the family pays for both.'
+      + _fhNoteLink('fhUrnAllowanceOff', 'Take the allowance off') + '; the package savings stay'
+      + (_fhUrnFloor.urns < _fhUrnFloor.allowance - 0.005 ? ' and the family still pays the full ' + fmt(_fhUrnFloor.allowance) + ' allowance' : '') + '.');
+  }
+  var _fhDups = (planKey && planType) ? _fhPlanDuplicates(_fhPlanRowsOn) : [];
+  if (_fhDups.length) {
+    _fhPlanNotes.push('\u26a0  Already in the plan: ' + _fhDups.map(function(d){ return _fhNoteEsc(d.label); }).join(', ')
+      + (_fhDups.length === 1 ? '. It is' : '. They are') + ' also added from the list, so the family pays twice. Remove the extra line unless that is what they want.'
+      + _fhNoteLink('fhPlanDupsOff', 'Take the extra line' + (_fhDups.length === 1 ? '' : 's') + ' off'));
+  }
+  _fhStaffNoteSet('fhPlanStaffNote', _fhPlanNotes.map(function(t){ return '<div>' + t + '</div>'; }).join(''));
+  _fhStaffNoteSet('fhGravesideSecNote', _fhNoteEsc(_fhSecondaryGravesideWarn(_fhPlanRowsOn)));
 
 
   qsAt('fh:discounts');
@@ -15198,7 +15455,9 @@ function resetFHQuote() {
   // A new family starts with no payment details (app X1, Martice 12/21): the WA Maxima date of
   // birth, age and down payment (and their mirrors on the Combined tab), and the Combined
   // tab's picked down / term / funeral home plan. A saved quote restores its own after this.
-  ['fhInsDOB','fhInsAge','fhInsDown','combFhAge','combFhDown'].forEach(function(id){ var e = el(id); if (e) e.value = ''; });
+  // Person 2's WA Maxima boxes too (two-person quotes, Martice 12/18). All of the Combined tab's
+  // picks, the funeral home's picked plans included (a saved quote restores its own after this).
+  ['fhInsDOB','fhInsAge','fhInsDown','combFhAge','combFhDown','fhInsDOB2','fhInsAge2','fhInsDown2','combFhAge2','combFhDown2'].forEach(function(id){ var e = el(id); if (e) e.value = ''; });
   if (typeof _combPayReset === 'function') _combPayReset();
   fhUpdate();
 }
@@ -16805,6 +17064,10 @@ function captureFhState() {
   };
   // Written only when set, so a quote with its savings on saves exactly as before (Martice 12/12).
   if (_fhNoPlanSavings && _activePlanKey) fhState.noPlanSavings = true;
+  // The WA Maxima plan(s) picked for the family PDF (gap #20), only when one is picked.
+  if (typeof _combPay !== 'undefined' && _combPay && (_combPay.fhPlan || _combPay.fhPlan2)) {
+    fhState.maximaPick = { p1: _combPay.fhPlan || '', p2: _combPay.fhPlan2 || '' };
+  }
   return fhState;
 }
 
@@ -22596,6 +22859,10 @@ function _bwRestoreFhState(s) {
     }
   }
   _fhNoPlanSavings = !!(s.activePlanKey && s.noPlanSavings);   // after fhPlanChange, which resets it; old saves: off
+  // The picked WA Maxima plan(s) come back with the quote (gap #20); older saves have none.
+  if (s.maximaPick && typeof _combPay !== 'undefined' && _combPay) {
+    _combPay.fhPlan = s.maximaPick.p1 || ''; _combPay.fhPlan2 = s.maximaPick.p2 || '';
+  }
   fhQuoteTypeChange();
 }
 function loadSavedFhQuote(id) {
@@ -22711,7 +22978,8 @@ function _bwRepriceSnap(type, snap) {
   var s = snap.state, r;
   // The resets below clear the payment details (Maxima age/down, the Combined tab's picks) for
   // a new family; this check is not a new family, so whatever was there is put back after.
-  var payIds = ['fhInsDOB','fhInsAge','fhInsDown','combFhAge','combFhDown','combCemDownAmt','combCemMonths'];
+  var payIds = ['fhInsDOB','fhInsAge','fhInsDown','combFhAge','combFhDown','combCemDownAmt','combCemMonths',
+                'fhInsDOB2','fhInsAge2','fhInsDown2','combFhAge2','combFhDown2'];
   var payVals = payIds.map(function(id){ var e = el(id); return e ? e.value : null; });
   var payPick = (typeof _combPay !== 'undefined') ? JSON.parse(JSON.stringify(_combPay)) : null;
   try { r = _bwRepriceSnapRun(type, s); }
@@ -27940,8 +28208,9 @@ var WA_MAXIMA_PLANS = [
   {name: '10 Pay',     months: 120, maxAge: 65}
 ];
 
-function fhDobCalc() {
-  var inp = el('fhInsDOB');
+function fhDobCalc(sfx) {
+  sfx = sfx || '';   // '' = person 1, '2' = person 2 of a two-person quote
+  var inp = el('fhInsDOB' + sfx);
   if (!inp || !inp.value) return;
   var raw = inp.value.replace(/[^0-9]/g, '');
   var month, year, day = 1;
@@ -27953,21 +28222,78 @@ function fhDobCalc() {
   var age = today.getFullYear() - year;
   if (today.getMonth()+1 < month || (today.getMonth()+1 === month && today.getDate() < day)) age--;
   if (age < 0 || age > 120) return;
-  if (el('fhInsAge')) el('fhInsAge').value = age;
+  if (el('fhInsAge' + sfx)) el('fhInsAge' + sfx).value = age;
   fhInsCalc();
 }
 
 // The WA Maxima down payment as every figure uses it: a number of 0 or more. A negative or
 // unreadable entry counts as $0 (app B1 BLOCKER: -1,000 down figured every plan on $1,000 more
 // than the total, on screen and on the family PDF). Down at or over the total is handled by the
-// callers ("covers the full plan cost" / no plans page).
-function _fhMaximaDown() {
-  var v = parseFloat((el('fhInsDown') || {}).value);
+// callers ("covers the full plan cost" / no plans page). n = 2: person 2 of a two-person quote.
+function _fhMaximaDown(n) {
+  var v = parseFloat((el(n === 2 ? 'fhInsDown2' : 'fhInsDown') || {}).value);
   return (isFinite(v) && v > 0) ? v : 0;
 }
-function _fhMaximaDownRefused() {
-  var v = parseFloat((el('fhInsDown') || {}).value);
+function _fhMaximaDownRefused(n) {
+  var v = parseFloat((el(n === 2 ? 'fhInsDown2' : 'fhInsDown') || {}).value);
   return isFinite(v) && v < 0;
+}
+// FH down payment: $500 or more, or $0 (guide p69). The combined panel always enforced it
+// (_cpFh); the funeral home builder and its family PDF now do too: under $500 is figured as $0.
+function _fhMaximaDownMinOk(d) { return !(d > 0 && d < COMB_FH_MIN_DOWN); }
+
+// WA Maxima is always per person (Martice 12/18, app fx95k): a two-person pre-need funeral home
+// quote is two policies, each with its own age and down payment, on its own share of the total.
+// Person 1's share is half the total rounded to the cent; person 2 gets the rest. One-person
+// quotes (and every at-need quote) are one policy on the whole total, exactly as before.
+// (Three or more people keep the single policy: the ruling and the app cover two.)
+function _fhMaximaTwo() {
+  if (typeof _bwFhAtNeed === 'function' && _bwFhAtNeed()) return false;
+  return (parseInt((el('fhPersonQty') || {}).value, 10) || 1) === 2;
+}
+function _fhMaximaShares(total) {
+  if (!_fhMaximaTwo()) return [total];
+  var p1 = _cpR2(total / 2);
+  return [p1, _cpR2(total - p1)];
+}
+// One entry per insured person: { n, share, age, downRaw, down (as figured), refused, under500, pick }.
+// pick = the plan name chosen for the family PDF (_combPay.fhPlan / fhPlan2, saved with the quote).
+function _fhMaximaPersons(total) {
+  return _fhMaximaShares(total).map(function(share, i) {
+    var n = i + 1, sfx = n === 2 ? '2' : '';
+    var raw = _fhMaximaDown(n), minOk = _fhMaximaDownMinOk(raw);
+    return { n: n, share: share, age: parseInt((el('fhInsAge' + sfx) || {}).value) || 0,
+             downRaw: raw, down: minOk ? raw : 0, refused: _fhMaximaDownRefused(n), under500: !minOk,
+             pick: (typeof _combPay !== 'undefined' && _combPay) ? ((n === 2 ? _combPay.fhPlan2 : _combPay.fhPlan) || '') : '' };
+  });
+}
+// The family PDF's WA Maxima descriptor (FH-only, and the older combined page). One person: the
+// _fqMaximaPlans() result plus .pick. Two people: .persons (each { n, share, age, down, plans|null,
+// covered, pick }), and .age / .down / .plans of the first person with plans, so code that reads a
+// single policy keeps working. null when no one has plans to show.
+function _fhMaximaForPdf(total) {
+  var ps = _fhMaximaPersons(total);
+  if (ps.length === 1) {
+    var p = ps[0], mx = p.age > 0 ? _fqMaximaPlans(p.age, p.down, total) : null;
+    if (mx) mx.pick = p.pick;
+    return mx;
+  }
+  var persons = ps.map(function(q) {
+    var m = q.age > 0 ? _fqMaximaPlans(q.age, q.down, q.share) : null;
+    return { n: q.n, share: q.share, age: q.age, down: q.down, plans: m ? m.plans : null, net: m ? m.net : 0,
+             covered: q.age >= 18 && q.down > 0 && q.down >= q.share, pick: q.pick };
+  });
+  var first = persons.filter(function(q){ return q.plans; })[0];
+  if (!first) return null;
+  return { age: first.age, down: first.down, net: first.net, plans: first.plans, pick: first.pick, persons: persons, total: total };
+}
+// Pick (or un-pick) a plan on the funeral home builder's WA Maxima table. Same pick as the
+// Combined tab's funeral home card; saved with the funeral home quote (captureFhState).
+function fhMaximaPick(n, name) {
+  if (typeof _combPay === 'undefined') return;
+  var k = n === 2 ? 'fhPlan2' : 'fhPlan';
+  _combPay[k] = (_combPay[k] === name) ? '' : name;
+  fhInsCalc();
 }
 
 function fhInsCalc() {
@@ -27977,55 +28303,66 @@ function fhInsCalc() {
   if (typeof combInsCalc === 'function') combInsCalc();
   var tbl = el('fhInsTable');
   if (!tbl) return;
-  var age  = parseInt((el('fhInsAge') || {}).value) || 0;
-  var down = _fhMaximaDown();
-  // Staff only: a down payment below 0 is figured as $0 (app B1), and the counselor is told why.
-  var downNote = _fhMaximaDownRefused() ? '<div class="fh-ins-down-note" style="color:#A33;font-size:12px;font-weight:600;padding:4px 0;">A down payment can\'t be negative. Figured with $0 down.</div>' : '';
+  var two = _fhMaximaTwo();
+  var p2Row = el('fhInsP2Row'); if (p2Row) p2Row.style.display = two ? 'flex' : 'none';
   var total = typeof _fhTotal !== 'undefined' ? _fhTotal : 0;
-
-  if (!age || age < 18 || total <= 0) {
-    tbl.innerHTML = downNote + '<div style="color:var(--text-light);font-size:12px;padding:8px 0;">Enter age and build a quote above to see payment options.</div>';
-    return;
-  }
-
-  var rates = getMaximaRates(age);
-  var benefit = Math.max(0, total - down);
-  if (benefit <= 0) { tbl.innerHTML = downNote + '<div style="color:var(--text-light);font-size:12px;">Down payment covers the full plan cost.</div>'; return; }
-
-  // Same palette/table structure as the Cemetery payment tables (_finColors(), cemFinUpdate() /
-  // showAllFinTiers()) — this table previously hardcoded its own separate styling (13px font,
-  // 8px/10px padding, var(--navy)/#f8f7f3 zebra) instead of matching them.
   var C = _finColors();
-  var html = '<div style="font-size:12px;font-weight:700;color:' + C.TIER_TEXT + ';margin-bottom:5px;">Benefit: <span style="color:' + C.ORANGE + ';">' + fmt(total) + '</span>'
-    + (down > 0 ? ' &nbsp;|&nbsp; Down: <strong>' + fmt(down) + '</strong>' : '') + ' &nbsp;|&nbsp; Age: <strong>' + age + '</strong></div>';
-  html += '<table style="width:100%;border-collapse:collapse;font-size:12px;">'
-    + '<thead><tr style="background:' + C.NAVY + ';color:' + C.HDR_TEXT + ';">'
-    + '<th style="padding:5px 8px;text-align:left;">Pay Plan</th>'
-    + '<th style="padding:5px 8px;text-align:right;">Monthly</th>'
-    + '<th style="padding:5px 8px;text-align:right;">Total Paid</th>'
-    + '<th style="padding:5px 8px;text-align:right;">Months</th>'
-    + '</tr></thead><tbody>';
-
-  WA_MAXIMA_PLANS.forEach(function(plan, i) {
-    var rate = rates[i];
-    if (rate === null || (plan.maxAge && age > plan.maxAge)) return; // plan not available at this age
-    var monthly = plan.months === 1 ? benefit : Math.round(benefit * rate * 100) / 100;
-    var totalPaid = plan.months === 1 ? benefit : monthly * plan.months;
-    var bg = i % 2 === 0 ? C.ROW_ODD : C.ROW_EVEN;
-    html += '<tr style="background:' + bg + ';border-bottom:1px solid ' + C.BORDER + ';">'
-      + '<td style="padding:7px 8px;font-weight:700;">' + plan.name + '</td>';
-    if (plan.months === 1) {
-      html += '<td style="padding:7px 8px;text-align:right;font-weight:700;color:' + C.MO + ';" colspan="3">' + fmt(monthly) + ' one-time</td>';
-    } else {
-      html += '<td style="padding:7px 8px;text-align:right;font-weight:700;color:' + C.MO + ';">' + fmt(monthly) + '/mo</td>'
-        + '<td style="padding:7px 8px;text-align:right;color:' + C.TC + ';font-size:11px;">' + fmt(totalPaid) + '</td>'
-        + '<td style="padding:7px 8px;text-align:right;color:' + C.TC + ';font-size:11px;">' + plan.months + '</td>';
+  var NOTE = '<div class="fh-ins-down-note" style="color:#A33;font-size:12px;font-weight:600;padding:4px 0;">';
+  var out = '';
+  _fhMaximaPersons(total).forEach(function(p) {
+    var who = two ? 'Person ' + p.n + ': ' : '';
+    // Staff only: a down payment below 0 is figured as $0 (app B1), and the counselor is told why;
+    // so is one under the $500 minimum (the combined panel's message).
+    var downNote = (p.refused ? NOTE + who + 'A down payment can\'t be negative. Figured with $0 down.</div>' : '')
+      + (p.under500 ? NOTE + who + 'Funeral home down payment is at least $500, or $0.</div>' : '');
+    var head = two ? '<div class="fh-ins-person" style="font-size:12px;font-weight:700;color:' + C.TIER_TEXT + ';margin:' + (p.n === 2 ? '14px' : '0') + ' 0 4px;">Person ' + p.n
+      + ' &middot; ' + (p.n === 1 ? 'half of the funeral home total' : 'the rest of the funeral home total') + ': ' + fmt(p.share) + '</div>' : '';
+    var age = p.age, down = p.down, base = p.share;
+    if (!age || age < 18 || total <= 0) {
+      out += head + downNote + '<div style="color:var(--text-light);font-size:12px;padding:8px 0;">' + (two ? 'Enter person ' + p.n + '\'s age' : 'Enter age and build a quote above') + ' to see payment options.</div>';
+      return;
     }
-    html += '</tr>';
-  });
-  html += '</tbody></table>';
+    var rates = getMaximaRates(age);
+    var benefit = Math.max(0, base - down);
+    if (benefit <= 0) { out += head + downNote + '<div style="color:var(--text-light);font-size:12px;">Down payment covers the full plan cost.</div>'; return; }
 
-  tbl.innerHTML = downNote + html;
+    // Same palette/table structure as the Cemetery payment tables (_finColors(), cemFinUpdate() /
+    // showAllFinTiers()) — this table previously hardcoded its own separate styling (13px font,
+    // 8px/10px padding, var(--navy)/#f8f7f3 zebra) instead of matching them.
+    var html = '<div style="font-size:12px;font-weight:700;color:' + C.TIER_TEXT + ';margin-bottom:5px;">Benefit: <span style="color:' + C.ORANGE + ';">' + fmt(base) + '</span>'
+      + (down > 0 ? ' &nbsp;|&nbsp; Down: <strong>' + fmt(down) + '</strong>' : '') + ' &nbsp;|&nbsp; Age: <strong>' + age + '</strong></div>';
+    html += '<table class="fh-ins-t" data-person="' + p.n + '" style="width:100%;border-collapse:collapse;font-size:12px;">'
+      + '<thead><tr style="background:' + C.NAVY + ';color:' + C.HDR_TEXT + ';">'
+      + '<th style="padding:5px 8px;text-align:left;">Pay Plan</th>'
+      + '<th style="padding:5px 8px;text-align:right;">Monthly</th>'
+      + '<th style="padding:5px 8px;text-align:right;">Total Paid</th>'
+      + '<th style="padding:5px 8px;text-align:right;">Months</th>'
+      + '</tr></thead><tbody>';
+
+    WA_MAXIMA_PLANS.forEach(function(plan, i) {
+      var rate = rates[i];
+      if (rate === null || (plan.maxAge && age > plan.maxAge)) return; // plan not available at this age
+      var monthly = plan.months === 1 ? benefit : Math.round(benefit * rate * 100) / 100;
+      var totalPaid = plan.months === 1 ? benefit : monthly * plan.months;
+      var on = p.pick === plan.name;
+      var bg = i % 2 === 0 ? C.ROW_ODD : C.ROW_EVEN;
+      // Click a row to choose that plan for the family PDF (marked there); click again to clear.
+      html += '<tr class="fh-ins-pick' + (on ? ' on' : '') + '" data-plan="' + plan.name + '" onclick="fhMaximaPick(' + p.n + ',\'' + plan.name + '\')" style="cursor:pointer;background:' + bg + ';border-bottom:1px solid ' + C.BORDER + ';' + (on ? 'box-shadow:inset 3px 0 0 ' + C.ORANGE + ';' : '') + '">'
+        + '<td style="padding:7px 8px;font-weight:700;">' + plan.name + (on ? ' \u2713 <span style="font-size:10px;font-weight:700;color:' + C.ORANGE + ';">chosen</span>' : '') + '</td>';
+      if (plan.months === 1) {
+        html += '<td style="padding:7px 8px;text-align:right;font-weight:700;color:' + C.MO + ';" colspan="3">' + fmt(monthly) + ' one-time</td>';
+      } else {
+        html += '<td style="padding:7px 8px;text-align:right;font-weight:700;color:' + C.MO + ';">' + fmt(monthly) + '/mo</td>'
+          + '<td style="padding:7px 8px;text-align:right;color:' + C.TC + ';font-size:11px;">' + fmt(totalPaid) + '</td>'
+          + '<td style="padding:7px 8px;text-align:right;color:' + C.TC + ';font-size:11px;">' + plan.months + '</td>';
+      }
+      html += '</tr>';
+    });
+    html += '</tbody></table>';
+    out += head + downNote + html;
+  });
+  if (/<table/.test(out)) out += '<div style="font-size:11px;color:var(--text-light);margin-top:6px;">Click a plan to choose it for the family PDF; click it again to clear.</div>';
+  tbl.innerHTML = out;
 }
 
 // ═══ Combined quote: payment options (Martice 2026-12-01, rulings Q1-Q7) ═══════════════════
@@ -28059,11 +28396,19 @@ var COMB_FH_GUARANTEE = 'After two years of payments the funeral home plan is gu
 var COMB_PAY_DISCLAIMER = 'All figures are estimates for illustration only and are not a financing offer or contract. Your Family Service Director will give you exact figures and terms.';
 // The counselor's picks on the combined Payment Options panel. Not saved with the quote (the old
 // budget box was not either); a reload starts from "all tiers, nothing chosen".
-var _combPay = { down: 'all', downAmt: 0, months: 0, fhPlan: '', fhSign: 'both' };
-function _combPayReset() {
-  _combPay = { down: 'all', downAmt: 0, months: 0, fhPlan: '', fhSign: 'both' };
+// fhPlan / fhPlan2: the WA Maxima plan picked for person 1 / person 2 of the funeral home quote
+// (picked here or on the funeral home builder's table). Since 12/21 (gap #20) the funeral home
+// picks are saved with the funeral home quote, so they belong to the funeral home side.
+var _combPay = { down: 'all', downAmt: 0, months: 0, fhPlan: '', fhSign: 'both', fhPlan2: '' };
+// side: 'cem' clears the cemetery picks (a cemetery reset or load), 'fh' the funeral home picks
+// (a funeral home reset or load), nothing = both (the Combined tab's own reset).
+function _combPayReset(side) {
+  var c = (typeof _combPay === 'object' && _combPay) ? _combPay : {};
+  var keepFh = side === 'cem', keepCem = side === 'fh';
+  _combPay = { down: keepCem ? c.down || 'all' : 'all', downAmt: keepCem ? c.downAmt || 0 : 0, months: keepCem ? c.months || 0 : 0,
+               fhPlan: keepFh ? c.fhPlan || '' : '', fhSign: keepFh ? c.fhSign || 'both' : 'both', fhPlan2: keepFh ? c.fhPlan2 || '' : '' };
   // The typed "Other $" down and term boxes too, or the screen keeps showing the last family's.
-  ['combCemDownAmt', 'combCemMonths'].forEach(function(id) { var e = el(id); if (e) e.value = ''; });
+  if (!keepCem) ['combCemDownAmt', 'combCemMonths'].forEach(function(id) { var e = el(id); if (e) e.value = ''; });
 }
 // Round to the cent ONCE. 437.165 is 437.16499... in floating point; the nudge keeps it 437.17
 // everywhere (screen fmt() and PDF _fqMoney() then format the same number).
@@ -28086,7 +28431,32 @@ function combSpecialBanner(date) {
 }
 // Funeral home side: WA Maxima (Global Atlantic) plans at the client's age, same rates and
 // rounding as fhInsCalc() and _fqMaximaPlans(). Total paid includes the down payment.
-function _cpFh(total, age, downIn, sign) {
+// p2 = { age, down } of person 2 on a two-person quote (Martice 12/18: always per person): two
+// policies, person 1 on half the total (to the cent), person 2 on the rest. The result keeps the
+// one-policy shape for the Together table and the chosen plans: .plans holds, for each plan both
+// people can have, the two people added together; .persons holds each person's own figures.
+function _cpFh(total, age, downIn, sign, p2) {
+  if (!p2) return _cpFh1(total, age, downIn, sign);
+  var s1 = _cpR2(total / 2), s2 = _cpR2(total - s1);
+  var a = _cpFh1(s1, age, downIn, sign), b = _cpFh1(s2, p2.age, p2.down, sign);
+  a.n = 1; b.n = 2;
+  var fh = { total: total, two: true, persons: [a, b], age: a.age, sign: a.sign, down: _cpR2(a.down + b.down),
+             plans: [], off: [], errors: [], needAge: a.needAge && b.needAge, covered: a.covered && b.covered };
+  [a, b].forEach(function(p) { p.errors.forEach(function(e) { fh.errors.push('Person ' + p.n + ': ' + e); }); });
+  // A person whose down payment covers their share pays nothing more each month.
+  function part(p, name) {
+    if (p.covered) return { each: 0, totalPaid: p.down, dueToday: p.down };
+    return p.plans.filter(function(x) { return x.name === name; })[0] || null;
+  }
+  if (!a.needAge && !b.needAge && !fh.covered) WA_MAXIMA_PLANS.forEach(function(pl) {
+    var x = part(a, pl.name), y = part(b, pl.name); if (!x || !y) return;
+    var once = pl.months === 1;
+    fh.plans.push({ name: pl.name, months: once ? 0 : pl.months, once: once, each: _cpR2(x.each + y.each),
+                    totalPaid: _cpR2(x.totalPaid + y.totalPaid), dueToday: _cpR2(x.dueToday + y.dueToday) });
+  });
+  return fh;
+}
+function _cpFh1(total, age, downIn, sign) {
   var fh = { total: total, age: age || 0, down: 0, sign: sign === 'down' ? 'down' : 'both', plans: [], off: [], errors: [], needAge: false, covered: false };
   var down = downIn > 0 ? _cpR2(downIn) : 0;
   if (down > 0 && down < COMB_FH_MIN_DOWN) { fh.errors.push('Funeral home down payment is at least $500, or $0.'); down = 0; }
@@ -28173,35 +28543,62 @@ function _cpTogether(cem, fh) {
   });
   return (tg.rows.length || tg.full) ? tg : null;
 }
+// The funeral home plan(s) picked, one per insured person: [{ p (that person's figures), fp (the
+// plan, or a paid-off stand-in for a person whose down payment covers their share) }], or null
+// when any person still has no pick (or no plans: no age yet).
+function _cpFhPicks(fh, sel) {
+  if (!fh) return null;
+  var people = fh.persons || [fh], keys = ['fhPlan', 'fhPlan2'], out = [];
+  for (var i = 0; i < people.length; i++) {
+    var p = people[i];
+    if (fh.persons && p.covered) { out.push({ p: p, fp: { name: 'Paid in full', once: true, each: 0, months: 0, dueToday: p.down, totalPaid: p.down, covered: true } }); continue; }
+    var nm = sel[keys[i]] || '';
+    var fp = nm ? p.plans.filter(function(x) { return x.name === nm; })[0] || null : null;
+    if (!fp) return null;
+    out.push({ p: p, fp: fp });
+  }
+  return out;
+}
 // The chosen plans, said in words. Unequal lengths are never one blended figure.
 function _cpChosen(cem, fh, sel) {
   var cc = cem ? cem.chosen : null;
-  var fp = (fh && sel.fhPlan) ? fh.plans.filter(function(p) { return p.name === sel.fhPlan; })[0] || null : null;
-  if (cem && fh) { if (!cc || !fp) return null; }
+  var fps = _cpFhPicks(fh, sel);
+  if (cem && fh) { if (!cc || !fps) return null; }
   else if (cem) { if (!cc) return null; }
-  else if (fh) { if (!fp) return null; }
+  else if (fh) { if (!fps) return null; }
   else return null;
   var segs = [];
   if (cc && !cc.full) segs.push({ m: cc.monthly, n: cc.months });
-  if (fp && !fp.once) segs.push({ m: fp.each, n: fp.months });
-  var text;
+  (fps || []).forEach(function(x) { if (!x.fp.once) segs.push({ m: x.fp.each, n: x.fp.months }); });
+  // Every length the plans run for, in order; each stretch pays the plans still running.
+  var ends = []; segs.forEach(function(s) { if (ends.indexOf(s.n) < 0) ends.push(s.n); });
+  ends.sort(function(a, b) { return a - b; });
+  var text, from = 1;
   if (!segs.length) text = 'Paid in full today.';
-  else if (segs.length === 1) text = _cpMoney(segs[0].m) + ' a month for ' + segs[0].n + ' months.';
-  else if (segs[0].n === segs[1].n) text = _cpMoney(_cpR2(segs[0].m + segs[1].m)) + ' a month for ' + segs[0].n + ' months.';
-  else {
-    segs.sort(function(a, b) { return a.n - b.n; });
-    text = _cpMoney(_cpR2(segs[0].m + segs[1].m)) + ' a month for months 1 to ' + segs[0].n + ', then '
-      + _cpMoney(segs[1].m) + ' a month for months ' + (segs[0].n + 1) + ' to ' + segs[1].n + '.';
-  }
+  else text = ends.map(function(n, i) {
+    var mo = _cpR2(segs.reduce(function(t, s) { return t + (s.n >= n ? s.m : 0); }, 0));
+    var piece = ends.length === 1 ? _cpMoney(mo) + ' a month for ' + n + ' months'
+      : _cpMoney(mo) + ' a month for months ' + from + ' to ' + n;
+    from = n + 1;
+    return piece;
+  }).join(', then ') + '.';
   var parts = [];
   if (cc) parts.push(cc.full ? 'Cemetery paid in full, ' + _cpMoney(cem.total)
     : 'Cemetery: ' + _cpMoney(cc.down) + ' down, then ' + _cpMoney(cc.monthly) + ' a month for ' + cc.months + ' months ('
       + (cc.rate === 0 ? '0%, ACH' : finRatePct(cc.rate) + ' APR') + ')');
-  if (fp) parts.push(fp.once ? 'Funeral home: Single Pay, ' + _cpMoney(fp.each) + ' once'
-    : 'Funeral home: ' + fp.name + ', ' + (fh.down > 0 ? _cpMoney(fh.down) + ' down, then ' : '') + _cpMoney(fp.each) + ' a month for ' + fp.months + ' months');
-  return { text: text, parts: parts, both: !!(cc && fp),
-           dueToday: _cpR2((cc ? cc.dueToday : 0) + (fp ? fp.dueToday : 0)),
-           totalPaid: _cpR2((cc ? cc.totalPaid : 0) + (fp ? fp.totalPaid : 0)) };
+  (fps || []).forEach(function(x) {
+    var fp = x.fp, who = fh.persons ? 'Funeral home, person ' + x.p.n : 'Funeral home';
+    parts.push(fp.covered ? who + ': paid in full with the ' + _cpMoney(x.p.down) + ' down payment'
+      : fp.once ? who + ': Single Pay, ' + _cpMoney(fp.each) + ' once'
+      : who + ': ' + fp.name + ', ' + (x.p.down > 0 ? _cpMoney(x.p.down) + ' down, then ' : '') + _cpMoney(fp.each) + ' a month for ' + fp.months + ' months');
+  });
+  var fhDue = 0, fhPaid = 0;
+  (fps || []).forEach(function(x) { fhDue += x.fp.dueToday; fhPaid += x.fp.totalPaid; });
+  return { text: text, parts: parts, both: !!(cc && fps),
+           // The first month's payment for everything picked (0 when all of it is paid in full).
+           firstMonthly: _cpR2(segs.reduce(function(t, s) { return t + s.m; }, 0)),
+           dueToday: _cpR2((cc ? cc.dueToday : 0) + fhDue),
+           totalPaid: _cpR2((cc ? cc.totalPaid : 0) + fhPaid) };
 }
 // THE model. o: { cemTotal, fhTotal, cemAtNeed, fhAtNeed, age, fhDown, sel, date }.
 // cem / fh are null at need or for a side not on the quote. combPayModelFromScreen passes the
@@ -28211,9 +28608,9 @@ function combPayModel(o) {
   var m = { cemTotal: cemT, fhTotal: fhT, grand: _cpR2(cemT + fhT), cemAtNeed: !!o.cemAtNeed, fhAtNeed: !!o.fhAtNeed,
             cem: null, fh: null, together: null, chosen: null,
             order: fhT > cemT ? ['fh', 'cem'] : ['cem', 'fh'],   // Q7: larger total first
-            sel: { down: sel.down, downAmt: sel.downAmt, months: sel.months, fhPlan: sel.fhPlan, fhSign: sel.fhSign } };
+            sel: { down: sel.down, downAmt: sel.downAmt, months: sel.months, fhPlan: sel.fhPlan, fhSign: sel.fhSign, fhPlan2: sel.fhPlan2 || '' } };
   if (cemT > 0 && !o.cemAtNeed) m.cem = _cpCem(cemT, sel, o.date);
-  if (fhT > 0 && !o.fhAtNeed) m.fh = _cpFh(fhT, o.age, o.fhDown, sel.fhSign);
+  if (fhT > 0 && !o.fhAtNeed) m.fh = _cpFh(fhT, o.age, o.fhDown, sel.fhSign, o.p2 || null);
   if (m.cem && m.fh) m.together = _cpTogether(m.cem, m.fh);
   m.chosen = _cpChosen(m.cem, m.fh, sel);
   return m;
@@ -28225,6 +28622,9 @@ function combPayModelFromScreen(date) {
     cemAtNeed: _bwCombAtNeed(), fhAtNeed: _bwCombAtNeed(),   // one need type per combined quote
     age: parseInt((el('fhInsAge') || {}).value) || 0,
     fhDown: _fhMaximaDown(),
+    // Two-person funeral home quote: person 2's own policy (Martice 12/18).
+    p2: (typeof _fhMaximaTwo === 'function' && _fhMaximaTwo())
+      ? { age: parseInt((el('fhInsAge2') || {}).value) || 0, down: _fhMaximaDown(2) } : null,
     sel: _combPay, date: date
   });
 }
@@ -28254,8 +28654,10 @@ function combPaySet(key, v) {
   } else if (key === 'months') {
     _combPay.months = (_combPay.months === v) ? 0 : v;
     var mi = el('combCemMonths'); if (mi) mi.value = _combPay.months ? String(_combPay.months) : '';
-  } else if (key === 'fhPlan') {
-    _combPay.fhPlan = (_combPay.fhPlan === v) ? '' : v;
+  } else if (key === 'fhPlan' || key === 'fhPlan2') {
+    _combPay[key] = (_combPay[key] === v) ? '' : v;
+    // The funeral home builder's table shows the same pick.
+    if (typeof fhInsCalc === 'function') { fhInsCalc(); return; }
   } else _combPay[key] = v;
   combInsCalc();
 }
@@ -28275,6 +28677,9 @@ function combFhInput() {
   var a = el('combFhAge'), d = el('combFhDown');
   if (a && el('fhInsAge')) el('fhInsAge').value = a.value;
   if (d && el('fhInsDown')) el('fhInsDown').value = d.value;
+  var a2 = el('combFhAge2'), d2 = el('combFhDown2');
+  if (a2 && el('fhInsAge2')) el('fhInsAge2').value = a2.value;
+  if (d2 && el('fhInsDown2')) el('fhInsDown2').value = d2.value;
   if (typeof fhInsCalc === 'function') fhInsCalc(); else combInsCalc();
 }
 function _cpRateTag(rate) {
@@ -28299,7 +28704,7 @@ function combInsCalc() {
   if (empty) empty.style.display = 'none';
   if (sides) sides.style.display = '';
   // Mirror the FH tab's age and down payment unless the counselor is typing here.
-  [['combFhAge', 'fhInsAge'], ['combFhDown', 'fhInsDown']].forEach(function(p) {
+  [['combFhAge', 'fhInsAge'], ['combFhDown', 'fhInsDown'], ['combFhAge2', 'fhInsAge2'], ['combFhDown2', 'fhInsDown2']].forEach(function(p) {
     var a = el(p[0]), b = el(p[1]);
     if (a && b && document.activeElement !== a && a.value !== b.value) a.value = b.value;
   });
@@ -28312,25 +28717,37 @@ function combInsCalc() {
   // Funeral home card
   var fhTitle = el('combPayFhTitle'), fhBody = el('combPayFhBody');
   if (fhTitle) fhTitle.innerHTML = 'Pre-need funeral · ' + _cpMoney(fhT) + '<span class="cpay-tag">Global Atlantic (WA Maxima)</span>';
+  // Two-person funeral home quote: person 2's age / down boxes, and one table per person.
+  var fhTwo = !!(m.fh && m.fh.two);
+  var p2r = el('combFhP2Row'); if (p2r) p2r.style.display = fhTwo ? '' : 'none';
+  var ageLab = document.querySelector('#combPayFhInputs .cpay-row .cpay-lab'); if (ageLab) ageLab.textContent = fhTwo ? 'Person 1 age' : 'Age';
   if (fhBody) {
     var h = '';
     if (m.fh) {
       var sr = el('combFhSignRow'); if (sr) sr.style.display = m.fh.down > 0 ? '' : 'none';
       m.fh.errors.forEach(function(e) { h += '<div class="cpay-err">' + e + '</div>'; });
-      if (m.fh.covered) h += '<div class="cpay-hint">The down payment covers the whole funeral home total.</div>';
-      else if (m.fh.needAge) h += '<div class="cpay-hint">Enter the age to see the funeral home plans.</div>';
-      else {
-        h += '<table class="cpay-t"><thead><tr><th>Plan</th><th>Payments</th><th>Each</th><th>Total paid</th><th>Due today</th></tr></thead><tbody>';
-        m.fh.plans.forEach(function(p) {
-          var on = _combPay.fhPlan === p.name;
-          h += '<tr class="pick' + (on ? ' on' : '') + '" data-plan="' + p.name + '" onclick="combPaySet(\'fhPlan\',\'' + p.name + '\')">'
+      var fhTable = function(f, key, who) {
+        var t = '';
+        if (who) t += '<div class="cpay-sm" style="font-weight:700;margin:6px 0 2px;">' + who + ' \u00b7 ' + _cpMoney(f.total) + (f.age ? ' \u00b7 age ' + f.age : '') + '</div>';
+        if (f.covered) return t + '<div class="cpay-hint">The down payment covers ' + (who ? 'this person\'s share' : 'the whole funeral home total') + '.</div>';
+        if (f.needAge) return t + '<div class="cpay-hint">Enter ' + (who ? who.toLowerCase() + '\'s age' : 'the age') + ' to see the funeral home plans.</div>';
+        t += '<table class="cpay-t" data-person="' + (key === 'fhPlan2' ? 2 : 1) + '"><thead><tr><th>Plan</th><th>Payments</th><th>Each</th><th>Total paid</th><th>Due today</th></tr></thead><tbody>';
+        f.plans.forEach(function(p) {
+          var on = _combPay[key] === p.name;
+          t += '<tr class="pick' + (on ? ' on' : '') + '" data-plan="' + p.name + '" onclick="combPaySet(\'' + key + '\',\'' + p.name + '\')">'
             + '<td>' + p.name + (p.once ? ' (pay in full)' : '') + (on ? ' ✓' : '') + '</td>'
             + '<td>' + (p.once ? 'paid once' : p.months + ' monthly') + '</td>'
             + '<td>' + _cpMoney(p.each) + '</td><td>' + _cpMoney(p.totalPaid) + '</td><td>' + _cpMoney(p.dueToday) + '</td></tr>';
         });
-        m.fh.off.forEach(function(n) { h += '<tr class="off"><td>' + n.split(' (')[0] + '</td><td colspan="4">not offered at age ' + m.fh.age + ' ' + n.slice(n.indexOf('(')) + '</td></tr>'; });
-        h += '</tbody></table><div class="cpay-note">Click a plan to choose it for the family PDF.</div>';
-      }
+        f.off.forEach(function(n) { t += '<tr class="off"><td>' + n.split(' (')[0] + '</td><td colspan="4">not offered at age ' + f.age + ' ' + n.slice(n.indexOf('(')) + '</td></tr>'; });
+        return t + '</tbody></table>';
+      };
+      if (fhTwo) {
+        h += fhTable(m.fh.persons[0], 'fhPlan', 'Person 1') + fhTable(m.fh.persons[1], 'fhPlan2', 'Person 2');
+        if (/<table/.test(h)) h += '<div class="cpay-note">Each person has their own WA Maxima policy. Click a plan to choose it for the family PDF.</div>';
+      } else if (m.fh.covered) h += '<div class="cpay-hint">The down payment covers the whole funeral home total.</div>';
+      else if (m.fh.needAge) h += '<div class="cpay-hint">Enter the age to see the funeral home plans.</div>';
+      else h += fhTable(m.fh, 'fhPlan', '') + '<div class="cpay-note">Click a plan to choose it for the family PDF.</div>';
       h += '<div class="cpay-note">' + COMB_FH_GUARANTEE + ' Billing: bank draft, card or coupon book.</div>';
     }
     fhBody.innerHTML = h;
@@ -28388,7 +28805,7 @@ function combInsCalc() {
       var th = '';
       if (m.chosen) th += '<div class="cpay-chosen">Chosen plans: <b>' + m.chosen.text + '</b> Due today <b>' + _cpMoney(m.chosen.dueToday) + '</b><span class="cpay-sm">' + m.chosen.parts.join(' · ') + ' · Total paid ' + _cpMoney(m.chosen.totalPaid) + '</span></div>';
       else th += '<div class="cpay-hint">Click a funeral home plan and pick a cemetery down payment and months to see the chosen plans together.</div>';
-      if (!m.together) th += '<div class="cpay-hint">' + (m.fh.needAge ? 'Enter the age to see the Together figures.' : m.fh.covered ? 'The funeral home is paid in full by its down payment.' : 'No matching lengths at this age.') + '</div>';
+      if (!m.together) th += '<div class="cpay-hint">' + ((m.fh.needAge || (m.fh.two && m.fh.persons.some(function(p) { return p.needAge; }))) ? 'Enter the age' + (m.fh.two ? ' of each person' : '') + ' to see the Together figures.' : m.fh.covered ? 'The funeral home is paid in full by its down payment.' : 'No matching lengths at this age.') + '</div>';
       else {
         var tg = m.together;
         th += '<table class="cpay-t"><thead><tr><th>Matching lengths</th>' + tg.cols.map(function(c) { return '<th>' + c.label + (c.full ? '' : '<span class="cpay-sm" style="color:#dfe6ea;">' + _cpMoney(c.down) + ' down</span>') + '</th>'; }).join('') + '</tr></thead><tbody>';
@@ -28868,7 +29285,6 @@ function bwFhQuoteModel() {
   var lines = (typeof _fhLines !== 'undefined' && Array.isArray(_fhLines)) ? _fhLines : [];
   if (!lines.length) return null;
   var _fhT = (typeof _fhTotal!=='undefined'?_fhTotal:0);
-  var _mxAge = parseInt((el('fhInsAge')||{}).value)||0, _mxDown = _fhMaximaDown();
   return _fqBuildModel({
     typeLabel:  _bwFhAtNeed() ? 'Funeral Home At-Need Quote' : 'Funeral Home Quote',
     scopeLabel: 'Funeral Home Services',
@@ -28876,7 +29292,7 @@ function bwFhQuoteModel() {
     notes:      val('fhQuoteNotes') || '',
     showPayment: !_bwFhAtNeed(),
     fhAtNeed:   _bwFhAtNeed(),
-    maxima:     _mxAge>0 ? _fqMaximaPlans(_mxAge, _mxDown, _fhT) : null,
+    maxima:     _fhMaximaForPdf(_fhT),   // per person, $500 minimum down, picked plan (12/18, gap #19/#20)
     surfaces: [{ kind:'fh', name:'Funeral Home', tagline:'Services & merchandise', lines:lines, total:_fhT }]
   });
 }
@@ -28886,7 +29302,6 @@ function bwCombQuoteModel() {
   if (!cemLines.length && !fhLines.length) return null;
   var cemTotal   = (typeof _combCemTotal !== 'undefined' ? _combCemTotal : 0);
   var fhTotalVal = (typeof _combFhTotal  !== 'undefined' ? _combFhTotal  : 0);
-  var _mxAge = parseInt((el('fhInsAge')||{}).value)||0, _mxDown = _fhMaximaDown();
   return _fqBuildModel({
     typeLabel:  'Combined Family Quote',
     scopeLabel: 'Cemetery & Funeral Home',
@@ -28894,7 +29309,7 @@ function bwCombQuoteModel() {
     notes:      '',
     showPayment: true,
     cemAtNeed:  _bwCombAtNeed(), fhAtNeed: _bwCombAtNeed(),   // one need type per combined quote
-    maxima:     _mxAge>0 ? _fqMaximaPlans(_mxAge, _mxDown, fhTotalVal) : null,
+    maxima:     _fhMaximaForPdf(fhTotalVal),   // per person, $500 minimum down, picked plan (12/18, gap #19/#20)
     combPay:    combPayModelFromScreen(), combPayPdf: combPayPdfFlags(),
     surfaces: [
       { kind:'cem', name:'Cemetery',     tagline:'Washington Memorial Park', lines:cemLines, total:cemTotal, owned:[_combCemOwned], credit:_combCemCredit },
@@ -29374,6 +29789,7 @@ async function downloadCombQuotePDF() {
           }
         }
         _fhNoPlanSavings = !!(fd.activePlanKey && fd.noPlanSavings);   // "Remove plan savings" (12/12); old saves: off
+        if (fd.maximaPick && typeof _combPay !== 'undefined' && _combPay) { _combPay.fhPlan = fd.maximaPick.p1 || ''; _combPay.fhPlan2 = fd.maximaPick.p2 || ''; }   // gap #20
         if (typeof fhQuoteTypeChange === 'function') fhQuoteTypeChange();
         if (typeof fhUpdate === 'function') fhUpdate();
       }
