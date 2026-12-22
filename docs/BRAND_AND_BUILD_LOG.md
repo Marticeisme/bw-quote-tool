@@ -4496,3 +4496,5 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   494 product pages are byte-identical. PDF rebuilt (59 pp, 0 links). guides.html count 157. After any flower price change: edit
   flowers-data.json, run python scripts/build_flowers_catalog.py (does the page, product pages, compare data and dropdown), then the PDF kit.
   New suite test-flowers.mjs (27/0); full suite 11694/0 (147); syntax 9/0.
+- 2026-12-22 Catalogs: the BW logo is back at the top of "Print these" on every casket, urn, keepsake and flower catalog. It was only
+  requested once the print had started, so it could come out blank (8 of 8 headless prints); catalog/catalog.js now loads it with the page (0 of 24).

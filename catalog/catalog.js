@@ -22,6 +22,10 @@
   var tray = $('#compareTray');
   var ROOT = (body.getAttribute('data-root') != null ? body.getAttribute('data-root') : (tray && tray.getAttribute('data-root'))) || '';
 
+  // The "Print these" heading shows this logo only in print, and the browser could start the print before it had loaded it.
+  // Loading it with the page keeps it ready.
+  (window.bwPrintLogo = new Image()).src = ROOT + 'catalog/logo-slate.svg';
+
   // ---------------------------------------------------------------- family links
   function fam(href) {
     if (!FAMILY || !href || /^(#|[a-z]+:|\/\/)/i.test(href) || /[?&]family(=|&|$)/.test(href)) return href;
