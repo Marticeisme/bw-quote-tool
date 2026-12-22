@@ -16,11 +16,18 @@ What this script owns (and rewrites every run, so it is safe to rerun):
   2. One product page per item: caskets/<item>.html, cremation/<item>.html (containers and
      rental caskets), urns/<item>.html, keepsakes/<item>.html. All from one template here.
   3. catalog/data-<store>.js, the data the compare page (catalog/compare.html) reads.
+  4. The "Sample engraving shown. Engraving is an additional cost." note under the photos that
+     show Batesville's made-up engraving, and only those: the item list and the wording live in
+     data/sample-engraving-skus.json. It goes on the catalog card, the product page (screen and
+     print) and the compare page's Photos view.
 
 Data rules: prices, names and item numbers are copied from the catalog cards exactly. Specs
 are the card's own detail lines, labelled by what they ARE (never by position). Features are
-Batesville's own list (data/batesville-index.json, extracted from INDEX.csv). Crematable is
-decided by material (Martice 12/12): metal no; wood and cloth-covered fiberboard yes.
+Batesville's own list (data/batesville-index.json, extracted from INDEX.csv). Crematable follows
+BW's cremation list (Martice 12/21): a casket is safe to cremate ONLY if it is one of the caskets in
+the Cremation & Rental page's "Caskets Suitable for Cremation" section (the same 18 Batesville lists).
+Those say "Burial or Cremation"; every other casket says "Burial", whatever its material or
+Batesville's own suitable-for line. Material never decides it (some wood caskets cannot be cremated).
 
 Run from the repo root:
     python scripts/build_catalog_refresh.py            # pages + product pages + compare data
@@ -34,6 +41,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 SRC = r'D:\Property Cards\Batesville Product Images'
 INDEX_JSON = 'data/batesville-index.json'
+ENGR_JSON = 'data/sample-engraving-skus.json'   # photos that show Batesville's sample engraving (Martice 12/21)
+ENGR_NOTE = ''                                   # the note under them, read from ENGR_JSON in main()
 E = lambda s: html.escape(s, quote=True)
 
 ADVISOR = 'Martice Morrison'
@@ -212,6 +221,25 @@ def load_index(refresh):
     return json.load(io.open(INDEX_JSON, encoding='utf-8'))
 
 
+def load_engraving():
+    """{store: set of item keys} whose photo shows a sample engraving, and the note printed under them."""
+    d = json.load(io.open(ENGR_JSON, encoding='utf-8'))
+    return d['note'], {st: set(d.get(st, [])) for st in ('caskets', 'urns', 'keepsakes')}
+
+
+def mark_engraving(prods, skus):
+    """p['engr'] = True for the listed items only. A listed item that is in no catalog stops the build."""
+    found = {st: set() for st in skus}
+    for p in prods.values():
+        p['engr'] = p['key'] in skus.get(p['store'], ())
+        if p['engr']:
+            found[p['store']].add(p['key'])
+    for st, keys in skus.items():
+        if keys - found[st]:
+            raise SystemExit(f'{ENGR_JSON}: {st} not in the catalogs: {sorted(keys - found[st])}')
+    return sum(len(v) for v in found.values())
+
+
 LARGE_DIR = {'urns': 'urn-images/large', 'keepsakes': 'keepsake-images/large'}
 
 
@@ -241,10 +269,26 @@ def export_images(products, index):
 
 
 # --------------------------------------------------------------------------- products
+CREM_SECTION = 'cat-cremation-caskets'   # "Caskets Suitable for Cremation" on the Cremation & Rental page
+
+
+def cremation_list(byfile):
+    """Item keys of the caskets in the Cremation & Rental page's "Caskets Suitable for Cremation" section:
+    BW's cremation list, the only caskets shown as safe to cremate (Martice 12/21)."""
+    keys = [c['key'] for c in byfile['cremation-containers-rental-caskets.html'] if c['sec_id'] == CREM_SECTION]
+    if not keys:
+        raise SystemExit('cremation list: no "Caskets Suitable for Cremation" section found')
+    missing = [k for k in keys if k not in {c['key'] for c in byfile['all-caskets.html']}]
+    if missing:
+        raise SystemExit(f'cremation list: not in All Caskets: {missing}')
+    return set(keys)
+
+
 def build_products(pages, index):
     """One record per product page. Caskets that sit in several catalogs share one page."""
     byfile = {fn: parse_cards(fn, s) for fn, s in pages.items()}
     allc = {c['key']: c for c in byfile['all-caskets.html']}
+    crem_list = cremation_list(byfile)
     prods = {}
     pidmap = {}
     for fn in ORDER:
@@ -279,8 +323,12 @@ def build_products(pages, index):
             casket = d in ('caskets', 'cremation')
             p['f'] = classify(p['details'], casket)
             p['item'] = numeric_item(p['meta'])
-            p['crem'] = {'metal': False, 'wood': True, 'container': True}.get(kind)
+            # cremation list, never material (Martice 12/21); containers are made for cremation; rental: not asked
+            p['crem'] = (p['key'] in crem_list) if kind in ('metal', 'wood') else {'container': True}.get(kind)
             p['features'], p['feat_src'] = features_for(p, index)
+            if kind in ('metal', 'wood') and not p['crem']:   # off the cremation list: no Batesville cremation wording either
+                p['features'] = [t for t in p['features'] if not re.search(r'cremat', t, re.I)]
+                p['feat_src'] = p['feat_src'] if p['features'] else None
             prods[pid] = p
     return byfile, prods, pidmap
 
@@ -325,20 +373,25 @@ def finish_text(p):
 
 
 def suitable_text(p):
-    if p['crem'] is True and p['kind'] == 'wood':
-        return 'Burial or cremation'
-    if p['crem'] is False:
-        return 'Burial'
+    if p['kind'] in ('metal', 'wood'):          # caskets: the cremation list decides, never Batesville's line
+        return 'Burial or cremation' if p['crem'] else 'Burial'
     return p['f'].get('suitable', '')
+
+
+def suitable_card(p, d):
+    """A casket card's own suitable-for line, rewritten to follow the cremation list."""
+    if p['store'] == 'caskets' and p['kind'] in ('metal', 'wood') and re.fullmatch(r'Burial|Burial or Cremation|Cremation', d):
+        return 'Burial or Cremation' if p['crem'] else 'Burial'
+    return d
 
 
 def crem_row(p):
     if p['crem'] is None:
         return None
     if p['crem']:
-        why = 'Made for cremation.' if p['kind'] == 'container' else 'It is safe to cremate, and it can also be used for burial.'
+        why = 'Made for cremation.' if p['kind'] == 'container' else 'On our cremation list.'
         return ('Safe to cremate', 'Yes', why, 'yes')
-    return ('Safe to cremate', 'No', 'Metal caskets are for burial.', 'no')
+    return ('Safe to cremate', 'No', 'Metal caskets are for burial.' if p['kind'] == 'metal' else 'For burial.', 'no')
 
 
 def maker(p):
@@ -565,7 +618,7 @@ def patch_catalog(fn, s, prods, pidmap, counts):
     i = s.index('<body>') + len('<body>\n')
     s = s[:i] + cr('topbar', f'<a class="skip" href="#results">Skip to the {cfg["noun"]}s</a>' + topbar('', cfg['top'])) + s[i:]
 
-    # --- cards: link, sub line, search text, material-based cremation
+    # --- cards: link, sub line, search text, cremation from BW's cremation list
     cards = parse_cards(fn, s)
     out, last = [], 0
     for c in cards:
@@ -576,10 +629,9 @@ def patch_catalog(fn, s, prods, pidmap, counts):
         new_op = re.sub(r' data-(?:crem|search|href)="[^"]*"', '', op)
         add = f' data-href="{p["pid"]}.html"'
         if store == 'caskets' and p['crem'] is not None and p['kind'] in ('metal', 'wood'):
-            add += ' data-crem="%s"' % ('Yes (wood or fiberboard)' if p['crem'] else 'No (metal)')
+            add += ' data-crem="%s"' % ('Yes' if p['crem'] else 'No')
         sub = card_sub(p, store)
-        dets = [('Burial or Cremation' if (store == 'caskets' and p['kind'] == 'wood' and d == 'Burial') else
-                 ('Burial' if (store == 'caskets' and p['kind'] == 'metal' and re.match(r'(Burial or Cremation|Cremation)$', d)) else d)) for d in c['details']]
+        dets = [suitable_card(p, d) for d in c['details']]
         a = c['attrs']
         hay = ' '.join([c['meta'], ' '.join(dets), sub, p['f'].get('material', ''), kicker(p), a.get('data-size', ''), a.get('data-color', ''),
                         a.get('data-icol', ''), a.get('data-ifab', ''), a.get('data-stain', ''), a.get('data-tone', ''),
@@ -596,18 +648,22 @@ def patch_catalog(fn, s, prods, pidmap, counts):
         if sub:
             block = re.sub(r'(<div class="product-name">[\s\S]*?</div>)',
                            lambda m: m.group(1) + f'\n            <div class="card-sub">{E(sub)}</div>', block, count=1)
-        # Suitable-for line follows material (Martice 12/12): wood "Burial" -> "Burial or Cremation", metal never cremation.
-        if store == 'caskets' and p['kind'] == 'wood':
-            block = block.replace('<div class="product-detail">Burial</div>', '<div class="product-detail">Burial or Cremation</div>')
-        if store == 'caskets' and p['kind'] == 'metal':
-            block = re.sub(r'<div class="product-detail">(?:Burial or Cremation|Cremation)</div>', '<div class="product-detail">Burial</div>', block)
+        # Sample-engraving note right under the photo, only on the listed items (Martice 12/21). Prints too.
+        block = re.sub(r'\n?[ \t]*<div class="card-engr">[^<]*</div>', '', block, count=1)
+        if p.get('engr'):
+            ia, ib = div_span(block, block.index('<div class="product-img"'))
+            block = block[:ib] + f'\n          <div class="card-engr">{E(ENGR_NOTE)}</div>' + block[ib:]
+        # Suitable-for line follows BW's cremation list (Martice 12/21): the listed caskets "Burial or Cremation",
+        # every other casket "Burial", whatever the material or Batesville's own line.
+        block = re.sub(r'<div class="product-detail">(Burial|Burial or Cremation|Cremation)</div>',
+                       lambda m: f'<div class="product-detail">{suitable_card(p, m.group(1))}</div>', block)
         out.append(s[last:a0])
         out.append(block)
         last = b0
     out.append(s[last:])
     s = ''.join(out)
 
-    # --- facet engine: expose state for catalog.js, search detail lines, "#" prefix, material-based cremation facet
+    # --- facet engine: expose state for catalog.js, search detail lines, "#" prefix, cremation-list facet
     s = re.sub(r'  window\.bwFacetApi = .*?/\*cr-api\*/\n', '', s)
     s = patch_once(s, "  window.filterCards = applyFilters;\n",
                    "  window.filterCards = applyFilters;\n  window.bwFacetApi = { facets: FACETS, selected: selected, cards: allCards, vals: (typeof facetVals === 'function') ? facetVals"
@@ -800,6 +856,7 @@ def product_page(p, prods):
                 item=p['item'] or maker(p))
     foot_id = f'Item #{E(p["item"])} \u00b7 ' if p['item'] else ''
     pend_note = '<span class="pending-note">Photo coming soon</span>' if pending else ''
+    engr_note = f'<p class="engr-note">{E(ENGR_NOTE)}</p>' if p.get('engr') else ''
     return f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
@@ -819,7 +876,7 @@ def product_page(p, prods):
 <section class="hero">
 <div class="gallery"><button type="button" class="gallery-main{" urn" if store != "caskets" else ""}" id="galleryMain" aria-label="Enlarge photo of {E(p["name"])}">
 <img id="mainImg" src="{root}{E(big)}" alt="{E(p["name"])}"><span class="zoom no-print">{ICON["zoom"]} <span class="zoom-t">Click to enlarge</span></span>{pend_note}</button>
-<div class="gallery-label" id="galleryLabel" aria-live="polite">{E(main_label)}</div>{thumbs}</div>
+{engr_note}<div class="gallery-label" id="galleryLabel" aria-live="polite">{E(main_label)}</div>{thumbs}</div>
 <div class="summary">
 <div class="kicker">{E(kicker(p))}</div>
 <h1 class="pname">{E(p["name"])}</h1>
@@ -857,6 +914,8 @@ def compare_data(prods, store):
                              href=p['pid'] + '.html', kind=p['kind'], kicker=kicker(p),
                              groups=[[g, [[k, v] for k, v in rows if v]] for g, rows in compare_groups(p)],
                              features=p['features'])
+        if p.get('engr'):
+            out[p['pid']]['engr'] = ENGR_NOTE     # compare Photos view prints it under the photo
     return ('/* Generated by scripts/build_catalog_refresh.py. Do not edit by hand. */\n'
             f'window.BW_COMPARE_DATA = window.BW_COMPARE_DATA || {{}};\nwindow.BW_COMPARE_DATA[{json.dumps(store)}] = '
             + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n')
@@ -902,6 +961,9 @@ def main():
     # products are read from the pages BEFORE patching (the patch keeps every card's data)
     stripped = {fn: MARK_RE.sub('', s) for fn, s in pages.items()}
     byfile, prods, pidmap = build_products(stripped, index)
+    global ENGR_NOTE
+    ENGR_NOTE, engr_skus = load_engraving()
+    n_engr = mark_engraving(prods, engr_skus)
     if '--images' in args:
         export_images(prods.values(), index)
     counts = {fn: len(byfile[fn]) for fn in ORDER}
@@ -928,7 +990,7 @@ def main():
     for p in prods.values():
         per[p['dir']] = per.get(p['dir'], 0) + 1
     print('catalog cards:', counts)
-    print('product pages:', per, 'total', len(prods), '| files changed:', changed)
+    print('product pages:', per, 'total', len(prods), '| sample-engraving notes:', n_engr, '| files changed:', changed)
 
 
 if __name__ == '__main__':

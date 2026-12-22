@@ -410,6 +410,7 @@
           mount.innerHTML = '<div class="cphotos" style="--n:' + Math.min(ks.length, 4) + '">' + ks.map(function (k) {
             var d = DATA[k];
             return '<figure><button type="button" data-enlarge="' + esc(k) + '" aria-label="Enlarge photo of ' + esc(d.name) + '"><img src="' + esc(ROOT + d.big) + '" alt="' + esc(d.name) + '"></button>' +
+              (d.engr ? '<p class="engr-note">' + esc(d.engr) + '</p>' : '') +
               '<figcaption><div class="nm">' + esc(d.name) + '</div><div class="pr">' + esc(d.price) + '</div></figcaption></figure>';
           }).join('') + '</div>';
           return;
