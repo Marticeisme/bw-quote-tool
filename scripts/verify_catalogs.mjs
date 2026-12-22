@@ -9,7 +9,7 @@ import { pathToFileURL } from 'url';
 const pages = process.argv.slice(2).length
   ? process.argv.slice(2)
   : ['metal-caskets.html', 'wood-caskets.html', 'urns-guide.html', 'keepsake-urns-guide.html',
-     'cremation-containers-rental-caskets.html', 'all-caskets.html'];
+     'cremation-containers-rental-caskets.html', 'all-caskets.html', 'sympathy-flowers.html'];
 
 const browser = await chromium.launch();
 let failures = 0;

@@ -52,6 +52,7 @@ const PAGES = {
   'cremation-containers-rental-caskets.html': 3,
   'urns-guide.html': 4,
   'keepsake-urns-guide.html': 4,
+  'sympathy-flowers.html': 4,
 };
 const FILES = Object.keys(PAGES);
 
@@ -73,7 +74,7 @@ for (const [label, a, b] of BLOCKS) {
     const blk = slice(fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n'), a, b);
     return blk === null ? 'MISSING:' + f : crypto.createHash('md5').update(blk).digest('hex');
   });
-  ok(`${label}: byte-identical across all 6 catalogs`,
+  ok(`${label}: byte-identical across all 7 catalogs`,
      new Set(hashes).size === 1 && !hashes[0].startsWith('MISSING'),
      Object.fromEntries(FILES.map((f, i) => [f, hashes[i]])));
 }
@@ -136,7 +137,7 @@ for (const file of FILES) {
 }
 
 // -------------------------------------- filters narrow, and the sheet prints EXACTLY those
-for (const file of ['metal-caskets.html', 'urns-guide.html', 'keepsake-urns-guide.html']) {
+for (const file of ['metal-caskets.html', 'urns-guide.html', 'keepsake-urns-guide.html', 'sympathy-flowers.html']) {
   const perPage = PAGES[file];
   const { page, errs } = await open(file);
 
@@ -267,7 +268,7 @@ for (const file of ['metal-caskets.html', 'urns-guide.html', 'keepsake-urns-guid
 // The in-page compare overlay was replaced by catalog/compare.html (its own URL, picks kept
 // in localStorage so every tab agrees). Selection, the tray and the 4-item cap are the same
 // contract as before; what changed is where "Compare" goes.
-for (const file of ['metal-caskets.html', 'urns-guide.html']) {
+for (const file of ['metal-caskets.html', 'urns-guide.html', 'sympathy-flowers.html']) {
   const ctx = await browser.newContext({ viewport: { width: 1400, height: 950 } });
   const page = await ctx.newPage();
   const errs = [];
@@ -331,7 +332,7 @@ for (const file of ['metal-caskets.html', 'urns-guide.html']) {
 }
 
 // ------------------------- 5. compare page prints on one Letter page, no links, every store
-const STORE_FILES = { caskets: 'all-caskets.html', urns: 'urns-guide.html', keepsakes: 'keepsake-urns-guide.html' };
+const STORE_FILES = { caskets: 'all-caskets.html', urns: 'urns-guide.html', keepsakes: 'keepsake-urns-guide.html', flowers: 'sympathy-flowers.html' };
 for (const [store, file] of Object.entries(STORE_FILES)) {
   const ctx = await browser.newContext({ viewport: { width: 816, height: 1056 } });
   const page = await ctx.newPage();

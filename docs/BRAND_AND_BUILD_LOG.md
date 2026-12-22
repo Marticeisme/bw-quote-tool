@@ -4483,3 +4483,16 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   Suitable for Cremation" section: those say Yes / Burial or Cremation ("On our cremation list."); every other casket says No /
   Burial (44 wood caskets corrected). Also: "Sample engraving shown. Engraving is an additional cost." under the 68 sample-
   engraving urn/keepsake photos (cards, product pages, compare photos, print, catalog PDFs). 5934fa4e. Full suite 10530/0 (145).
+- 2026-12-22 Sympathy Flowers: prices + new catalog layout (Martice: "our flowers need to be updated I think prices have changed as well and the
+  catalog should work similarly to the new urn and casket catalogs"). Prices read from the florist's own site 12/22: one change (Red Rose
+  Sanctuary Casket Spray T230-3A $275 -> $325) and two arrangements gone (Strength & Solace Spray T261-2A, Basket Full of Wishes T27-2A), so
+  157 arrangements, 265 sizes. One price file now, scripts/flowers-data.json: the quote tool's Flowers dropdown is generated from it
+  (scripts/sync_flower_options.py, between marker comments, one option per arrangement and size, value "price|item #"); it replaces the
+  old hand-typed list (about 40 wrong prices, shared names, 4 items the florist does not sell). Old saved quotes keep their own flower names
+  and prices; the picker is no longer restored with a quote (it would have come back as "No longer offered"). In the Price List every flower
+  files under Flowers. sympathy-flowers.html joined the 12/21 catalog system: slim header, left filters (type, color, price) with live counts,
+  search inside each arrangement's flowers, 4-up link cards, 157 product pages in flowers/, picks to catalog/compare.html, "Print these",
+  phone layout. Florist's name and logo on the catalog, product pages, compare page and every print. The six casket/urn catalogs and their
+  494 product pages are byte-identical. PDF rebuilt (59 pp, 0 links). guides.html count 157. After any flower price change: edit
+  flowers-data.json, run python scripts/build_flowers_catalog.py (does the page, product pages, compare data and dropdown), then the PDF kit.
+  New suite test-flowers.mjs (27/0); full suite 11694/0 (147); syntax 9/0.

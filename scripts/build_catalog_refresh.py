@@ -1,12 +1,15 @@
 # -*- coding: utf-8 -*-
 """
 Catalog refresh (Martice 12/21): the six casket/urn catalogs get the compact layout, and every
-product gets its own page that opens in a new tab.
+product gets its own page that opens in a new tab. Sympathy Flowers joined the same system on
+12/22 (Martice): same header, filters, cards, product pages (flowers/<item>.html) and compare page.
 
 What this script owns (and rewrites every run, so it is safe to rerun):
 
   1. The six catalog pages: all-caskets, metal-caskets, wood-caskets, urns-guide,
-     keepsake-urns-guide, cremation-containers-rental-caskets. Everything it adds sits
+     keepsake-urns-guide, cremation-containers-rental-caskets, plus sympathy-flowers (its cards come
+     from scripts/flowers-data.json through build_flowers_catalog.py, which runs this script when
+     it is done). Everything it adds sits
      between <!--cr:NAME--> ... <!--/cr--> markers and is stripped and re-added each run.
      It also removes the old pop-up (product modal, single print sheet, in-page compare
      overlay and compare sheet) and their scripts. Cards keep their markup, so the older
@@ -14,7 +17,7 @@ What this script owns (and rewrites every run, so it is safe to rerun):
      build_cremation_rental, build_all_caskets, casket_facets, vendor_urn_cards,
      artful_ashes_gallery) still find what they look for. RUN THIS SCRIPT AFTER ANY OF THEM.
   2. One product page per item: caskets/<item>.html, cremation/<item>.html (containers and
-     rental caskets), urns/<item>.html, keepsakes/<item>.html. All from one template here.
+     rental caskets), urns/<item>.html, keepsakes/<item>.html, flowers/<item>.html. All from one template here.
   3. catalog/data-<store>.js, the data the compare page (catalog/compare.html) reads.
   4. The "Sample engraving shown. Engraving is an additional cost." note under the photos that
      show Batesville's made-up engraving, and only those: the item list and the wording live in
@@ -75,6 +78,7 @@ def money(v):
 CASKET_TABS = [('all-caskets.html', 'All caskets'), ('metal-caskets.html', 'Metal'),
                ('wood-caskets.html', 'Wood'), ('cremation-containers-rental-caskets.html', 'Cremation &amp; rental')]
 URN_TABS = [('urns-guide.html', 'Urns'), ('keepsake-urns-guide.html', 'Keepsakes')]
+FLOWER_TABS = [('sympathy-flowers.html', 'Sympathy flowers')]
 
 CATALOGS = {
     'all-caskets.html': dict(store='caskets', dir='caskets', noun='casket', top='Caskets', h1='Caskets', crumb='Caskets', tabs=CASKET_TABS),
@@ -84,14 +88,18 @@ CATALOGS = {
                                                      h1='Cremation containers &amp; rental caskets', crumb='Cremation &amp; rental', tabs=CASKET_TABS),
     'urns-guide.html': dict(store='urns', dir='urns', noun='urn', top='Urns', h1='Urns', crumb='Urns', tabs=URN_TABS),
     'keepsake-urns-guide.html': dict(store='keepsakes', dir='keepsakes', noun='keepsake', top='Keepsakes', h1='Keepsakes', crumb='Keepsakes', tabs=URN_TABS),
+    'sympathy-flowers.html': dict(store='flowers', dir='flowers', noun='arrangement', top='Flowers', h1='Sympathy flowers', crumb='Sympathy flowers',
+                                  tabs=FLOWER_TABS, search='Name, flower or color'),
 }
 ORDER = ['all-caskets.html', 'metal-caskets.html', 'wood-caskets.html', 'cremation-containers-rental-caskets.html',
-         'urns-guide.html', 'keepsake-urns-guide.html']
+         'urns-guide.html', 'keepsake-urns-guide.html', 'sympathy-flowers.html']
 TOPNAV = [('all-caskets.html', 'Caskets'), ('urns-guide.html', 'Urns'), ('keepsake-urns-guide.html', 'Keepsakes'),
           ('cremation-containers-rental-caskets.html', 'Cremation &amp; Rental'), ('pcm-design-catalog.html', 'Markers'),
           ('sympathy-flowers.html', 'Flowers')]
-STORE_NOUN = {'caskets': ('casket', 'caskets'), 'urns': ('urn', 'urns'), 'keepsakes': ('keepsake', 'keepsakes')}
-STORE_HOME = {'caskets': 'all-caskets.html', 'urns': 'urns-guide.html', 'keepsakes': 'keepsake-urns-guide.html'}
+STORE_NOUN = {'caskets': ('casket', 'caskets'), 'urns': ('urn', 'urns'), 'keepsakes': ('keepsake', 'keepsakes'),
+              'flowers': ('arrangement', 'arrangements')}
+STORE_HOME = {'caskets': 'all-caskets.html', 'urns': 'urns-guide.html', 'keepsakes': 'keepsake-urns-guide.html',
+              'flowers': 'sympathy-flowers.html'}
 
 SECTION_KICKER = {
     'cat-full-size': 'Full-size urn', 'cat-companion': 'Companion urn', 'cat-biodegradable': 'Biodegradable or water urn',
@@ -101,6 +109,43 @@ SECTION_KICKER = {
 }
 VENDOR_NAMES = {'granville': 'Granville', 'oberg': 'Oberg', 'walters': 'Gerri Walters', 'matthews': 'Matthews',
                 'artful-ashes': 'Artful Ashes'}
+
+# ---- Sympathy Flowers: BW does not make these. The florist's name and logo go on every page and print.
+FLOWERS_JSON = 'scripts/flowers-data.json'
+FLORIST = 'Love\u2019s Buds & Blooms'
+FLORIST_LOGO = 'flower-images/loves-logo.png'
+FLOWERS = json.load(io.open(FLOWERS_JSON, encoding='utf-8'))
+FLOWER_BY_SKU = {p['sku']: p for p in FLOWERS['products']}
+
+
+def flowers_asof():
+    y, m, _ = FLOWERS['captured'].split('-')
+    return ('January February March April May June July August September October November December'.split()[int(m) - 1]) + ' ' + y
+
+
+def florist_credit(root):
+    """The credit block: catalog header, product pages (screen and print). The compare page builds the same one."""
+    return (f'<div class="florist"><img src="{root}{FLORIST_LOGO}" alt="{E(FLORIST)}">'
+            f'<p><b>Flowers by {E(FLORIST)}</b>{E(florist_text())}</p></div>')
+
+
+def flowers_by_size(p):
+    """[(sizes, flowers)]. One entry with no size names when every size lists the same flowers (nearly all do)."""
+    groups = []
+    for x in p['fl']['sizes']:
+        t = fix_text(x['flowers'])
+        if groups and groups[-1][1] == t:
+            groups[-1][0].append(x['size'])
+        else:
+            groups.append(([x['size']], t))
+    return [(' and '.join(names) if len(groups) > 1 else '', t) for names, t in groups]
+
+
+def florist_text():
+    """Follows the bold "Flowers by <florist>"."""
+    return (', the florist that shares our address at 16445 International Blvd. They design and make every arrangement, and we offer '
+            f'their flowers on their behalf. Prices are their listed prices as of {flowers_asof()} and may change.')
+
 
 CARD_RE = re.compile(r'(<div class="product-card"([^>]*)>)([\s\S]*?</label>\s*</div>\s*</div>)')
 SEC_RE = re.compile(r'<div class="section-wrap" id="(cat-[^"]+)">\s*<div class="section-kicker">[^<]*</div>\s*<h2>([^<]*)</h2>')
@@ -321,8 +366,12 @@ def build_products(pages, index):
             p.update(pid=pid, dir=d, store=cfg['store'], kind=kind, home=fn if d != 'caskets' else 'all-caskets.html',
                      **{'in': [(fn, c['sec_id'], c['sec_title'])]})
             casket = d in ('caskets', 'cremation')
-            p['f'] = classify(p['details'], casket)
-            p['item'] = numeric_item(p['meta'])
+            if d == 'flowers':                       # facts come from flowers-data.json, never from the card's text
+                p['fl'] = FLOWER_BY_SKU[p['key']]
+                p['f'], p['item'] = {}, p['key']
+            else:
+                p['f'] = classify(p['details'], casket)
+                p['item'] = numeric_item(p['meta'])
             # cremation list, never material (Martice 12/21); containers are made for cremation; rental: not asked
             p['crem'] = (p['key'] in crem_list) if kind in ('metal', 'wood') else {'container': True}.get(kind)
             p['features'], p['feat_src'] = features_for(p, index)
@@ -335,6 +384,8 @@ def build_products(pages, index):
 
 def kicker(p):
     k = p['kind']
+    if k == 'flower':
+        return p['in'][0][2]
     if k == 'metal':
         return 'Metal casket'
     if k == 'wood':
@@ -429,6 +480,10 @@ def spec_rows(p):
 
 def key_rows(p):
     """The 4 or 5 facts beside the photo (label, value, small note, css class)."""
+    if p['kind'] == 'flower':
+        z = p['fl']['sizes']
+        rows = [(x['size'], money(x['price']), 'Item #' + x['sku'], 'size') for x in z] if len(z) > 1 else [('Size', 'One size', '', '')]
+        return rows + [r for r in [('Type', p['in'][0][2], '', ''), ('Colors', ', '.join(p['fl']['colors']), '', '')] if r[1]]
     f = p['f']
     rows = []
     if p['dir'] in ('caskets', 'cremation'):
@@ -455,6 +510,9 @@ def key_rows(p):
 
 
 def card_sub(p_or_card, store):
+    if store == 'flowers':
+        n = len(p_or_card['fl']['sizes'])
+        return ' \u00b7 '.join(b for b in [', '.join(p_or_card['fl']['colors']), f'{n} sizes' if n > 1 else ''] if b)
     f = p_or_card['f']
     if store == 'caskets':
         bits = [f.get('material', ''), (f.get('interior', '') + ' interior') if f.get('interior') else '']
@@ -470,6 +528,12 @@ def doc_title(p):
 
 
 def compare_groups(p):
+    if p['kind'] == 'flower':
+        return [
+            ['Sizes and prices', [[z['size'], money(z['price'])] for z in p['fl']['sizes']]],
+            ['Arrangement', [['Type', p['in'][0][2]], ['Colors', ', '.join(p['fl']['colors'])],
+                             ['Flowers', ' '.join((names + ': ' if names else '') + t for names, t in flowers_by_size(p))]]],
+        ]
     f = p['f']
     if p['store'] == 'caskets':
         st, small = size_text(p)
@@ -633,7 +697,8 @@ def patch_catalog(fn, s, prods, pidmap, counts):
         sub = card_sub(p, store)
         dets = [suitable_card(p, d) for d in c['details']]
         a = c['attrs']
-        hay = ' '.join([c['meta'], ' '.join(dets), sub, p['f'].get('material', ''), kicker(p), a.get('data-size', ''), a.get('data-color', ''),
+        fl = p.get('fl') or {}
+        hay = ' '.join([' '.join(z['flowers'] + ' #' + z['sku'] for z in fl.get('sizes', [])), ' '.join(fl.get('colors', [])), c['meta'], ' '.join(dets), sub, p['f'].get('material', ''), kicker(p), a.get('data-size', ''), a.get('data-color', ''),
                         a.get('data-icol', ''), a.get('data-ifab', ''), a.get('data-stain', ''), a.get('data-tone', ''),
                         a.get('data-finish', '').replace('|', ' '), a.get('data-feat', '').replace('|', ' '),
                         'cremation crematable' if p['crem'] else '']).lower()
@@ -684,6 +749,8 @@ def patch_catalog(fn, s, prods, pidmap, counts):
     # --- cover (prints in the static PDF) + footer copy, counts from the data
     n = len(cards)
     lo, hi = min(c['price'] for c in cards), max(c['price'] for c in cards)
+    if store == 'flowers':
+        hi = max(z['price'] for p in FLOWERS['products'] for z in p['sizes'])
     lede_html, cover_sub = lede(fn, cards, prods, lo, hi)
     s = re.sub(r'(<div class="cover-sub">)[\s\S]*?(</div>)', lambda m: m.group(1) + cover_sub + m.group(2), s, count=1)
     s = re.sub(r'(<div class="footer-legal">[^<]*<br>)[^<]*(</div>)', lambda m: m.group(1) + footer_line(fn, cards) + m.group(2), s, count=1)
@@ -705,6 +772,7 @@ def patch_catalog(fn, s, prods, pidmap, counts):
              f'<nav class="crumbs fam-hide" aria-label="Breadcrumb"><a href="guides.html">Guides</a><span class="sep">/</span>'
              f'<span>Catalogs</span><span class="sep">/</span><span>{cfg["crumb"]}</span></nav>'
              f'<h1>{cfg["h1"]}</h1><p class="lede">{lede_html}</p>'
+             + (florist_credit('') if store == 'flowers' else '') +
              f'<nav class="cattabs" aria-label="Catalogs">{tabs}</nav></div></section>')
     i = s.index('<div class="doc-sheet">')
     s = s[:i] + cr('phead', phead) + s[i:]
@@ -733,7 +801,7 @@ def patch_catalog(fn, s, prods, pidmap, counts):
     side = (f'<div class="cat" data-store="{store}" data-noun="{one}" data-nouns="{many}">'
             f'<aside class="side no-print" id="catSide" aria-label="Filters">'
             f'<div class="side-head"><b>Filters</b><button type="button" class="side-close" id="sideClose" aria-label="Close filters">{ICON["x"]}</button></div>'
-            f'<div class="side-search">{ICON["search"]}<input type="search" id="searchInput" placeholder="Search name, item # or material" '
+            f'<div class="side-search">{ICON["search"]}<input type="search" id="searchInput" placeholder="{cfg.get("search", "Search name, item # or material")}" '
             f'aria-label="Search {many}" oninput="filterCards()" autocomplete="off"></div>'
             f'<div class="facets" id="facets"></div>'
             f'<div class="side-foot"><button type="button" class="btn btn-slate" id="sideDone">Show results</button></div>'
@@ -769,6 +837,8 @@ def lede(fn, cards, prods, lo, hi):
         a, b = f'{n} wood caskets', f' from Batesville in solid wood, wood veneers and cloth-covered fiberboard, {rng}.'
     elif fn == 'cremation-containers-rental-caskets.html':
         a, b = f'{n} cremation containers, rental caskets and caskets that are safe to cremate', f', {rng}.'
+    elif fn == 'sympathy-flowers.html':
+        a, b = f'{n} arrangements', f' by {FLORIST}, {rng}.'
     else:
         makers = ['Batesville'] + [VENDOR_NAMES[v] for v in VENDOR_NAMES if any(c['attrs'].get('data-vendor') == v for c in cards)]
         mk = ', '.join(makers[:-1]) + ' and ' + makers[-1]
@@ -780,6 +850,8 @@ def lede(fn, cards, prods, lo, hi):
 
 
 def footer_line(fn, cards):
+    if fn == 'sympathy-flowers.html':
+        return f'Flowers designed and made by {E(FLORIST)}, 16445 International Blvd. Prices subject to change.'
     if fn == 'cremation-containers-rental-caskets.html':
         return 'All caskets and containers by Batesville. Prices subject to change.'
     if fn in ('urns-guide.html', 'keepsake-urns-guide.html'):
@@ -807,13 +879,22 @@ def related(p, prods):
     return sorted(pool[:4], key=lambda q: q['price'])
 
 
+def flower_panels(p):
+    """Under the photo: the flowers in it, and about it."""
+    body = ''.join('<p class="note-plain">' + (f'<b>{E(names)}:</b> ' if names else '') + E(t) + '</p>' for names, t in flowers_by_size(p))
+    return (f'<section class="panel fl-list"><h2>Flowers in this arrangement</h2>{body}</section>\n'
+            f'<section class="panel"><h2>About this arrangement</h2><p class="note-plain">{E(fix_text(p["fl"]["desc"]))}</p></section>\n'
+            f'<section class="panel florist-panel">{florist_credit("../")}</section>')
+
+
 def product_page(p, prods):
     root = '../'
     store = p['store']
     one, many = STORE_NOUN[store]
     home_fn = p['in'][0][0] if p['dir'] != 'caskets' else 'all-caskets.html'
     home_cfg = CATALOGS[home_fn]
-    back_lbl = {'caskets': 'caskets', 'cremation': 'cremation &amp; rental', 'urns': 'urns', 'keepsakes': 'keepsakes'}[p['dir']]
+    back_lbl = {'caskets': 'caskets', 'cremation': 'cremation &amp; rental', 'urns': 'urns', 'keepsakes': 'keepsakes',
+                'flowers': 'sympathy flowers'}[p['dir']]
     big = large_path(p) if large_path(p) and os.path.exists(large_path(p)) else p['img']
     gal = p['gallery']
     main_label = ''
@@ -830,14 +911,15 @@ def product_page(p, prods):
         val = E(v)
         if cls == 'yes':
             val = f'<span class="yes">{ICON["check"]} {val}</span>'
-        keys += f'<li><span class="k">{k}</span><span class="v">{val}{f"<small>{E(small)}</small>" if small else ""}</span></li>'
-    spec = ''.join(f'<tr><th scope="row">{k}</th><td>{E(v)}</td></tr>' for k, v in spec_rows(p))
+        keys += f'<li><span class="k">{k}</span><span class="v{" size" if cls == "size" else ""}">{val}{f"<small>{E(small)}</small>" if small else ""}</span></li>'
+    spec = ''.join(f'<tr><th scope="row">{k}</th><td>{E(v)}</td></tr>' for k, v in ([] if store == 'flowers' else spec_rows(p)))
     feats = ''
     if p['features']:
         feats = ('<section class="panel"><h2>Features</h2><ul class="feats">' + ''.join(f'<li>{E(t)}</li>' for t in p['features'])
                  + '</ul>' + ('<p class="note">Features as listed by Batesville.</p>' if p['feat_src'] == 'Batesville' else '') + '</section>')
     elif pending:
         feats = '<section class="panel"><h2>About this one</h2><p class="note-plain">We do not have a photo of this one yet. Ask to see it in person.</p></section>'
+    panels = flower_panels(p) if store == 'flowers' else f'<section class="panel"><h2>Specifications</h2><table class="spec">{spec}</table></section>\n{feats}'
     rel = related(p, prods)
     rel_html = ''
     if rel:
@@ -850,7 +932,8 @@ def product_page(p, prods):
                  if p['kind'] in ('metal', 'wood') else (f'<span>{E(p["in"][0][2])}</span><span class="sep">/</span>' if p['in'][0][2] else ''))
               + f'<span aria-current="page">{E(p["name"])}</span>')
     sheet_title = {'metal': 'Casket Selection', 'wood': 'Casket Selection', 'container': 'Cremation Container Selection',
-                   'rental': 'Rental Casket Selection', 'urn': 'Urn Selection', 'keepsake': 'Keepsake Selection'}.get(p['kind'], 'Selection')
+                   'rental': 'Rental Casket Selection', 'urn': 'Urn Selection', 'keepsake': 'Keepsake Selection',
+                   'flower': 'Sympathy Flowers'}.get(p['kind'], 'Selection')
     item_line = f'<div class="pitem">Item #{E(p["item"])}</div>' if p['item'] else (f'<div class="pitem">{E(maker(p))}</div>' if maker(p) else '')
     data = dict(store=store, key=p['pid'], name=p['name'], price=p['price_text'], img=p['img'], href=p['pid'] + '.html',
                 item=p['item'] or maker(p))
@@ -868,7 +951,7 @@ def product_page(p, prods):
 </head>
 <body class="cr-page" data-root="{root}" data-product='{E(json.dumps(data, ensure_ascii=False))}'>
 <a class="skip" href="#main">Skip to product</a>
-{topbar(root, {"caskets": "Caskets", "cremation": "Cremation &amp; Rental", "urns": "Urns", "keepsakes": "Keepsakes"}[p["dir"]])}
+{topbar(root, {"caskets": "Caskets", "cremation": "Cremation &amp; Rental", "urns": "Urns", "keepsakes": "Keepsakes", "flowers": "Flowers"}[p["dir"]])}
 <main class="pp" id="main">
 <div class="ps-mast print-only"><img src="{root}catalog/logo-slate.svg" alt="Bonney Watson"><div class="r"><b>{sheet_title}</b>{ADDRESS} \u00b7 {PHONE}</div></div>
 <div class="pp-top no-print"><a class="back" id="backLink" href="{root}{home_fn}">{ICON["back"]} Back to {back_lbl}</a>
@@ -890,8 +973,7 @@ def product_page(p, prods):
 </div>
 </section>
 <div class="sections">
-<section class="panel"><h2>Specifications</h2><table class="spec">{spec}</table></section>
-{feats}
+{panels}
 </div>
 <div class="ps-foot print-only"><div><b>{ADVISOR}</b>{ADVISOR_TITLE} \u00b7 Bonney Watson</div><div class="r">{EMAIL} \u00b7 {PHONE}<br>{foot_id}<span class="print-date"></span></div></div>
 {rel_html}
@@ -918,7 +1000,10 @@ def compare_data(prods, store):
             out[p['pid']]['engr'] = ENGR_NOTE     # compare Photos view prints it under the photo
     return ('/* Generated by scripts/build_catalog_refresh.py. Do not edit by hand. */\n'
             f'window.BW_COMPARE_DATA = window.BW_COMPARE_DATA || {{}};\nwindow.BW_COMPARE_DATA[{json.dumps(store)}] = '
-            + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n')
+            + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n'
+            # the compare page shows this credit above the table, on screen and in print
+            + (f'window.BW_COMPARE_CREDIT = {json.dumps(dict(logo=FLORIST_LOGO, name=FLORIST, text=florist_text()), ensure_ascii=False)};\n'
+               if store == 'flowers' else ''))
 
 
 
@@ -977,14 +1062,14 @@ def main():
         path = p['pid'] + '.html'
         want.add(path.replace('\\', '/'))
         changed += write(path, product_page(p, prods))
-    for d in ('caskets', 'cremation', 'urns', 'keepsakes'):
+    for d in ('caskets', 'cremation', 'urns', 'keepsakes', 'flowers'):
         if os.path.isdir(d):
             for f in os.listdir(d):
                 if f.endswith('.html') and f'{d}/{f}' not in want:
                     os.remove(os.path.join(d, f))
                     print('  removed stale page', f'{d}/{f}')
     changed += write('catalog/compare.html', compare_page())
-    for store in ('caskets', 'urns', 'keepsakes'):
+    for store in ('caskets', 'urns', 'keepsakes', 'flowers'):
         changed += write(f'catalog/data-{store}.js', compare_data(prods, store))
     per = {}
     for p in prods.values():

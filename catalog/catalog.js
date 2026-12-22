@@ -1,4 +1,4 @@
-/* Catalog refresh (Martice 12/21). One small file for the six catalog pages, every product
+/* Catalog refresh (Martice 12/21). One small file for the catalog pages, every product
    page and catalog/compare.html:
      - compare picks, kept in localStorage so the tray matches in every tab and after a reload
      - the compare tray, the product page's "Add to compare", the compare page itself
@@ -11,8 +11,8 @@
   var MAX = 4;
   var doc = document, body = doc.body, html = doc.documentElement;
   var FAMILY = html.classList.contains('family-view');
-  var NOUNS = { caskets: ['casket', 'caskets', 'a casket'], urns: ['urn', 'urns', 'an urn'], keepsakes: ['keepsake', 'keepsakes', 'a keepsake'] };
-  var HOME = { caskets: 'all-caskets.html', urns: 'urns-guide.html', keepsakes: 'keepsake-urns-guide.html' };
+  var NOUNS = { caskets: ['casket', 'caskets', 'a casket'], urns: ['urn', 'urns', 'an urn'], keepsakes: ['keepsake', 'keepsakes', 'a keepsake'], flowers: ['arrangement', 'arrangements', 'an arrangement'] };
+  var HOME = { caskets: 'all-caskets.html', urns: 'urns-guide.html', keepsakes: 'keepsake-urns-guide.html', flowers: 'sympathy-flowers.html' };
   var ICON_X = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg>';
   var ICON_EXT = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>';
 
@@ -304,10 +304,10 @@
     // back: to the catalog this tab came from, when there is one
     try {
       var ref = doc.referrer && new URL(doc.referrer);
-      if (ref && ref.origin === location.origin && /(caskets|urns-guide|keepsake-urns-guide|cremation-containers-rental-caskets)\.html$/.test(ref.pathname)) {
+      if (ref && ref.origin === location.origin && /(caskets|urns-guide|keepsake-urns-guide|cremation-containers-rental-caskets|sympathy-flowers)\.html$/.test(ref.pathname)) {
         var b = $('#backLink'); b.setAttribute('href', fam(ref.pathname.split('/').pop() + ref.search).replace(/^/, ROOT));
         var nm = { 'all-caskets.html': 'caskets', 'metal-caskets.html': 'metal caskets', 'wood-caskets.html': 'wood caskets',
-                   'cremation-containers-rental-caskets.html': 'cremation &amp; rental', 'urns-guide.html': 'urns', 'keepsake-urns-guide.html': 'keepsakes' }[ref.pathname.split('/').pop()];
+                   'cremation-containers-rental-caskets.html': 'cremation &amp; rental', 'urns-guide.html': 'urns', 'keepsake-urns-guide.html': 'keepsakes', 'sympathy-flowers.html': 'sympathy flowers' }[ref.pathname.split('/').pop()];
         if (nm) b.lastChild.nodeValue = ' Back to ' + nm.replace('&amp;', '&');
       }
     } catch (e) { /* no referrer: keep the default */ }
@@ -372,6 +372,15 @@
       var back = $('#backLink');
       back.setAttribute('href', fam(ROOT + HOME[store]));
       back.lastChild.nodeValue = ' Back to ' + n[1];
+      // Sympathy Flowers: the florist's credit and logo, on screen and in print (the text comes with the data file)
+      var credit = store === 'flowers' && window.BW_COMPARE_CREDIT;
+      if (credit) {
+        var cd = doc.createElement('div');
+        cd.className = 'florist';
+        cd.innerHTML = '<img src="' + esc(ROOT + credit.logo) + '" alt="' + esc(credit.name) + '"><p><b>Flowers by ' + esc(credit.name) + '</b>' + esc(credit.text) + '</p>';
+        $('#cmpLegend').lastChild.nodeValue = ' Highlighted rows are different.';
+        mount.parentNode.insertBefore(cd, $('#cmpLegend'));
+      }
       var tabs = $$('.tabs button'), tog = $('#diffToggle');
       tabs.forEach(function (t) { t.addEventListener('click', function () { view = t.getAttribute('data-view'); draw(); }); });
       tog.addEventListener('click', function () { onlyDiff = !onlyDiff; draw(); });
@@ -398,7 +407,7 @@
         $('#cmpLegend').hidden = view !== 'specs' || ks.length < 2;
         $('#cmpPrint').disabled = !ks.length;
         var allMetal = ks.every(function (k) { return DATA[k].kind === 'metal' || DATA[k].kind === 'wood'; });
-        $('#cmpSheetTitle').textContent = store === 'caskets' ? (allMetal ? 'Casket Comparison' : 'Casket and Container Comparison') : (store === 'urns' ? 'Urn Comparison' : 'Keepsake Comparison');
+        $('#cmpSheetTitle').textContent = store === 'caskets' ? (allMetal ? 'Casket Comparison' : 'Casket and Container Comparison') : ({ urns: 'Urn Comparison', flowers: 'Sympathy Flowers Comparison' }[store] || 'Keepsake Comparison');
         doc.title = 'Compare ' + n[1] + ' - Bonney Watson';
         if (!ks.length) {
           mount.innerHTML = '<div class="cmp-empty"><p>Nothing picked yet. Tick <b>Compare</b> on 2 to 4 ' + n[1] + ' in the catalog, then come back here.</p>' +

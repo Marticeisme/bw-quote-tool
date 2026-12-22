@@ -2,7 +2,7 @@
 // every product page works. Not spot checks: this walks ALL catalog cards and ALL product
 // pages (about 500).
 //
-//   1. Six catalogs: 0 console errors; every card carries a .card-link (target=_blank,
+//   1. Seven catalogs (Sympathy Flowers joined 12/22): 0 console errors; every card carries a .card-link (target=_blank,
 //      rel=noopener, hidden "opens in a new tab" text) to a page that exists.
 //   2. Every product page: 0 console errors, 0 broken images (lazy images forced to load),
 //      noindex, its own <title>, the card's exact name and price (the data rule: prices are
@@ -21,7 +21,7 @@ const ok = (n, c, x) => { if (c) { pass++; } else { fail++; fails.push(n); conso
 const say = (n) => console.log('  PASS  ' + n);
 
 const CATALOGS = ['all-caskets.html', 'metal-caskets.html', 'wood-caskets.html', 'cremation-containers-rental-caskets.html',
-  'urns-guide.html', 'keepsake-urns-guide.html'];
+  'urns-guide.html', 'keepsake-urns-guide.html', 'sympathy-flowers.html'];
 const browser = await chromium.launch();
 
 // ------------------------------------------------------------------ 1. catalogs
@@ -89,12 +89,13 @@ async function worker(list) {
         oldTitle: /Family Service Advisor/.test(document.body.innerHTML),
       };
     });
-    const numeric = /^#\d[\d-]*$/.test(card.meta);
+    const flower = href.startsWith('flowers/');            // the florist's own item numbers (T267-3A)
+    const numeric = flower || /^#\d[\d-]*$/.test(card.meta);
     ok(`${href}: 0 broken images (${r.broken.join(', ')})`, r.broken.length === 0 && r.badThumbs.length === 0, r);
     ok(`${href}: noindex + own title`, r.robots === 'noindex' && r.title.endsWith(' - Bonney Watson') && r.title.startsWith(card.name.replace(/\//g, ' - ').slice(0, 8)), r.title);
     ok(`${href}: same name and price as its card`, r.h1 === card.name && r.price === card.price, { r: [r.h1, r.price], card });
     ok(`${href}: "Item #" only for a real item number`,
-       numeric ? (r.item === 'Item ' + card.meta && r.specItem) : (!/Item #/.test(r.item) && !r.specItem), { item: r.item, meta: card.meta });
+       numeric ? (r.item === 'Item ' + card.meta && (flower || r.specItem)) : (!/Item #/.test(r.item) && !r.specItem), { item: r.item, meta: card.meta });
     ok(`${href}: signed Family Service Director`, /Family Service Director/.test(r.advisor) && !r.oldTitle);
 
     // 3. print: exactly one Letter page, no links
@@ -118,7 +119,7 @@ say(`${checked} of ${hrefs.length} product pages loaded, checked and printed (${
 ok('every card links to a product page that was checked', checked === hrefs.length, { checked, total: hrefs.length });
 
 // ------------------------------------------------------------------ 4. ?family on product pages
-for (const href of ['caskets/229305.html', 'urns/272051.html', 'keepsakes/282810.html', 'cremation/242414.html']) {
+for (const href of ['caskets/229305.html', 'urns/272051.html', 'keepsakes/282810.html', 'cremation/242414.html', 'flowers/T230-3A.html']) {
   for (const q of ['', '?family']) {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     await page.goto(BASE + href + q, { waitUntil: 'load' });

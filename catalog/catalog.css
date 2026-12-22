@@ -545,6 +545,55 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke
   .cmp-print-foot .r{text-align:right;}
   .cmp-page [hidden]{display:none!important;}
 }
+/* =====================================================================================
+   SYMPATHY FLOWERS: the florist's credit and logo (catalog header, product pages, compare page,
+   prints), square photos on the cards. None of these classes exist on the casket or urn pages.
+   ===================================================================================== */
+@media screen{
+  .florist{display:flex;align-items:center;gap:20px;}
+  .florist img{width:132px;height:auto;flex:0 0 auto;}
+  .florist p{margin:0;font-size:14px;line-height:1.5;color:var(--cr-text);max-width:860px;}
+  .florist b{color:var(--cr-ink);}
+  .phead .florist{margin-top:12px;}
+  .cmp-page .florist{margin:0 0 14px;}
+  .florist-panel{grid-column:1/-1;}
+  .fl-list p + p{margin-top:8px;}
+  .keys .v.size{display:flex;align-items:baseline;gap:14px;font-size:17px;}
+  .keys .v.size small{display:inline;margin:0;font-size:13px;color:var(--cr-muted);}
+  .cat[data-store=flowers] .product-img{aspect-ratio:1/1;}
+  .cat[data-store=flowers] .section-blurb{font-size:14.5px;color:var(--cr-text);margin:-8px 0 12px;max-width:none;}
+  .cat[data-store=flowers] .partner-note{display:none;}
+  .pp:has(.florist-panel) .rcard-photo{aspect-ratio:1/1;overflow:hidden;}
+  .compare-tray[data-store=flowers] .slot > div{min-width:0;}
+  .cmp-page:has(.florist) .ctable-wrap{position:relative;}
+}
+@media screen and (min-width:1201px){
+  /* the credit sits beside the title, so the header stays as slim as the other catalogs' */
+  .phead-in:has(.florist){display:grid;grid-template-columns:minmax(0,1fr) 540px;column-gap:32px;}
+  .phead-in:has(.florist) > *{grid-column:1;}
+  .phead-in:has(.florist) > .cattabs{grid-column:1/-1;}
+  .phead-in:has(.florist) > .florist{grid-column:2;grid-row:1/4;align-self:center;margin:0;}
+}
+@media screen and (max-width:900px){
+  .florist{gap:12px;align-items:flex-start;}
+  .florist img{width:88px;}
+  .florist p{font-size:13px;}
+  .cat[data-store=flowers] .secnav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-12px;padding-right:12px;}
+  .cat[data-store=flowers] .secnav a{flex:0 0 auto;min-height:44px;}
+}
+@media print{
+  .florist{display:flex;align-items:center;gap:14pt;}
+  .florist img{width:1.15in;height:auto;flex:0 0 auto;}
+  .florist p{margin:0;font-size:8.5pt;line-height:1.35;color:#45525c;}
+  .florist b{color:#24313b;}
+  .florist-panel{grid-column:1/-1;}
+  .fl-list p{margin-top:0!important;}
+  .fl-list p + p{margin-top:4pt!important;}
+  .fl-list .note-plain,.fl-list ~ .panel .note-plain{font-size:9.5pt;color:#24313b;}
+  .cmp-page .florist{margin:0 0 8pt;}
+  .cmp-page:has(.florist) .cphotos button{aspect-ratio:1/.86;}
+  .keys .v.size small{display:inline;margin-left:8pt;}
+}
 /* named page: only the product and compare pages use these margins; the catalog pages keep their own @page */
 @page crsheet{size:letter;margin:0.45in 0.5in;}
 @media print{.cr-page main{page:crsheet;}}
