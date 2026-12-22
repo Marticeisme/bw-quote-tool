@@ -4478,3 +4478,8 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   1000px urn/keepsake photos from the D: originals. Generator scripts/build_catalog_refresh.py (rerun after the old builders).
   Peer audit fixes folded in (close button, print labels, phone compare, keyboard, headings, Item # only when real, counts, contrast).
   Full suite 10498/0 across 143; family checker ALL PASS; syntax 9/0.
+- 2026-12-21 Catalogs: CORRECTION to the refresh entry above: crematable is NOT by material. Martice: only the 18 caskets on BW's
+  cremation list (= Batesville's list) can be cremated. Generator now reads the 18 from the Cremation & Rental page's "Caskets
+  Suitable for Cremation" section: those say Yes / Burial or Cremation ("On our cremation list."); every other casket says No /
+  Burial (44 wood caskets corrected). Also: "Sample engraving shown. Engraving is an additional cost." under the 68 sample-
+  engraving urn/keepsake photos (cards, product pages, compare photos, print, catalog PDFs). 5934fa4e. Full suite 10530/0 (145).
