@@ -158,7 +158,7 @@ def main():
     with open(f'{FONT_DIR}/LICENSES.md', 'w', encoding='utf-8', newline='\n') as f:
         f.write('# Lettering preview fonts\n\n'
                 'Freely licensed look-alikes used by the Try Your Lettering section of\n'
-                '`pcm-design-catalog.html` to preview PCM\'s lettering styles. PCM\'s own fonts are\n'
+                '`pcm-lettering.html` to preview PCM\'s lettering styles. PCM\'s own fonts are\n'
                 'commercial and are not in this repository. Each file here is one static face,\n'
                 'subset to Latin by `scripts/prep_pcm_lettering.py`; the license travels in the\n'
                 'font\'s own name table.\n\n'

@@ -11,8 +11,8 @@
   var MAX = 4;
   var doc = document, body = doc.body, html = doc.documentElement;
   var FAMILY = html.classList.contains('family-view');
-  var NOUNS = { caskets: ['casket', 'caskets', 'a casket'], urns: ['urn', 'urns', 'an urn'], keepsakes: ['keepsake', 'keepsakes', 'a keepsake'], flowers: ['arrangement', 'arrangements', 'an arrangement'] };
-  var HOME = { caskets: 'all-caskets.html', urns: 'urns-guide.html', keepsakes: 'keepsake-urns-guide.html', flowers: 'sympathy-flowers.html' };
+  var NOUNS = { caskets: ['casket', 'caskets', 'a casket'], urns: ['urn', 'urns', 'an urn'], keepsakes: ['keepsake', 'keepsakes', 'a keepsake'], flowers: ['arrangement', 'arrangements', 'an arrangement'], pcm: ['design', 'designs', 'a design'] };
+  var HOME = { caskets: 'all-caskets.html', urns: 'urns-guide.html', keepsakes: 'keepsake-urns-guide.html', flowers: 'sympathy-flowers.html', pcm: 'pcm-design-catalog.html' };
   var ICON_X = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg>';
   var ICON_EXT = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>';
 
@@ -50,6 +50,8 @@
     if (e.key && e.key.indexOf('bw-compare-v1:') === 0) changed(e.key.split(':')[1]);
   });
   function compareHref(store, list) {
+    // marker designs have their own compare page: big pictures, never a spec table
+    if (store === 'pcm') return fam(ROOT + 'pcm-compare.html' + (list.length ? '?items=' + list.map(function (x) { return encodeURIComponent(x.key); }).join(',') : ''));
     return fam(ROOT + 'catalog/compare.html?type=' + store + (list.length ? '&items=' + list.map(function (x) { return encodeURIComponent(x.key); }).join(',') : ''));
   }
 
@@ -125,12 +127,17 @@
     renderTray();
   }
 
+  // ---------------------------------------------------------------- shared with catalog/pcm.js (the PCM marker pages)
+  window.bwCatalog = { MAX: MAX, FAMILY: FAMILY, ROOT: ROOT, picks: picks, setPicks: setPicks, add: add, remove: remove, has: has,
+    onChange: function (fn) { listeners.push(fn); }, compareHref: compareHref, fam: fam, famLinks: famLinks,
+    lightbox: lightbox, print: printWithTitle, today: today, iconX: ICON_X, iconExt: ICON_EXT };
+
   // ---------------------------------------------------------------- viewed marks
   function viewed() { return load('bw-viewed-v1', []); }
 
   // =================================================================== CATALOG PAGE
   var cat = $('.cat');
-  if (cat) initCatalog();
+  if (cat && cat.getAttribute('data-store') !== 'pcm') initCatalog();   // the marker pages draw their own cards (catalog/pcm.js)
   function initCatalog() {
     var store = cat.getAttribute('data-store');
     var noun = cat.getAttribute('data-noun'), nouns = cat.getAttribute('data-nouns');
@@ -354,6 +361,7 @@
   function initCompare() {
     var params = new URLSearchParams(location.search);
     var store = params.get('type');
+    if (store === 'pcm') { location.replace(compareHref('pcm', picks('pcm'))); return; }
     if (!NOUNS[store]) store = 'caskets';
     var n = NOUNS[store];
     var mount = $('#cmpMount');

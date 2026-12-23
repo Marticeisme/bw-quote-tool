@@ -159,7 +159,8 @@ ok(stripAllowed('x gate x', 'MAPS/COM_CryptMap.html') === 'x gate x',
 const SURFACES = [
   ...fs.readdirSync(path.join(ROOT, 'MAPS')).filter((f) => f.endsWith('.html')).map((f) => 'MAPS/' + f),
   ...fs.readdirSync(ROOT).filter((f) => /-guide\.html$/.test(f)),
-  'guides.html', 'pcm-design-catalog.html', 'flush-markers.html', 'outside-marker-rules.html',
+  'guides.html', 'pcm-design-catalog.html', 'pcm-design.html', 'pcm-compare.html', 'pcm-elements.html',
+  'pcm-lettering.html', 'pcm-photos.html', 'pcm-sizes.html', 'flush-markers.html', 'outside-marker-rules.html',
   'direct-cremation.html', 'medicaid-family-guide.html', 'medicaid-professional-reference.html',
   'vital-worksheet.html', 'viewer.html',
 ].filter((f) => fs.existsSync(path.join(ROOT, f)));

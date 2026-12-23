@@ -1,4 +1,4 @@
-// pcm-design-catalog.html — Design Your Lettering (2026-10-27).
+// pcm-lettering.html: Design Your Lettering (2026-10-27; its own tab since 12/22).
 //
 // A marker layout builder: a single or companion layout with the lines PCM's proofs use, a
 // lettering style and case for every line, dates typed once and shown in the family's
@@ -44,14 +44,16 @@ console.log('\n1. The font folder holds only the look-alikes, each with a free l
 
 const browser = await chromium.launch();
 const errs = [];
-async function open(width, height, keep = false) {
+async function open(width, height, q = '?family') {
   const ctx = await browser.newContext({ viewport: { width, height }, acceptDownloads: true });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errs.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text().slice(0, 200)); });
-  page.on('requestfailed', (r) => { if (/lettering/.test(r.url())) errs.push('failed ' + r.url()); });
+  // ERR_ABORTED is the browser dropping a download because the test moved to another page, not a missing file
+  page.on('requestfailed', (r) => { if (/lettering/.test(r.url()) && r.failure().errorText !== 'net::ERR_ABORTED') errs.push('failed ' + r.url()); });
+  page.on('response', (r) => { if (/lettering/.test(r.url()) && r.status() >= 400) errs.push(r.status() + ' ' + r.url()); });
   page.on('dialog', (d) => d.accept());
-  await page.goto(BASE + 'pcm-design-catalog.html?family', { waitUntil: 'load', timeout: 120000 });
+  await page.goto(BASE + 'pcm-lettering.html' + q, { waitUntil: 'load', timeout: 120000 });
   return page;
 }
 const page = await open(1440, 1000);
@@ -79,15 +81,14 @@ console.log('\n2. One card per style, in the data\'s order, each saying how clos
   ck(dom.every((d) => !d.product), 'no lettering card is a .product-card (the page enlarges those on click)');
   const opts = await page.evaluate(() => [...document.querySelectorAll('.lt-row[data-role="last"] .lt-font option')].length);
   ck(opts === styles.filter((s) => s.font).length, `every line's style list offers all ${opts} styles that can be shown`);
-  ck(await page.evaluate(() => [...document.querySelectorAll('.contents a')].some((a) => a.getAttribute('href') === '#sec-lettering')),
-    'the contents row links to the section');
+  ck(await page.evaluate(() => /pcm-lettering\.html/.test(document.querySelector('.cattabs a.on').getAttribute('href'))),
+    'Design Your Lettering is the open tab');
 }
 
 console.log('\n3. A fresh visit: one-name layout, the Classic starting point, a drawn marker');
 {
   await page.evaluate(() => localStorage.removeItem('bwLettering.v1'));
   await page.reload({ waitUntil: 'load' });
-  await page.evaluate(() => document.getElementById('sec-lettering').scrollIntoView());
   await settle(800);
   const s = await page.evaluate(() => ({
     rows: [...document.querySelectorAll('.lt-row')].map((r) => r.dataset.role),
@@ -299,12 +300,14 @@ console.log('\n10. Print: the picture on a sheet of its own, nothing else');
     cls: document.body.classList.contains('lettering-printing'),
     sheet: getComputedStyle(document.getElementById('ltSheet')).display,
     img: document.querySelector('#ltSheet img').naturalWidth,
-    doc: getComputedStyle(document.querySelector('.doc-sheet')).display,
+    doc: getComputedStyle(document.getElementById('main')).display,
     title: document.title,
   }));
-  await page.emulateMedia({ media: 'screen' });
+  await page.emulateMedia({ media: null });
+  const one = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+  ck((one.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length === 1 && !/\/URI/.test(one.toString('latin1')), 'on one page, with no links');
   ck(p.cls && p.sheet === 'block' && p.img === 2400, 'the sheet prints the 2400 px picture', p);
-  ck(p.doc === 'none', 'and the catalog itself is left out', p.doc);
+  ck(p.doc === 'none', 'and the page itself is left out', p.doc);
   ck(p.title === 'Marker lettering - Wilson', 'Save as PDF names the file after the family', p.title);
   await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
   ck(await page.evaluate(() => !document.body.classList.contains('lettering-printing')), 'afterwards the page is back to normal');
@@ -332,29 +335,24 @@ console.log('\n11. Kept on this device, and "Start over" clears it');
   ck(reset.layout === 'single' && reset.rows === 5, 'Start over goes back to a fresh one-name marker', reset);
 }
 
-console.log('\n12. The page search and the design dropdowns still work around it');
+console.log('\n12. Opened from a design: the design sits above the builder');
 {
-  await page.fill('#searchInput', 'trajan');
-  await page.waitForTimeout(250);
-  let s = await page.evaluate(() => ({
-    shown: [...document.querySelectorAll('.lt-card:not([hidden])')].map((c) => c.id),
-    sec: !document.getElementById('sec-lettering').hidden, empty: !document.getElementById('emptyNote').hidden }));
-  ck(s.sec && s.shown.join() === 'lt-trajan' && !s.empty, 'searching "trajan" finds the Trajan card', s);
-  await page.fill('#searchInput', 'roses');
-  await page.waitForTimeout(250);
-  ck(await page.evaluate(() => document.getElementById('sec-lettering').hidden), 'a design search ("roses") folds the lettering away');
-  await page.fill('#searchInput', 'zzqqxx');
-  await page.waitForTimeout(250);
-  ck(await page.evaluate(() => !document.getElementById('emptyNote').hidden), 'a search nothing answers still says so');
-  await page.fill('#searchInput', '');
-  await page.selectOption('#colorFilter', { index: 1 });
-  ck(await page.evaluate(() => document.getElementById('sec-lettering').hidden), 'picking a granite color steps the lettering aside');
-  await page.selectOption('#colorFilter', { index: 0 });
-  ck(await page.evaluate(() => !document.getElementById('sec-lettering').hidden), 'clearing it brings it back');
-  await page.emulateMedia({ media: 'print' });
-  ck(await page.evaluate(() => getComputedStyle(document.getElementById('group-lettering')).display === 'none'),
-    'an ordinary print of the catalog leaves the builder out');
-  await page.emulateMedia({ media: 'screen' });
+  const typed = await page.evaluate(() => localStorage.getItem('bwLettering.v1'));
+  await page.goto(BASE + 'pcm-lettering.html?from=2142', { waitUntil: 'load' });
+  await settle(300);
+  let f = await page.evaluate(() => ({ t: document.getElementById('from').textContent, img: document.querySelector('#from img').getAttribute('src'), back: document.querySelector('#from a').getAttribute('href'),
+    above: document.getElementById('from').getBoundingClientRect().bottom <= document.getElementById('ltBuilder').getBoundingClientRect().top, layout: document.querySelector('.lt-seg-btn[aria-pressed="true"]').dataset.layout }));
+  ck(/PCM 2142/.test(f.t) && f.img === 'pcm-companion-images/2142.webp' && f.back === 'pcm-design.html?n=2142' && f.above, 'PCM 2142 is shown above the builder, with a way back to it', f);
+  ck(f.layout === 'companion', 'a two-name design starts the two-name layout', f.layout);
+  const after = await page.evaluate(() => JSON.parse(localStorage.getItem('bwLettering.v1')));
+  ck(JSON.stringify(after.text) === JSON.stringify(JSON.parse(typed).text) && JSON.stringify(after.roles) === JSON.stringify(JSON.parse(typed).roles), 'and keeps every word and style already picked');
+  await page.click('.lt-seg-btn[data-layout="single"]');
+  await page.reload({ waitUntil: 'load' });
+  ck(await page.evaluate(() => document.querySelector('.lt-seg-btn[aria-pressed="true"]').dataset.layout) === 'single', 'a layout they change stays changed after a reload');
+  await page.goto(BASE + 'pcm-lettering.html?from=99999', { waitUntil: 'load' });
+  ck(await page.evaluate(() => !document.getElementById('from') && document.querySelectorAll('.lt-card').length === 62), 'a number that does not exist leaves just the builder');
+  const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+  ck((pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length === 1, 'an ordinary print of the tab is the marker on one page, not 62 cards');
 }
 
 console.log('\n13. Every look-alike loads in the grid, and fits its card');
@@ -381,8 +379,8 @@ console.log('\n13. Every look-alike loads in the grid, and fits its card');
 
 console.log('\n14. On a phone: the marker first, one column, no sideways scroll');
 {
-  const phone = await open(390, 844);
-  await phone.evaluate(async () => { document.getElementById('sec-lettering').scrollIntoView(); await new Promise((r) => setTimeout(r, 800)); });
+  const phone = await open(390, 844, '?from=1379');
+  await phone.evaluate(async () => { await new Promise((r) => setTimeout(r, 800)); });
   const p = await phone.evaluate(() => ({
     wide: document.documentElement.scrollWidth,
     cols: getComputedStyle(document.getElementById('ltGrid')).gridTemplateColumns.split(' ').length,

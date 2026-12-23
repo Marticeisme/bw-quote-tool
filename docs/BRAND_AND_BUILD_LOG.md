@@ -4498,3 +4498,18 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   New suite test-flowers.mjs (27/0); full suite 11694/0 (147); syntax 9/0.
 - 2026-12-22 Catalogs: the BW logo is back at the top of "Print these" on every casket, urn, keepsake and flower catalog. It was only
   requested once the print had started, so it could come out blank (8 of 8 headless prints); catalog/catalog.js now loads it with the page (0 of 24).
+- 2026-12-22 PCM Flat Marker Design Catalog, rebuilt (Martice: "yes build the PCM catalog like the pictures"; pictures in
+  scratch/catalog-refresh/pcm1222/final). One card per PCM number: 988 (619 color proofs, 699 book drawings, 330 with both; all 330 pairs
+  compared by eye, all the same artwork). The proof is the main picture and the book drawing the second one. Five tabs, each its own page:
+  pcm-design-catalog.html (same address), pcm-elements.html, pcm-lettering.html, pcm-photos.html, pcm-sizes.html. One design page that reads the
+  number from the address (pcm-design.html?n=1183), and pcm-compare.html (up to 4, big pictures, never a spec table, one printed page). Go to
+  PCM #, left filters with live counts (names, 30 subjects, picture, shape, granite last and closed), search, sort, chips, "Print these" 12 to
+  a page, phone filter sheet. Picks use the shared tray in catalog/catalog.js under their own name (pcm). Old links to parts of the old
+  page (#sec-elements, #elcat-animals, #lt-trajan ...) forward to the right tab. Search matches whole words first ("car" never brings cardinals).
+  Titles for the 369 book-only designs: data/pcm-desc-books.json (new), and those 369 use its tags ALONE (about 60 of the older tags named
+  things not in the picture); 21 older tags on paired designs dropped too (NOT_IN_THE_PICTURE in the builder). PCM 867 moved to one name;
+  961 (four names) is found under Two names and says Four names. 17 tall proofs labeled Upright and sorted last; six of them, 2454 to 2459, are
+  Ledgers in PCM's 2011 book and are found under both. Small card pictures in pcm-card-images/ (13.8 MB, made from the published, masked ones).
+  Builder: python scripts/build_pcm_catalog.py (rewritten; writes all seven pages, the two data files and the card pictures; --check compares only).
+  Hand-edited: catalog/pcm.js, pcm.css, pcm-lettering.js, pcm-lettering.css. The saved lettering picture now ends in the phone number, not a
+  website. First load on a phone (10 Mb, slowed): 1.0 s, was 3.5 s; 592 page elements, was 23,712. verify_pcm_catalog.mjs rewritten for the new pages.

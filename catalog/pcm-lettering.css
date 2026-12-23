@@ -1,0 +1,115 @@
+/* Design Your Lettering (pcm-lettering.html). Loaded with catalog/catalog.css and catalog/pcm.css.
+   The look-alike fonts themselves are declared in the page by scripts/build_pcm_catalog.py.
+   These names are the builder's own older color names, set here to the locked palette. */
+:root{--rule:#c9d3db;--warm-border:#c9d3db;--offwhite:#f6f7f8;--text-dark:#24313b;--border:#e1e5e9;--text:#24313b;--text-muted:#5f6b75;--white:#fff;--cream:#fff;--bg:#f4f6f8;}
+/* ================= DESIGN YOUR LETTERING ============================================= */
+.lt-builder{background:#fff;border:1px solid var(--warm-border);border-radius:12px;padding:16px 18px 18px;margin:6px 0 22px;}
+.lt-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin-bottom:14px;}
+.lt-seg{display:inline-flex;border:1px solid var(--navy);border-radius:9px;overflow:hidden;}
+.lt-seg-btn{border:none;background:#fff;color:var(--navy-dark);font-family:'Source Sans 3',sans-serif;font-size:13.5px;font-weight:600;padding:7px 14px;cursor:pointer;}
+.lt-seg-btn[aria-pressed="true"]{background:var(--navy);color:#fff;}
+.lt-presets{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
+.lt-presets > span,.lt-stone-pick > span,.lt-row-label{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--navy-dark);}
+.lt-presets > span{margin-right:4px;}
+.lt-preset{border:1px solid var(--warm-border);background:var(--cream);border-radius:999px;padding:4px 11px;font-family:'Source Sans 3',sans-serif;font-size:12.5px;font-weight:600;color:var(--navy-dark);cursor:pointer;}
+.lt-preset:hover{border-color:var(--navy);}
+.lt-main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:start;}
+.lt-rows{display:grid;gap:10px;}
+.lt-row{border:1px solid var(--warm-border);border-radius:10px;padding:10px 12px;background:var(--cream);}
+.lt-row.lt-target{border-color:var(--orange);box-shadow:0 0 0 2px rgba(232,70,16,.15);}
+.lt-row-top{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+.lt-row-label span{font-weight:400;letter-spacing:0;text-transform:none;color:var(--text-muted);}
+.lt-cmp{margin-left:auto;border:1px solid var(--warm-border);background:#fff;border-radius:999px;padding:3px 10px;font-family:'Source Sans 3',sans-serif;font-size:12px;font-weight:600;color:var(--navy-dark);cursor:pointer;white-space:nowrap;}
+.lt-cmp[aria-pressed="true"]{background:var(--orange);border-color:var(--orange);color:#fff;}
+.lt-texts{display:grid;gap:6px;grid-template-columns:1fr;}
+.lt-texts.two{grid-template-columns:1fr 1fr;}
+.lt-texts input,.lt-row select{width:100%;padding:7px 10px;border:1px solid var(--warm-border);border-radius:7px;font-family:'Source Sans 3',sans-serif;font-size:14px;color:var(--text-dark);background:#fff;outline:none;min-width:0;}
+.lt-texts input:focus,.lt-row select:focus{border-color:var(--navy);}
+.lt-sub{font-size:11px;color:var(--text-muted);margin:0 0 -3px 2px;}
+.lt-opts{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:6px;margin-top:6px;}
+.lt-opts.dates{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr);}
+.lt-hint{margin-top:6px;font-size:12px;line-height:1.4;color:var(--orange-dark);}
+.lt-hint[hidden]{display:none;}
+.lt-side{position:sticky;top:120px;}
+.lt-canvas-wrap{border-radius:8px;overflow:hidden;box-shadow:0 6px 22px rgba(0,0,0,.18);background:#222;}
+#ltCanvas{display:block;width:100%;height:auto;}
+.lt-stone-pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:12px 0 10px;font-size:13px;color:var(--text);}
+.lt-stone-pick > span{margin-right:4px;}
+.lt-stone-btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--warm-border);background:#fff;border-radius:999px;padding:3px 11px 3px 4px;font-family:'Source Sans 3',sans-serif;font-size:12.5px;font-weight:600;color:var(--navy-dark);cursor:pointer;}
+.lt-stone-btn[aria-pressed="true"]{border-color:var(--navy);box-shadow:0 0 0 2px rgba(70,110,134,.25);}
+.lt-sw{width:22px;height:22px;border-radius:50%;background-size:cover;background-position:center;border:1px solid rgba(0,0,0,.2);}
+.lt-eng{display:flex;flex-direction:column;gap:4px;margin-bottom:4px;}
+.lt-eng > span{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--navy-dark);}
+.lt-eng select{width:100%;padding:7px 10px;border:1px solid var(--warm-border);border-radius:7px;font-family:'Source Sans 3',sans-serif;font-size:13.5px;color:var(--text-dark);background:#fff;}
+.lt-eng-say{font-size:12.5px;line-height:1.45;color:var(--text);margin:2px 0 12px;}
+.lt-eng-say em{display:block;font-style:normal;color:var(--orange-dark);margin-top:3px;}
+.lt-actions{display:flex;flex-wrap:wrap;gap:8px;}
+.lt-act{border:1px solid var(--navy);background:#fff;color:var(--navy-dark);border-radius:8px;padding:8px 14px;font-family:'Source Sans 3',sans-serif;font-size:13.5px;font-weight:600;cursor:pointer;}
+.lt-act-main{background:var(--navy);color:#fff;}
+.lt-act-quiet{border-color:var(--warm-border);color:var(--text-muted);margin-left:auto;}
+.lt-act[hidden]{display:none;}
+.lt-keep{margin-top:10px;font-size:12px;line-height:1.45;color:var(--text-muted);}
+.lt-gal-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:4px 0 14px;}
+.lt-gal-title{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--navy-dark);}
+.lt-gal-show{display:flex;align-items:center;gap:6px;font-family:'Source Sans 3',sans-serif;font-size:12.5px;font-weight:600;color:var(--text-muted);}
+.lt-gal-show select{padding:5px 8px;border:1px solid var(--warm-border);border-radius:7px;font-family:'Source Sans 3',sans-serif;font-size:13px;color:var(--text-dark);background:#fff;}
+.lt-chips{display:flex;flex-wrap:wrap;gap:8px;}
+.lt-chip{border:1px solid var(--warm-border);background:#fff;border-radius:999px;padding:5px 13px;font-family:'Source Sans 3',sans-serif;font-size:12.5px;font-weight:600;color:var(--navy-dark);cursor:pointer;}
+.lt-chip:hover{border-color:var(--navy);}
+.lt-chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff;}
+.lt-chip .n{margin-left:6px;font-weight:400;opacity:.7;font-variant-numeric:tabular-nums;}
+.lt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.lt-card{background:#fff;border:1px solid var(--warm-border);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;}
+.lt-card[hidden]{display:none;}
+.lt-card.lt-current{border-color:var(--orange);}
+.lt-head{display:flex;align-items:baseline;gap:8px;padding:10px 14px 8px;}
+.lt-name{font-size:15px;font-weight:700;color:var(--navy-deep);}
+.lt-inuse{font-size:11px;font-weight:700;color:#fff;background:var(--orange);border-radius:9px;padding:0 7px;line-height:1.6;}
+.lt-inuse[hidden]{display:none;}
+.lt-match{margin-left:auto;font-size:11px;font-weight:600;line-height:1.6;border-radius:9px;padding:0 8px;white-space:nowrap;}
+.lt-match.same,.lt-match.close{background:#e6efe8;color:#2d5a38;}
+.lt-match.similar{background:var(--offwhite);color:var(--text-muted);border:1px solid var(--warm-border);}
+.lt-match.none{background:#fff;border:1px solid var(--warm-border);color:var(--orange-dark);}
+/* The card swatches follow the granite and engraving picked above (set as variables on the
+   grid by the script): the stone's own photo, or the frosted panel color, with the lettering
+   in the color that engraving gives it on that stone. */
+.lt-stone{margin:0 12px;border-radius:8px;min-height:132px;display:flex;align-items:center;justify-content:center;padding:14px;text-align:center;overflow:hidden;
+  background:var(--lt-bg,#b7b8b7);background-size:520px;color:var(--lt-ink,#18191b);
+  -webkit-text-stroke:var(--lt-stroke-w,0px) var(--lt-stroke,transparent);paint-order:stroke fill;text-shadow:var(--lt-shadow,none);}
+.lt-preview{width:100%;line-height:1.2;}
+/* Until its look-alike has loaded and been sized, a preview shows nothing rather than the
+   name in the page's own font at the wrong size. */
+.lt-card:not(.lt-ready) .lt-preview{visibility:hidden;}
+.lt-line{display:block;white-space:nowrap;}
+.lt-line + .lt-line{margin-top:4px;}
+.lt-line:empty{display:none;}
+.lt-caps .lt-preview,.lt-preview.lt-upper{text-transform:uppercase;}
+.lt-preview.lt-small{font-variant-caps:small-caps;}
+.lt-none .lt-stone{background:var(--offwhite)!important;color:var(--text-muted);font-size:13.5px;line-height:1.45;}
+.lt-use-row{display:flex;gap:8px;padding:9px 12px 0;}
+.lt-use{flex:1;border:1px solid var(--navy);background:#fff;color:var(--navy-dark);border-radius:7px;padding:6px 10px;font-family:'Source Sans 3',sans-serif;font-size:12.5px;font-weight:600;cursor:pointer;}
+.lt-use:hover{background:var(--navy);color:#fff;}
+.lt-star{border:1px solid var(--warm-border);background:#fff;color:var(--text-muted);border-radius:7px;padding:6px 10px;font-family:'Source Sans 3',sans-serif;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;}
+.lt-star[aria-pressed="true"]{background:#fff;border-color:var(--orange);color:var(--orange-dark);}
+.lt-note{padding:8px 14px 0;font-size:12px;line-height:1.4;color:var(--text-muted);}
+.lt-ref{margin:10px 12px 12px;}
+/* Book strips are wide and short; the website samples are boxier. One height cap keeps a
+   website sample from towering over the preview it explains. */
+.lt-ref img{width:100%;max-height:120px;object-fit:contain;object-position:left center;display:block;border:1px solid var(--rule);border-radius:4px;background:#fff;}
+.lt-ref figcaption{margin-top:4px;font-size:11px;color:var(--text-muted);}
+.lt-fine{max-width:900px;margin-top:16px;font-size:12.5px;line-height:1.5;color:var(--text-muted);}
+#ltSheet{display:none;}
+@media(max-width:1200px){.lt-grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:980px){.lt-main{grid-template-columns:1fr;}.lt-side{position:static;order:-1;}}
+@media(max-width:768px){.lt-grid,.lt-texts.two{grid-template-columns:1fr;}.lt-opts,.lt-opts.dates{grid-template-columns:1fr 1fr;}.lt-opts .lt-font{grid-column:1/-1;}.lt-act-quiet{margin-left:0;}}
+/* Not printed with the page: the grid's look-alikes load only as cards scroll into view.
+   The Print button prints the drawn marker instead, on a sheet of its own. */
+@media print{
+  /* a plain print of the page shows the drawn marker, not the controls or the 62 styles */
+  .lt-bar,.lt-rows,.lt-stone-pick,.lt-eng,.lt-eng-say,.lt-actions,.lt-keep,.lt-gal-head,.lt-grid,.lt-fine,.from,.pcm-legal{display:none!important;}
+  .lt-main{display:block;}
+  .lt-builder{border:0;padding:0;}
+  body.lettering-printing > *:not(#ltSheet){display:none!important;}
+  body.lettering-printing #ltSheet{display:block!important;padding:.45in .5in;}
+  #ltSheet img{display:block;width:100%;height:auto;}
+}

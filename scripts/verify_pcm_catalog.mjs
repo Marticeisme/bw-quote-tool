@@ -1,18 +1,17 @@
-// Gate for pcm-design-catalog.html — the PCM flat-marker design catalog.
+// Gate for the PCM Flat Marker Design Catalog (rewritten 12/22/2026 for the new layout).
 //
-// The page is GENERATED (scripts/pcm_extract.py -> data/pcm-catalog.json ->
+// The pages are GENERATED (scripts/pcm_extract.py -> data/pcm-catalog.json ->
 // scripts/build_pcm_catalog.py), so the interesting failures are not typos: they are a
-// silent drop in what got extracted, a card whose image 404s after a rename, a design
-// whose number never made it onto the card, and the jump box — the one feature the
-// operator asked for by name — quietly not finding a number any more.
+// silent drop in what got extracted, a number that lost its page or its picture, a filter
+// whose count is not what it shows, and the "Go to PCM #" box, the one feature Martice
+// asked for by name, quietly not finding a number any more.
 //
-// Everything is asserted against data/pcm-catalog.json and against the DOM, never
-// against a constant this file also owns, EXCEPT the extraction census: those page
-// ranges and counts are the flat-granite-only ruling written down, and a change in them
-// is exactly what must fail loudly.
+// Sections 1 to 3 hold the data and the image files, as they always did. Section 4 on drives
+// the pages. What a page should show is worked out here from the raw data files, never from
+// catalog/data-pcm.js, so the gate cannot agree with the builder about a shared mistake.
 //
 //   node scripts/verify_pcm_catalog.mjs            # standalone, against localhost
-//   BW_BASE=http://localhost:4040/ node scripts/…  # or a pinned server
+//   BW_BASE=http://localhost:4040/ node scripts/...  # or a pinned server
 //
 // tests/test-pcm-catalog.mjs runs the same checks inside `npm test`.
 import { chromium } from 'playwright';
@@ -23,6 +22,8 @@ import { assertFamilyRegister } from './_no_mis_assert.mjs';
 import { assertServesThisTree } from './served-tree-check.mjs';
 
 export const PAGE = 'pcm-design-catalog.html';
+export const PAGES = ['pcm-design-catalog.html', 'pcm-design.html', 'pcm-compare.html', 'pcm-elements.html',
+                      'pcm-lettering.html', 'pcm-photos.html', 'pcm-sizes.html'];
 export const DATA = 'data/pcm-catalog.json';
 export const TAGS = 'data/pcm-catalog-tags.json';
 export const SUBJECTS = 'data/pcm-subject-tags.json';
@@ -65,23 +66,6 @@ export const ID_NOT_NUM = { id: '1148', num: 1448 };
 export const RELEASED = [2500, 2501, 2503, 2504, 2506, 2508, 2509, 2510,
                          2514, 2515, 2516, 2529];
 
-// Subject probes. Each is a word a family actually says, with what it must reach. The
-// counts are NOT constants this file owns — they are computed from the tag data, so the
-// assertion is "the page agrees with the tagging", and deleting a design's tags fails it.
-//
-// SPOT AUDIT: three designs named here are the eyeball sample. Open the image, look at
-// it, and the tag had better describe what is drawn. 2011-1182 is a single rose stem,
-// 2020-717 is a bugling elk in the pines, 2020-681 is a bagpiper with a celtic cross.
-export const SUBJECT_PROBES = [
-  { q: 'rose', tag: 'rose', mustInclude: ['2011-1182', '2011-1317', '2020-998'] },
-  { q: 'roses', tag: 'rose', note: 'plural lands on the same tag as the singular' },
-  { q: 'elk', tag: 'elk', mustInclude: ['2020-717'] },
-  { q: 'bagpipes', tag: 'bagpipes', mustInclude: ['2020-681'] },
-  { q: 'praying hands', tag: 'praying-hands', mustInclude: ['2011-1135', '2011-2159'] },
-  { q: 'mountains', tag: 'mountain', mustInclude: ['2011-1444', '2020-684'] },
-  { q: 'fishing', tag: 'fishing', mustInclude: ['2011-1123', '2020-706'] },
-];
-
 // The flat-granite-only ruling, as numbers. Neither design book has an upright, slant,
 // bench or bronze section — the only occurrences of those words are in the glossaries,
 // which are outside every range below. "Silver Bronze" in the 2020 captions is a granite
@@ -90,9 +74,10 @@ export const SUBJECT_PROBES = [
 // on that split being right, and a total alone would pass a classification that moved a
 // hundred plates across the line. The 2011 numbers are the BOOK's own printed sections and
 // must never move (216 Individual + 130 Companion). The 2020 numbers are the sprint-23
-// by-looking pass, recorded in data/pcm-2020-family.json.
+// by-looking pass, recorded in data/pcm-2020-family.json; PCM 867 moved from two names to one
+// on 12/22/2026 (one person, one pair of dates).
 export const CENSUS = {
-  '2020': { firstPage: 6, lastPage: 95, designs: 354, single: 241, companion: 113 },
+  '2020': { firstPage: 6, lastPage: 95, designs: 354, single: 242, companion: 112 },
   '2011': { firstPage: 6, lastPage: 94, designs: 346, single: 216, companion: 130 },
   elements: { firstPage: 10, lastPage: 297, cats: 18 },
 };
@@ -108,58 +93,11 @@ export const THEMES = ['Classic', 'Religious', 'Outdoors', 'Floral', 'Misc', 'Ch
                        'Ledgers'];
 
 // PCM 2271 (GREENE) is printed under Companion/Religious on p.74 and again under
-// Companion/Outdoors on p.82 — it carries both a cross and a mountain scene, so the book
-// files it twice. The DATA still carries both rows, because the book does.
-//
-// The PAGE now carries one card. Ruling 2026-08-15 (sprint-23 Track D): the two listings
-// used to land in two different top-level sections, and now they would land a few hundred
-// pixels apart inside one Companion section, which to a family reading it is simply the
-// same design printed twice. Its home is Outdoors, chosen by looking at the plate — the
-// mountain-lake-forest scene fills the upper two-thirds edge to edge and the cross is a
-// small medallion between the name blocks. So 700 catalog rows render 699 plate cards, and
-// both numbers are asserted below.
+// Companion/Outdoors on p.82 of the 2011 book. The DATA carries both rows, because the book
+// does. The catalog shows one card per number, so it is one card.
 export const CROSS_LISTED = {
   '2011-2271': ['Companion Designs / Religious', 'Companion Designs / Outdoors'],
 };
-export const CROSS_LISTED_HOME = { '2011-2271': 'Outdoors' };
-
-// Sample lookups. Each is a real number from a different book / a different element
-// category, so a regression that breaks one index does not hide behind another.
-export const LOOKUPS = [
-  { q: '1183', id: '2011-1183' },
-  { q: 'PCM 728', id: '2020-728' },
-  { q: 'pcm1021', id: '2020-1021' },
-  { q: 'BASS 001', id: 'BASS 001' },
-  { q: 'praying hands 017', id: 'PRAYING HANDS 017' },
-];
-
-// Format / group / category probes. Sprint-12 operator ruling: typing "companion" must
-// show all companion designs. The expected set is COMPUTED OFF data/pcm-catalog.json's own
-// fmt/cat/sub fields — deliberately not off the facet tokens build_pcm_catalog.py writes,
-// so the gate cannot agree with the builder about a shared mistake.
-//
-// Note what "all companion designs" means, because the two readings differ by six cards:
-// 124 designs carry fmt `companion`, and the 2011 book files another SIX under Companion
-// Designs / Ledgers, whose fmt is `ledger` because they are ledgers. They are companion
-// designs — the book says so on the page — so the ruling covers all 130, and `subset` below
-// asserts separately that every one of the 124 is in the 130.
-//
-// UPDATED sprint-23 for the section restructure, keeping the intent and widening what it
-// covers. The old expectation read the word "companion" out of the DATA's fmt/cat/sub,
-// which worked only because the 2011 book prints the word on its own section headings. The
-// 2020 book prints nothing, so its companions were invisible to that test AND to the
-// family typing the word — 113 designs that answer "companion" and never came back. Now
-// the page files every design by family, so the expectation is the family field itself.
-export const FORMAT_PROBES = [
-  { q: 'companion', match: (d) => d.family === 'companion',
-    subset: (d) => d.fmt === 'companion' },
-  { q: 'companions', sameAs: 'companion' },
-  { q: 'individual', match: (d) => /individual/i.test(d.fmt + ' ' + d.cat + ' ' + d.sub) },
-  { q: 'ledger', match: (d) => /ledger/i.test(d.fmt + ' ' + d.cat + ' ' + d.sub) },
-  { q: 'ledgers', sameAs: 'ledger' },
-  { q: 'flat', match: (d) => /flat/i.test(d.fmt + ' ' + d.sub) },
-  { q: 'flat marker', sameAs: 'flat' },
-];
 
 // ---- image headers, read from the bytes ----------------------------------------------
 // Dimensions are asserted against the FILE, not against what the catalog claims and not
@@ -248,11 +186,10 @@ export async function run(ck, base) {
   //
   // First statement in the function, before any ck(), so a wrong-tree run dies loudly
   // instead of emitting a hundred green checks and a plausible-looking cluster of reds.
-  await assertServesThisTree(base, process.cwd(), 'the PCM catalog gate', [PAGE, DATA, TAGS]);
+  await assertServesThisTree(base, process.cwd(), 'the PCM catalog gate', [...PAGES, 'catalog/pcm.js', 'catalog/data-pcm.js', DATA, TAGS]);
 
   const data = JSON.parse(fs.readFileSync(path.resolve(DATA), 'utf8'));
   const tags = JSON.parse(fs.readFileSync(path.resolve(TAGS), 'utf8'));
-  const src = fs.readFileSync(path.resolve(PAGE), 'utf8');
 
   // ---- 1. the extraction census: flat granite only, from the pages we said ----
   for (const book of ['2020', '2011']) {
@@ -727,13 +664,6 @@ export async function run(ck, base) {
       `(${plate.cat} / ${plate.sub}) — the single class is what it says it is`);
   }
 
-  // ---- the source chip the operator removed ----------------------------------------
-  // "source: full-colour proof" sat on every proof card beside the format. Operator,
-  // 2026-08-07: "not helpful to a family". Absence is asserted on the page SOURCE, not
-  // through the DOM, so a chip that renders only under some filter state is still caught.
-  ck(!/source:\s*full-colour proof/i.test(src) && !/data-facet="proof"/.test(src),
-    `the "source: full-colour proof" chip and its facet are gone from the page`);
-
   for (const [dir, cap] of Object.entries(spec.budgets || {})) {
     const { bytes, files } = dirBytes(dir);
     ck(bytes <= cap,
@@ -741,1490 +671,446 @@ export async function run(ck, base) {
       `within the ${(cap / 1e6).toFixed(0)} MB budget`);
   }
 
-  // ---- 3. no prices, and no rendered "MIS" ----
-  assertFamilyRegister(ck, PAGE, src);
-  const body = src.replace(/<!--[\s\S]*?-->/g, '');
-  const money = body.match(/\$\s?[\d,]+(\.\d\d)?/g) || [];
-  ck(money.length === 0,
-    `no prices anywhere on a design-lookup page${money.length ? ' — found ' + money.slice(0, 3) : ''}`);
+  // ---- 3. no prices, no em dashes, no record-keeping words, no website link in a print ----
+  const texts = Object.fromEntries([...PAGES, 'catalog/pcm.js', 'catalog/pcm-lettering.js', 'catalog/pcm.css', 'catalog/pcm-lettering.css']
+    .map((f) => [f, fs.readFileSync(path.resolve(f), 'utf8')]));
+  for (const p of PAGES) {
+    assertFamilyRegister(ck, p, texts[p]);
+    const body = texts[p].replace(/<!--[\s\S]*?-->/g, '').replace(/<style>[\s\S]*?<\/style>/g, '');
+    const money = body.match(/\$\s?[\d,]+(\.\d\d)?/g) || [];
+    ck(money.length === 0, `${p}: no prices on a design-lookup page${money.length ? ' - found ' + money.slice(0, 3) : ''}`);
+    ck(!/—|&mdash;/.test(body), `${p}: no em dashes`);
+    ck(!/advis[eo]r/i.test(body), `${p}: nobody is called an advisor`);
+  }
+  ck(!/—/.test(texts['catalog/pcm.js'].replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '')), 'catalog/pcm.js puts no em dash on a page');
+  ck(!/bonneywatson\.com(?!\W*·)|bwquotetool/i.test((texts['catalog/pcm.js'] + texts['catalog/pcm-lettering.js']).replace(/mmorrison@bonneywatson\.com/g, '')),
+    'no print or saved picture carries a website address');
+  ck(!/\.save\(|persistSavedQuotes|firebase/i.test(PAGES.map((p) => texts[p]).join('') + texts['catalog/pcm.js']), 'the marker pages never touch saved quotes');
 
-  // ---- 4. drive the page ----
+  // ---- 3b. the small card pictures ----
+  // Each one is made from a picture that is already published. A photo-masked plate changes its
+  // bytes when it is masked, so "made from the bytes on disk today" is what keeps every card
+  // masked too.
+  const cardMan = JSON.parse(fs.readFileSync(path.resolve('data/pcm-card-images.json'), 'utf8')).files;
+  const sha16 = (f) => crypto.createHash('sha256').update(fs.readFileSync(path.resolve(f))).digest('hex').slice(0, 16);
+  const cardNames = Object.keys(cardMan);
+  const staleCard = cardNames.filter((n) => sha16(cardMan[n][0]) !== cardMan[n][1]);
+  ck(staleCard.length === 0, `all ${cardNames.length} card pictures were made from the pictures published today, masks included` +
+    (staleCard.length ? ` - ${staleCard.length} stale, e.g. ${staleCard[0]}` : ''));
+  const okDir = /^(pcm-design-images\/20(11|20)|pcm-single-images|pcm-companion-images|pcm-example-images)\/[^/]+$/;
+  ck(cardNames.every((n) => okDir.test(cardMan[n][0])), 'and every one came from a published picture folder');
+  const onDiskCards = [];
+  (function walk(d, pre) { for (const e of fs.readdirSync(path.resolve(d), { withFileTypes: true })) e.isDirectory() ? walk(d + '/' + e.name, pre + e.name + '/') : onDiskCards.push(pre + e.name); })('pcm-card-images', '');
+  ck(onDiskCards.length === cardNames.length && onDiskCards.every((n) => cardMan[n]), `pcm-card-images/ holds exactly those ${onDiskCards.length} files`);
+  const cardSize = cardNames.map((n) => webpInfo(fs.readFileSync(path.resolve('pcm-card-images/' + n))));
+  ck(cardSize.every((i, k) => i && (cardNames[k].startsWith('photos/') ? Math.max(i.w, i.h) === 520 : i.w <= 340 && i.h <= 195 && (i.w === 340 || i.h >= 194))),
+    'every card picture has its card size');
+  const cardBytes = dirBytes('pcm-card-images').bytes;
+  ck(cardBytes < 15e6, `the small pictures weigh ${(cardBytes / 1e6).toFixed(1)} MB, under 15`);
+
+  // ---- 3c. what the catalog must show, from the raw data ----
+  const booksText = JSON.parse(fs.readFileSync(path.resolve('data/pcm-desc-books.json'), 'utf8')).designs;
+  const want = new Map();
+  for (const d of data.designs) {
+    if (want.has(d.num)) { want.get(d.num).pages = `pages ${want.get(d.num).page} and ${d.page}`; continue; }   // 2271, printed twice
+    want.set(d.num, { n: d.num, k: d.family, book: d.book, page: d.page, color: d.color || '', ledger: d.fmt === 'ledger',
+      plate: d.img, old: tags.designTags[d.id], proof: '', upright: false });
+  }
+  for (const c of CLASSES) {
+    for (const p of c.rows) {
+      const m = c.text[c.keyOf(p)], w = want.get(p.num) || { n: p.num, k: c.kind, book: '', color: '', ledger: false, plate: '', old: [] };
+      Object.assign(w, { proof: p.img, upright: p.px[1] > p.px[0], title: m.title, tags: m.tags, lang: m.language || '', famOk: w.k === c.kind });
+      want.set(p.num, w);
+    }
+  }
+  const bookOnly = [...want.values()].filter((w) => !w.proof);
+  for (const w of bookOnly) { const m = booksText[String(w.n)] || {}; Object.assign(w, { title: m.title, tags: m.tags || [], lang: m.language || '', famOk: true }); }
+  const W = [...want.values()];
+  const both = W.filter((w) => w.proof && w.plate);
+  ck(W.length === 988 && both.length === 330 && bookOnly.length === 369, `${W.length} PCM numbers: ${both.length} with a proof and a book drawing, ${bookOnly.length} only in a book (988 / 330 / 369)`);
+  ck(both.every((w) => w.famOk), 'on every one of the 330, the proof and the book agree on one name or two');
+  ck(bookOnly.length === Object.keys(booksText).length && bookOnly.every((w) => w.title && w.tags.length),
+    `data/pcm-desc-books.json titles exactly the ${bookOnly.length} book-only designs`);
+  ck(want.get(867).k === 'single', 'PCM 867 (one person, one pair of dates) is filed for one name');
+
+  // ---- 4. drive the pages ----
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
   const errors = [];
-  page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
-  page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+  const watch = (p, where) => {
+    p.on('pageerror', (e) => errors.push(where + ': ' + e.message));
+    p.on('console', (m) => { if (m.type() === 'error') errors.push(where + ': ' + m.text()); });
+  };
+  const noPrint = () => { window.print = () => { window.__printed = (window.__printed || 0) + 1; window.__title = document.title; }; };
+  await ctx.addInitScript(noPrint);
+  const page = await ctx.newPage();
+  watch(page, 'designs');
+  const open = (q = '') => page.goto(base + PAGE + q, { waitUntil: 'load' });
+  const list = () => page.evaluate(() => window.bwPcm.list());
+  const same = (a, b) => a.length === b.length && [...a].sort((x, y) => x - y).join() === [...b].sort((x, y) => x - y).join();
+  const nums = (f) => W.filter(f).map((w) => w.n);
+  const pdfPages = (buf) => (buf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
   try {
-    await page.goto(base + PAGE, { waitUntil: 'networkidle' });
+    // ---- 4a. one card per number ----
+    await open();
+    const lazy = await page.evaluate(() => ({ cards: document.querySelectorAll('.product-card').length, dom: document.querySelectorAll('*').length }));
+    ck(lazy.cards === 24 && lazy.dom < 1500, `the page opens with 24 cards and ${lazy.dom} elements, not a wall`);
+    while (await page.$('#moreBtn')) await page.evaluate(() => document.getElementById('moreBtn').click());
+    const cards = await page.evaluate(() => [...document.querySelectorAll('.product-card')].map((c) => ({
+      n: +c.dataset.n, num: c.querySelector('.product-price').textContent, kind: c.querySelector('.product-meta').textContent, title: c.querySelector('.product-name').textContent,
+      sub: c.querySelector('.card-sub').textContent, img: c.querySelector('.product-img img').getAttribute('src'), lazy: c.querySelector('.product-img img').loading,
+      href: c.querySelector('.card-link').getAttribute('href'), blank: c.querySelector('.card-link').target, badge: (c.querySelector('.product-gallery-badge') || {}).textContent || '' })));
+    ck(cards.length === 988 && new Set(cards.map((c) => c.n)).size === 988 && same(cards.map((c) => c.n), W.map((w) => w.n)),
+      `"Show more" ends at ${cards.length} cards, one for each PCM number and no number twice`);
+    ck(cards.every((c) => c.num === 'PCM ' + c.n && c.href === 'pcm-design.html?n=' + c.n && c.blank === '_blank'), 'every card shows its number and opens that number\'s page in a new tab');
+    ck(cards.every((c) => c.img === `pcm-card-images/${c.n}.webp` && c.lazy === 'lazy' && cardMan[c.n + '.webp'][0] === (want.get(c.n).proof || want.get(c.n).plate)),
+      'every card has its small picture, loaded as you scroll, made from the color proof where there is one');
+    ck(cards.every((c) => c.title === want.get(c.n).title.replace('colour', 'color')), 'every card carries its written title');
+    ck(cards.every((c) => c.kind === (c.n === 961 ? 'Four names' : want.get(c.n).k === 'single' ? 'One name' : 'Two names')), 'every card says one name or two (PCM 961 says four)');
+    const ups = nums((w) => w.upright);
+    ck(ups.length === 17 && same(cards.filter((c) => c.badge === 'Upright').map((c) => c.n), ups) && same(cards.slice(-17).map((c) => c.n), ups),
+      'the 17 uprights are labeled and come after everything else');
+    ck(nums((w) => w.n >= 1004 && w.n <= 1021).length === 18 && cards.filter((c) => c.n >= 1004 && c.n <= 1021).every((c) => !c.badge), 'the ledgers 1004 to 1021 are not labeled as uprights');
+    const flat = cards.slice(0, -17), firstBook = flat.findIndex((c) => !want.get(c.n).proof);
+    ck(flat.slice(firstBook).every((c) => !want.get(c.n).proof), 'color pictures come first, then the book drawings');
+    await page.selectOption('#sortSelect', 'num');
+    const byNum = (await list()).slice(0, -17);
+    ck(byNum.every((n, i) => !i || n > byNum[i - 1]), 'sorted by PCM number, they run in number order');
 
-    const dom = await page.evaluate(() => {
-      const cards = [...document.querySelectorAll('.design-card')];
-      return {
-        designs: cards.length,
-        noImg: cards.filter((c) => !c.querySelector('.product-img img[src]')).length,
-        noNum: cards.filter((c) => !/^PCM \d+$/.test(
-          (c.querySelector('.pcm-number') || {}).textContent || '')).length,
-        numMismatch: cards.filter((c) =>
-          (c.querySelector('.pcm-number') || {}).textContent !== 'PCM ' + c.dataset.num).length,
-        groups: [...document.querySelectorAll('.group[data-group-cat]')].map((g) => [
-          g.dataset.groupCat + ' / ' + g.dataset.groupSub,
-          g.querySelectorAll('.design-card').length,
-          +g.querySelector('.group-count').textContent,
-        ]),
-        elCats: [...document.querySelectorAll('.el-cat')].map((e) => [
-          e.dataset.elCat, +e.querySelector('.el-count').textContent]),
-        cardTags: cards.map((c) => [c.dataset.id, c.dataset.tags || '']),
-        count: document.getElementById('filterCount').textContent,
-        photos: document.querySelectorAll('.photo-card').length,
-        refs: document.querySelectorAll('.reference-card').length,
-        proofCards: [...document.querySelectorAll('.proof-card')].map((c) => ({
-          id: c.dataset.id,
-          kind: c.dataset.kind,
-          num: c.dataset.num,
-          printed: (c.querySelector('.pcm-number') || {}).textContent || '',
-          img: !!c.querySelector('.product-img img[src]'),
-          facets: c.dataset.facets || '',
-          tags: c.dataset.tags || '',
-          title: ((c.querySelector('.proof-title') || {}).textContent || '').trim(),
-          desc: ((c.querySelector('.proof-desc') || {}).textContent || '').trim(),
-          chips: [...c.querySelectorAll('.tag[data-tag]')].map((t) => t.dataset.tag),
-        })),
-        proofsPill: (document.getElementById('proofsCount') || {}).textContent,
-        singlesPill: (document.getElementById('singlesCount') || {}).textContent,
-        // Section ORDER, read off the live document rather than off the source string, so
-        // a section that exists but renders somewhere else still fails.
-        sectionOrder: [...document.querySelectorAll('.section-wrap[id]')].map((s) => s.id),
-        firstBookGroup: (document.querySelector('.group[data-group-cat]') || {}).id,
-        // The proofs-before-plates ruling, at the new geometry: it is now true INSIDE each
-        // section rather than once across the top of the page. For each section, its proof
-        // panel must precede that section's OWN first plate group.
-        panelBeforeBooks: [['singles', 'single'], ['proofs', 'companion']].map(([k, fam]) => {
-          const p = document.getElementById('group-' + k);
-          const g = document.querySelector(`.group[data-group-family="${fam}"]`);
-          return !!(p && g &&
-            (p.compareDocumentPosition(g) & Node.DOCUMENT_POSITION_FOLLOWING));
-        }),
-        // …and the sections must not interleave: everything single comes before everything
-        // companion. Reading the family off every .group in document order says so in one
-        // string, so a group that rendered into the wrong section is named, not averaged.
-        familyRun: [...document.querySelectorAll('.group[data-group-family], #group-singles, #group-proofs')]
-          .map((g) => g.dataset.groupFamily ||
-                      (g.id === 'group-singles' ? 'single' : 'companion')),
-        bookOptions: [...document.querySelectorAll('#bookFilter option')]
-          .map((o) => [o.value, o.textContent.trim()]),
-        catOptions: [...document.querySelectorAll('#catFilter optgroup')].map((g) => [
-          g.label, [...g.querySelectorAll('option')].map((o) => o.value)]),
-        sectionHeads: [...document.querySelectorAll('.section-wrap > .section-head')]
-          .map((h) => h.textContent.trim()),
-      };
+    // ---- 4b. every filter's count is what it shows ----
+    await open();
+    const opts = await page.evaluate(() => {
+      document.querySelectorAll('#facets [data-all]').forEach((b) => b.click());
+      return [...document.querySelectorAll('#facets .facet')].map((f) => ({ k: f.dataset.key, open: !f.classList.contains('cr-closed'),
+        o: [...f.querySelectorAll('.facet-opt')].map((l) => [l.querySelector('input').value, +l.querySelector('.facet-opt-count').textContent]) }));
     });
-
-    // PLATE_CARDS, not row count: the cross-listed plate is one card for two rows since
-    // sprint-23. Derived from the data's own ids so it cannot go stale, and cross-checked
-    // against CROSS_LISTED_HOME so a NEW cross-listing has to be ruled on rather than
-    // silently absorbed by an arithmetic that already tolerates one.
-    const PLATE_CARDS = new Set(data.designs.map((d) => d.id)).size;
-    ck(data.designs.length - PLATE_CARDS === Object.keys(CROSS_LISTED_HOME).length,
-      `${data.designs.length} catalog rows are ${PLATE_CARDS} distinct designs, and all ` +
-      `${data.designs.length - PLATE_CARDS} repeat(s) have a ruled home in CROSS_LISTED_HOME`);
-    ck(dom.designs === PLATE_CARDS,
-      `${dom.designs} design cards in the DOM, ${PLATE_CARDS} distinct designs in the data`);
-    ck(dom.noImg === 0, `every design card carries an image (${dom.noImg} without)`);
-    ck(dom.noNum === 0, `every design card shows a "PCM ####" number (${dom.noNum} without)`);
-    ck(dom.numMismatch === 0,
-      `every printed number matches its card's data (${dom.numMismatch} disagree)`);
-    // The card's tags must be exactly the resolved tags — not merely non-empty. This is
-    // the check that fails when a design's tags are deleted from the curated file and the
-    // page is rebuilt: the card goes blank while the data still names the design.
-    const tagDrift = dom.cardTags.filter(([id, on]) =>
-      on !== (tags.designTags[id] || []).join(' '));
-    ck(tagDrift.length === 0,
-      `every card's tags match data/pcm-catalog-tags.json` +
-      (tagDrift.length ? ` — ${tagDrift.length} disagree, e.g. ${tagDrift[0][0]}` : ''));
-    ck(dom.cardTags.every(([, on]) => on.trim().length > 0),
-      `no design card ships with an empty tag list`);
-
-    ck(dom.photos === data.photos.length,
-      `${dom.photos} example photos rendered (${data.photos.length} in the data)`);
-    ck(dom.refs === data.reference.length,
-      `${dom.refs} reference plates rendered (${data.reference.length} in the data)`);
-
-    // ---- 4b. two design sections, proofs leading each one ----------------------------
-    // Operator ruling 2026-08-15: TWO top-level design sections, single then companion,
-    // ahead of Elements / Examples / Reference. Inside each, the 2026-08-07 ruling still
-    // holds — the full-colour proofs come before the book plates, because they are the
-    // clearest pictures of the artwork we have. Order is the ruling; a section that merely
-    // EXISTS satisfies nothing.
-    // sec-lettering (Try Your Lettering, 2026-10-27) sits just before the reference plates,
-    // which include PCM's printed font pages. tests/test-pcm-lettering.mjs owns its checks.
-    const wantOrder = ['sec-single', 'sec-single-proofs', 'sec-companion',
-                       'sec-companion-proofs', 'sec-elements', 'sec-examples',
-                       'sec-lettering', 'sec-reference'];
-    ck(JSON.stringify(dom.sectionOrder) === JSON.stringify(wantOrder),
-      `the page's sections run ${dom.sectionOrder.join(' > ')}`);
-    ck(JSON.stringify(dom.sectionHeads.slice(0, 2)) ===
-       JSON.stringify(SECTIONS.map((s) => s.label)),
-      `the two design sections are headed ${dom.sectionHeads.slice(0, 2).join(' then ')}`);
-    ck(dom.panelBeforeBooks.every(Boolean),
-      `each section's proof panel CARDS come before that section's own first plate group, ` +
-      `not just its heading (single ${dom.panelBeforeBooks[0]}, ` +
-      `companion ${dom.panelBeforeBooks[1]})`);
-    // Single ... single, then companion ... companion. No interleaving, both present.
-    const run = dom.familyRun;
-    const split = run.lastIndexOf('single');
-    ck(run.length > 2 && run.slice(0, split + 1).every((f) => f === 'single') &&
-       run.slice(split + 1).every((f) => f === 'companion') && run.includes('companion'),
-      `the ${run.length} design groups run ${split + 1} single then ` +
-      `${run.length - split - 1} companion, with no interleaving`);
-
-    // ---- the proof cards on the page, against the data, both directions ----
-    for (const c of CLASSES) {
-      const mine = dom.proofCards.filter((x) => x.kind === c.kind);
-      ck(mine.length === c.rows.length,
-        `${mine.length} ${c.kind} proof cards rendered (${c.rows.length} in the data)`);
-      const pill = c.kind === 'single' ? dom.singlesPill : dom.proofsPill;
-      ck(pill === String(c.rows.length),
-        `the ${c.kind} panel pill says ${pill} (data says ${c.rows.length})`);
-
-      // Keyed by the class's OWN key, so a singles regression that collapsed "1148" and
-      // "1148-2" onto one card fails here rather than passing a number-based count.
-      const domKeys = new Set(mine.map((x) => x.id));
-      const wantKeys = c.rows.map((r) => `${c.kind === 'single' ? 'sp' : 'cp'}-${c.keyOf(r)}`);
-      const keyDrift = wantKeys.filter((k) => !domKeys.has(k));
-      ck(keyDrift.length === 0 && domKeys.size === wantKeys.length,
-        `every ${c.kind} proof in the data has its own card and no card invents one` +
-        (keyDrift.length ? ` — missing ${keyDrift.slice(0, 4).join(', ')}` : ''));
-      ck(mine.every((x) => x.img),
-        `every ${c.kind} proof card carries an image ` +
-        `(${mine.filter((x) => !x.img).length} without)`);
-
-      // THE NUMBER SHOWN IS `num`, NEVER THE FILE ID. Asserted against the catalog row's
-      // num, and separately against the one pinned design where the two differ.
-      const numByKey = new Map(c.rows.map((r) =>
-        [`${c.kind === 'single' ? 'sp' : 'cp'}-${c.keyOf(r)}`, r.num]));
-      const wrongNum = mine.filter((x) => x.printed !== 'PCM ' + numByKey.get(x.id));
-      ck(wrongNum.length === 0,
-        `every ${c.kind} proof card prints the design number PCM served, not its file id ` +
-        (wrongNum.length
-          ? `— ${wrongNum.length} disagree, e.g. ${wrongNum[0].id} shows "${wrongNum[0].printed}"`
-          : `(${mine.length} checked)`));
-
-      // The facet is what makes the sprint-12 format ruling hold for classes that have no
-      // fmt/cat/sub of their own. Checked on the card, not only in a search result, so a
-      // card that lost it is named rather than merely making a count wrong.
-      const noFacet = mine.filter((x) => !new RegExp(`\\b${c.kind}\\b`).test(x.facets));
-      ck(noFacet.length === 0,
-        `every ${c.kind} proof card carries the "${c.kind}" search facet` +
-        (noFacet.length ? ` — ${noFacet.length} without, e.g. PCM ${noFacet[0].num}` : ''));
-
-      // The real text. Non-empty on the CARD, matching the curated file, and the chips
-      // drawn from the shared vocabulary — a card whose description silently emptied is
-      // the failure a length check on the JSON file would never see.
-      const blankCard = mine.filter((x) => !x.title || !x.desc);
-      ck(blankCard.length === 0,
-        `every ${c.kind} proof card shows a title and a one-sentence description` +
-        (blankCard.length ? ` — ${blankCard.length} blank, e.g. ${blankCard[0].id}` : ''));
-      const textDrift = mine.filter((x) => {
-        const t = c.text[x.id.replace(/^(sp|cp)-/, '')];
-        return !t || t.title !== x.title || t.desc !== x.desc;
-      });
-      ck(textDrift.length === 0,
-        `every ${c.kind} card's words are the curated ones from ${c.desc}` +
-        (textDrift.length ? ` — ${textDrift.length} disagree, e.g. ${textDrift[0].id}` : ''));
-      const chipDrift = mine.filter((x) => {
-        const t = c.text[x.id.replace(/^(sp|cp)-/, '')];
-        return !t || t.tags.join(' ') !== x.chips.join(' ') ||
-               x.tags !== t.tags.join(' ');
-      });
-      ck(chipDrift.length === 0,
-        `every ${c.kind} card draws its tag chips from its curated tags` +
-        (chipDrift.length ? ` — ${chipDrift.length} disagree, e.g. ${chipDrift[0].id}` : ''));
-      const outOfVocab = [...new Set(mine.flatMap((x) => x.chips))]
-        .filter((t) => !vocabulary[t]);
-      ck(outOfVocab.length === 0,
-        `every ${c.kind} tag chip is a term from the shared vocabulary` +
-        (outOfVocab.length ? ` — stray ${outOfVocab.slice(0, 4).join(', ')}` : ''));
-      ck(mine.every((x) => x.chips.length > 0),
-        `no ${c.kind} proof card ships with an empty tag row`);
+    ck(opts.map((f) => f.k).join() === 'k,s,b,h,c' && opts.find((f) => f.k === 'c').open === false, 'the groups run names, subject, picture, shape, granite, and granite starts closed at the bottom');
+    ck(opts.find((f) => f.k === 's').o.length === 30, 'the subject list has its 30 subjects');
+    const truth = {
+      'One name': (w) => w.k === 'single', 'Two names': (w) => w.k === 'companion',
+      'Full-color proof': (w) => w.proof, '2020 design book': (w) => w.book === '2020', '2011 design book': (w) => w.book === '2011',
+      Upright: (w) => w.upright, Ledger: (w) => w.ledger, 'Flat marker': (w) => !w.upright && !w.ledger };
+    let wrong = [], untrue = [], clicked = 0;
+    for (const f of opts) for (const [v, n] of f.o) {
+      const got = await page.evaluate(([k, v]) => {
+        document.querySelectorAll('#facets [data-all][aria-expanded=false]').forEach((b) => b.click());
+        const i = [...document.querySelectorAll(`#facets input[data-f="${k}"]`)].find((x) => x.value === v);
+        i.click();
+        const out = { list: window.bwPcm.list(), said: document.getElementById('filterCount').textContent, chip: document.getElementById('crChips').textContent, cards: document.querySelectorAll('.product-card').length, btn: document.getElementById('pn').textContent };
+        document.querySelector('#crChips .clear').click();
+        return out;
+      }, [f.k, v]);
+      clicked++;
+      if (got.list.length !== n || !got.said.startsWith(n.toLocaleString('en-US') + ' ') || got.cards !== Math.min(24, n) || got.btn !== String(n) || !got.chip.includes(v)) wrong.push(`${v}: ${n} vs ${got.list.length}`);
+      const t = truth[v] || (f.k === 'c' ? (w) => w.color === v : null);
+      if (t && !same(got.list, nums(t))) untrue.push(v);
     }
-    // No card anywhere still wears the removed chip.
-    ck(!dom.proofCards.some((c) => /\bproof\b/.test(c.facets)),
-      `no proof card carries the removed "proof" facet`);
-    // The twelve released proofs are on the page, by number, not merely in the data.
-    const domCompNums = new Set(dom.proofCards.filter((c) => c.kind === 'companion')
-      .map((c) => +c.num));
-    const relOffPage = RELEASED.filter((n) => !domCompNums.has(n));
-    ck(relOffPage.length === 0,
-      `all ${RELEASED.length} released proofs have a card on the page` +
-      (relOffPage.length ? ` — missing ${relOffPage.join(', ')}` : ''));
-
-    // ---- the design-book dropdown: books for plates, proof SETS for proofs ----
-    // Book identity survives in exactly two places now, and this is one of them (the other
-    // is the detail panel's Book row). The values are unchanged; the two proof labels were
-    // reworded because "Single marker designs" is now the name of a whole SECTION, and a
-    // dropdown option reading the same words while showing only 372 proofs out of 829
-    // single designs is a straightforward lie about what it does.
-    ck(JSON.stringify(dom.bookOptions.map((o) => o[0])) ===
-       JSON.stringify(['', '2020', '2011', 'single-proofs', 'companion-proofs']),
-      `the design-book dropdown offers both books and both proof sets ` +
-      `(${dom.bookOptions.map((o) => o[1]).join(' | ')})`);
-    const collide = dom.bookOptions.filter((o) =>
-      SECTIONS.some((s) => s.label.toLowerCase() === o[1].toLowerCase()));
-    ck(collide.length === 0,
-      `no book-dropdown option is worded as a section name` +
-      (collide.length ? ` — "${collide[0][1]}" collides` : ''));
-
-    // ---- catFilter carries both levels of the new axis ----
-    ck(JSON.stringify(dom.catOptions.map((g) => g[0])) === JSON.stringify(['Section', 'Theme']),
-      `the category dropdown groups its options as Section then Theme ` +
-      `(${dom.catOptions.map((g) => g[0]).join(', ') || 'no optgroups'})`);
-    ck(JSON.stringify((dom.catOptions[0] || [])[1]) ===
-       JSON.stringify(SECTIONS.map((s) => s.label)),
-      `…offering both sections (${((dom.catOptions[0] || [])[1] || []).join(', ')})`);
-    const wantThemes = THEMES.filter((t) => data.designs.some((d) => d.theme === t));
-    ck(JSON.stringify((dom.catOptions[1] || [])[1]) === JSON.stringify(wantThemes),
-      `…and every theme the data uses, in order ` +
-      `(${((dom.catOptions[1] || [])[1] || []).join(', ')})`);
-
-    // ---- group counts: stated pill == cards present == the data's own census ----
-    // Expected census is derived HERE from data.designs' family/theme, not read out of
-    // data.designSections, so a bad designSections and a bad page cannot agree with each
-    // other. The cross-listed plate is subtracted from the theme it is not filed under.
-    const wantGroups = new Map();
-    const seenId = new Set();
-    for (const d of data.designs) {
-      const theme = CROSS_LISTED_HOME[d.id] || d.theme;
-      if (seenId.has(d.id)) continue;
-      seenId.add(d.id);
-      const label = (SECTIONS.find((s) => s.family === d.family) || {}).label;
-      const k = label + ' / ' + theme;
-      wantGroups.set(k, (wantGroups.get(k) || 0) + 1);
-    }
-    for (const [name, actual, stated] of dom.groups) {
-      const fromData = wantGroups.get(name);
-      ck(actual === stated && actual === fromData,
-        `${name}: ${actual} cards, pill says ${stated}, data says ${fromData}`);
-    }
-    ck(dom.groups.length === wantGroups.size,
-      `every non-empty section/theme pair has a group on the page ` +
-      `(${dom.groups.length} rendered, ${wantGroups.size} expected)`);
-    const domGroupTotal = dom.groups.reduce((s, g) => s + g[1], 0);
-    const crossExtra = data.designs.length - new Set(data.designs.map((d) => d.id)).size;
-    ck(domGroupTotal === data.designs.length - crossExtra &&
-       crossExtra === Object.keys(CROSS_LISTED_HOME).length,
-      `the groups account for every design exactly once ` +
-      `(${domGroupTotal} cards = ${data.designs.length} rows minus ${crossExtra} cross-listed)`);
-    // …and the two sections' own totals add back up to that.
-    const domBySection = {};
-    for (const [name, actual] of dom.groups) {
-      const lab = name.split(' / ')[0];
-      domBySection[lab] = (domBySection[lab] || 0) + actual;
-    }
-    ck(Object.values(domBySection).reduce((a, b) => a + b, 0) === domGroupTotal &&
-       SECTIONS.every((s) => domBySection[s.label] > 0),
-      `section plate totals: ` +
-      SECTIONS.map((s) => `${s.label} ${domBySection[s.label]}`).join(', ') +
-      ` (sum ${domGroupTotal})`);
-
-    for (const [name, stated] of dom.elCats) {
-      ck(stated === data.elementCats[name],
-        `element category ${name}: pill says ${stated}, data says ${data.elementCats[name]}`);
-    }
-
-    // ---- 5. the jump box — the whole point of the page ----
-    for (const { q, id } of LOOKUPS) {
-      await page.fill('#pcmJump', q);
-      await page.waitForTimeout(220);
-      const hit = await page.evaluate(() => {
-        const f = document.querySelector('.flash');
-        return { id: f && f.dataset.id, note: document.getElementById('jumpNote').textContent };
-      });
-      ck(hit.id === id, `"${q}" jumps to ${id}` + (hit.id === id ? '' : ` — landed on ${hit.id}`));
-    }
-    // A number the design books never printed has no plate to land on; the jump falls
-    // through to the proof, which is the only card that answers for it. Checked with a
-    // number taken from the data, not typed here, so it cannot go stale.
-    await page.fill('#pcmJump', String(proofOnly[0]));
-    await page.waitForTimeout(240);
-    const proofJump = await page.evaluate(() => {
-      const f = document.querySelector('.flash');
-      return { num: f && f.dataset.num, proof: !!(f && f.classList.contains('proof-card')) };
+    ck(wrong.length === 0, `all ${clicked} filters show exactly as many designs as they promise` + (wrong.length ? ' - ' + wrong.slice(0, 4).join('; ') : ''));
+    ck(untrue.length === 0, 'and names, picture, shape and granite match the books and proofs' + (untrue.length ? ' - ' + untrue.join(', ') : ''));
+    const combo = await page.evaluate(() => {
+      const pick = (k, v) => [...document.querySelectorAll(`#facets input[data-f="${k}"]`)].find((x) => x.value === v).click();
+      pick('k', 'Two names');
+      const said = +[...document.querySelectorAll('#facets .facet-opt')].find((l) => l.querySelector('input').value === 'Roses').querySelector('.facet-opt-count').textContent;
+      pick('s', 'Roses');
+      return { said, got: window.bwPcm.list(), url: location.search };
     });
-    ck(proofJump.proof && +proofJump.num === proofOnly[0],
-      `jumping to ${proofOnly[0]} lands on its companion proof card ` +
-      `(got ${proofJump.num}, proof-card ${proofJump.proof})`);
-    // …and a number that IS a plate still lands on the plate, not on the proof: the book
-    // plate is the canonical record and the proof is the second picture of it.
-    const overlapNum = alsoAPlate[0];
-    await page.fill('#pcmJump', String(overlapNum));
-    await page.waitForTimeout(240);
-    const plateFirst = await page.evaluate(() => {
-      const f = document.querySelector('.flash');
-      return { id: f && f.dataset.id, proof: !!(f && f.classList.contains('proof-card')) };
-    });
-    ck(!plateFirst.proof && /^\d{4}-/.test(plateFirst.id || ''),
-      `jumping to ${overlapNum} — a number that is both — lands on the book plate ` +
-      `(${plateFirst.id}), with the proof reachable under "companion"`);
+    ck(combo.said === combo.got.length && combo.got.every((n) => want.get(n).k === 'companion' && [...want.get(n).tags, ...want.get(n).old || []].includes('rose')),
+      `two filters together: the count beside Roses was ${combo.said} and ${combo.got.length} two-name rose designs show`);
+    await page.reload({ waitUntil: 'load' });
+    ck(same(await list(), combo.got), 'a reload keeps the filters (they are in the address)');
+    // the 369 use the new tags alone: these four were under the wrong subject with the old ones
+    const subj = async (s) => { await open('?s=' + encodeURIComponent(s)); return list(); };
+    ck(!(await subj('Children and babies')).includes(883) && !(await subj('Military and flags')).includes(883) && !(await subj('Asian designs')).includes(778) && !(await subj('Farming')).includes(921),
+      'the old wrong tags are gone: 883 is not military, 778 is not a dragon, 921 is not wheat');
 
-    await page.fill('#pcmJump', '999999');
-    await page.waitForTimeout(200);
-    const missNote = await page.textContent('#jumpNote');
-    ck(/No design or element numbered/.test(missNote),
-      `an unknown number says so instead of failing silently ("${missNote}")`);
-    await page.fill('#pcmJump', '');
-
-    // ---- 6. search, including into an unopened element category ----
-    await page.fill('#searchInput', 'salmon');
-    await page.waitForTimeout(320);
-    const salmon = await page.evaluate(() => ({
-      count: document.getElementById('filterCount').textContent,
-      visible: [...document.querySelectorAll('.el-cat:not([hidden]) .element-card')]
-        .filter((c) => c.style.display !== 'none').map((c) => c.dataset.id),
-    }));
-    const expectSalmon = data.elements.filter((e) => /salmon/i.test(e.code)).length;
-    ck(salmon.visible.length === expectSalmon && expectSalmon > 0,
-      `searching "salmon" reveals ${salmon.visible.length} elements from a category that ` +
-      `was never opened (${expectSalmon} exist)`);
-
-    // ---- 6b. SUBJECT search — "if i type in rose or flowers it should show me all the
-    // pcm designs and elements that have roses or flowers" ----
-    const shownFor = async (q) => {
-      await page.fill('#searchInput', q);
-      await page.waitForTimeout(340);
-      return page.evaluate(() => ({
-        designs: [...document.querySelectorAll('.design-card')]
-          .filter((c) => c.style.display !== 'none').map((c) => c.dataset.id),
-        elements: [...document.querySelectorAll('.el-cat:not([hidden]) .element-card')]
-          .filter((c) => c.style.display !== 'none').map((c) => c.dataset.id),
-        elementCount: (document.getElementById('filterCount').textContent
-          .match(/([\d,]+) elements/) || [, '0'])[1].replace(/,/g, ''),
-        proofs: [...document.querySelectorAll('.companion-card')]
-          .filter((c) => c.style.display !== 'none').map((c) => +c.dataset.num),
-        singles: [...document.querySelectorAll('.single-card')]
-          .filter((c) => c.style.display !== 'none').map((c) => c.dataset.id),
-        proofsPill: (document.getElementById('proofsCount') || {}).textContent,
-        singlesPill: (document.getElementById('singlesCount') || {}).textContent,
-        // Each proof panel's own intro block. Since sprint-23 the proof panels sit
-        // INSIDE a design section, so the thing that must fold away when nothing matches
-        // is the panel's own note -- the section head above it still covers the plates.
-        proofsSectionHidden: !!(document.getElementById('sec-companion-proofs') || {}).hidden,
-        singlesSectionHidden: !!(document.getElementById('sec-single-proofs') || {}).hidden,
-        proofChips: [...document.querySelectorAll('.proof-card')]
-          .filter((c) => c.style.display !== 'none')
-          .map((c) => [...c.querySelectorAll('.tag.hit')].map((t) => t.textContent.trim())),
-        chips: [...document.querySelectorAll('.design-card')]
-          .filter((c) => c.style.display !== 'none')
-          .map((c) => [...c.querySelectorAll('.tag.hit')].map((t) => t.dataset.tag)),
-      }));
-    };
-
-    const counts = {};
-    for (const probe of SUBJECT_PROBES) {
-      const got = await shownFor(probe.q);
-      counts[probe.q] = got.designs.length;
-      const expectDesigns = taggedWith(probe.tag);
-      const missingDesign = expectDesigns.filter((id) => !got.designs.includes(id));
-      ck(missingDesign.length === 0,
-        `"${probe.q}" returns all ${expectDesigns.length} designs tagged ${probe.tag}` +
-        (missingDesign.length ? ` — missing ${missingDesign.slice(0, 3).join(', ')}` : ''));
-
-      const expectEls = data.elements.filter((e) =>
-        (tags.elementStemTags[stemOf(e.code)] || []).includes(probe.tag)).length;
-      ck(expectEls === 0 || +got.elementCount >= expectEls,
-        `"${probe.q}" also reaches the ${expectEls} elements tagged ${probe.tag} ` +
-        `(${got.elementCount} elements shown)`);
-
-      for (const id of probe.mustInclude || []) {
-        ck(got.designs.includes(id), `"${probe.q}" finds ${id}`);
-      }
-      const chipped = got.chips.filter((c) => c.length).length;
-      ck(chipped > 0 && chipped >= Math.min(got.designs.length, expectDesigns.length),
-        `"${probe.q}" shows WHY it matched — ${chipped} of ${got.designs.length} cards ` +
-        `light a tag chip`);
+    // ---- 4c. search ----
+    await open();
+    const find = async (q) => { await page.fill('#searchInput', q); return list(); };
+    const has = (w, t) => (w.tags || []).includes(t) || (w.old || []).includes(t);
+    for (const [q, t, must] of [['rose', 'rose', [1182, 1317, 998]], ['roses', 'rose', [1182]], ['elk', 'elk', [716, 869]], ['bagpipes', 'bagpipes', [681]], ['praying hands', 'praying-hands', [1135, 2159]], ['mountains', 'mountain', [1444, 684]], ['fishing', 'fishing', [1123, 706]]]) {
+      const got = await find(q), need = nums((w) => (w.tags || []).includes(t));
+      ck(need.length > 0 && need.every((n) => got.includes(n)) && must.every((n) => got.includes(n)), `"${q}" finds all ${need.length} designs tagged ${t} (${got.length} in all)`);
     }
-    ck(counts['roses'] === counts['rose'],
-      `"roses" and "rose" return the same ${counts['rose']} designs (plural tolerated)`);
-    ck(counts['mountains'] > 0, `"mountains" returns ${counts['mountains']} designs`);
+    const flowers = await find('flowers'), roses = await find('rose');
+    ck(flowers.length > roses.length && nums((w) => (w.tags || []).includes('lily')).every((n) => flowers.includes(n)), `"flowers" is wider than "rose" (${flowers.length} and ${roses.length})`);
+    const car = await find('car');
+    ck(car.length > 0 && car.every((n) => { const w = want.get(n), m = (w.proof ? CLASSES.map((c) => c.rows.filter((r) => r.num === n).map((r) => c.text[c.keyOf(r)].desc)[0]).find(Boolean) : booksText[n].desc) || ''; return has(w, 'car') || has(w, 'hot-rod') || has(w, 'race-car') || /\bcars?\b/i.test(w.title + ' ' + m); }),
+      `"car" brings back cars, never cardinals or cards (${car.length})`);
+    ck(same(await find('companion'), nums((w) => w.k === 'companion')) && same(await find('companions'), nums((w) => w.k === 'companion')) && same(await find('two names'), nums((w) => w.k === 'companion')), '"companion", "companions" and "two names" find every two-name design and nothing else');
+    ck(same(await find('single'), nums((w) => w.k === 'single')) && same(await find('one name'), nums((w) => w.k === 'single')), '"single" and "one name" find every one-name design, not "a single rose"');
+    ck(same(await find('ledgers'), nums((w) => w.ledger)), '"ledgers" finds the 24 ledgers');
+    const viet = await find('vietnamese');
+    ck(nums((w) => w.lang === 'vietnamese').length > 0 && nums((w) => w.lang === 'vietnamese').every((n) => viet.includes(n)), '"vietnamese" finds every design with Vietnamese lettering');
+    const cat = await find('cat');
+    ck(cat.length > 0 && !cat.some((n) => /^Cat.s Eye$/.test(want.get(n).color) && !has(want.get(n), 'cat') && !/\bcat/i.test((booksText[n] || {}).desc || '')), `"cat" finds cats, not the granite called Cat's Eye (${cat.length})`);
+    ck(same(await find("Cat's Eye"), nums((w) => /^Cat.s Eye$/.test(w.color))), 'a granite found by its whole name');
+    const cr = await find('companion rose');
+    ck(cr.length > 0 && cr.every((n) => want.get(n).k === 'companion' && roses.includes(n)), `two words narrow: "companion rose" (${cr.length})`);
+    ck((await find('PCM 1183')).join() === '1183', 'a number works in the search box too');
+    ck((await find('anglers')).length > 0, 'a family\'s own word ("anglers") reaches the fishing designs');
+    ck((await find('zzqqxx')).length === 0 && await page.isVisible('#crEmpty') && await page.isDisabled('#printThese'), 'a search nothing answers says so and offers a way back');
+    await page.click('#crEmptyClear');
+    ck((await list()).length === 988 && await page.isHidden('#crEmpty'), '"Clear all" brings everything back');
 
-    const flowers = await shownFor('flowers');
-    ck(flowers.designs.length > counts['rose'],
-      `"flowers" is strictly wider than "rose" on the page ` +
-      `(${flowers.designs.length} vs ${counts['rose']} designs)`);
-    const roseAgain = new Set(taggedWith('rose'));
-    ck([...roseAgain].every((id) => flowers.designs.includes(id)),
-      `"flowers" still includes every rose design (${roseAgain.size})`);
-
-    // A synonym that crosses vocabularies: nobody tagged a design "army", but the
-    // element book names 15 of them, and "army" must reach the military ornaments.
-    const army = await shownFor('army');
-    const armyEls = data.elements.filter((e) =>
-      (tags.elementStemTags[stemOf(e.code)] || []).includes('military')).length;
-    ck(+army.elementCount >= armyEls && armyEls > 0,
-      `"army" reaches the ${armyEls} military elements (${army.elementCount} shown)`);
-
-    // Number lookup must survive the subject layer — it is the page's first job.
-    const byNumber = await shownFor('1183');
-    ck(byNumber.designs.length === 1 && byNumber.designs[0] === '2011-1183',
-      `typing a number still narrows to that one design (got ${byNumber.designs.join(', ')})`);
-    // …and so must a category word.
-    const byCat = await shownFor('religious');
-    const religiousInData = data.designs.filter((d) => d.sub === 'Religious').length;
-    ck(byCat.designs.length >= religiousInData,
-      `the category word "religious" still returns its ${religiousInData} designs ` +
-      `(${byCat.designs.length} shown)`);
-
-    // ---- 6c. FORMAT / CATEGORY search — "typing companion must show all companion
-    // designs". Both sides are computed: the expected set from the catalog's own
-    // fmt/cat/sub, the actual from the rendered page. ----
-    const fmtCounts = {};
-    for (const probe of FORMAT_PROBES) {
-      const got = await shownFor(probe.q);
-      const ref = probe.sameAs
-        ? FORMAT_PROBES.find((p) => p.q === probe.sameAs)
-        : probe;
-      const expect = data.designs.filter(ref.match).map((d) => d.id);
-      const expectSet = new Set(expect);
-      const gotSet = new Set(got.designs);
-      fmtCounts[probe.q] = got.designs.length;
-      const missingIds = [...expectSet].filter((id) => !gotSet.has(id));
-      const extraIds = [...gotSet].filter((id) => !expectSet.has(id));
-      ck(missingIds.length === 0 && extraIds.length === 0,
-        // Sets, not row counts: 2011-2271 is cross-listed, so 243 companion ROWS in the
-        // data are 242 distinct designs and — since sprint-23 places it once — 242 cards.
-        `"${probe.q}" returns exactly the ${expectSet.size} distinct designs the data ` +
-        `files as ${ref.q} — ${expect.length} rows, ${got.designs.length} cards (got ${gotSet.size}` +
-        (missingIds.length ? `, missing ${missingIds.slice(0, 3).join(', ')}` : '') +
-        (extraIds.length ? `, extra ${extraIds.slice(0, 3).join(', ')}` : '') + ')');
-      if (ref.subset) {
-        const sub = data.designs.filter(ref.subset).map((d) => d.id);
-        ck(sub.every((id) => gotSet.has(id)),
-          `"${probe.q}" includes every one of the ${new Set(sub).size} distinct designs ` +
-          `(${sub.length} rows) whose format is literally ${ref.q}`);
-      }
-      // Every hit must say WHY: a lit chip on each returned card.
-      const lit = got.chips.filter((c) => c.length).length;
-      ck(lit === got.designs.length && lit > 0,
-        `"${probe.q}" lights an explanatory chip on all ${got.designs.length} cards ` +
-        `(${lit} lit)`);
+    // ---- 4d. Go to PCM # ----
+    for (const q of ['1183', 'PCM 1183', 'pcm1183', ' #1183 ']) {
+      await open(); await page.fill('#goto', q);
+      const pop = await page.textContent('#gotoPop');
+      await Promise.all([page.waitForURL(/pcm-design\.html\?n=1183$/, { timeout: 15000 }), page.press('#goto', 'Enter')]);
+      ck(/PCM 1183/.test(pop) && await page.textContent('h1') === 'PCM 1183', `"${q}" shows the design while typing and Enter opens it`);
     }
-    ck(fmtCounts['companions'] === fmtCounts['companion'] && fmtCounts['companion'] > 0,
-      `"companions" and "companion" return the same ${fmtCounts['companion']} designs`);
-    ck(fmtCounts['ledgers'] === fmtCounts['ledger'] && fmtCounts['ledger'] > 0,
-      `"ledgers" and "ledger" return the same ${fmtCounts['ledger']} designs`);
+    await open(); await page.fill('#goto', '99999'); await page.click('.goto button');
+    ck(/There is no PCM 99999/.test(await page.textContent('#gotoPop')) && page.url().endsWith(PAGE), 'a number that does not exist says so and stays put');
+    await page.fill('#goto', '118');
+    ck((await page.$$eval('#gotoPop b', (b) => b.map((x) => x.textContent))).every((t) => /^PCM 118\d$/.test(t)), 'half a number offers the ones that start with it');
+    await page.fill('#goto', 'BASS 001');
+    ck(await page.getAttribute('#gotoPop a.in', 'href') === 'pcm-elements.html?code=BASS%20001', 'an element code typed here points to Design Elements');
 
-    // The facet chip is a NAMED chip, not merely "something lit" — a "companion" hit reads
-    // "format: companion" (or "group: companion designs" for the six companion ledgers).
-    await page.fill('#searchInput', 'companion');
-    await page.waitForTimeout(340);
-    const namedChips = await page.evaluate(() =>
-      [...document.querySelectorAll('.design-card')].filter((c) => c.style.display !== 'none')
-        .map((c) => [...c.querySelectorAll('.tag.hit')].map((t) => t.textContent.trim())));
-    const everyCardExplains = namedChips.every((cs) => cs.some((t) => /companion/.test(t)));
-    ck(everyCardExplains && namedChips.length > 0,
-      `every "companion" card carries a chip naming companion ` +
-      `(e.g. "${(namedChips[0] || [])[0]}")`);
-    const formatChip = namedChips.filter((cs) => cs.includes('format: companion')).length;
-    ck(formatChip > 0, `${formatChip} of them read exactly "format: companion"`);
+    // ---- 4e. compare: the cards, the tray, four at most, kept across tabs and reloads ----
+    await open('?q=1379'); await page.check('.product-card[data-n="1379"] .compare-cb');
+    await open('?q=2514'); await page.check('.product-card[data-n="2514"] .compare-cb');
+    const tray = () => page.evaluate(() => ({ on: document.getElementById('compareTray').classList.contains('visible'), n: [...document.querySelectorAll('#compareTray .slot .nm')].map((e) => e.textContent), empty: document.querySelectorAll('#compareTray .slot.empty').length, label: document.getElementById('compareOpenLabel').textContent, href: document.getElementById('compareOpenBtn').getAttribute('href') }));
+    await page.reload({ waitUntil: 'load' });
+    let t = await tray();
+    ck(t.on && t.n.join() === 'PCM 1379,PCM 2514' && t.empty === 2 && t.label === 'Compare 2' && t.href === 'pcm-compare.html?items=1379,2514', 'picks survive a new page and a reload, and the tray offers "Compare 2"');
+    const tab2 = await ctx.newPage(); watch(tab2, 'second tab');
+    await tab2.goto(base + 'pcm-design.html?n=1200', { waitUntil: 'load' });
+    await tab2.click('#cmpToggle');
+    ck(/Remove/.test(await tab2.textContent('#cmpToggle')) && await tab2.locator('#compareTray .slot .nm').count() === 3, 'the design page adds to the same picks');
+    await page.waitForTimeout(300);
+    ck((await tray()).n.length === 3, 'and the first tab\'s tray follows without a reload');
+    await tab2.goto(base + 'pcm-design.html?n=1102', { waitUntil: 'load' }); await tab2.click('#cmpToggle');
+    await open();
+    const full = await page.evaluate(() => ({ off: [...document.querySelectorAll('.product-card')].filter((c) => !c.classList.contains('picked') && !c.querySelector('input').disabled).length, msg: document.getElementById('compareTrayMsg').textContent }));
+    ck(full.off === 0 && /4 picked/.test(full.msg), 'with four picked, the rest cannot be ticked and the tray says why');
+    ck(await page.evaluate(() => !localStorage.getItem('bw-compare-v1:caskets')), 'marker picks stay out of the casket and urn picks');
 
-    // ---- 6d. the companion ruling now spans TWO classes (sprint-17) ----------------
-    // "Typing companion must show all companion designs" was written when every companion
-    // design was a book plate. 232 of them are now also full-colour proofs, and a ruling
-    // that quietly stopped at the class boundary would be the same failure in a new
-    // costume. Both sides computed: expected from the proof data, actual from the page.
-    const compHit = await shownFor('companion');
-    const compPlural = await shownFor('companions');
-    const missProof = [...proofNums].filter((n) => !compHit.proofs.includes(n));
-    ck(missProof.length === 0 && compHit.proofs.length === proofs.length,
-      `"companion" returns all ${proofs.length} companion proofs as well as the design ` +
-      `cards (${compHit.proofs.length} shown` +
-      (missProof.length ? `, missing ${missProof.slice(0, 4).join(', ')}` : '') + ')');
-    ck(compPlural.proofs.length === compHit.proofs.length,
-      `"companions" reaches the same ${compHit.proofs.length} proofs — the plural ` +
-      `tolerance is on the facet path this class uses, not only on the tag path`);
-    ck(compHit.proofsPill === `${proofs.length} of ${proofs.length}`,
-      `the proofs pill reports the search the way an element category does ` +
-      `("${compHit.proofsPill}")`);
-    // Specificity, so the facet is a real match and not "the proofs always show". A
-    // format word this class is NOT must return none of them, and an unrelated subject
-    // word must hide the section outright.
-    const indiv = await shownFor('individual');
-    ck(indiv.proofs.length === 0,
-      `"individual" returns no companion proofs (${indiv.proofs.length}) — the facet ` +
-      `discriminates instead of matching everything`);
-    ck(indiv.singles.length === 0,
-      `…and "individual" returns no single proofs either (${indiv.singles.length}) — the ` +
-      `two class facets discriminate against each other, which is what makes either mean ` +
-      `anything`);
-    const noise = await shownFor('zzzznotathing');
-    ck(noise.proofs.length === 0 && noise.proofsSectionHidden &&
-       noise.singles.length === 0 && noise.singlesSectionHidden,
-      `a word that matches nothing hides BOTH proof sections instead of leaving ` +
-      `${proofs.length + singleCls.rows.length} cards on screen`);
-
-    // ---- 6e. the SINGLE class answers its own format word ---------------------------
-    // The sprint-12 ruling in its new costume: typing "single" must reach every single
-    // marker design, and the plural must reach the same set through the same facet path.
-    const single = await shownFor('single');
-    const singlePlural = await shownFor('singles');
-    ck(single.singles.length === singleCls.rows.length,
-      `"single" returns all ${singleCls.rows.length} single marker designs ` +
-      `(${single.singles.length} shown)`);
-    ck(singlePlural.singles.length === single.singles.length,
-      `"singles" reaches the same ${single.singles.length} — plural tolerance is on the ` +
-      `facet path this class uses`);
-    ck(single.proofs.length === 0,
-      `"single" returns no COMPANION proofs (${single.proofs.length})`);
-    ck(single.singlesPill === `${singleCls.rows.length} of ${singleCls.rows.length}`,
-      `the singles pill reports the search the way an element category does ` +
-      `("${single.singlesPill}")`);
-    // Twenty single descriptions contain the word "single" ("a single rose stem"). If that
-    // text reached the card's data-name, stripping the facet would leave the card findable
-    // anyway and the check above would be measuring an accident — the exact shadowed-rule
-    // trap sprint-12 refused to keep. So the facet has to be the ONLY route.
-    const nameLeak = await page.evaluate(() =>
-      [...document.querySelectorAll('.proof-card')]
-        .filter((c) => /\b(single|companion)s?\b/.test(c.dataset.name || ''))
-        .map((c) => c.dataset.id));
-    ck(nameLeak.length === 0,
-      `no proof card's search text contains its own format word, so the facet is the only ` +
-      `route to it` + (nameLeak.length ? ` — ${nameLeak.slice(0, 4).join(', ')}` : ''));
-    ck(single.proofChips.length > 0 &&
-       single.proofChips.every((cs) => cs.some((t) => /single/.test(t))),
-      `every "single" card carries a chip naming single (e.g. ` +
-      `"${(single.proofChips[0] || [])[0]}")`);
-
-    // ---- 6f. LANGUAGE ---------------------------------------------------------------
-    // A design carrying Vietnamese lettering is the one thing a Vietnamese family will ask
-    // for by name, and it is not a subject anybody would tag "rose" or "cross". Both sides
-    // computed: the census from the two curated files, the actual from the page.
-    const langCensus = {};
-    for (const c of CLASSES) {
-      for (const l of c.langs) langCensus[l] = (langCensus[l] || 0) + 1;
+    // ---- 4f. the compare page: pictures, never a spec table ----
+    await tab2.goto(base + 'pcm-compare.html', { waitUntil: 'load' });
+    const cmp = () => tab2.evaluate(() => ({ h: document.getElementById('cmpTitle').textContent, n: [...document.querySelectorAll('#pcmp .nm')].map((e) => e.textContent), img: [...document.querySelectorAll('#pcmp img')].map((i) => i.getAttribute('src')), url: location.search,
+      spec: document.querySelectorAll('table,.crow,.ctable,[data-view=specs]').length, w: document.querySelector('#pcmp img').getBoundingClientRect().width }));
+    let c4 = await cmp();
+    ck(c4.h === 'Compare 4 designs' && c4.n.join() === 'PCM 1379,PCM 2514,PCM 1200,PCM 1102' && c4.url === '?items=1379,2514,1200,1102', 'the compare page opens with the four picks, in the order they were picked');
+    ck(c4.w > 600 && c4.img.every((s) => s.startsWith('pcm-single-images/') || s.startsWith('pcm-companion-images/')), `four big color pictures, ${Math.round(c4.w)} px wide each`);
+    ck(c4.spec === 0 && !/spec|granite color|category/i.test(await tab2.textContent('#main')), 'and no spec table anywhere');
+    await tab2.click('#pcmp figure[data-n="2514"] .big');
+    ck(await tab2.isVisible('.cr-lightbox.open img'), 'a picture opens bigger'); await tab2.keyboard.press('Escape');
+    await tab2.click('#pcmp figure[data-n="2514"] .rm');
+    c4 = await cmp();
+    ck(c4.h === 'Compare 3 designs' && !c4.n.includes('PCM 2514') && c4.url === '?items=1379,1200,1102', 'Remove takes one off the page, the address and the picks');
+    await page.waitForTimeout(300); ck((await tray()).n.length === 3, 'and off the tray in the other tab');
+    for (const [items, n] of [['1379,2514', 2], ['1379,1200,1102', 3], ['1379,2514,245,961', 4], ['2514,2515,2516,2529', 4]]) {
+      await tab2.goto(base + 'pcm-compare.html?items=' + items, { waitUntil: 'load' });
+      await tab2.evaluate(() => { window.__printed = 0; }); await tab2.click('#cmpPrint');
+      await tab2.waitForFunction(() => window.__printed, null, { timeout: 30000 });
+      const pdf = await tab2.pdf({ preferCSSPageSize: true, printBackground: true });
+      const ti = await tab2.evaluate(() => window.__title);
+      ck(pdfPages(pdf) === 1 && !/\/URI/.test(pdf.toString('latin1')), `${n} designs (${items}) print on one page with no links`);
+      if (n === 3) ck(ti === 'PCM Compare 1379 vs 1200 vs 1102 - Bonney Watson', 'Save as PDF names the file after the designs');
+      await tab2.evaluate(() => window.dispatchEvent(new Event('afterprint')));
     }
-    for (const [lang, n] of Object.entries(langCensus).sort()) {
-      const got = await shownFor(lang);
-      const shown = got.singles.length + got.proofs.length;
-      ck(shown >= n,
-        `"${lang}" surfaces at least the ${n} cards the description files record as ` +
-        `${lang} (${shown} shown: ${got.singles.length} single, ${got.proofs.length} companion)`);
-    }
-    // The chip is the WHY, and it has to be the honest why. "vietnamese" is also a curated
-    // synonym for `asian` and `mary` (a Vietnamese family asks for Our Lady of La Vang),
-    // so the word deliberately returns MORE than the language-tagged cards — and the cards
-    // it reaches through the synonym must NOT claim a language they do not have. So: every
-    // returned card lights something, and exactly the language-tagged ones light the
-    // language chip. A card wearing "language: vietnamese" because it was tagged `mary` is
-    // the failure this pins.
-    const viet = await shownFor('vietnamese');
-    const vietTagged = CLASSES.reduce(
-      (n, c) => n + c.langs.filter((l) => l === 'vietnamese').length, 0);
-    const langChipped = viet.proofChips
-      .filter((cs) => cs.some((t) => /language: vietnamese/.test(t))).length;
-    ck(langChipped === vietTagged,
-      `exactly the ${vietTagged} cards recorded as Vietnamese wear a ` +
-      `"language: vietnamese" chip (${langChipped} of ${viet.proofChips.length} returned)`);
-    ck(viet.proofChips.length > vietTagged &&
-       viet.proofChips.every((cs) => cs.length > 0),
-      `and all ${viet.proofChips.length} cards the word reaches say why they came back — ` +
-      `the rest through the curated synonym onto asian/mary, not through a language they ` +
-      `do not have`);
+    await tab2.goto(base + 'catalog/compare.html?type=pcm', { waitUntil: 'load' }); await tab2.waitForURL(/pcm-compare\.html/, { timeout: 15000 });
+    ck(true, 'the casket and urn compare page sends marker picks to their own page');
+    await tab2.evaluate(() => localStorage.clear()); await tab2.goto(base + 'pcm-compare.html', { waitUntil: 'load' });
+    ck(/Nothing picked yet/.test(await tab2.textContent('#pcmp')) && await tab2.isDisabled('#cmpPrint'), 'with nothing picked it says what to do');
 
-    // A subject word crosses the class boundary: "roses" reaches book plates AND proofs,
-    // because both are tagged from the one vocabulary. That is the whole argument for the
-    // shared vocabulary, so it is asserted rather than hoped for.
-    const rosesMixed = await shownFor('roses');
-    ck(rosesMixed.designs.length > 0 &&
-       rosesMixed.singles.length + rosesMixed.proofs.length > 0,
-      `"roses" mixes classes: ${rosesMixed.designs.length} book designs, ` +
-      `${rosesMixed.singles.length} single proofs, ${rosesMixed.proofs.length} companion ` +
-      `proofs — one vocabulary, one search`);
-    // The number path, for the 113 designs the books never printed: those have no plate
-    // to jump to, so the proof is the only card that answers.
-    const proofOnlyNum = proofOnly[0];
-    const byProofNum = await shownFor(String(proofOnlyNum));
-    ck(byProofNum.proofs.includes(proofOnlyNum),
-      `searching ${proofOnlyNum} — a number the books never printed — finds its proof`);
-    await page.fill('#searchInput', '');
-    await page.waitForTimeout(240);
-
-    // The subject layer must not have moved. Both sides computed from the tag data.
-    const rosesNow = await shownFor('roses');
-    const roseExpect = taggedWith('rose');
-    const roseEls = data.elements.filter((e) =>
-      (tags.elementStemTags[stemOf(e.code)] || []).includes('rose')).length;
-    ck(rosesNow.designs.length === roseExpect.length,
-      `the subject baseline holds: "roses" still returns ${rosesNow.designs.length} designs ` +
-      `(${roseExpect.length} tagged rose)`);
-    ck(+rosesNow.elementCount === roseEls && roseEls > 0,
-      `"roses" still reaches ${rosesNow.elementCount} elements (${roseEls} tagged rose)`);
-
-    await page.fill('#searchInput', 'zzzznotathing');
-    await page.waitForTimeout(320);
-    const none = await page.evaluate(() => ({
-      designs: [...document.querySelectorAll('.design-card')].filter((c) => c.style.display !== 'none').length,
-      empty: !document.getElementById('emptyNote').hidden,
-    }));
-    ck(none.designs === 0 && none.empty, 'a no-match search empties the page and says so');
-
-    await page.fill('#searchInput', '');
-    await page.waitForTimeout(320);
-    const back = await page.evaluate(() =>
-      [...document.querySelectorAll('.design-card')].filter((c) => c.style.display !== 'none').length);
-    ck(back === PLATE_CARDS, `clearing the search restores all ${back} designs`);
-
-    // ---- 7. facets ----
-    const color = data.designs.find((d) => d.color).color;
-    await page.selectOption('#colorFilter', color);
-    await page.waitForTimeout(320);
-    const shown = await page.evaluate(() =>
-      [...document.querySelectorAll('.design-card')].filter((c) => c.style.display !== 'none').length);
-    const want = data.designs.filter((d) => d.color === color).length;
-    ck(shown === want, `granite color "${color}" filters to ${shown} designs (${want} exist)`);
-    await page.click('#clearFilters');
-    await page.waitForTimeout(320);
-    const cleared = await page.evaluate(() =>
-      [...document.querySelectorAll('.design-card')].filter((c) => c.style.display !== 'none').length);
-    ck(cleared === PLATE_CARDS, `Clear restores all ${cleared} designs`);
-
-    // ---- 7b. the dropdown SCOPES to a proof set --------------------------------------
-    // Operator ruling: no bespoke per-section filter UI; the existing design-book dropdown
-    // gains the two proof sets so a family can say "just show me the single marker
-    // designs". Driven, not merely present: the option is selected and what remains on
-    // screen is counted. Scoping to one set must show all of it, none of the other, no
-    // book designs and no ornaments.
-    for (const c of CLASSES) {
-      const other = CLASSES.find((x) => x.kind !== c.kind);
-      await page.selectOption('#bookFilter', c.option);
-      await page.waitForTimeout(340);
-      const scoped = await page.evaluate(() => ({
-        designs: [...document.querySelectorAll('.design-card')]
-          .filter((x) => x.style.display !== 'none').length,
-        singles: [...document.querySelectorAll('.single-card')]
-          .filter((x) => x.style.display !== 'none').length,
-        comps: [...document.querySelectorAll('.companion-card')]
-          .filter((x) => x.style.display !== 'none').length,
-        elementsHidden: !!document.getElementById('group-elements').hidden,
-        examplesHidden: !!document.getElementById('sec-examples').hidden,
-        /* There is no single `sec-designs` head to hide any more. The equivalent, and the
-           same intent: every plate GROUP folds away, and the design section that is not
-           being scoped to folds away entirely -- head, note and all -- because nothing
-           under it answers. The scoped section's own head must STAY, since it is now the
-           heading over the proofs the family asked for. */
-        plateGroupsShown: [...document.querySelectorAll('.group[data-group-cat]')]
-          .filter((g) => !g.hidden).length,
-        singleSecHidden: !!document.getElementById('sec-single').hidden,
-        companionSecHidden: !!document.getElementById('sec-companion').hidden,
-        count: document.getElementById('filterCount').textContent,
-      }));
-      const mine = c.kind === 'single' ? scoped.singles : scoped.comps;
-      const theirs = c.kind === 'single' ? scoped.comps : scoped.singles;
-      ck(mine === c.rows.length && theirs === 0 && scoped.designs === 0,
-        `"${c.heading}" scopes to its own ${c.rows.length} cards ` +
-        `(${mine} shown, ${theirs} from the ${other.kind} set, ${scoped.designs} book designs)`);
-      const ownHidden = c.kind === 'single' ? scoped.singleSecHidden : scoped.companionSecHidden;
-      const otherHidden = c.kind === 'single' ? scoped.companionSecHidden : scoped.singleSecHidden;
-      ck(scoped.elementsHidden && scoped.examplesHidden &&
-         scoped.plateGroupsShown === 0 && otherHidden && !ownHidden,
-        `…and folds away the element library, the photographs, all ` +
-        `${dom.groups.length} plate groups and the ${other.kind} section, keeping the ` +
-        `${c.kind} section head over the proofs that were asked for ` +
-        `(${scoped.plateGroupsShown} groups left, other section hidden ${otherHidden}, ` +
-        `own section hidden ${ownHidden})`);
-      ck(/0 designs/.test(scoped.count) && new RegExp(`${c.rows.length} proofs`).test(scoped.count),
-        `…and the count line says what is on screen ("${scoped.count}")`);
-    }
-    // Scoping and searching compose: inside a scoped set the search still narrows.
-    await page.selectOption('#bookFilter', 'single-proofs');
-    await page.fill('#searchInput', 'vietnamese');
-    await page.waitForTimeout(340);
-    const scopedSearch = await page.evaluate(() => ({
-      singles: [...document.querySelectorAll('.single-card')]
-        .filter((x) => x.style.display !== 'none').length,
-      comps: [...document.querySelectorAll('.companion-card')]
-        .filter((x) => x.style.display !== 'none').length,
-    }));
-    const vietSingles = singleCls.langs.filter((l) => l === 'vietnamese').length;
-    ck(scopedSearch.singles >= vietSingles &&
-       scopedSearch.singles < singleCls.rows.length && scopedSearch.comps === 0,
-      `a search inside a scoped set still narrows: "vietnamese" in the single set leaves ` +
-      `${scopedSearch.singles} of ${singleCls.rows.length} (at least the ${vietSingles} ` +
-      `recorded as Vietnamese, plus the curated asian/mary synonym) and no companion cards`);
-    await page.fill('#searchInput', '');
-    await page.click('#clearFilters');
-    await page.waitForTimeout(320);
-
-    // ---- 7c. the jump box resolves a number from each proof class --------------------
-    // Both taken from the data, not typed here, so they cannot go stale. Each is a number
-    // the design books never printed, so the proof card is the only thing that answers.
-    for (const c of CLASSES) {
-      const n = c.proofOnly[0];
-      await page.fill('#pcmJump', String(n));
-      await page.waitForTimeout(300);
-      const hit = await page.evaluate(() => {
-        const f = document.querySelector('.flash');
-        return { num: f && f.dataset.num, kind: f && f.dataset.kind,
-                 note: document.getElementById('jumpNote').textContent };
-      });
-      ck(hit.kind === c.kind && +hit.num === n,
-        `jumping to ${n} lands on its ${c.kind} proof card ` +
-        `(got ${hit.kind} PCM ${hit.num}, note "${hit.note}")`);
-    }
-    await page.fill('#pcmJump', '');
-    await page.waitForTimeout(200);
-
-    // ---- 9. Installed Examples is a panel you can fold away ------------------------
-    // Operator, mid-sprint-14: "the real examples needs to have its own toggle option
-    // just like the design books and elements do." The thirty-five photographs used to
-    // be a fixed block at the bottom with no control over them at all.
-    //
-    // It is checked by LAYOUT, not by a class name: `.open` is what the CSS keys off,
-    // but a rule deleted from the stylesheet would leave the class toggling merrily on
-    // a panel that never actually folds. getClientRects().length is what a reader sees.
-    const exOpen = await page.evaluate(() => ({
-      exists: !!document.getElementById('elcat-examples'),
-      bar: !!document.querySelector('#elcat-examples .el-toggle'),
-      aria: (document.querySelector('#elcat-examples .el-toggle') || {}).ariaExpanded ||
-        (document.querySelector('#elcat-examples .el-toggle') || document.createElement('i'))
-          .getAttribute('aria-expanded'),
-      count: (document.getElementById('examplesCount') || {}).textContent,
-      laidOut: [...document.querySelectorAll('.photo-card')]
-        .filter((c) => c.getClientRects().length > 0).length,
-      elCats: document.querySelectorAll('.el-cat').length,
-    }));
-    ck(exOpen.exists && exOpen.bar,
-      'Installed Examples has its own toggle bar, the same shape as an element category');
-    ck(exOpen.aria === 'true' && exOpen.laidOut === data.photos.length,
-      `it starts open — all ${data.photos.length} photographs laid out ` +
-      `(${exOpen.laidOut}), aria-expanded ${exOpen.aria}`);
-    ck(exOpen.count === String(data.photos.length),
-      `the bar states the count the data has (${exOpen.count} vs ${data.photos.length})`);
-    // The panel must NOT be an .el-cat: everything above reads every .el-cat as an
-    // element category with a count that has to match the element data, and a photo
-    // panel wearing that class reported itself as a category with no data behind it.
-    ck(exOpen.elCats === CENSUS.elements.cats,
-      `the photo panel is not counted as an element category ` +
-      `(${exOpen.elCats} .el-cat, ${CENSUS.elements.cats} expected)`);
-
-    await page.click('#elcat-examples .el-toggle');
-    await page.waitForTimeout(200);
-    const exShut = await page.evaluate(() => ({
-      aria: document.querySelector('#elcat-examples .el-toggle').getAttribute('aria-expanded'),
-      laidOut: [...document.querySelectorAll('.photo-card')]
-        .filter((c) => c.getClientRects().length > 0).length,
-      barStillThere: document.querySelector('#elcat-examples .el-toggle')
-        .getClientRects().length > 0,
-    }));
-    ck(exShut.aria === 'false' && exShut.laidOut === 0,
-      `one click folds all ${data.photos.length} photographs away ` +
-      `(${exShut.laidOut} laid out, aria-expanded ${exShut.aria})`);
-    ck(exShut.barStillThere,
-      'the bar itself stays on the page when folded, so it can be opened again');
-
-    await page.click('#elcat-examples .el-toggle');
-    await page.waitForTimeout(200);
-    const exBack = await page.evaluate(() => ({
-      aria: document.querySelector('#elcat-examples .el-toggle').getAttribute('aria-expanded'),
-      laidOut: [...document.querySelectorAll('.photo-card')]
-        .filter((c) => c.getClientRects().length > 0).length,
-    }));
-    ck(exBack.aria === 'true' && exBack.laidOut === data.photos.length,
-      `a second click brings all ${data.photos.length} back (${exBack.laidOut})`);
-
-    // The count follows a search the way an element category's does ("6 of 35"), which is
-    // the whole point of "the same kind of toggle" — one convention, not two.
-    const exProbe = data.photos[0].desc.split(/[ ,]/).filter((w) => w.length > 5)[0];
-    await page.fill('#searchInput', exProbe);
-    await page.waitForTimeout(340);
-    const exSearch = await page.evaluate(() => ({
-      count: document.getElementById('examplesCount').textContent,
-      shown: [...document.querySelectorAll('.photo-card')]
-        .filter((c) => c.style.display !== 'none').length,
-    }));
-    ck(/^\d+ of \d+$/.test(exSearch.count) &&
-       exSearch.count === `${exSearch.shown} of ${data.photos.length}`,
-      `searching "${exProbe}" restates the count as "${exSearch.count}"`);
-    await page.fill('#searchInput', '');
-    await page.waitForTimeout(340);
-
-    // ---- 10. compare, across designs AND elements ----------------------------------
-    // Scope decision (Track D): a 2020 design, a 2011 design and an ornament are three
-    // things that could end up on one marker, and all three carry a number. Installed
-    // photographs and the reference plates are not alternatives you pick between and
-    // carry no number, so they have no checkbox.
-    await page.fill('#pcmJump', 'BASS 001');
-    await page.waitForTimeout(320);
-    await page.fill('#pcmJump', '');
-    await page.waitForTimeout(200);
-
-    const cbCensus = await page.evaluate(() => ({
-      designs: document.querySelectorAll('.design-card .compare-cb').length,
-      designCards: document.querySelectorAll('.design-card').length,
-      elements: document.querySelectorAll('.element-card .compare-cb').length,
-      elementCards: document.querySelectorAll('.element-card').length,
-      proofs: document.querySelectorAll('.proof-card .compare-cb').length,
-      proofCards: document.querySelectorAll('.proof-card').length,
-      photos: document.querySelectorAll('.photo-card .compare-cb').length,
-      refs: document.querySelectorAll('.reference-card .compare-cb').length,
-      max: window.bwCompareMax,
-    }));
-    ck(cbCensus.designs === cbCensus.designCards && cbCensus.designs === PLATE_CARDS,
-      `every one of the ${cbCensus.designs} design cards carries a compare checkbox`);
-    // A proof is an alternative a family picks between in exactly the way a plate is — it
-    // is the same design, better photographed — so it joins compare on the same terms.
-    ck(cbCensus.proofs === cbCensus.proofCards &&
-       cbCensus.proofs === singleCls.rows.length + proofs.length,
-      `every one of the ${cbCensus.proofs} proof cards carries one too`);
-    ck(cbCensus.elements === cbCensus.elementCards && cbCensus.elements > 0,
-      `a lazily-built element category gets its checkboxes too ` +
-      `(${cbCensus.elements} of ${cbCensus.elementCards} rendered element cards)`);
-    ck(cbCensus.photos === 0 && cbCensus.refs === 0,
-      'photographs and reference plates carry none — they are not alternatives you pick');
-
-    // The overlay's ONLY view is the plates — the operator removed the Side-by-Side
-    // spec table entirely (2026-08-04): the book/group/granite rows were noise next to
-    // the designs themselves. So what is asserted here is the plates grid, plus the
-    // POSITIVE ABSENCE of the spec table and its tabs: a well-meaning restore of either
-    // is exactly the regression this now catches.
-    const MIXED = ['2020-717', '2011-1182', 'BASS 001'];
-    const mixed = await page.evaluate((keys) => {
-      window.bwCompareSelect(keys);
-      document.getElementById('compareOpenBtn').click();
-      const cols = [...document.querySelectorAll('#comparePhotoGrid .compare-photo-col')];
-      return {
-        open: document.getElementById('compareOverlay').classList.contains('active'),
-        chips: document.querySelectorAll('#compareTrayItems .compare-chip').length,
-        count: document.getElementById('compareCount').textContent,
-        names: cols.map((c) => c.querySelector('.compare-photo-name').textContent.trim()),
-        details: cols.map((c) =>
-          (c.querySelector('.compare-photo-detail') || {}).textContent || ''),
-        plates: cols.filter((c) => {
-          const i = c.querySelector('.compare-photo-img-wrap img');
-          return i && i.getAttribute('src');
-        }).length,
-        specTable: !!(document.getElementById('compareTable') ||
-                      document.querySelector('.compare-table')),
-        tabs: !!(document.getElementById('compareTabSpecs') ||
-                 document.getElementById('compareTabPhotos') ||
-                 document.querySelector('.compare-tab')),
-        marked: [...document.querySelectorAll('.product-card.comparing')].length,
-      };
-    }, MIXED);
-    ck(mixed.open && mixed.chips === 3 && mixed.count === '3',
-      `three items across two books and the element library compare together ` +
-      `(${mixed.chips} in the tray)`);
-    ck(mixed.names.join('|') === 'PCM 717|PCM 1182|BASS 001',
-      `the plates are headed by number (${mixed.names.join(', ')})`);
-    ck(mixed.plates === 3 && mixed.details.every((d) => d.trim().length > 0),
-      `every column shows its plate with a one-line detail under it (${mixed.plates})`);
-    ck(!mixed.specTable && !mixed.tabs,
-      'the Side-by-Side spec table and its view tabs are genuinely gone from the DOM');
-    // Was >= 3 because a cross-listed key could own two cards. Since sprint-23 places
-    // 2011-2271 once the page has one card per key, but the tolerance stays: the assertion
-    // is "every selected card is marked", and tightening it to === would start failing on
-    // a future cross-listing rather than on a real regression.
-    ck(mixed.marked >= 3, `every selected card is marked on the page (${mixed.marked})`);
-
-    // The cap, exercised through .click() rather than by assigning .checked — a disabled
-    // checkbox ignores a click and happily accepts an assignment, so assigning would
-    // test the assertion instead of the cap.
-    const capped = await page.evaluate(() => {
-      window.bwCompareSelect([]);
-      document.getElementById('compareClose').click();
-      const cbs = [...document.querySelectorAll('.design-card .compare-cb')].slice(0, 6);
-      cbs.forEach((cb) => { if (!cb.checked) cb.click(); });
-      const all = [...document.querySelectorAll('.compare-cb')];
-      return { count: document.getElementById('compareCount').textContent,
-               checked: all.filter((c) => c.checked).length,
-               lockedOut: all.filter((c) => !c.checked && c.disabled).length,
-               msg: document.getElementById('compareTrayMsg').textContent.trim() };
-    });
-    ck(capped.count === String(cbCensus.max) && capped.checked === cbCensus.max &&
-       capped.lockedOut > 0 && capped.msg.length > 0,
-      `compare caps at ${cbCensus.max} and locks the rest out ` +
-      `(${capped.checked} ticked, ${capped.lockedOut} disabled)`);
-
-    // ---- 10b. the compare SHEET fits one page -- it is position:fixed and CLIPS -------
-    // s09 Track K found a footer at y=636 of a 1056px page precisely because overflow
-    // there means vanished rows. The plates make this sharper than it was for caskets:
-    // a ledger is 10:13, so at the 2-item width cap it is 434px tall.
-    //
-    // "Nothing overflows the sheet" is NOT enough on its own here, and this is the trap
-    // that cost the first version of these checks: `.cmp-table` carries overflow:hidden
-    // for its rounded corner, so a table whose rows no longer fit CLIPS THEM AND REPORTS
-    // NO OVERFLOW. Padding the label cells to 80px was proven to lose four of the seven
-    // comparison rows while `scrollHeight - clientHeight` stayed 0. So the assertion that
-    // does the work is geometric: the last row's bottom edge is inside the table, and the
-    // footer's bottom edge is inside the page.
-    await page.setViewportSize({ width: 816, height: 1056 });
-    // The LEDGER leads the list on purpose — 10:13 is the tallest thing this sheet can be
-    // asked to lay out. Only ONE print mode exists now: the plates (the spec-table mode
-    // went with the Side-by-Side view, operator 2026-08-04).
-    const ledgerId = data.designs.find((d) => d.fmt === 'ledger').id;
-    const plateWidth = {};
-    for (const n of [2, 3, 4]) {
-      const keys = [ledgerId, '2020-717', '2011-1182', 'BASS 001'].slice(0, n);
-      const geo = await page.evaluate((keys) => {
-        window.bwCompareSelect(keys);
-        window.bwBuildCompareSheet();
-        document.body.classList.add('compare-printing');
-        return { title: document.getElementById('cmpTitle').textContent };
-      }, keys);
-      await page.emulateMedia({ media: 'print' });
-      await page.waitForTimeout(120);
-      const m = await page.evaluate(() => {
-        const s = document.getElementById('compareSheet');
-        const nodes = [...s.querySelectorAll('.cmp-photo-row .cmp-photo-imgwrap img')];
-        const box = s.querySelector('.cmp-photo-row');
-        const last = [...s.querySelectorAll('.cmp-photo-col')].pop();
-        return {
-          over: s.scrollHeight - s.clientHeight, h: s.clientHeight,
-          imgs: nodes.length,
-          gridCols: box ? getComputedStyle(box).gridTemplateColumns.split(' ').length : 0,
-          specTable: !!s.querySelector('.cmp-table'),
-          widest: nodes.length
-            ? Math.max(...nodes.map((i) => Math.round(i.getBoundingClientRect().width))) : 0,
-          spill: last && box
-            ? Math.round(last.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom)
-            : 999,
-          footSpill: Math.round(
-            s.querySelector('.cmp-footer').getBoundingClientRect().bottom - s.clientHeight),
-        };
-      });
-      const pdf = await page.pdf({ format: 'Letter', printBackground: true });
-      const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
-      await page.emulateMedia({ media: 'screen' });
-      await page.evaluate(() => document.body.classList.remove('compare-printing'));
-
-      plateWidth[n] = m.widest;
-      ck(m.over === 0 && pages === 1 && m.spill <= 1 && m.footSpill <= 1,
-        `compare sheet, ${n} plates: the last column ends ${-m.spill}px inside the row, ` +
-        `the footer ${-m.footSpill}px inside the page, and the real PDF is ${pages} page`);
-      ck(m.imgs === n, `…all ${n} plates reach the sheet (${m.imgs})`);
-      // One full-width column up to three plates, a 2x2 at four — the layout the
-      // operator asked for ("one top left one top right one bottom left one bottom
-      // right") and the one that renders each 16:10 plate biggest on a portrait page.
-      ck(m.gridCols === (n <= 3 ? 1 : 2),
-        `…${n} plates lay out in ${m.gridCols} column${m.gridCols === 1 ? '' : 's'}`);
-      ck(!m.specTable, '…and no spec table rides along on the sheet');
-      ck(geo.title === 'Design Plates', `…the sheet is headed "${geo.title}"`);
-    }
-    // Fewer plates = bigger plate: at 2 the single column gives each plate the full
-    // page width; at 4 the 2x2 halves it. Checked as an ordering, not constants.
-    ck(plateWidth[2] > plateWidth[4] && plateWidth[4] > 0,
-      `the plate grows as fewer are compared — ${plateWidth[4]}px at 4, ` +
-      `${plateWidth[2]}px at 2`);
-    await page.evaluate(() => { window.bwCompareSelect([]); });
-    await page.setViewportSize({ width: 1440, height: 1000 });
-
-    // ---- 11. print what is on screen -------------------------------------------------
-    // Unlike the compare sheet, this one is a static-flow stack of fixed-height pages, so
-    // the assertion is that it genuinely PAGINATES: the DOM says k pages of PER_PAGE, and
-    // a real Chromium PDF has k pages. A CSS-presence check would pass on a sheet that
-    // renders 12 of 167.
-    // The jump to BASS 001 above left its category open, and an open category's cards
-    // are genuinely on screen — so close it, or the "nothing filtered" baseline below is
-    // 700 designs plus a few thousand ornaments and says nothing about either.
-    await page.evaluate(() => {
-      document.querySelectorAll('.el-cat.open').forEach((box) => {
-        box.querySelector('.el-toggle').click();
-      });
-    });
-    await page.click('#clearFilters');
-    await page.waitForTimeout(320);
-    const perPage = await page.evaluate(() => window.bwFilteredPerPage);
-    ck(perPage === 12,
-      `${perPage} designs per printed page — a plate is 16:10 and carries no spec list, ` +
-      `so a 3x4 grid fills the sheet where the casket sheets' 3 would not`);
-
-    const allBtn = await page.evaluate(() => ({
-      n: window.bwShownCardCount(),
-      text: document.getElementById('filterPrintBtn').textContent.replace(/\s+/g, ' ').trim(),
-      disabled: document.getElementById('filterPrintBtn').disabled,
-    }));
-    // Same intent as before, at the surface the page now has: what the button offers with
-    // nothing filtered is everything genuinely ON SCREEN. That used to be the 700 book
-    // designs; it is now those plus both proof classes, whose panels open OPEN. Still NOT
-    // the elements, none of whose categories is open — that half of the claim is the one
-    // that catches a lazily-rendered category being counted as visible.
-    const onScreenAll = PLATE_CARDS + singleCls.rows.length + proofs.length;
-    ck(allBtn.n === onScreenAll,
-      `with nothing filtered the button offers the ${allBtn.n} cards on screen — ` +
-      `${PLATE_CARDS} book plates plus ${singleCls.rows.length} single and ` +
-      `${proofs.length} companion proofs — and not the ${data.elements.length} elements, ` +
-      `none of whose categories is open`);
-    ck(allBtn.text === `Print these ${allBtn.n.toLocaleString()} · ` +
-                       `${Math.ceil(allBtn.n / perPage)} pages` && !allBtn.disabled,
-      `the button states what it will print ("${allBtn.text}")`);
-
-    await page.fill('#searchInput', 'elk');
-    await page.waitForTimeout(340);
-    const sheet = await page.evaluate(() => {
-      const n = window.bwShownCardCount();
-      const pages = window.bwBuildFilteredSheet();
-      const pageEls = [...document.querySelectorAll('#filterSheet .fs-page')];
-      const onPage = [...document.querySelectorAll('#filterSheet .fs-name')]
-        .map((x) => x.textContent.trim());
-      // Recomputed independently of shownCards(), in DOM order, over every class that can
-      // reach the sheet — the proof panels included, and `.ex-cat` in the fold test
-      // alongside `.el-cat`, because a folded panel's cards are not on screen.
-      const onScreen = [];
-      document.querySelectorAll('.design-card, .proof-card, .element-card').forEach((c) => {
-        if (c.style.display === 'none') return;
-        const g = c.closest('.group'); if (g && g.hidden) return;
-        const b = c.closest('.el-cat, .ex-cat');
-        if (b && (b.hidden || !b.classList.contains('open'))) return;
-        onScreen.push((c.querySelector('.pcm-number') || {}).textContent.trim());
-      });
-      return {
-        n, pages, pageEls: pageEls.length,
-        perPageCounts: pageEls.map((p) => p.querySelectorAll('.fs-item').length),
-        items: document.querySelectorAll('#filterSheet .fs-item').length,
-        onPage, onScreen,
-        photos: document.querySelectorAll('#filterSheet .fs-photo img').length,
-        mastheads: pageEls.filter((p) => p.querySelector('.fs-masthead')).length,
-        footers: pageEls.map((p) => (p.querySelector('.fs-pageno') || {}).textContent || ''),
-        filterLine: (document.querySelector('#filterSheet .fs-filters') || {}).textContent || '',
-        btn: document.getElementById('filterPrintBtn').textContent.replace(/\s+/g, ' ').trim(),
-      };
-    });
-    const wantPages = Math.ceil(sheet.n / perPage);
-    ck(sheet.n > perPage,
-      `"elk" leaves ${sheet.n} cards on screen — more than one page, so pagination is ` +
-      `actually exercised`);
-    ck(sheet.pages === wantPages && sheet.pageEls === wantPages,
-      `the sheet paginates ${sheet.n} cards into ${wantPages} pages of ${perPage} ` +
-      `(built ${sheet.pageEls})`);
-    ck(sheet.items === sheet.n && sheet.onPage.join('|') === sheet.onScreen.join('|'),
-      `every card on screen reaches the sheet, in order, none dropped ` +
-      `(${sheet.items} vs ${sheet.n})`);
-    ck(sheet.perPageCounts.slice(0, -1).every((k) => k === perPage) &&
-       sheet.perPageCounts[sheet.perPageCounts.length - 1] === (sheet.n % perPage || perPage),
-      `full pages hold exactly ${perPage}, the last holds the remainder ` +
-      `(${sheet.perPageCounts.join(', ')})`);
-    ck(sheet.photos === sheet.n, `every printed card carries its plate (${sheet.photos})`);
-    ck(sheet.mastheads === wantPages &&
-       sheet.footers.every((f, i) => f === `Page ${i + 1} of ${wantPages}`),
-      `a running masthead and a "Page k of n" footer on every page`);
-    ck(/elk/i.test(sheet.filterLine),
-      `the sheet names the filter it was printed from ("${sheet.filterLine}")`);
-    ck(sheet.btn === `Print these ${sheet.n} · ${wantPages} page` +
-                     (wantPages === 1 ? '' : 's'),
-      `the button follows the filter ("${sheet.btn}")`);
-
-    await page.setViewportSize({ width: 816, height: 1056 });
-    await page.evaluate(() => document.body.classList.add('filter-printing'));
-    await page.emulateMedia({ media: 'print' });
-    await page.waitForTimeout(150);
-    const fpdf = await page.pdf({ format: 'Letter', printBackground: true });
-    const fpages = (fpdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
-    const fgeo = await page.evaluate(() => {
-      const s = document.getElementById('filterSheet');
-      const ps = [...s.querySelectorAll('.fs-page')];
-      return { over: s.scrollHeight - s.clientHeight,
-               heights: ps.map((p) => Math.round(p.getBoundingClientRect().height)),
-               tops: ps.map((p) => Math.round(p.getBoundingClientRect().top)) };
-    });
-    await page.emulateMedia({ media: 'screen' });
-    await page.evaluate(() => document.body.classList.remove('filter-printing'));
-    await page.setViewportSize({ width: 1440, height: 1000 });
-    ck(fpages === wantPages,
-      `the printed PDF really has ${wantPages} pages (${fpages}) — the check the ` +
-      `clipping compare sheet could not pass`);
-    ck(new Set(fgeo.heights).size === 1 && fgeo.over === 0 &&
-       fgeo.tops.every((t, i) => i === 0 || t > fgeo.tops[i - 1]),
-      `pages stack below one another, all one sheet tall (${fgeo.heights[0]}px)`);
-
-    // Nothing to print prints nothing — and does not leave the page in printing state.
-    const empty = await page.evaluate(() => {
-      document.getElementById('searchInput').value = 'zzzznotathing';
-      applyFilters();
-      window.printFiltered();
-      return { n: window.bwShownCardCount(),
-               disabled: document.getElementById('filterPrintBtn').disabled,
-               printing: document.body.classList.contains('filter-printing'),
-               pages: document.querySelectorAll('#filterSheet .fs-page').length };
-    });
-    ck(empty.n === 0 && empty.disabled && !empty.printing,
-      'an empty result disables the button and prints nothing');
-
-    // ---- 11b. neither sheet may leak into an ordinary print ---------------------------
-    // This is what keeps the page's DEFAULT print output byte-for-byte what it was before
-    // compare and print-what-is-filtered existed: both sheets and every checkbox are
-    // display:none in print media until a body class asks for them.
-    await page.click('#clearFilters');
-    await page.waitForTimeout(320);
-    await page.emulateMedia({ media: 'print' });
-    const leak = await page.evaluate(() => {
-      const g = (id) => getComputedStyle(document.getElementById(id)).display;
-      const cb = document.querySelector('.compare-toggle');
-      return { compareSheet: g('compareSheet'), filterSheet: g('filterSheet'),
-               designSheet: g('designSheet'), lightbox: g('photoLightbox'),
-               lbPrint: getComputedStyle(document.getElementById('lightboxPrint')).display,
-               tray: g('compareTray'), overlay: g('compareOverlay'),
-               toggle: cb ? getComputedStyle(cb).display : 'missing',
-               btn: getComputedStyle(document.getElementById('filterPrintBtn')).display,
-               classes: document.body.className };
-    });
-    await page.emulateMedia({ media: 'screen' });
-    ck(leak.compareSheet === 'none' && leak.filterSheet === 'none' &&
-       leak.designSheet === 'none' && leak.lightbox === 'none' &&
-       leak.lbPrint === 'none' &&
-       leak.tray === 'none' && leak.overlay === 'none' &&
-       leak.toggle === 'none' && leak.btn === 'none' && leak.classes === '',
-      `plain print media renders none of it — all three sheets, the enlarged view and ` +
-      `its Print button, tray, overlay, checkbox and button all display:none ` +
-      `(${JSON.stringify(leak)})`);
-
-    // ---- 12. print ONE design from the enlarged view (s21 Track D) -------------------
-    // Operator, 2026-08-07: "when enlarging a single pcm image there needs to be an
-    // option to print that. Right now there is no print option for a single marker the
-    // same way you can on the casket catalogs."
-    //
-    // The casket pattern is #printSheet + body.modal-printing, filled from the enlarged
-    // product. Three things have to be true here that a "the button exists" check would
-    // not catch:
-    //
-    //   a) EVERY class that can enlarge exposes it. He named singles because that is
-    //      what he was looking at; a Print button on proofs only would read as broken
-    //      the first time he enlarged a book plate.
-    //   b) The sheet carries exactly ONE design, and the number on it is the number PCM
-    //      PRINTED. On eight single proofs the file id is a different number — sp-1148
-    //      IS design 1448 — and a sheet headed PCM 1148 sends a family to another design.
-    //   c) It fits ONE page. #designSheet is position:fixed;height:100%, so like the
-    //      compare sheet it CLIPS rather than flowing, and `scrollHeight - clientHeight`
-    //      is blind to that (s14 Track D). The assertions are geometric on a true
-    //      816x1056 letter viewport, plus a real Chromium PDF page count.
-    await page.emulateMedia({ media: 'screen' });
-    await page.click('#clearFilters');
-    await page.waitForTimeout(320);
-
-    // The element library is lazy: BASS 001's card does not exist until its category is
-    // rendered. Jump to it the way a counsellor would, then fold the panel back so the
-    // rest of this section starts from the same page everything else did.
-    await page.fill('#pcmJump', 'BASS 001');
-    await page.waitForTimeout(320);
-
-    const compProofId = 'cp-' + proofs[0].num;
-    const singleProofId = 'sp-' + ID_NOT_NUM.id;
-    // Six classes can enlarge. The first four are the ones the operator sees; the last
-    // two are on the page too, and before this track they would have fallen through
-    // cardData's book-design branch and printed a granite sample as a "Marker design"
-    // with a blank number.
-    const CLASSES_PRINTABLE = [
-      { label: 'book design',   sel: '.design-card[data-id="2020-717"]',
-        type: 'Marker design',  number: 'PCM 717', desc: false,
-        specs: ['Book', 'Group', 'Category', 'Format', 'Granite color', 'Subjects'] },
-      { label: 'single proof',  sel: `.proof-card[data-id="${singleProofId}"]`,
-        type: 'Design proof',   number: `PCM ${ID_NOT_NUM.num}`, desc: true,
-        specs: ['Format', 'Subjects'] },
-      { label: 'companion proof', sel: `.proof-card[data-id="${compProofId}"]`,
-        type: 'Design proof',   number: `PCM ${proofs[0].num}`, desc: true,
-        specs: ['Format', 'Subjects'] },
-      { label: 'design element', sel: '.element-card[data-id="BASS 001"]',
-        type: 'Design element', number: 'BASS 001', desc: false,
-        specs: ['Book', 'Group'] },
-      { label: 'reference plate', sel: '.reference-card', type: 'Reference plate',
-        number: null, desc: false, specs: [] },
-      { label: 'installed example', sel: '.photo-card', type: 'Installed example',
-        number: '', desc: false, specs: [] },
-    ];
-
-    // The reader used by every assertion below. #designSheet is display:none until a
-    // body class asks for it, so textContent — not innerText, which would be ''.
-    const SHEET_READER = () => {
-      const s = document.getElementById('designSheet');
-      const shown = (sel) => {
-        const n = s.querySelector(sel);
-        return n && !n.hidden ? n.textContent.trim() : '';
-      };
-      return {
-        plates: s.querySelectorAll('.ds-photo img').length,
-        plateSrc: (s.querySelector('.ds-photo img') || {}).getAttribute
-          ? s.querySelector('.ds-photo img').getAttribute('src') : '',
-        names: [...s.querySelectorAll('.ds-name')].map((x) => x.textContent.trim()),
-        eyebrow: shown('.ds-eyebrow'),
-        title: shown('.ds-title'),
-        desc: shown('.ds-desc'),
-        specs: [...s.querySelectorAll('.ds-specs li')].map((li) => [
-          li.querySelector('.ds-spec-label').textContent.trim(),
-          li.querySelector('.ds-spec-value').textContent.trim()]),
-        text: s.textContent.replace(/\s+/g, ' ').trim(),
-      };
-    };
-
-    // A REAL pointer click on a real card, and a REAL pointer click on the button — the
-    // one path a mouse actually takes. The lightbox closes on any click that reaches it,
-    // so a button that forgot to stop its own click would dismiss the thing it prints;
-    // that is what `stillOpen` is watching for. (The rest of the classes are driven by
-    // element.click() below, because a card inside a folded panel is not clickable by a
-    // mouse and the point there is the DATA on the sheet, not the pointer.)
-    await page.click('.design-card[data-id="2020-717"] .product-img img');
-    await page.waitForTimeout(120);
-    const opened = await page.evaluate(() => {
-      const lb = document.getElementById('photoLightbox');
-      const btn = document.getElementById('lightboxPrint');
-      const r = btn.getBoundingClientRect();
-      return { active: lb.classList.contains('active'),
-               cap: document.getElementById('lightboxCap').textContent.trim(),
-               btnText: btn.textContent.replace(/\s+/g, ' ').trim(),
-               btnVisible: getComputedStyle(btn).display !== 'none' &&
-                           r.width > 0 && r.height > 0,
-               card: (window.bwLightboxCard() || {}).dataset.id };
-    });
-    ck(opened.active && opened.btnVisible && /print/i.test(opened.btnText),
-      `enlarging a design shows a Print control in the enlarged view ` +
-      `("${opened.btnText}")`);
-    ck(opened.card === '2020-717' && opened.cap === 'PCM 717',
-      `the enlarged view knows WHICH card it is showing (${opened.card}), not just its ` +
-      `image — two cross-listed cards share one file`);
-    await page.click('#lightboxPrint');
-    await page.waitForTimeout(60);
-    const afterBtn = await page.evaluate(() => {
-      const st = { open: document.getElementById('photoLightbox').classList.contains('active'),
-                   printing: document.body.classList.contains('design-printing') };
-      // window.print() is queued behind a 100ms timeout and BLOCKS headless; take the
-      // state back before it fires, exactly as afterprint would.
-      document.body.classList.remove('design-printing');
-      return st;
-    });
-    ck(afterBtn.open && afterBtn.printing,
-      'pressing Print builds the sheet and does NOT dismiss the enlarged view');
-
-    for (const c of CLASSES_PRINTABLE) {
-      const got = await page.evaluate(({ sel, reader }) => {
-        const card = document.querySelector(sel);
-        if (!card) return { missing: true };
-        // Straight through the same entry point a click uses, so the "which card" state
-        // this sheet reads is the state a click would have left.
-        card.click();
-        const lb = document.getElementById('photoLightbox');
-        const btn = document.getElementById('lightboxPrint');
-        const built = window.bwBuildDesignSheet(window.bwLightboxCard());
-        const sheet = new Function('return (' + reader + ')()')();
-        return { open: lb.classList.contains('active'),
-                 btn: getComputedStyle(btn).display !== 'none',
-                 cardImg: card.querySelector('img').getAttribute('src'),
-                 built, sheet };
-      }, { sel: c.sel, reader: SHEET_READER.toString() });
-
-      ck(!got.missing && got.open && got.btn,
-        `${c.label}: enlarges, and the enlarged view offers Print`);
-      ck(got.sheet.plates === 1 && got.sheet.names.length === 1,
-        `${c.label}: the sheet carries exactly ONE design — one plate, one name ` +
-        `(${got.sheet.plates}/${got.sheet.names.length})`);
-      ck(got.sheet.plateSrc === got.cardImg,
-        `${c.label}: …and it is the image that was enlarged (${got.sheet.plateSrc})`);
-      ck(got.sheet.eyebrow === c.type,
-        `${c.label}: the sheet says what kind of thing it is ("${got.sheet.eyebrow}")`);
-      if (c.number !== null) {
-        ck(got.sheet.names[0] === c.number,
-          `${c.label}: headed "${c.number}" (got "${got.sheet.names[0]}")`);
-      } else {
-        ck(got.sheet.names[0].length > 0,
-          `${c.label}: headed by its own title ("${got.sheet.names[0]}")`);
-      }
-      ck(got.sheet.title.length > 0 || c.specs.length === 0,
-        `${c.label}: carries a one-line title ("${got.sheet.title}")`);
-      ck(c.desc ? got.sheet.desc.length > 20 : got.sheet.desc === '',
-        c.desc ? `${c.label}: carries its written description ` +
-                 `(${got.sheet.desc.length} chars)`
-               : `${c.label}: no description band, because this class has none`);
-      const labels = got.sheet.specs.map((s) => s[0]);
-      ck(c.specs.every((s) => labels.includes(s)) &&
-         got.sheet.specs.every((s) => s[1] && s[1] !== '—'),
-        `${c.label}: spec rows are ${labels.join(', ') || '(none)'} — every one filled, ` +
-        `none printed as an em dash`);
-    }
-
-    // THE TRAP, as its own assertion: the file id must not reach the sheet anywhere.
-    const trap = await page.evaluate(({ sel, reader, id }) => {
-      document.querySelector(sel).click();
-      window.bwBuildDesignSheet(window.bwLightboxCard());
-      const sheet = new Function('return (' + reader + ')()')();
-      return { sheet, cardId: id,
-               plateHasId: /1148/.test(sheet.plateSrc) };
-    }, { sel: `.proof-card[data-id="${singleProofId}"]`, reader: SHEET_READER.toString(),
-         id: singleProofId });
-    ck(trap.sheet.names[0] === `PCM ${ID_NOT_NUM.num}` &&
-       !/\b1148\b/.test(trap.sheet.text),
-      `the single-proof sheet prints the SERVED number PCM ${ID_NOT_NUM.num} and the ` +
-      `file id ${ID_NOT_NUM.id} appears nowhere on it — the card is ${singleProofId} ` +
-      `and its file is ${trap.sheet.plateSrc}`);
-
-    // ---- 12b. one design, ONE page — geometrically ------------------------------------
-    // The longest description on the page is the hardest case: it is the only thing on
-    // this sheet whose height the data controls, and it is what would push the footer
-    // off a fixed-height sheet that clips.
-    const longest = await page.evaluate(() => {
-      let best = null, n = 0;
-      document.querySelectorAll('.proof-card').forEach((c) => {
-        const d = (c.querySelector('.proof-desc') || {}).textContent || '';
-        if (d.length > n) { n = d.length; best = c.dataset.id; }
-      });
-      return { id: best, len: n };
-    });
-    const GEO = () => {
-      const s = document.getElementById('designSheet');
-      const box = (sel) => {
-        const n = s.querySelector(sel);
-        return n ? n.getBoundingClientRect() : null;
-      };
-      const sr = s.getBoundingClientRect();
-      const photo = box('.ds-photo'), img = box('.ds-photo img');
-      const foot = box('.ds-footer');
-      const specs = [...s.querySelectorAll('.ds-specs li')];
-      const last = specs.length ? specs[specs.length - 1].getBoundingClientRect() : null;
-      return {
-        h: Math.round(s.clientHeight), over: s.scrollHeight - s.clientHeight,
-        footSpill: Math.round(foot.bottom - sr.bottom),
-        imgSpill: img && photo ? Math.round(img.bottom - photo.bottom) : 999,
-        imgW: img ? Math.round(img.width) : 0, imgH: img ? Math.round(img.height) : 0,
-        specSpill: last ? Math.round(last.bottom - sr.bottom) : -999,
-      };
-    };
-    await page.setViewportSize({ width: 816, height: 1056 });
-    const geoCases = [
-      ['book design', '.design-card[data-id="2020-717"]'],
-      ['single proof', `.proof-card[data-id="${singleProofId}"]`],
-      ['companion proof', `.proof-card[data-id="${compProofId}"]`],
-      ['design element', '.element-card[data-id="BASS 001"]'],
-      [`longest description (${longest.len} chars)`,
-       `.proof-card[data-id="${longest.id}"]`],
-    ];
-    for (const [label, sel] of geoCases) {
-      await page.evaluate(({ sel }) => {
-        document.querySelector(sel).click();
-        window.bwBuildDesignSheet(window.bwLightboxCard());
-        closeLightbox();
-        document.body.classList.add('design-printing');
-      }, { sel });
-      await page.emulateMedia({ media: 'print' });
-      await page.waitForTimeout(140);
-      const g = await page.evaluate(new Function('return (' + GEO.toString() + ')()'));
-      const pdf = await page.pdf({ format: 'Letter', printBackground: true });
-      const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
-      await page.emulateMedia({ media: 'screen' });
-      await page.evaluate(() => document.body.classList.remove('design-printing'));
-      ck(pages === 1 && g.footSpill <= 1 && g.specSpill <= 1 && g.imgSpill <= 1 &&
-         g.imgW > 0 && g.imgH > 0,
-        `${label}: one page — the footer ends ${-g.footSpill}px inside the sheet, the ` +
-        `last spec row ${-g.specSpill}px inside it, the plate ${-g.imgSpill}px inside ` +
-        `its box at ${g.imgW}x${g.imgH}, and the real PDF is ${pages} page`);
-    }
-
-    // ---- 12c. sabotage: each assertion is proven to be able to go red -----------------
-    // Every needle is written to out-rank the rule it is fighting — a needle that loses
-    // on specificity proves nothing but that CSS cascades (s21 ledger).
-    const sabotage = async (name, css, probe, expectGreen) => {
-      const before = await probe();
-      const handle = css
-        ? await page.addStyleTag({ content: css })
-        : null;
-      await page.waitForTimeout(120);
-      const during = await probe();
-      if (handle) await page.evaluate((h) => h.remove(), handle);
-      await page.waitForTimeout(120);
-      const after = await probe();
-      ck(before === expectGreen && during !== expectGreen && after === expectGreen,
-        `sabotage "${name}": green ${before} → red ${during} → green ${after}`);
-    };
-
-    // A. the geometry assert. The sheet clips, so a description that no longer fits is
-    //    invisible in `scrollHeight - clientHeight` — only the footer's edge shows it.
-    //    The needle carries the body-class + id prefix so it beats `.ds-desc`.
-    await page.setViewportSize({ width: 816, height: 1056 });
-    await page.evaluate(({ sel }) => {
-      document.querySelector(sel).click();
-      window.bwBuildDesignSheet(window.bwLightboxCard());
-      document.getElementById('photoLightbox').classList.remove('active');
-      document.body.classList.add('design-printing');
-    }, { sel: `.proof-card[data-id="${longest.id}"]` });
-    await page.emulateMedia({ media: 'print' });
-    const fitsOnePage = async () => {
-      await page.waitForTimeout(80);
-      const g = await page.evaluate(new Function('return (' + GEO.toString() + ')()'));
-      const pdf = await page.pdf({ format: 'Letter', printBackground: true });
-      const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
-      return pages === 1 && g.footSpill <= 1;
-    };
-    await sabotage('a description that no longer fits pushes the footer off the sheet',
-      'body.design-printing #designSheet .ds-desc' +
-      '{font-size:64px!important;line-height:1.7!important;}',
-      fitsOnePage, true);
-    // …and prove the blind check really is blind on the same needle.
-    const blind = await page.evaluate(new Function('return (' + GEO.toString() + ')()'));
-    await page.emulateMedia({ media: 'screen' });
-    await page.evaluate(() => document.body.classList.remove('design-printing'));
-    ck(blind.over === 0,
-      `…and scrollHeight - clientHeight is ${blind.over} throughout — the check that ` +
-      `would have missed it`);
-
-    // B. the no-leak assert. An id selector with !important beats `#designSheet{display:none}`.
-    const noLeak = async () => {
-      await page.emulateMedia({ media: 'print' });
-      const d = await page.evaluate(() =>
-        getComputedStyle(document.getElementById('designSheet')).display);
-      await page.emulateMedia({ media: 'screen' });
-      return d === 'none';
-    };
-    await sabotage('the single-design sheet leaks into an ordinary print',
-      '#designSheet{display:block!important;}', noLeak, true);
-
-    // C. the number assert. Not CSS — the failure this guards is the sheet reading the
-    //    wrong field, so the needle changes the field it reads.
-    const servedNumber = async () => page.evaluate(({ sel, reader, want }) => {
-      document.querySelector(sel).click();
-      window.bwBuildDesignSheet(window.bwLightboxCard());
-      const sheet = new Function('return (' + reader + ')()')();
-      return sheet.names[0] === want && !/\b1148\b/.test(sheet.text);
-    }, { sel: `.proof-card[data-id="${singleProofId}"]`, reader: SHEET_READER.toString(),
-         want: `PCM ${ID_NOT_NUM.num}` });
+    // ---- 4g. every number opens its own page with its own picture ----
     {
-      const before = await servedNumber();
-      const restore = await page.evaluate(({ sel, id }) => {
-        const n = document.querySelector(sel + ' .pcm-number');
-        const was = n.textContent;
-        n.textContent = 'PCM ' + id;
-        return was;
-      }, { sel: `.proof-card[data-id="${singleProofId}"]`, id: ID_NOT_NUM.id });
-      const during = await servedNumber();
-      await page.evaluate(({ sel, was }) => {
-        document.querySelector(sel + ' .pcm-number').textContent = was;
-      }, { sel: `.proof-card[data-id="${singleProofId}"]`, was: restore });
-      const after = await servedNumber();
-      ck(before && !during && after,
-        `sabotage "the sheet reads the file id instead of the served number": ` +
-        `green ${before} → red ${during} → green ${after}`);
+      const todo = W.slice(), bad = [], tagless = [], simless = [];
+      await Promise.all(Array.from({ length: 6 }, async (_, k) => {
+        const p = await ctx.newPage(); watch(p, 'design page');
+        await p.route(/pcm-card-images/, (r) => r.abort());   // the small pictures are checked above
+        errors.length = errors.filter((e) => !/ERR_FAILED/.test(e)).length;
+        for (let w; (w = todo.shift());) {
+          await p.goto(`${base}pcm-design.html?n=${w.n}`, { waitUntil: 'domcontentloaded' });
+          const g = await p.evaluate(async () => {
+            const i = document.getElementById('mainImg');
+            if (i && !i.complete) await new Promise((r) => { i.onload = i.onerror = r; });
+            return { h: (document.querySelector('h1') || {}).textContent, src: i && i.getAttribute('src'), w: i && i.naturalWidth, t: (document.querySelector('.ptitle') || {}).textContent, thumbs: [...document.querySelectorAll('.thumb')].map((x) => x.dataset.full),
+              keys: (document.querySelector('.keys') || {}).textContent || '', kick: (document.querySelector('.kicker') || {}).textContent, tags: document.querySelectorAll('.tagrow a').length, sim: [...document.querySelectorAll('.rcard-num')].map((x) => x.firstChild.textContent), title: document.title };
+          });
+          const wantThumbs = w.proof && w.plate ? [w.proof, w.plate] : [];
+          if (g.h !== 'PCM ' + w.n || g.src !== (w.proof || w.plate) || !(g.w >= 400) || g.t !== w.title.replace('colour', 'color') || g.thumbs.join() !== wantThumbs.join() || !g.title.startsWith('PCM ' + w.n + ' ') ||
+              (w.book && !g.keys.includes(`${w.book} design book, ${w.pages || 'page ' + w.page}`)) || g.keys.includes('PCM full-color proof') !== !!w.proof || g.keys.includes('upright') !== w.upright ||
+              (w.color && !g.keys.includes(w.color)) || g.kick !== 'Marker for ' + (w.n === 961 ? 'four names' : w.k === 'single' ? 'one name' : 'two names')) bad.push(w.n);
+          if (!g.tags) tagless.push(w.n);
+          if (g.sim.length !== 8 || new Set(g.sim).size !== 8 || g.sim.includes('PCM ' + w.n)) simless.push(w.n);
+        }
+        await p.close();
+      }));
+      for (let i = errors.length - 1; i >= 0; i--) if (/ERR_FAILED/.test(errors[i])) errors.splice(i, 1);
+      ck(bad.length === 0, `all ${W.length} numbers open a page with their own picture, title, names, book and page` + (bad.length ? ` - ${bad.length} wrong, e.g. ${bad.slice(0, 6).join(', ')}` : ''));
+      ck(tagless.length === 0 && simless.length === 0, 'each with tags to follow and eight similar designs');
+    }
+    // the file id is not the number: these three would be easy to get wrong
+    for (const [n, f] of [[1148, '1148-2'], [1448, '1148'], [1651, '16521']]) {
+      await page.goto(`${base}pcm-design.html?n=${n}`, { waitUntil: 'load' });
+      ck(await page.getAttribute('#mainImg', 'src') === `pcm-single-images/${f}.webp` && !(await page.textContent('#main')).includes('16521'), `PCM ${n} shows file ${f} and prints only its number`);
+    }
+    await page.goto(base + 'pcm-design.html?n=1379', { waitUntil: 'load' });
+    await page.click('.thumb:nth-child(2)');
+    ck(await page.getAttribute('#mainImg', 'src') === 'pcm-design-images/2011/1379.webp', 'the book drawing is one click away');
+    await page.click('#galleryMain');
+    ck(await page.evaluate(() => document.querySelector('.cr-lightbox.open img').getAttribute('src')) === 'pcm-design-images/2011/1379.webp', 'and enlarges');
+    await page.keyboard.press('Escape');
+    ck(await page.evaluate(() => !document.querySelector('.cr-lightbox.open')), 'Escape closes it');
+    const see = await page.evaluate(() => { const a = document.querySelector('.related-h a'); return { n: +a.textContent.match(/\d+/)[0], href: a.getAttribute('href') }; });
+    await page.goto(base + see.href, { waitUntil: 'load' });
+    ck((await list()).length === see.n, `"See all ${see.n}" opens ${see.n} designs`);
+    await page.goto(base + 'pcm-design.html?n=1379', { waitUntil: 'load' });
+    await page.click('.tagrow a:nth-child(2)'); await page.waitForURL(/q=vine/);
+    ck((await list()).includes(1379) && (await list()).length > 5, 'a tag leads to the designs that share it, this one among them');
+    await page.goto(base + PAGE + '?k=Two+names&s=Roses', { waitUntil: 'load' });
+    await page.evaluate(() => { const a = document.querySelector('.card-link'); a.target = ''; a.rel = ''; a.click(); });
+    await page.waitForURL(/pcm-design\.html/); await page.waitForSelector('h1');
+    ck(/k=Two(%20|\+)names&s=Roses/.test(await page.getAttribute('#backLink', 'href')), '"Back to designs" goes back to the filters they had');
+    for (const [q, re] of [['?n=9999', /There is no PCM 9999/], ['?n=abc', /There is no PCM abc/], ['', /Which design/]]) {
+      await page.goto(base + 'pcm-design.html' + q, { waitUntil: 'load' });
+      ck(re.test(await page.textContent('#design')) && await page.isVisible('#goto2'), `pcm-design.html${q}: a plain message and a box to try again`);
+    }
+    await page.fill('#goto2', 'pcm 728'); await page.press('#goto2', 'Enter'); await page.waitForURL(/n=728$/);
+    ck(await page.textContent('h1') === 'PCM 728', 'which works');
+
+    // ---- 4h. one design prints on one page, uprights and the wordiest ones included ----
+    const wordy = W.slice().sort((a, b) => (b.title || '').length - (a.title || '').length).slice(0, 6).map((w) => w.n);
+    const long = [];
+    for (const n of [1379, 728, 961, ...ups, ...wordy]) {
+      await page.goto(`${base}pcm-design.html?n=${n}`, { waitUntil: 'load' });
+      const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+      if (pdfPages(pdf) !== 1 || /\/URI/.test(pdf.toString('latin1'))) long.push(n);
+    }
+    ck(long.length === 0, `one design is one page, no links (${3 + ups.length + wordy.length} printed, every upright among them)` + (long.length ? ' - not ' + long.join(', ') : ''));
+    await page.goto(base + 'pcm-design.html?n=1379', { waitUntil: 'load' });
+    await page.click('#printBtn'); await page.waitForFunction(() => window.__printed, null, { timeout: 30000 });
+    ck(await page.evaluate(() => window.__title) === 'PCM 1379 Oval wreathed in roses - Bonney Watson', 'the PDF is named after the design');
+    await page.emulateMedia({ media: 'print' });
+    ck(await page.evaluate(() => { const v = (s) => { const e = document.querySelector(s); return e && e.getBoundingClientRect().height > 0; }; return v('.ps-mast img') && v('#mainImg') && v('.ps-foot') && !v('.actions') && !v('.related') && !v('.tagrow') && !v('.topbar'); }), 'the sheet has the logo, the picture and who to ask, and no buttons');
+    await page.emulateMedia({ media: null });
+    ck(await page.evaluate(() => window.bwPrintLogo && window.bwPrintLogo.complete && window.bwPrintLogo.naturalWidth > 0), 'the print logo was loaded with the page');
+
+    // ---- 4i. "Print these" prints what is on the screen ----
+    await open('?k=Two+names&s=Roses');
+    const shown = await list();
+    await page.evaluate(() => { window.__printed = 0; }); await page.click('#printThese');
+    await page.waitForFunction(() => window.__printed, null, { timeout: 60000 });
+    await page.emulateMedia({ media: 'print' });
+    const sh = await page.evaluate(() => ({ cls: document.body.classList.contains('pcm-printing'), title: window.__title, pages: [...document.querySelectorAll('.fp')].map((p) => ({ n: p.querySelectorAll('.fp-item').length, over: p.querySelector('.fp-grid').getBoundingClientRect().bottom > p.querySelector('.ps-foot').getBoundingClientRect().top + 1, foot: p.querySelector('.ps-foot').textContent, line: p.querySelector('.fp-line').textContent })),
+      nums: [...document.querySelectorAll('.fp-item b')].map((b) => +b.textContent.slice(4)), broken: [...document.querySelectorAll('#pcmSheet img')].filter((i) => !i.naturalWidth).length, catalog: getComputedStyle(document.querySelector('.cat')).display }));
+    await page.emulateMedia({ media: null });
+    ck(sh.cls && sh.nums.join() === shown.join(), `"Print these" prints the ${shown.length} designs on the screen, in that order`);
+    ck(sh.pages.length === Math.ceil(shown.length / 12) && sh.pages.every((p, i) => p.n === Math.min(12, shown.length - i * 12) && !p.over && p.line === 'Two names, Roses' && p.foot.includes(`Page ${i + 1} of ${sh.pages.length}`) && p.foot.includes('Family Service Director')), `twelve to a page on ${sh.pages.length} pages, nothing cut off, each page saying what it is`);
+    ck(sh.broken === 0 && sh.catalog === 'none' && sh.title === `PCM Designs ${shown.length} - Two names, Roses - Bonney Watson`, 'every picture is in, the catalog itself is not, and the PDF has a proper name');
+    const spdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+    ck(pdfPages(spdf) === sh.pages.length && !/\/URI/.test(spdf.toString('latin1')), `it comes out as ${sh.pages.length} sheets of paper with no links`);
+    await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+    ck(await page.evaluate(() => !document.body.classList.contains('pcm-printing')), 'and the page is itself again after');
+    await open(); ck(await page.evaluate(() => window.bwPcm.buildSheet()) === 83, 'all 988 would be 83 pages, as the button says');
+
+    // ---- 4j. Design Elements ----
+    const el = await ctx.newPage(); watch(el, 'elements');
+    await el.goto(base + 'pcm-elements.html', { waitUntil: 'load' });
+    const kinds = await el.evaluate(() => [...document.querySelectorAll('#elKinds .facet-opt')].map((b) => [b.querySelector('.t').textContent, +b.querySelector('.facet-opt-count').textContent]));
+    ck(JSON.stringify(Object.fromEntries(kinds)) === JSON.stringify(data.elementCats) || kinds.every(([k, n]) => data.elementCats[k] === n) && kinds.length === 18, `the 18 kinds and their counts match the element book (${kinds.reduce((a, k) => a + k[1], 0)} in all)`);
+    let elBad = [], codes = new Set();
+    for (let i = 0; i < 18; i++) {
+      const got = await el.evaluate((i) => { document.querySelector(`#elKinds [data-kind="${i}"]`).click(); return { l: window.bwPcmElements.list(), c: document.getElementById('filterCount').textContent }; }, i);
+      got.l.forEach((c) => codes.add(c));
+      if (got.l.length !== kinds[i][1] || !got.c.startsWith(kinds[i][1] + ' ')) elBad.push(kinds[i][0]);
+    }
+    ck(elBad.length === 0 && codes.size === 3973 && data.elements.every((e) => codes.has(e.code)), `every kind shows as many as it says, and together they are all ${codes.size} elements`);
+    const srcs = await el.evaluate(async () => { const o = {}; for (let i = 0; i < 18; i++) { document.querySelector(`#elKinds [data-kind="${i}"]`).click(); while (document.getElementById('moreBtn')) document.getElementById('moreBtn').click(); document.querySelectorAll('.elcard').forEach((c) => { o[c.dataset.code] = c.querySelector('img').getAttribute('src'); }); } return o; });
+    ck(data.elements.every((e) => srcs[e.code] === e.img), 'each with its own picture');
+    const efind = async (q) => { await el.fill('#searchInput', q); return el.evaluate(() => window.bwPcmElements.list()); };
+    const salmon = await efind('salmon');
+    ck(data.elements.filter((e) => /salmon/i.test(e.code)).every((e) => salmon.includes(e.code)), `searching "salmon" looks in every kind (${salmon.length})`);
+    const rose = await efind('roses');
+    const chipKinds = await el.evaluate(() => [...document.querySelectorAll('#elKinds .facet-opt')].reduce((a, b) => a + +b.querySelector('.facet-opt-count').textContent, 0));
+    ck(rose.length > 20 && chipKinds === rose.length, `the kind counts follow the search and add up (${rose.length} for "roses")`);
+    ck((await efind('zzqqxx')).length === 0 && await el.isVisible('#crEmpty'), 'a search nothing answers says so');
+    await el.click('#crEmptyClear');
+    for (const [q, code] of [['BASS 001', 'BASS 001'], ['dolphin 4', 'DOLPHIN 004'], ['praying hands 017', 'PRAYING HANDS 017']]) {
+      await el.fill('#goto', q); await el.press('#goto', 'Enter');
+      const hit = await el.evaluate(() => { const h = document.querySelector('.elcard.hit'), r = h && h.getBoundingClientRect(); return h && { c: h.dataset.code, seen: r.top >= 0 && r.bottom <= innerHeight }; });
+      ck(hit && hit.c === code && hit.seen, `going to "${q}" lands on ${code}`);
+    }
+    await el.click('.elcard.hit'); ck(await el.isVisible('.cr-lightbox.open img'), 'an element opens bigger'); await el.keyboard.press('Escape');
+    await el.fill('#goto', 'UNICYCLE 9'); await el.press('#goto', 'Enter');
+    ck(/no design element called UNICYCLE 9/.test(await el.textContent('#gotoPop')), 'a code that does not exist says so');
+    await efind('salmon'); await el.evaluate(() => { window.__printed = 0; }); await el.click('#printThese'); await el.waitForFunction(() => window.__printed, null, { timeout: 30000 });
+    await el.emulateMedia({ media: 'print' });
+    const es = await el.evaluate(() => ({ c: [...document.querySelectorAll('.fp-item b')].map((b) => b.textContent), t: window.__title, over: [...document.querySelectorAll('.fp')].some((p) => p.querySelector('.fp-grid').getBoundingClientRect().bottom > p.querySelector('.ps-foot').getBoundingClientRect().top + 1) }));
+    ck(es.c.join() === salmon.join() && !es.over && /salmon/.test(es.t), `"Print these" prints those ${salmon.length} elements`);
+    await el.evaluate(() => { document.querySelector('#elKinds [data-kind="0"]').click(); window.bwPcmElements.buildSheet(); });
+    ck(await el.evaluate(() => [...document.querySelectorAll('.fp')].every((p) => p.querySelector('.fp-grid').getBoundingClientRect().bottom <= p.querySelector('.ps-foot').getBoundingClientRect().top + 1)), 'a full page of 30 elements is not cut off');
+    await el.close();
+
+    // ---- 4k. Marker Photos and Sizes, Colors & Engraving ----
+    for (const [f, rows, lab] of [['pcm-photos.html', data.photos, 'photographs'], ['pcm-sizes.html', data.reference, 'pages from PCM']]) {
+      await page.goto(base + f, { waitUntil: 'load' });
+      const g = await page.evaluate(async () => { const o = []; for (const b of document.querySelectorAll('.phgrid button')) { const i = b.querySelector('img'); i.loading = 'eager'; await i.decode().catch(() => {}); o.push({ full: b.dataset.full, ok: i.naturalWidth > 0, alt: i.alt }); } return o; });
+      ck(g.length === rows.length && g.every((x, i) => x.full === rows[i].img && x.ok && x.alt), `${f}: ${g.length} ${lab}, all loading, all described`);
+      await page.click('.phgrid button'); ck(await page.getAttribute('.cr-lightbox.open img', 'src') === rows[0].img, 'and they open bigger'); await page.keyboard.press('Escape');
     }
 
-    // Nothing enlarged prints nothing, and leaves no printing state behind.
-    const nothing = await page.evaluate(() => {
-      closeLightbox();
-      const r = window.printDesign(null);
-      return { r, printing: document.body.classList.contains('design-printing') };
-    });
-    ck(nothing.r === false && !nothing.printing,
-      'printDesign() with nothing enlarged prints nothing and sets no printing state');
+    // ---- 4l. an old saved link lands somewhere sensible ----
+    const elSlugs = Object.keys(data.elementCats).map((c) => c.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''));
+    const count = (f) => nums(f).length;
+    const olds = [['sec-single', () => count((w) => w.k === 'single')], ['sec-companion', () => count((w) => w.k === 'companion')], ['sec-single-proofs', () => count((w) => w.k === 'single' && w.proof)], ['sec-companion-proofs', () => count((w) => w.k === 'companion' && w.proof)],
+      ['group-singles', () => count((w) => w.k === 'single' && w.proof)], ['elcat-proofs', () => count((w) => w.k === 'companion' && w.proof)], ['group-companion-ledgers', () => count((w) => w.k === 'companion' && w.ledger)], ['group-single-misc', () => count((w) => w.k === 'single')]];
+    const lost = [];
+    for (const [h, n] of olds) {
+      await page.goto('about:blank'); await page.goto(base + PAGE + '#' + h, { waitUntil: 'load' }); await page.waitForFunction(() => window.bwPcm && !location.hash);
+      if ((await list()).length !== n()) lost.push(h);
+    }
+    for (const fam of ['single', 'companion']) for (const th of ['classic', 'religious', 'outdoors', 'floral', 'child']) {
+      if (fam === 'companion' && th === 'child') continue;
+      const own = nums((w) => w.k === fam && data.designs.some((d) => d.num === w.n && d.theme.toLowerCase() === th && !(d.id === '2011-2271' && th === 'religious')));
+      await page.goto('about:blank'); await page.goto(`${base}${PAGE}#group-${fam}-${th}`, { waitUntil: 'load' }); await page.waitForFunction(() => window.bwPcm && !location.hash);
+      const l = await list();
+      if (!own.every((n) => l.includes(n)) || !l.every((n) => want.get(n).k === fam)) lost.push(`group-${fam}-${th}`);
+    }
+    for (const [h, to] of [['sec-elements', 'pcm-elements.html'], ['group-elements', 'pcm-elements.html'], ['sec-examples', 'pcm-photos.html'], ['elcat-examples', 'pcm-photos.html'], ['sec-lettering', 'pcm-lettering.html'], ['lt-trajan', 'pcm-lettering.html#lt-trajan'], ['sec-reference', 'pcm-sizes.html'],
+      ...elSlugs.map((s) => ['elcat-' + s, 'pcm-elements.html' + (s === elSlugs[0] ? '' : '?kind=' + s)])]) {
+      await page.goto('about:blank'); await page.goto(base + PAGE + '#' + h, { waitUntil: 'load' });
+      await page.waitForURL((u) => !u.pathname.endsWith(PAGE), { timeout: 15000 }).catch(() => {}); await page.waitForLoadState('load');
+      if (page.url() !== base + to) lost.push(h + ' -> ' + page.url());
+    }
+    ck(lost.length === 0, `every old section link (${olds.length + 9 + 7 + elSlugs.length} tried) lands on the part it meant` + (lost.length ? ' - ' + lost.slice(0, 4).join('; ') : ''));
 
-    // Fold the element library back and clear the jump, so section 8 sees the page the
-    // rest of this file left it in.
-    await page.evaluate(() => {
-      document.querySelectorAll('.el-cat.open').forEach((b) => b.querySelector('.el-toggle').click());
-      closeLightbox();
-    });
-    await page.click('#clearFilters');
-    await page.setViewportSize({ width: 1440, height: 1000 });
-    await page.waitForTimeout(200);
+    // ---- 4m. the family link: no way out, and it carries over ----
+    const famBad = [];
+    for (const f of [PAGE, 'pcm-design.html?n=1379', 'pcm-compare.html?items=1379,1200', 'pcm-elements.html', 'pcm-lettering.html?from=1379', 'pcm-photos.html', 'pcm-sizes.html']) {
+      await page.goto(base + f + (f.includes('?') ? '&' : '?') + 'family', { waitUntil: 'load' });
+      const g = await page.evaluate(() => { const vis = (e) => e.getBoundingClientRect().height > 0 && getComputedStyle(e).display !== 'none' && e.offsetParent !== null;
+        return { nav: [...document.querySelectorAll('.topnav,.nav-back,.site-footer,.menu,.crumbs')].filter(vis).length, bare: [...document.querySelectorAll('a[href]')].filter((a) => vis(a) && !/^(#|javascript|blob)/.test(a.getAttribute('href')) && !/[?&]family/.test(a.getAttribute('href'))).map((a) => a.getAttribute('href')) }; });
+      if (g.nav || g.bare.length) famBad.push(f + ' ' + g.nav + ' ' + g.bare.slice(0, 2));
+    }
+    ck(famBad.length === 0, 'with ?family every page hides the way out and every link keeps ?family' + (famBad.length ? ' - ' + famBad.join('; ') : ''));
+    await page.goto(base + PAGE + '?family#sec-elements', { waitUntil: 'load' }); await page.waitForURL(/pcm-elements\.html\?family$/, { timeout: 15000 });
+    ck(true, 'an old section link keeps ?family too');
 
-    // ---- 8. page health ----
-    // The lightbox <img> carries no src until something is clicked; an image with no src
-    // is not a broken image, and counting it would have made this check permanently red.
-    const broken = await page.evaluate(() =>
-      [...document.images].filter((i) => i.getAttribute('src') && i.complete && i.naturalWidth === 0)
-        .map((i) => i.getAttribute('src')));
-    ck(broken.length === 0,
-      `no broken images${broken.length ? ' — e.g. ' + broken.slice(0, 3).join(', ') : ''}`);
-    ck(errors.length === 0, `no JS errors${errors.length ? ' — ' + errors[0] : ''}`);
+    // ---- 4n. on a phone ----
+    const pctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+    const ph = await pctx.newPage(); watch(ph, 'phone');
+    const wide = [];
+    for (const f of [PAGE, PAGE + '?k=Two+names&s=Roses&s=Hearts and wedding rings', PAGE + '?q=zzqqxx', 'pcm-design.html?n=1379', 'pcm-design.html?n=2514', 'pcm-design.html?n=9999', 'pcm-compare.html?items=1379,2514,1200,1102', 'pcm-elements.html', 'pcm-elements.html?q=roses', 'pcm-lettering.html?from=2142', 'pcm-photos.html', 'pcm-sizes.html']) {
+      await ph.goto(base + f, { waitUntil: 'load' }); await ph.waitForTimeout(150);
+      const g = await ph.evaluate(() => ({ w: document.documentElement.scrollWidth, out: [...document.querySelectorAll('#main *')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.right > 391 && !e.closest('.cattabs') && !e.closest('.sr-only') && e.offsetParent; }).length }));
+      if (g.w > 390 || g.out) wide.push(`${f} ${g.w} ${g.out}`);
+    }
+    ck(wide.length === 0, 'no page is wider than a 390 px phone' + (wide.length ? ' - ' + wide.join('; ') : ''));
+    await ph.goto(base + PAGE, { waitUntil: 'load' });
+    ck(await ph.isHidden('#facets') || await ph.evaluate(() => document.getElementById('catSide').getBoundingClientRect().top >= innerHeight), 'the filters stay out of the way until asked for');
+    await ph.tap('#mFilterBtn'); await ph.waitForTimeout(350);
+    await ph.tap('#facets label:has(input[value="Roses"])');
+    const rn = nums((w) => 1).length && await ph.evaluate(() => window.bwPcm.list().length);
+    ck(await ph.textContent('#sideDone') === `Show ${rn} designs` && rn < 988, `the sheet counts as they pick ("Show ${rn} designs")`);
+    await ph.tap('#sideDone'); await ph.waitForTimeout(350);
+    ck(await ph.evaluate(() => !document.body.classList.contains('cr-filters-open')) && /\(1\)/.test(await ph.textContent('#mFilterBtn')), 'and closes onto the results, with the number of filters on the button');
+    await pctx.close();
+
+    // ---- 5. page health ----
+    ck(errors.length === 0, `no script errors on any page${errors.length ? ' - ' + errors.slice(0, 3).join(' | ') : ''}`);
   } finally {
     await browser.close();
   }
