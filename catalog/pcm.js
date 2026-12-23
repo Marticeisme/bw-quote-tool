@@ -36,7 +36,7 @@
   var S = RAW ? RAW.s : [], D = [], BY = {};
   if (RAW) D = RAW.d.map(function (a) {
     var r = { n: a[0], k: a[1], title: a[2], desc: a[3], tags: a[4].map(function (i) { return RAW.t[i]; }), s: a[5],
-      book: a[6] ? RAW.b[a[6] - 1] : '', page: a[7], color: a[8] ? RAW.c[a[8] - 1] : '', sh: ['Flat', 'Ledger', 'Upright'][a[9] & 3], ledger: !!(a[9] & 4) || (a[9] & 3) === 1,
+      book: a[6] ? RAW.b[a[6] - 1] : '', page: a[7], color: a[8] ? RAW.c[a[8] - 1] : '', sh: ['Flat', 'Ledger', 'Tall'][a[9] || 0],
       proof: a[10] ? (a[1] === 1 ? 'pcm-single-images/' : 'pcm-companion-images/') + (a[10] === 1 ? a[0] : a[10]) + '.webp' : '',
       theme: a[11] || '', lang: a[12] || '', names: a[13] || '' };
     r.plate = r.book ? 'pcm-design-images/' + r.book + '/' + r.n + '.webp' : '';
@@ -45,7 +45,11 @@
   });
   function kind(r) { return r.k === 1 ? 'One name' : 'Two names'; }
   function says(r) { return r.names || kind(r); }   // PCM 961 holds four names; it is still found under Two names
-  function kindSh(r) { return says(r) + (r.sh === 'Upright' ? ', upright' : ''); }
+  /* PCM labels its ledgers. The nine other tall pictures carry no label, so nothing here may call one an
+     upright (Martice's orders get written from this page): they say "tall design" and to check with PCM. */
+  var SHAPE = { Flat: 'flat marker', Ledger: 'ledger', Tall: 'tall design' };
+  var CHECK = 'Could be a ledger or an upright. Check with PCM before ordering.';
+  function kindSh(r) { return says(r) + (r.sh === 'Flat' ? '' : ', ' + SHAPE[r.sh]); }
   function words(t) { return t.replace(/-/g, ' '); }
   // Tags that say little on their own go last.
   var DULL = { portrait: 1, border: 1, oval: 1, flower: 1, landscape: 1, person: 1, classic: 1, plain: 1, ornament: 1, ledger: 1 };
@@ -61,7 +65,7 @@
   function sub(r) { return r.title ? nice(r).slice(0, 3).map(words).join(' · ') : (r.color ? 'Shown on ' + r.color : 'Design book drawing'); }
   function big(r) { return r.proof || r.plate; }
   function th(r) { return 'pcm-card-images/' + r.n + '.webp'; }
-  function tall(r) { return r.sh === 'Upright' ? ' class="tall"' : ''; }
+  function tall(r) { return r.sh !== 'Flat' ? ' class="tall"' : ''; }
   function alt(r) { return 'PCM ' + r.n + ', ' + title(r); }
   function href(n) { return C.fam('pcm-design.html?n=' + n); }
   function item(r) { return { key: String(r.n), name: 'PCM ' + r.n, price: says(r), img: th(r), href: 'pcm-design.html?n=' + r.n }; }
@@ -120,7 +124,7 @@
   var findDesigns = RAW && engine(D, function (r) {
     var own = toks(r.title + ' ' + r.desc).filter(function (w) { return !FACTS[w]; });
     return own.concat([String(r.n), r.k === 1 ? 'single' : 'companion', r.k === 1 ? 'individual' : 'couple', r.sh.toLowerCase()],
-      r.ledger ? ['ledger'] : [], r.proof ? ['proof', 'color'] : [], r.book ? ['book', r.book] : [], r.color ? [whole(r.color)] : [], toks(r.theme), toks(r.lang));
+      r.sh === 'Tall' ? ['upright'] : [], r.proof ? ['proof', 'color'] : [], r.book ? ['book', r.book] : [], r.color ? [whole(r.color)] : [], toks(r.theme), toks(r.lang));
   }, function (r) { return r.tags; }, RAW.y, RAW.c);
 
   // ------------------------------------------------------------------ compare picks on cards
@@ -162,7 +166,7 @@
     var pages = Math.ceil(rows.length / per), h = '';
     for (var p = 0; p < pages; p++) {
       h += '<section class="fp ' + cls + '">' + mast(head) + '<p class="fp-line">' + esc(line) + '</p><div class="fp-grid">' +
-        rows.slice(p * per, (p + 1) * per).map(cell).join('') + '</div>' + foot('Page ' + (p + 1) + ' of ' + pages + ' · Printed ' + C.today()) + '</section>';
+        rows.slice(p * per, (p + 1) * per).map(cell).join('') + '</div>' + (rows.slice(p * per, (p + 1) * per).some(function (r) { return r.sh === 'Tall'; }) ? '<p class="fp-note">Tall design: ' + CHECK.charAt(0).toLowerCase() + CHECK.slice(1) + '</p>' : '') + foot('Page ' + (p + 1) + ' of ' + pages + ' · Printed ' + C.today()) + '</section>';
     }
     var el = $('#pcmSheet');
     el.innerHTML = h;
@@ -249,7 +253,7 @@
       { k: 'k', l: 'One name or two', v: function (r) { return [kind(r)]; }, o: ['One name', 'Two names'], open: 1 },
       { k: 's', l: 'What it shows', v: function (r) { return r.s.map(function (i) { return S[i]; }); }, open: 1 },
       { k: 'b', l: 'Picture', v: function (r) { return (r.proof ? ['Full-color proof'] : []).concat(r.book ? [r.book + ' design book'] : []); }, o: ['Full-color proof', '2020 design book', '2011 design book'], open: 1 },
-      { k: 'h', l: 'Shape', v: function (r) { return [r.sh === 'Flat' ? 'Flat marker' : r.sh].concat(r.ledger && r.sh !== 'Ledger' ? ['Ledger'] : []); }, o: ['Flat marker', 'Ledger', 'Upright'] },
+      { k: 'h', l: 'Shape', v: function (r) { return [{ Flat: 'Flat marker', Ledger: 'Ledger', Tall: 'Tall design' }[r.sh]]; }, o: ['Flat marker', 'Ledger', 'Tall design'] },
       { k: 'c', l: 'Granite shown', v: function (r) { return r.color ? [r.color] : []; } }];
     var sel = {}, all = {};
     F.forEach(function (f) {
@@ -261,11 +265,11 @@
     search.value = q; sortEl.value = sort;
     function picked(k) { return Object.keys(sel[k]); }
     function pass(r, skip) { return F.every(function (f) { return f.k === skip || !picked(f.k).length || f.v(r).some(function (v) { return sel[f.k][v]; }); }); }
-    // color proofs first, then the book drawings; the uprights after everything else, whichever sort is picked
-    function rank(r) { return (r.sh === 'Upright' ? 10 : 0) + (sort === 'color' && !r.proof ? 1 : 0); }
+    // color proofs first, then the book drawings; the ledgers and tall designs after everything else, whichever sort is picked
+    function rank(r) { return (r.sh !== 'Flat' ? 10 : 0) + (sort === 'color' && !r.proof ? 1 : 0); }
     function card(r) {
       return '<article class="product-card" data-n="' + r.n + '"><a class="card-link" href="' + esc(href(r.n)) + '" target="_blank" rel="noopener"><span class="sr-only">PCM ' + r.n + ', ' + esc(title(r)) + ' (opens in a new tab)</span></a>' +
-        '<div class="product-img"><img src="' + th(r) + '" alt=""' + tall(r) + ' loading="lazy" width="340" height="194">' + (r.sh === 'Upright' ? '<span class="product-gallery-badge">Upright</span>' : '') + '</div>' +
+        '<div class="product-img"><img src="' + th(r) + '" alt=""' + tall(r) + ' loading="lazy" width="340" height="194">' + (r.sh === 'Flat' ? '' : '<span class="product-gallery-badge">' + (r.sh === 'Tall' ? 'Tall<br>design' : 'Ledger') + '</span>') + '</div>' +
         '<div class="product-body"><div class="product-price">PCM ' + r.n + '</div><div class="product-meta">' + says(r) + '</div><div class="product-name">' + esc(title(r)) + '</div><div class="card-sub">' + esc(sub(r)) + '</div>' +
         '<label class="compare-toggle"><input type="checkbox" class="compare-cb"><span>Compare</span></label></div></article>';
     }
@@ -413,10 +417,10 @@
     if (r.book) found.push(r.book + ' design book, page' + (/and/.test(r.page) ? 's ' : ' ') + r.page);
     var both = r.proof && r.plate;
     function thumb(src, label, on) { return '<button class="thumb' + (on ? ' on' : '') + '" type="button" data-full="' + src + '" data-label="' + label + '" aria-pressed="' + (on ? 'true' : 'false') + '"><img src="' + src + '" alt=""><span>' + label + '</span></button>'; }
-    dp.innerHTML = '<section class="hero mk"><div class="gallery"><button type="button" class="gallery-main' + (r.sh === 'Upright' ? ' tall' : '') + '" id="galleryMain" aria-label="Enlarge the picture of PCM ' + r.n + '"><img id="mainImg" src="' + big(r) + '" alt="' + esc(alt(r)) + '"><span class="zoom no-print">' + ICON_ZOOM + ' <span>' + (body.classList.contains('pcm-touch') ? 'Tap' : 'Click') + ' to enlarge</span></span></button>' +
+    dp.innerHTML = '<section class="hero mk"><div class="gallery"><button type="button" class="gallery-main' + (r.sh !== 'Flat' ? ' tall' : '') + '" id="galleryMain" aria-label="Enlarge the picture of PCM ' + r.n + '"><img id="mainImg" src="' + big(r) + '" alt="' + esc(alt(r)) + '"><span class="zoom no-print">' + ICON_ZOOM + ' <span>' + (body.classList.contains('pcm-touch') ? 'Tap' : 'Click') + ' to enlarge</span></span></button>' +
       (both ? '<div class="thumbs">' + thumb(r.proof, 'On granite', true) + thumb(r.plate, 'Book drawing', false) + '</div>' : '') +
       '<p class="samp">The names and dates in the picture are samples.</p></div><div class="summary"><div class="kicker">Marker for ' + says(r).toLowerCase() + '</div><h1 class="pnum">PCM ' + r.n + '</h1><div class="ptitle">' + esc(name) + '</div>' + (r.desc ? '<p class="pdesc">' + esc(r.desc) + '</p>' : '') +
-      '<ul class="keys"><li><span class="k">Marker</span><span class="v">' + says(r) + ', ' + { Flat: 'flat marker', Ledger: 'ledger', Upright: 'upright' }[r.sh] + '</span></li>' + (r.color ? '<li><span class="k">Granite shown</span><span class="v">' + esc(r.color) + '</span></li>' : '') + '<li><span class="k">Find it in</span><span class="v">' + found.join('<br>') + '</span></li></ul>' +
+      '<ul class="keys"><li><span class="k">Marker</span><span class="v">' + says(r) + ', ' + SHAPE[r.sh] + (r.sh === 'Tall' ? '<small>' + CHECK + '</small>' : '') + '</span></li>' + (r.color ? '<li><span class="k">Granite shown</span><span class="v">' + esc(r.color) + '</span></li>' : '') + '<li><span class="k">Find it in</span><span class="v">' + found.join('<br>') + '</span></li></ul>' +
       '<div class="tagrow no-print"><b>See more designs with</b><div>' + nice(r).slice(0, 6).map(function (t) { return '<a href="' + esc(C.fam('pcm-design-catalog.html?q=' + encodeURIComponent(words(t)))) + '">' + esc(words(t)) + '</a>'; }).join('') + '</div></div>' +
       '<div class="actions no-print"><button class="btn btn-slate" type="button" id="cmpToggle">' + ICON_CMP + ' <span>Add to compare</span></button><button class="btn btn-line" type="button" id="printBtn">' + ICON_PRINT + ' Print this design</button><a class="btn btn-line wide" href="' + esc(C.fam('pcm-lettering.html?from=' + r.n)) + '">Try this in Design Your Lettering</a></div><p class="cmp-msg" id="cmpMsg" role="status"></p>' +
       '<div class="ask no-print"><span>Questions? <b>Martice Morrison</b>, Family Service Director</span><span>206-445-9794</span></div></div></section>' +
@@ -461,7 +465,7 @@
       $('#cmpPrint').disabled = !L.length;
       var hint = '<p>' + (L.length ? 'Pick at least one more design to put beside this one.' : 'Nothing picked yet. Tick <b>Compare</b> on 2 to 4 designs, then come back here.') + '</p><a class="btn btn-slate" href="' + esc(C.fam('pcm-design-catalog.html')) + '">Go to the designs</a>';
       cp.innerHTML = L.map(function (r) {
-        return '<figure data-n="' + r.n + '"><button class="big" type="button" aria-label="Enlarge PCM ' + r.n + '"><img src="' + big(r) + '" alt="' + esc(alt(r)) + '"></button><figcaption><div class="nm">PCM ' + r.n + '</div><div class="kd">' + kindSh(r) + '</div><div class="tt">' + esc(title(r)) + '</div><div class="lk"><a href="' + esc(href(r.n)) + '" target="_blank" rel="noopener">Open its page<span class="sr-only"> for PCM ' + r.n + ' (opens in a new tab)</span></a><button type="button" class="rm">Remove<span class="sr-only"> PCM ' + r.n + '</span></button></div></figcaption></figure>';
+        return '<figure data-n="' + r.n + '"><button class="big" type="button" aria-label="Enlarge PCM ' + r.n + '"><img src="' + big(r) + '" alt="' + esc(alt(r)) + '"></button><figcaption><div class="nm">PCM ' + r.n + '</div><div class="kd">' + kindSh(r) + '</div><div class="tt">' + esc(title(r)) + '</div>' + (r.sh === 'Tall' ? '<div class="ck">' + CHECK + '</div>' : '') + '<div class="lk"><a href="' + esc(href(r.n)) + '" target="_blank" rel="noopener">Open its page<span class="sr-only"> for PCM ' + r.n + ' (opens in a new tab)</span></a><button type="button" class="rm">Remove<span class="sr-only"> PCM ' + r.n + '</span></button></div></figcaption></figure>';
       }).join('') + (L.length < 2 ? '<div class="cmp-empty">' + hint + '</div>' : '');
     }
     cp.addEventListener('click', function (e) {

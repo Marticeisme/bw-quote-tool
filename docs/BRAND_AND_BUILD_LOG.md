@@ -4508,8 +4508,9 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   page (#sec-elements, #elcat-animals, #lt-trajan ...) forward to the right tab. Search matches whole words first ("car" never brings cardinals).
   Titles for the 369 book-only designs: data/pcm-desc-books.json (new), and those 369 use its tags ALONE (about 60 of the older tags named
   things not in the picture); 21 older tags on paired designs dropped too (NOT_IN_THE_PICTURE in the builder). PCM 867 moved to one name;
-  961 (four names) is found under Two names and says Four names. 17 tall proofs labeled Upright and sorted last; six of them, 2454 to 2459, are
-  Ledgers in PCM's 2011 book and are found under both. Small card pictures in pcm-card-images/ (13.8 MB, made from the published, masked ones).
+  961 (four names) is found under Two names and says Four names. Nothing is called an upright unless PCM says so (a wrong label could
+  end up on an order): 26 ledgers (1004 to 1021, 2454 to 2459, and 245 and 258, which are the same pictures as 2457 and 2458) and 9 other tall
+  ones PCM gives no label, badged Tall design with "Check with PCM before ordering." Their sentences say "A tall stone". All 35 sort last. Small card pictures in pcm-card-images/ (13.8 MB, made from the published, masked ones).
   Builder: python scripts/build_pcm_catalog.py (rewritten; writes all seven pages, the two data files and the card pictures; --check compares only).
   Hand-edited: catalog/pcm.js, pcm.css, pcm-lettering.js, pcm-lettering.css. The saved lettering picture now ends in the phone number, not a
   website. First load on a phone (10 Mb, slowed): 1.0 s, was 3.5 s; 592 page elements, was 23,712. verify_pcm_catalog.mjs rewritten for the new pages.

@@ -714,15 +714,17 @@ export async function run(ck, base) {
   for (const d of data.designs) {
     if (want.has(d.num)) { want.get(d.num).pages = `pages ${want.get(d.num).page} and ${d.page}`; continue; }   // 2271, printed twice
     want.set(d.num, { n: d.num, k: d.family, book: d.book, page: d.page, color: d.color || '', ledger: d.fmt === 'ledger',
-      plate: d.img, old: tags.designTags[d.id], proof: '', upright: false });
+      plate: d.img, old: tags.designTags[d.id], proof: '', tall: false });
   }
   for (const c of CLASSES) {
     for (const p of c.rows) {
       const m = c.text[c.keyOf(p)], w = want.get(p.num) || { n: p.num, k: c.kind, book: '', color: '', ledger: false, plate: '', old: [] };
-      Object.assign(w, { proof: p.img, upright: p.px[1] > p.px[0], title: m.title, tags: m.tags, lang: m.language || '', famOk: w.k === c.kind });
+      Object.assign(w, { proof: p.img, tall: p.px[1] > p.px[0], title: m.title, tags: m.tags, lang: m.language || '', famOk: w.k === c.kind });
       want.set(p.num, w);
     }
   }
+  for (const n of [245, 258]) want.get(n).ledger = true;   // the same pictures as the ledgers 2457 and 2458
+  for (const w of want.values()) w.unsure = w.tall && !w.ledger;
   const bookOnly = [...want.values()].filter((w) => !w.proof);
   for (const w of bookOnly) { const m = booksText[String(w.n)] || {}; Object.assign(w, { title: m.title, tags: m.tags || [], lang: m.language || '', famOk: true }); }
   const W = [...want.values()];
@@ -731,6 +733,13 @@ export async function run(ck, base) {
   ck(both.every((w) => w.famOk), 'on every one of the 330, the proof and the book agree on one name or two');
   ck(bookOnly.length === Object.keys(booksText).length && bookOnly.every((w) => w.title && w.tags.length),
     `data/pcm-desc-books.json titles exactly the ${bookOnly.length} book-only designs`);
+  // PCM's own word only: a ledger is what its book lists as one; the other tall pictures have no label from PCM
+  const LEDGERS = [245, 258, ...Array.from({ length: 18 }, (_, i) => 1004 + i), 2454, 2455, 2456, 2457, 2458, 2459];
+  const TALL = [1530, 1531, 2514, 2515, 2516, 2529, 2646, 2647, 2648];
+  ck(LEDGERS.length === 26 && W.filter((w) => w.ledger).map((w) => w.n).sort((a, b) => a - b).join() === LEDGERS.join(), 'the data has the 26 ledgers');
+  ck(W.filter((w) => w.unsure).map((w) => w.n).sort((a, b) => a - b).join() === TALL.join(), 'and the 9 tall designs PCM gives no label');
+  ck([...LEDGERS, ...TALL].every((n) => !/\bupright\b/i.test(JSON.stringify([want.get(n).title, (CLASSES.map((c) => c.rows.filter((r) => r.num === n).map((r) => c.text[c.keyOf(r)].desc)[0]).find(Boolean) || booksText[n].desc)]))),
+    'no title or sentence of theirs says upright');
   ck(want.get(867).k === 'single', 'PCM 867 (one person, one pair of dates) is filed for one name');
 
   // ---- 4. drive the pages ----
@@ -767,14 +776,17 @@ export async function run(ck, base) {
       'every card has its small picture, loaded as you scroll, made from the color proof where there is one');
     ck(cards.every((c) => c.title === want.get(c.n).title.replace('colour', 'color')), 'every card carries its written title');
     ck(cards.every((c) => c.kind === (c.n === 961 ? 'Four names' : want.get(c.n).k === 'single' ? 'One name' : 'Two names')), 'every card says one name or two (PCM 961 says four)');
-    const ups = nums((w) => w.upright);
-    ck(ups.length === 17 && same(cards.filter((c) => c.badge === 'Upright').map((c) => c.n), ups) && same(cards.slice(-17).map((c) => c.n), ups),
-      'the 17 uprights are labeled and come after everything else');
-    ck(nums((w) => w.n >= 1004 && w.n <= 1021).length === 18 && cards.filter((c) => c.n >= 1004 && c.n <= 1021).every((c) => !c.badge), 'the ledgers 1004 to 1021 are not labeled as uprights');
-    const flat = cards.slice(0, -17), firstBook = flat.findIndex((c) => !want.get(c.n).proof);
+    const ups = [...LEDGERS, ...TALL];
+    ck(same(cards.filter((c) => c.badge === 'Ledger').map((c) => c.n), LEDGERS) && same(cards.filter((c) => c.badge === 'Talldesign').map((c) => c.n), TALL) && cards.filter((c) => c.badge).length === 35, 'the 26 ledgers say Ledger, the 9 others say Tall design, and nothing else has a badge');
+    ck(same(cards.slice(-35).map((c) => c.n), ups), 'and those 35 come after everything else');
+    const onArt = async (p) => p.evaluate(async () => { const o = []; for (const c of document.querySelectorAll('.product-card')) { const b = c.querySelector('.product-gallery-badge'), i = c.querySelector('.product-img img'); if (!b) continue; i.loading = 'eager'; await i.decode().catch(() => {});
+      const r = i.getBoundingClientRect(), pad = parseFloat(getComputedStyle(i).paddingLeft), k = Math.min((r.width - 2 * pad) / i.naturalWidth, (r.height - 2 * pad) / i.naturalHeight), left = r.left + (r.width - i.naturalWidth * k) / 2, t = b.getBoundingClientRect(); if (!i.naturalWidth || t.right > left || t.left < r.left || k * i.naturalHeight > r.height) o.push(c.dataset.n + ':' + Math.round(t.right - left)); } return o; });
+    let covered = await onArt(page);
+    ck(covered.length === 0, 'no badge touches the artwork, and the whole picture shows' + (covered.length ? ' - ' + covered.slice(0, 5) : ''));
+    const flat = cards.slice(0, -35), firstBook = flat.findIndex((c) => !want.get(c.n).proof);
     ck(flat.slice(firstBook).every((c) => !want.get(c.n).proof), 'color pictures come first, then the book drawings');
     await page.selectOption('#sortSelect', 'num');
-    const byNum = (await list()).slice(0, -17);
+    const byNum = (await list()).slice(0, -35);
     ck(byNum.every((n, i) => !i || n > byNum[i - 1]), 'sorted by PCM number, they run in number order');
 
     // ---- 4b. every filter's count is what it shows ----
@@ -789,7 +801,8 @@ export async function run(ck, base) {
     const truth = {
       'One name': (w) => w.k === 'single', 'Two names': (w) => w.k === 'companion',
       'Full-color proof': (w) => w.proof, '2020 design book': (w) => w.book === '2020', '2011 design book': (w) => w.book === '2011',
-      Upright: (w) => w.upright, Ledger: (w) => w.ledger, 'Flat marker': (w) => !w.upright && !w.ledger };
+      'Tall design': (w) => w.unsure, Ledger: (w) => w.ledger, 'Flat marker': (w) => !w.unsure && !w.ledger };
+    ck(JSON.stringify(opts.find((f) => f.k === 'h').o) === '[["Flat marker",953],["Ledger",26],["Tall design",9]]', 'Shape offers Flat marker 953, Ledger 26, Tall design 9, and no Upright');
     let wrong = [], untrue = [], clicked = 0;
     for (const f of opts) for (const [v, n] of f.o) {
       const got = await page.evaluate(([k, v]) => {
@@ -838,7 +851,8 @@ export async function run(ck, base) {
       `"car" brings back cars, never cardinals or cards (${car.length})`);
     ck(same(await find('companion'), nums((w) => w.k === 'companion')) && same(await find('companions'), nums((w) => w.k === 'companion')) && same(await find('two names'), nums((w) => w.k === 'companion')), '"companion", "companions" and "two names" find every two-name design and nothing else');
     ck(same(await find('single'), nums((w) => w.k === 'single')) && same(await find('one name'), nums((w) => w.k === 'single')), '"single" and "one name" find every one-name design, not "a single rose"');
-    ck(same(await find('ledgers'), nums((w) => w.ledger)), '"ledgers" finds the 24 ledgers');
+    ck(same(await find('ledgers'), nums((w) => w.ledger)), '"ledgers" finds the 26 ledgers');
+    ck(same(await find('upright'), TALL), '"upright" still finds the nine tall designs, and only those');
     const viet = await find('vietnamese');
     ck(nums((w) => w.lang === 'vietnamese').length > 0 && nums((w) => w.lang === 'vietnamese').every((n) => viet.includes(n)), '"vietnamese" finds every design with Vietnamese lettering');
     const cat = await find('cat');
@@ -927,11 +941,11 @@ export async function run(ck, base) {
             const i = document.getElementById('mainImg');
             if (i && !i.complete) await new Promise((r) => { i.onload = i.onerror = r; });
             return { h: (document.querySelector('h1') || {}).textContent, src: i && i.getAttribute('src'), w: i && i.naturalWidth, t: (document.querySelector('.ptitle') || {}).textContent, thumbs: [...document.querySelectorAll('.thumb')].map((x) => x.dataset.full),
-              keys: (document.querySelector('.keys') || {}).textContent || '', kick: (document.querySelector('.kicker') || {}).textContent, tags: document.querySelectorAll('.tagrow a').length, sim: [...document.querySelectorAll('.rcard-num')].map((x) => x.firstChild.textContent), title: document.title };
+              keys: (document.querySelector('.keys') || {}).textContent || '', kick: (document.querySelector('.kicker') || {}).textContent, tags: document.querySelectorAll('.tagrow a').length, sim: [...document.querySelectorAll('.rcard-num')].map((x) => x.firstChild.textContent), title: document.title, all: document.querySelector('.hero').textContent };
           });
           const wantThumbs = w.proof && w.plate ? [w.proof, w.plate] : [];
           if (g.h !== 'PCM ' + w.n || g.src !== (w.proof || w.plate) || !(g.w >= 400) || g.t !== w.title.replace('colour', 'color') || g.thumbs.join() !== wantThumbs.join() || !g.title.startsWith('PCM ' + w.n + ' ') ||
-              (w.book && !g.keys.includes(`${w.book} design book, ${w.pages || 'page ' + w.page}`)) || g.keys.includes('PCM full-color proof') !== !!w.proof || g.keys.includes('upright') !== w.upright ||
+              (w.book && !g.keys.includes(`${w.book} design book, ${w.pages || 'page ' + w.page}`)) || g.keys.includes('PCM full-color proof') !== !!w.proof || /upright/i.test(g.keys) !== w.unsure || !g.keys.includes(w.ledger ? ', ledger' : w.unsure ? ', tall designCould be a ledger or an upright. Check with PCM before ordering.' : ', flat marker') || (ups.includes(w.n) && /upright/i.test(g.all.replace('Could be a ledger or an upright.', ''))) ||
               (w.color && !g.keys.includes(w.color)) || g.kick !== 'Marker for ' + (w.n === 961 ? 'four names' : w.k === 'single' ? 'one name' : 'two names')) bad.push(w.n);
           if (!g.tags) tagless.push(w.n);
           if (g.sim.length !== 8 || new Set(g.sim).size !== 8 || g.sim.includes('PCM ' + w.n)) simless.push(w.n);
@@ -971,7 +985,7 @@ export async function run(ck, base) {
     await page.fill('#goto2', 'pcm 728'); await page.press('#goto2', 'Enter'); await page.waitForURL(/n=728$/);
     ck(await page.textContent('h1') === 'PCM 728', 'which works');
 
-    // ---- 4h. one design prints on one page, uprights and the wordiest ones included ----
+    // ---- 4h. one design prints on one page, ledgers, tall designs and the wordiest ones included ----
     const wordy = W.slice().sort((a, b) => (b.title || '').length - (a.title || '').length).slice(0, 6).map((w) => w.n);
     const long = [];
     for (const n of [1379, 728, 961, ...ups, ...wordy]) {
@@ -979,7 +993,18 @@ export async function run(ck, base) {
       const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
       if (pdfPages(pdf) !== 1 || /\/URI/.test(pdf.toString('latin1'))) long.push(n);
     }
-    ck(long.length === 0, `one design is one page, no links (${3 + ups.length + wordy.length} printed, every upright among them)` + (long.length ? ' - not ' + long.join(', ') : ''));
+    ck(long.length === 0, `one design is one page, no links (${3 + ups.length + wordy.length} printed, every ledger and tall design among them)` + (long.length ? ' - not ' + long.join(', ') : ''));
+    await page.goto(base + 'pcm-design.html?n=2514', { waitUntil: 'load' }); await page.emulateMedia({ media: 'print' });
+    ck(await page.evaluate(() => { const s = document.querySelector('.keys small'); return s && s.getBoundingClientRect().height > 0 && s.parentNode.firstChild.textContent === 'Two names, tall design'; }), 'a tall design prints "Two names, tall design" and the note to check with PCM');
+    await page.emulateMedia({ media: null });
+    await page.goto(base + PAGE + '?h=Tall+design', { waitUntil: 'load' });
+    const tallSheet = await page.evaluate(() => { window.bwPcm.buildSheet(); return document.getElementById('pcmSheet').textContent; });
+    ck((tallSheet.match(/, tall design/g) || []).length === 9 && /check with PCM before ordering/i.test(tallSheet) && !/upright/i.test(tallSheet.replace('could be a ledger or an upright', '')), 'so does "Print these"');
+    await page.goto(base + PAGE + '?h=Ledger', { waitUntil: 'load' });
+    const ledSheet = await page.evaluate(() => { window.bwPcm.buildSheet(); return document.getElementById('pcmSheet').textContent; });
+    ck((ledSheet.match(/, ledger/g) || []).length === 26 && !/upright|tall design/i.test(ledSheet), 'and the ledgers print as ledgers');
+    await page.goto(base + 'pcm-compare.html?items=2514,2454', { waitUntil: 'load' });
+    ck(/Two names, tall design/.test(await page.textContent('#pcmp')) && /Check with PCM/.test(await page.textContent('figure[data-n="2514"]')) && !/Check with PCM|upright/i.test(await page.textContent('figure[data-n="2454"]')), 'and the compare page says the same');
     await page.goto(base + 'pcm-design.html?n=1379', { waitUntil: 'load' });
     await page.click('#printBtn'); await page.waitForFunction(() => window.__printed, null, { timeout: 30000 });
     ck(await page.evaluate(() => window.__title) === 'PCM 1379 Oval wreathed in roses - Bonney Watson', 'the PDF is named after the design');
@@ -1099,6 +1124,7 @@ export async function run(ck, base) {
       if (g.w > 390 || g.out) wide.push(`${f} ${g.w} ${g.out}`);
     }
     ck(wide.length === 0, 'no page is wider than a 390 px phone' + (wide.length ? ' - ' + wide.join('; ') : ''));
+    for (const h of ['Ledger', 'Tall+design']) { await ph.goto(base + PAGE + '?h=' + h, { waitUntil: 'load' }); await ph.evaluate(() => { const m = document.getElementById('moreBtn'); if (m) m.click(); }); const c = await onArt(ph); ck(c.length === 0, `on a phone too, no ${h.replace('+', ' ')} badge touches the artwork` + (c.length ? ' - ' + c.slice(0, 5) : '')); }
     await ph.goto(base + PAGE, { waitUntil: 'load' });
     ck(await ph.isHidden('#facets') || await ph.evaluate(() => document.getElementById('catSide').getBoundingClientRect().top >= innerHeight), 'the filters stay out of the way until asked for');
     await ph.tap('#mFilterBtn'); await ph.waitForTimeout(350);

@@ -54,6 +54,10 @@ CARD_MANIFEST = 'data/pcm-card-images.json'
 # Numbers whose proof and book drawing are two different designs. None today (12/22/2026).
 NOT_THE_SAME = set()
 
+# PCM prints these two proofs under two numbers each, the very same picture: 245 is 2457 and 258
+# is 2458, and the 2011 book lists 2457 and 2458 under Ledgers.
+SAME_LEDGER = {245: 2457, 258: 2458}
+
 # PCM 961 is one family design with four names on it. It is found under "Two names" (it is not
 # a one-name marker) and says "Four names" wherever its names are described.
 NAMES_SHOWN = {961: 'Four names'}
@@ -355,7 +359,7 @@ def designs(data, tagdata):
             raise SystemExit('%s has no subject tags; run scripts/pcm_tags.py' % d['id'])
         by[d['num']] = dict(n=d['num'], k=1 if d['family'] == 'single' else 2, title='', desc='', tags=list(tags),
                             book=d['book'], page=d['page'], color=d['color'] or '', ledger=d['fmt'] == 'ledger',
-                            upright=False, proof='', plate=d['img'], lang='',
+                            tall=False, proof='', plate=d['img'], lang='',
                             theme='' if d['theme'] == 'Misc' else d['theme'])
     n_plates = len(by)
 
@@ -390,7 +394,12 @@ def designs(data, tagdata):
                 r = by[p['num']] = dict(n=p['num'], k=k, book='', page=0, color='', ledger=False, plate='', tags=[], theme='')
             older = [t for t in r['tags'] if t not in NOT_IN_THE_PICTURE.get(p['num'], '').split()]
             r.update(title=m['title'], desc=m['desc'], lang=m.get('language') or '', proof=p['img'], key=key,
-                     tags=list(dict.fromkeys(m['tags'] + older)), upright=p['px'][1] > p['px'][0])
+                     tags=list(dict.fromkeys(m['tags'] + older)), tall=p['px'][1] > p['px'][0])
+
+    for n, twin in SAME_LEDGER.items():
+        if open(by[n]['proof'], 'rb').read() != open(by[twin]['proof'], 'rb').read() or not by[twin]['ledger']:
+            raise SystemExit(f'PCM {n} no longer matches the ledger {twin}; rule on it')
+        by[n]['ledger'] = True
 
     titled = 0
     book_only = [r for r in by.values() if not r['proof']]
@@ -421,9 +430,9 @@ def designs_js(rows, synonyms):
     books = ['2011', '2020']
     out = []
     for r in rows:
-        shape = 2 if r['upright'] else 1 if r['ledger'] else 0
-        if r['upright'] and r['ledger']:
-            shape |= 4            # a tall design the 2011 book lists under Ledgers: found under both
+        # 1 = a ledger, because PCM's book says so. 2 = taller than wide with no word from PCM on
+        # what it is: "Tall design", NEVER an upright. A guessed label could end up on an order.
+        shape = 1 if r['ledger'] else 2 if r['tall'] else 0
         row = [r['n'], r['k'], r['title'], r['desc'], [ti[t] for t in r['tags']], r['s'],
                books.index(r['book']) + 1 if r['book'] else 0, r['page'], colors.index(r['color']) + 1 if r['color'] else 0,
                shape, 0 if not r['proof'] else 1 if r['key'] == str(r['n']) else r['key'], r['theme'], r['lang'], NAMES_SHOWN.get(r['n'], '')]
