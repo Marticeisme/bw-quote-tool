@@ -4514,3 +4514,10 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   Builder: python scripts/build_pcm_catalog.py (rewritten; writes all seven pages, the two data files and the card pictures; --check compares only).
   Hand-edited: catalog/pcm.js, pcm.css, pcm-lettering.js, pcm-lettering.css. The saved lettering picture now ends in the phone number, not a
   website. First load on a phone (10 Mb, slowed): 1.0 s, was 3.5 s; 592 page elements, was 23,712. verify_pcm_catalog.mjs rewritten for the new pages.
+- 2026-12-23 Quote tool look-and-feel polish (Martice approved the round, then "fix the remaining layout bugs"). index.html only: layout and look,
+  plus the saved-list search fix; no change to prices, saving, contracts at rest, PDFs, printouts or spreadsheets. Saved lists: search keeps spaces
+  and capitals; on a laptop names show in full (status under the name, compare difference under the date) and comparing moves nothing. Compare
+  panels: Option B stays inside; the two options stack under 1240px. Phone and tablet: plan rows and custom lines stack so amounts and x buttons
+  stay on screen. Also Home addresses under their location names, no empty gap above the + Add buttons, matching heights beside the 36px boxes,
+  readable Contacts headings, one focus ring, 120ms button hovers, dialogs ease in (off for reduced motion).
+  New suites test-saved-search.mjs and test-layout-fit.mjs.
