@@ -215,6 +215,14 @@ body.bw-mobile .saved-actions button[onclick^="bwSavedRowPDF"],body.bw-mobile .s
 #bwTextBody{width:100%;min-height:300px;flex:1;box-sizing:border-box;font:15px/1.45 'Public Sans',sans-serif;color:var(--ink);padding:12px;border:1px solid var(--navy-200);border-radius:10px;resize:vertical;}
 .bwts-actions{display:flex;gap:8px;}
 .bwts-actions .btn{flex:1;min-height:48px;justify-content:center;font-size:15px;}
+/* Dialogs and the saved message ease in instead of snapping. Closing stays instant. */
+@keyframes bwFadeIn{from{opacity:0;}}
+@keyframes bwRiseIn{from{transform:translateY(6px);}}
+@keyframes bwToastIn{from{opacity:0;transform:translate(-50%,6px);}}
+#contactEditor,#contactPicker,#linkOffer,#bwTextSheet{animation:bwFadeIn .14s ease-out;}
+#contactEditor > div,#contactPicker > div,#linkOffer > div,#bwTextSheet > div{animation:bwRiseIn .16s ease-out;}
+.bw-toast{animation:bwToastIn .16s ease-out;}
+@media (prefers-reduced-motion:reduce){#contactEditor,#contactPicker,#linkOffer,#bwTextSheet,#contactEditor > div,#contactPicker > div,#linkOffer > div,#bwTextSheet > div,.bw-toast{animation:none;}}
 
 /* Family Packet */
 .pk-guides{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 24px;}
@@ -23060,6 +23068,7 @@ else document.addEventListener('DOMContentLoaded', bwStartAppIfAllowed);
 function showQuoteToast(msg) {
   var t = document.createElement('div');
   t.textContent = msg;
+  t.className = 'bw-toast';
   t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#2e7d57;color:#fff;padding:10px 22px;border-radius:8px;font-size:13px;font-weight:600;z-index:9999;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.3);';
   document.body.appendChild(t);
   setTimeout(function(){ t.style.transition='opacity .3s'; t.style.opacity='0'; setTimeout(function(){ if(t.parentNode)t.parentNode.removeChild(t); },350); },2500);
