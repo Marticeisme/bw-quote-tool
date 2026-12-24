@@ -23771,7 +23771,10 @@ function renderSavedQuotesList(type) {
     var searchEl = el(searchId);
     var hadFocus = !!(searchEl && document.activeElement === searchEl);
     var caret    = hadFocus ? searchEl.selectionStart : 0;
-    var q = searchEl ? searchEl.value.trim().toLowerCase() : '';
+    // What was typed goes back into the box exactly as typed. Only the filter uses the trimmed,
+    // lower-case copy; writing that copy back ate every space, so a full name found nothing.
+    var typed = searchEl ? searchEl.value : '';
+    var q = typed.trim().toLowerCase();
 
     // Dumb client-side filter: the name, plus the property text under it.
     var filtered = !q ? list : list.filter(function(s) {
@@ -23791,7 +23794,7 @@ function renderSavedQuotesList(type) {
           + (showDel ? 'Hide deleted' : 'Recently deleted (' + deleted.length + ')') + '</button>' : '')
       + (q ? '<span class="saved-meta">' + filtered.length + ' matching</span>' : '')
       + '<input id="' + searchId + '" class="saved-search" type="text" placeholder="Search by name…"'
-      + ' value="' + _ceEsc(q) + '" oninput="renderSavedQuotesList(\'' + type + '\')"></div>';
+      + ' value="' + _ceEsc(typed) + '" oninput="renderSavedQuotesList(\'' + type + '\')"></div>';
 
     if (!filtered.length && !q) {
       html += '<div class="saved-list"><div class="empty"><h3>No active ' + kind.plural + '</h3>'
