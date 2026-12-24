@@ -564,6 +564,10 @@ body:not(.bw-mobile) .saved-actions{flex:1 1 100%;flex-wrap:wrap;}
 #section-cem-quote .disc-row input,#section-fh-quote .disc-row input,#section-combined-quote .disc-row input,
 #section-cem-quote .disc-row select,#section-fh-quote .disc-row select,#section-combined-quote .disc-row select{height:30px;font-size:12px;padding:0 var(--s2);}
 #section-cem-quote .plan-item-row input,#section-fh-quote .plan-item-row input,#section-fh-quote .plan-item-row select{height:30px;font-size:12px;}
+/* The discount pickers are as tall as the boxes under them and stay inside their row. An empty list
+   takes no space, so + Add Discount and + Add Custom Line sit where the first row would. */
+#section-cem-quote .disc-row select,#section-fh-quote .disc-row select{height:36px;min-width:0;max-width:100%;}
+#cemDiscountList:empty,#fhDiscountList:empty,#cemCustomLines:empty,#fhCustomLines:empty,#combCustomLines:empty{display:none !important;}
 /* The + Add buttons and the tax pickers match the 36px boxes they sit beside. */
 body:not(.bw-mobile) :is(#section-cem-quote,#section-fh-quote) button:is([onclick="vaultAdd()"],[onclick="bronzeAdd()"],[onclick="inscAdd()"],[onclick="fhCasketAdd()"],[onclick="fhMemPkgAdd()"],[onclick="fhUrnAdd()"],[onclick="fhFlowerAdd()"]),
 #section-fh-quote .plan-item-row .pi-tax,#section-fh-quote .plan-item-row .pi-slot{height:36px;}
