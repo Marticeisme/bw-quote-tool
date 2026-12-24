@@ -64,6 +64,17 @@
 }
 *{box-sizing:border-box;margin:0;padding:0;}
 body{font-family:'Public Sans',sans-serif;font-size:14px;background:var(--offwhite);color:var(--text);line-height:1.5;}
+/* Shared control manners. :where() carries no weight, so any rule or inline style above or below still wins.
+   Quote builder buttons with no typeface of their own use the page's instead of the browser's Arial,
+   hover colors ease in, and keyboard focus shows the same ring everywhere. The ring itself is never delayed. */
+:where(#section-cem-quote,#section-fh-quote) :where(button){font-family:inherit;}
+:where(button,select,input,textarea,.saved-row,.btn-add-line,.ct-tbl td){transition:background-color .12s ease,border-color .12s ease,color .12s ease;}
+:where(button,select,textarea,input:not([type=checkbox],[type=radio])):where(:not(.ct-bulk *,.ct-tbl th *,.tb-search *,#priceListFilter)):focus-visible{outline:0;box-shadow:var(--ring);}
+button[style*="background:var(--navy);"]:not(:disabled):hover{background:var(--navy-800) !important;}
+button[style*="background:var(--gold);"]:not(:disabled):hover{background:var(--navy-700) !important;}
+button[style*="background:var(--gray-light);"]:not(:disabled):hover{background:var(--navy-100) !important;}
+#contactEditor button[style*="font-size:20px"]:hover,#contactPicker button[style*="font-size:20px"]:hover{color:var(--ink) !important;}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms !important;animation-duration:.01ms !important;}}
 
 .search-result-item:hover{background:rgba(255,255,255,.1)!important;color:#fff!important;}
 
