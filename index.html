@@ -547,6 +547,15 @@ body:not(.bw-mobile) :is(#section-cem-quote,#section-fh-quote) button:is([onclic
 .plan-item-row .cl-remove{width:20px;height:24px;flex-shrink:0;padding:0;border:1px solid var(--navy-200);border-radius:var(--r-sm);background:#fff;color:var(--muted);font-size:14px;line-height:1;cursor:pointer;}
 .plan-item-row .cl-remove:hover{color:var(--stop);border-color:var(--stop);}
 
+/* Compare panels: Option B holds long pickers, so it takes the larger share on a laptop, and neither
+   card can push past the panel. On a narrow window the two cards stack. */
+body:not(.bw-mobile) #comparePanel > div:last-child{grid-template-columns:minmax(0,1fr) minmax(min(58%,500px),1fr) !important;}
+@media (max-width:1240px){body:not(.bw-mobile) :is(#comparePanel,#fhComparePanel) > div:last-child{grid-template-columns:minmax(0,1fr) !important;}}
+body.bw-mobile #fhComparePanel > div:last-child{grid-template-columns:minmax(0,1fr) !important;}
+:is(#comparePanel,#fhComparePanel) :is(select,input:not([type=checkbox])){min-width:0;max-width:100%;}
+:is(#comparePanel,#fhComparePanel) input[type=checkbox]{flex-shrink:0;}
+#comparePanel div:has(> #cmpB_2ndRightWrap){flex-wrap:wrap;row-gap:0;}
+
 /* PLAN ITEMS */
 .plan-items-area{margin-top:12px;padding-top:12px;border-top:1px solid var(--gray-mid);display:none;}
 .plan-item-row{display:flex;align-items:center;gap:6px;margin-bottom:5px;max-width:728px;}
