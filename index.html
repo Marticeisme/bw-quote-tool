@@ -450,6 +450,12 @@ tr:hover td{background:var(--navy-100);}
 .saved-delta{font:600 var(--t-sm)/1 'Source Sans 3',sans-serif;font-variant-numeric:tabular-nums;margin-left:6px;}
 .saved-actions{display:flex;align-items:center;gap:var(--s1);flex-shrink:0;}
 .saved-actions .btn{padding:7px 12px;font-size:12.5px;border-radius:var(--r-sm);}
+/* Same widths on every row, so totals, status pills and buttons line up down the list and
+   nothing slides sideways when Compare turns into Base. */
+body:not(.bw-mobile) .saved-money{min-width:72px;}
+body:not(.bw-mobile) .saved-actions .btn[onclick^="savedCompareSelect"]{min-width:80px;}
+/* On a laptop the names need the room more than the gaps do. */
+@media (max-width:1400px){body:not(.bw-mobile) .saved-row{gap:var(--s3);}}
 /* Admin-only owner picker: quiet, so it reads as metadata rather than a fifth action. */
 .owner-pick{font:400 12px/1 'Public Sans',sans-serif;color:var(--muted);background:#fff;border:1px solid var(--navy-150);border-radius:var(--r-sm);padding:7px 8px;max-width:190px;cursor:pointer;}
 .owner-pick:hover{color:var(--ink);border-color:var(--navy-500);}
