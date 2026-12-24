@@ -104,6 +104,26 @@ console.log('\nsmall gaps');
   ok('the discount type picker is as tall as the boxes under it', g.picker === g.box, g);
   await closeUp(o);
 }
+// The promotion rate sat pale gray in a 44px box with the browser's arrows on top of it: unreadable.
+console.log('\ndiscount numbers can be read');
+for (const [w, h] of [[1280, 800], [1920, 1080], [390, 844]]) {
+  const o = await open(w, h), page = o.page;
+  const g = await page.evaluate(() => { show('cem-quote', null); addCemDiscount(); addCemDiscount();
+    const [a, b] = document.querySelectorAll('#cemDiscountList .disc-row'); const m = a.querySelector('.disc-mode'); m.value = 'promo_burial'; cemDiscModeChange(m);
+    a.querySelector('.disc-rate-wrap').style.display = 'inline-flex'; a.querySelector('.disc-rate').placeholder = '10'; show('fh-quote', null); addFhDiscount(); show('cem-quote', null);
+    const cv = document.createElement('canvas').getContext('2d');
+    const one = (e, text) => { const c = getComputedStyle(e), p = getComputedStyle(e, '::placeholder'), sp = getComputedStyle(e, '::-webkit-inner-spin-button'); cv.font = c.fontWeight + ' ' + c.fontSize + ' ' + c.fontFamily;
+      return { spare: Math.round(e.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) - cv.measureText(text).width), size: parseFloat(c.fontSize), arrows: c.appearance !== 'textfield', color: p.color, ink: c.color }; };
+    const out = { rate: one(a.querySelector('.disc-rate'), '100'), amt: one(b.querySelector('.disc-amt'), '5,995.00'), hint: one(b.querySelector('.disc-amt'), 'Amount') };
+    show('fh-quote', null); out.fh = one(document.querySelector('#fhDiscountList .disc-amt'), '5,995.00'); return out; });
+  ok(w + ': the promotion rate is dark, 14px or larger, fits, and has no arrows over it', g.rate.spare >= 4 && g.rate.size >= 14 && !g.rate.arrows && g.rate.color === g.rate.ink, g.rate);
+  const cr = await page.evaluate(() => { show('cem-quote', null); const r = document.querySelectorAll('#cemDiscountList .disc-row')[1], m = r.querySelector('.disc-mode'), n = r.querySelector('.disc-note'); const L = document.getElementById('cemDiscountList').getBoundingClientRect(), pad = 9;
+    const inside = () => [...r.querySelectorAll('input,select,button')].filter(e => e.offsetWidth).every(e => e.getBoundingClientRect().right <= L.right - pad + 1); const a = inside(); m.value = 'credit'; cemDiscModeChange(m); const c = r.querySelector('.disc-contract'); c.value = '18-227-B-4';
+    const x = r.querySelector('.cl-remove').getBoundingClientRect(), k = c.getBoundingClientRect(); return { a, b: inside(), cut: c.scrollWidth - c.clientWidth, sameLine: Math.abs(x.top + x.height / 2 - k.top - k.height / 2) < 6 }; });
+  ok(w + ': the old contract number shows in full with its x beside it, inside the row', cr.a && cr.b && cr.cut <= 0 && cr.sameLine, cr);
+  ok(w + ': discount amounts fit with no arrows over them', [g.amt, g.hint, g.fh].every(x => x.spare >= 0 && !x.arrows), g);
+  await closeUp(o);
+}
 ok('nothing was written', writes === 0, writes);
 ok('no page errors', errs.length === 0, errs);
 

@@ -4521,3 +4521,5 @@ our own words, real WMP photos and facts from our guides only. Nothing copied.
   stay on screen. Also Home addresses under their location names, no empty gap above the + Add buttons, matching heights beside the 36px boxes,
   readable Contacts headings, one focus ring, 120ms button hovers, dialogs ease in (off for reduced motion).
   New suites test-saved-search.mjs and test-layout-fit.mjs.
+- 2026-12-24 Discount rows can be read (Martice: the promotion rate was "barely legible"). The rate is dark and bold in a wider box with no browser arrows
+  over it, with full-size - and + buttons; Amount and Old contract # show in full, laptop and phone. Look only, no math change. test-layout-fit.mjs covers it.

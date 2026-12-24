@@ -567,6 +567,23 @@ body:not(.bw-mobile) .saved-actions{flex:1 1 100%;flex-wrap:wrap;}
 /* The discount pickers are as tall as the boxes under them and stay inside their row. An empty list
    takes no space, so + Add Discount and + Add Custom Line sit where the first row would. */
 #section-cem-quote .disc-row select,#section-fh-quote .disc-row select{height:36px;min-width:0;max-width:100%;}
+/* The promotion rate and the amount have to be readable at a glance: dark, centered, and no browser arrows on
+   top of the number (the - and + buttons beside the rate do that job). A blank rate shows the most allowed. */
+#section-cem-quote .disc-row .disc-rate-wrap .disc-rate.disc-rate{width:56px;height:36px;padding:0 4px;text-align:center;font-size:15px;font-weight:600;}
+#section-cem-quote .disc-row .disc-rate-wrap .disc-rate.disc-rate::placeholder{color:var(--ink);opacity:1;}
+.disc-row .disc-pct{font:600 14px/1 'Public Sans',sans-serif;color:var(--ink);}
+.disc-row :is(.disc-rate-dn,.disc-rate-up){width:32px;height:36px;padding:0;border:1px solid var(--navy-200);border-radius:var(--r-sm);background:#fff;color:var(--ink);font:600 17px/1 'Public Sans',sans-serif;cursor:pointer;}
+.disc-row :is(.disc-rate-dn,.disc-rate-up):hover:not(:disabled){border-color:var(--navy-500);background:var(--navy-50);}
+.disc-row :is(.disc-rate-dn,.disc-rate-up):disabled{color:var(--navy-300);cursor:default;}
+.disc-row :is(.disc-rate,.disc-amt){-moz-appearance:textfield;appearance:textfield;}
+.disc-row :is(.disc-rate,.disc-amt)::-webkit-inner-spin-button,.disc-row :is(.disc-rate,.disc-amt)::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}
+#section-cem-quote .disc-row select,#section-fh-quote .disc-row select{font-size:14px;}
+#section-cem-quote .disc-row .disc-credit-wrap input.disc-contract{width:150px;}
+body.bw-mobile .disc-row .disc-amt.disc-amt.disc-amt{width:88px !important;padding:0 8px !important;}
+body.bw-mobile .disc-row .disc-note{min-width:0;}
+body.bw-mobile .disc-row .disc-val-wrap{flex:1 1 auto;min-width:0;}
+body.bw-mobile #cemDiscountList .disc-credit-wrap{min-width:0;}
+body.bw-mobile #cemDiscountList .disc-credit-wrap input.disc-contract{width:116px;padding:0 8px;}
 #cemDiscountList:empty,#fhDiscountList:empty,#cemCustomLines:empty,#fhCustomLines:empty,#combCustomLines:empty{display:none !important;}
 /* The + Add buttons and the tax pickers match the 36px boxes they sit beside. */
 body:not(.bw-mobile) :is(#section-cem-quote,#section-fh-quote) button:is([onclick="vaultAdd()"],[onclick="bronzeAdd()"],[onclick="inscAdd()"],[onclick="fhCasketAdd()"],[onclick="fhMemPkgAdd()"],[onclick="fhUrnAdd()"],[onclick="fhFlowerAdd()"]),
@@ -11854,7 +11871,7 @@ function addCemDiscount() {
     + '<option value="percent" disabled hidden>(old) % — All Items</option><option value="flat" disabled hidden>(old) $ — All Items</option>'
     + '</select>'
     + '<div class="disc-val-wrap show">'
-    + '<input type="number" class="disc-amt" min="0" step="0.01" placeholder="Amount" oninput="cemUpdate()" style="width:80px;">'
+    + '<input type="number" class="disc-amt" min="0" step="0.01" placeholder="Amount" oninput="cemUpdate()" style="width:96px;">'
     + '<input type="text" class="disc-note" placeholder="Label" oninput="cemUpdate()">'
     + '</div>'
     + '<label class="disc-efg-wrap" title="Q4 2026: mausoleum Rows E, F and G are discounted 25% instead of 10%."><input type="checkbox" class="disc-efg" onchange="cemUpdate()"><span>Crypt in Row E, F or G — 25%</span></label>'
@@ -11863,10 +11880,10 @@ function addCemDiscount() {
     + '<label class="disc-f45-wrap" title="Family 45-Day Certificate: the date of passing. The certificate applies on day 1-45 after it. Staff only, not printed."><span>Date of passing</span><input type="date" class="disc-f45-date" onchange="cemUpdate()"></label>'
     // Gap #36 (12/21; app fx92c, Martice 12/16): a Q4 promotion row starts at its maximum rate and can only
     // be lowered, 1% at a time (blank = the maximum). The O&C credit is unchanged.
-    + '<span class="disc-rate-wrap" style="display:none;align-items:center;gap:3px;font-size:11px;" title="Property rate for this promotion. It starts at the most allowed and can only be lowered.">'
-    +   '<button type="button" class="disc-rate-dn" onclick="_bwPromoRateStep(this,-1)" style="width:22px;height:22px;padding:0;border:1px solid var(--gray-mid);border-radius:5px;background:#fff;cursor:pointer;">−</button>'
-    +   '<input type="number" class="disc-rate" min="0" step="1" oninput="cemUpdate()" style="width:44px;">%'
-    +   '<button type="button" class="disc-rate-up" onclick="_bwPromoRateStep(this,1)" style="width:22px;height:22px;padding:0;border:1px solid var(--gray-mid);border-radius:5px;background:#fff;cursor:pointer;">+</button>'
+    + '<span class="disc-rate-wrap" style="display:none;align-items:center;gap:6px;" title="Property rate for this promotion. It starts at the most allowed and can only be lowered.">'
+    +   '<button type="button" class="disc-rate-dn" onclick="_bwPromoRateStep(this,-1)" aria-label="Lower the rate">−</button>'
+    +   '<input type="number" class="disc-rate" min="0" step="1" oninput="cemUpdate()"><span class="disc-pct">%</span>'
+    +   '<button type="button" class="disc-rate-up" onclick="_bwPromoRateStep(this,1)" aria-label="Raise the rate">+</button>'
     + '</span>'
     // Manager discount (gap #36; app 11/29 ruling): optional "Approved by" name. Staff only: saved with the
     // quote, never printed, never blocks.
@@ -11934,7 +11951,7 @@ function addFhDiscount() {
     + '<option value="percent">%</option>'
     + '<option value="flat">$</option>'
     + '</select>'
-    + '<input type="number" class="disc-amt" min="0" step="0.01" placeholder="Amount" oninput="fhUpdate()" style="width:80px;">'
+    + '<input type="number" class="disc-amt" min="0" step="0.01" placeholder="Amount" oninput="fhUpdate()" style="width:96px;">'
     + '<input type="text" class="disc-note" placeholder="Label" list="fhDiscNoteSuggest" title="A Courtesy discount is added on top of the package savings" oninput="fhUpdate()">'
     // Gap #36 (12/21; app guide fhdisc): optional "Approved by", staff only, saved, never printed.
     + '<input type="text" class="disc-approved" placeholder="Approved by (optional, staff only)" title="Staff only: a funeral home discount is a rare exception. Get management\'s sign-off before the contract is written. Never printed." style="width:170px;">'
