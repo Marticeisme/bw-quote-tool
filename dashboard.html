@@ -674,6 +674,11 @@ button.mv-cell:hover{background:var(--surface-sunk)}
 .mv-contact{display:flex;gap:7px;margin-top:6px}
 .mv-contact .mv-link{gap:7px}
 .mv-contact .mv-link:first-child:not(:only-child){flex:1}
+.mv-contact.mail .mv-link{font-size:15px;line-height:1.25}
+.mv-contact.mail a{flex:1;min-width:0;padding:6px 6px;gap:5px;font-size:14px;letter-spacing:-.1px;white-space:normal;overflow-wrap:anywhere}
+.mv-contact.mail a span{min-width:0}
+.mv-contact.mail button{padding:6px 7px}
+.mv-say{font-size:15.5px;color:var(--text-2);margin:0 2px 12px;line-height:1.45}
 .mv-mover .c{min-width:0;overflow-wrap:anywhere;line-height:1.35}
 .mv-mover .c small{display:block;font-size:14.5px;color:var(--text-2)}
 .mv-mover .c b{font-size:16.5px;font-weight:700}
@@ -691,13 +696,14 @@ html[data-theme="dark"] .t-low{--pill-bg:#17301F;--pill-fg:#5FC98C}
 .mv-mover p.n{margin:0;line-height:1.45}
 @media(min-width:1280px){
   .mv-movers{display:block;background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-1);overflow:hidden}
-  .mv-mhead,.mv-mover{display:grid;grid-template-columns:minmax(200px,1.7fr) 1.15fr .75fr .75fr .95fr 1.1fr .45fr 216px;gap:6px 14px}
+  .mv-mhead,.mv-mover{display:grid;grid-template-columns:minmax(240px,2.1fr) 1.1fr .75fr .75fr .9fr 1.1fr .4fr 206px;gap:6px 14px}
   .mv-mhead{background:var(--table-head);border-bottom:1px solid var(--divider);padding:10px 16px;font-size:14px;font-weight:700;color:var(--text-2)}
   .mv-mover{border:none;border-bottom:1px solid var(--row-divider);border-radius:0;box-shadow:none;padding:10px 16px 12px;grid-template-rows:auto auto;align-items:start}
   .mv-mover:last-child{border-bottom:none}
   .mv-mover.booked{border:none;border-bottom:1px solid var(--row-divider);box-shadow:inset 4px 0 0 var(--accent)}
   .mv-mover .id,.mv-mover .q,.mv-mover .w,.mv-mover .f,.mv-mover .i,.mv-mover .act{grid-area:auto}
   .mv-mover .c{padding-top:7px}
+  .mv-contact.mail a[href^="mailto:"] .icon{display:none}
   .mv-mover .c>small:first-child{display:none}
   .mv-mover .q{background:none;padding:7px 0 0}
 }
@@ -3437,7 +3443,7 @@ const MV_FIELDS={
   task:[['title','Task','text'],['due','Due date','date'],['owner','Who','pick',MV_OWNERS,'both'],['cat','Category','pick',MV_CATS,'movers'],['prio','Priority','pick',MV_PRIOS,'Medium'],['cost','Cost (optional)','money'],['notes','Notes','area']],
   buy:[['title','Item','text'],['cat','Room','pick',MV_ROOMS,'living'],['owner','Who','pick',MV_OWNERS,'both'],['prio','Priority','pick',MV_NEEDS,'soon'],['stage','Status','pick',MV_BUY,'buy'],['est','Estimated price','money'],['actual','Actual price','money'],['url','Store link','url'],['notes','Notes','area']],
   sell:[['title','Item','text'],['cat','Sell, donate or toss','pick',MV_ACTIONS,'sell'],['owner','Who','pick',MV_OWNERS,'both'],['stage','Status','pick',MV_SELL,'list'],['site','Listed on','pick',MV_SITES,''],['est','Asking price','money'],['actual','Sold price','money'],['url','Listing link','url'],['notes','Notes','area']],
-  mover:[['title','Company','text'],['phone','Phone','text'],['url','Website','url'],['license','WA UTC license','text'],['rating','Rating (say where from)','text'],['stage','Status','pick',MV_QUOTE,'call'],['quote','Quoted total','money'],['rate','Hourly rate','money'],['minhrs','Minimum hours','num'],['crew','Crew size','text','3 movers + truck'],['coi','COI for the building','pick',MV_COI,''],['travel','Travel fee (total)','money'],['truck','Truck fee (total)','money'],['stop','Extra-stop fee (total)','money'],['notes','Notes','area']],
+  mover:[['title','Company','text'],['phone','Phone','text'],['email','Email','text'],['url','Website','url'],['form','Quote form link','url'],['license','WA UTC license','text'],['rating','Rating (say where from)','text'],['stage','Status','pick',MV_QUOTE,'call'],['quote','Quoted total','money'],['rate','Hourly rate','money'],['minhrs','Minimum hours','num'],['crew','Crew size','text','3 movers + truck'],['coi','COI for the building','pick',MV_COI,''],['travel','Travel fee (total)','money'],['truck','Truck fee (total)','money'],['stop','Extra-stop fee (total)','money'],['notes','Notes','area']],
   // One shared record. Placeholders stay generic: what is typed goes to Firebase, never in here.
   route:[['date','Move date','date'],['from','Pickup #1','wide','Apartment, city or ZIP'],['fromNotes','Pickup #1 notes','area','Floor, elevator, loading area'],['mid','Stop #2','wide','Storage unit, city or ZIP'],['midNotes','Furniture to pick up at stop #2','area','What is in the unit'],['to','Drop-off #3','wide','New place, city or ZIP'],['toNotes','Drop-off #3 notes','area','Stairs, garage, parking']]
 };
@@ -3462,20 +3468,23 @@ const MV_STARTERS=[
   ['unpack','Unpack the essentials','2027-01-24','setup','High'],
   ['clean','Deep clean the old place','2027-01-27','cleaning','High']
 ];
-// Starter movers to call: [key, company, phone, website, WA UTC permit, COI, notes]. Each permit was
-// active on the UTC's own company lookup (utc.wa.gov/companies) on 12/23/2026; phone, website and notes
-// come from the company's own site. COI is only 'yes' where the site says so. No prices: ask for them.
+// Starter movers to call: [key, company, phone, website, WA UTC permit, COI, notes, email, quote form,
+// what to say when there is no email]. Each permit was active on the UTC's own company lookup
+// (utc.wa.gov/companies) on 12/23/2026. Everything else comes from the company's own site, checked the
+// same day. An email is here only if their site prints it openly. COI is only 'yes' where the site says
+// so. No prices: ask for them.
 const MV_MOVERS=[
-  ['pugetsound','Puget Sound Moving','(206) 568-0600','https://www.psmoving.com/locations/tukwila-movers/','HG-063541','yes','Tukwila office, open Saturdays. Site says one move can stop at several addresses, including a storage unit, and that it handles elevator reservations.'],
-  ['adams',"Adam's Moving Service",'(206) 251-1725','https://adamsmovingservice.com/','HG-062045','yes','Seattle. Site says it does apartment moves and moves furniture to and from storage units. Ask if it covers our area.'],
-  ['newhorizons','New Horizons Moving','(206) 483-8071','https://newhorizonsmoving.com/service-areas/burien-wa/','HG-068042','','Federal Way. Site says it covers houses and apartments in Burien, and lists SeaTac.'],
-  ['gentlegiant','Gentle Giant Moving','(206) 213-0426','https://www.gentlegiant.com/locations/seattle-movers/','HG-060620','','Has a Tukwila location. Site says it moves all types of apartments and condos.'],
-  ['onthego','On The Go Moving & Storage','(425) 761-8500','https://onthegomoving.com/burien-movers/apartment/','HG-064180','yes','Redmond. Site has a Burien apartment page and says a COI is no extra charge.'],
-  ['hansen','Hansen Bros. Moving & Storage','(206) 365-4454','https://www.hansenbros.com/local-movers/','HG-001782','','North Seattle office. Site says it handles apartment moves in tight Seattle spaces. Ask if it covers our area.'],
-  ['easy','Easy Company Moving','(206) 939-9550','https://www.easycompanymoving.com/','HG-067818','','North Seattle. Site says it serves the whole state and plans for moves with multiple stops.']
+  ['pugetsound','Puget Sound Moving','(206) 568-0600','https://www.psmoving.com/locations/tukwila-movers/','HG-063541','yes','Tukwila office, open Saturdays. Site says one move can stop at several addresses, including a storage unit, and that it handles elevator reservations.','info@psmoving.com','https://www.psmoving.com/free-moving-quote/'],
+  ['adams',"Adam's Moving Service",'(206) 251-1725','https://adamsmovingservice.com/','HG-062045','yes','Seattle. Site says it does apartment moves and moves furniture to and from storage units. Ask if it covers our area.','adamsmoving1@gmail.com','https://adamsmovingservice.com/get-a-free-quote/'],
+  ['newhorizons','New Horizons Moving','(206) 483-8071','https://newhorizonsmoving.com/service-areas/burien-wa/','HG-068042','','Federal Way. Site says it covers houses and apartments in Burien, and lists SeaTac.','info@newhorizonsmoving.com','https://newhorizonsmoving.com/contact/'],
+  ['gentlegiant','Gentle Giant Moving','(206) 213-0426','https://www.gentlegiant.com/locations/seattle-movers/','HG-060620','','Has a Tukwila location. Site says it moves all types of apartments and condos.','','https://www.gentlegiant.com/request-an-estimate/'],
+  ['onthego','On The Go Moving & Storage','(425) 761-8500','https://onthegomoving.com/burien-movers/apartment/','HG-064180','yes','Redmond. Site has a Burien apartment page and says a COI is no extra charge.','booking@onthegomoving.com','https://onthegomoving.com/contact-us/'],
+  ['hansen','Hansen Bros. Moving & Storage','(206) 365-4454','https://www.hansenbros.com/local-movers/','HG-001782','','North Seattle office. Site says it handles apartment moves in tight Seattle spaces. Ask if it covers our area.','','https://www.hansenbros.com/free-quote/'],
+  ['easy','Easy Company Moving','(206) 939-9550','https://www.easycompanymoving.com/','HG-067818','','North Seattle. Site says it serves the whole state and plans for moves with multiple stops.','kc@easycompanymoving.com','']
 ];
+const MV_MOVER=MV_PRE+'mover_';
 const MV_NOFILTER={task:{owner:'all',done:'open',cat:'all'},buy:{cat:'all',stage:'all',prio:'all'},sell:{cat:'all',stage:'all'}};
-let mvItems={}, mvLoaded=false, mvErr='', mvSub='cal', mvBuilt='', mvDayOpen='', mvEdit=null, mvPrevStage={}, mvUndoFn=null, mvUndoT=0, mvDrawn='', mvCopyText='';
+let mvItems={}, mvGone={}, mvLoaded=false, mvErr='', mvSub='cal', mvBuilt='', mvDayOpen='', mvEdit=null, mvPrevStage={}, mvUndoFn=null, mvUndoT=0, mvDrawn='', mvCopyText='';
 let mvF=JSON.parse(JSON.stringify(MV_NOFILTER));
 
 function hmEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -3504,16 +3513,42 @@ function mvRead(id,v){
     else if(f[2]==='date') it[f[0]]=mvIsDate(x)?x:'';
     else it[f[0]]=x==null?'':String(x);
   });
-  if(v.kind==='mover') MV_OWNERS.slice(0,2).forEach(o=>{it['vote_'+o[0]]=v['vote_'+o[0]]===true;});
+  if(v.kind==='mover'){
+    MV_OWNERS.slice(0,2).forEach(o=>{it['vote_'+o[0]]=v['vote_'+o[0]]===true;});
+    // Starters saved before email existed have no such field: use the one above. A field someone
+    // cleared is saved as '' and stays empty.
+    const s=mvStarter(id); if(s) ['email','form'].forEach(k=>{if(v[k]==null) it[k]=s[k]||'';});
+  }
   return it;
+}
+// ── Starter movers ── shown straight from the list above and never saved just by being looked at. The
+// first real change to one saves that one mover. Deleting one leaves its record marked deleted, so it
+// stays gone on both phones.
+function mvStarter(id){
+  const m=MV_MOVERS.find(s=>MV_MOVER+s[0]===id);
+  return m&&{title:m[1],phone:m[2],url:m[3],license:m[4]+' (active 12/23/2026)',coi:m[5],notes:m[6],email:m[7],form:m[8],hint:m[9]||'Web form only'};
+}
+// The created time is fixed, so saving a starter does not move its card.
+function mvStarterRecord(id){return Object.assign(mvRecord('mover',mvStarter(id)),{created:Date.parse('2026-12-23T12:00:00-08:00')});}
+function mvItem(id){return mvItems[id]||(mvLoaded&&!mvGone[id]&&mvStarter(id)?mvRead(id,mvStarterRecord(id)):undefined);}
+function mvMovers(){return mvList('mover').concat(MV_MOVERS.map(s=>MV_MOVER+s[0]).filter(id=>!mvItems[id]).map(mvItem).filter(Boolean));}
+// Applies just the changed fields on top of whatever the database holds at that moment (or the starter,
+// if nothing is saved yet), so both phones can be first to touch the same mover and both changes stay.
+function mvMerge(id,patch){
+  return fbDB.ref(HM_NODE+'/'+id).transaction(cur=>{
+    if(cur&&cur.deleted&&!('deleted' in patch)) return undefined;
+    const rec=Object.assign({},cur||mvStarterRecord(id),{_secret:HM_SECRET});
+    Object.keys(patch).forEach(k=>{if(patch[k]==null) delete rec[k]; else rec[k]=patch[k];});
+    return rec;
+  }).then(r=>{ if(!r.committed) showToast('That mover was deleted on the other phone.',false); return r.committed; });
 }
 function initMove(){
   if(!fbDB){mvErr='Could not reach the database, so the move list is not available right now.';return;}
   const bad=e=>{console.warn('Move read error',e);mvErr='Could not load the move list. Check the connection and reload.';renderMove();};
   try{
     fbDB.ref(HM_NODE).orderByKey().startAt(MV_PRE).endAt(MV_PRE+'\uf8ff').on('value',snap=>{
-      const all=snap.val()||{}; mvItems={};
-      Object.keys(all).forEach(id=>{const it=mvRead(id,all[id]);if(it)mvItems[id]=it;});
+      const all=snap.val()||{}; mvItems={}; mvGone={};
+      Object.keys(all).forEach(id=>{const it=mvRead(id,all[id]);if(it)mvItems[id]=it;else if(all[id]&&all[id].deleted)mvGone[id]=1;});
       mvLoaded=true; mvErr='';
       try{renderNavCounts();}catch(e){}
       renderMove();
@@ -3525,7 +3560,7 @@ function initMove(){
 function mvWrite(id,body,isNew){
   if(!fbDB||!/^move_[a-z0-9_]+$/.test(id)){showToast('Not connected, so that was not saved.',false);return Promise.resolve(false);}
   const ref=fbDB.ref(HM_NODE+'/'+id), rec=Object.assign({},body,{_secret:HM_SECRET});
-  return (isNew?ref.set(rec):ref.update(rec)).then(()=>true).catch(e=>{
+  return (mvStarter(id)?mvMerge(id,body):(isNew?ref.set(rec):ref.update(rec)).then(()=>true)).catch(e=>{
     console.warn('Move write failed',e); showToast('That did not save. Check the connection and try again.',false); return false;
   });
 }
@@ -3587,7 +3622,7 @@ function mvToggle(id){
   else mvStage(id,end);
 }
 function mvStage(id,stage){
-  const it=mvItems[id]; if(!it||it.stage===stage) return;
+  const it=mvItem(id); if(!it||it.stage===stage) return;
   if(stage==='booked'&&!mvOkToBook(id)) return mvBody();
   const was=it.stage, opts=mvField(it.kind,'stage')[3], back=stage==='booked'?mvUnbook(id):[]; mvPrevStage[id]=was;
   mvWrite(id,{stage:stage});
@@ -3598,16 +3633,11 @@ function mvStage(id,stage){
 function mvBooked(but){return mvList('mover').filter(m=>m.stage==='booked'&&m.id!==but);}
 function mvOkToBook(id){
   const was=mvBooked(id); if(!was.length) return true;
-  return confirm(was.map(m=>m.title).join(' and ')+' is already marked Booked. Switch to '+mvItems[id].title+'?');
+  return confirm(was.map(m=>m.title).join(' and ')+' is already marked Booked. Switch to '+mvItem(id).title+'?');
 }
 function mvUnbook(but){return mvBooked(but).map(m=>{mvWrite(m.id,{stage:m.quote!=null?'quoted':'requested'});return m.id;});}
 // Each person's vote is its own field, so both can vote at the same moment.
-function mvVote(id,who){const it=mvItems[id];if(it) mvWrite(id,{['vote_'+who]:it['vote_'+who]?null:true});}
-function mvLoadMovers(){
-  if(!mvLoaded) return;
-  Promise.all(MV_MOVERS.map(m=>mvCreateOnce('mover',{title:m[1],phone:m[2],url:m[3],license:m[4]+' (active 12/23/2026)',coi:m[5],notes:m[6]},MV_PRE+'mover_'+m[0])))
-    .then(r=>{if(r.every(Boolean)) showToast('Added '+r.length+' movers to call.');});
-}
+function mvVote(id,who){const it=mvItem(id);if(it) mvWrite(id,{['vote_'+who]:it['vote_'+who]?null:true});}
 function mvRoute(){return mvItems[MV_ROUTE]||Object.assign(mvRead(MV_ROUTE,{kind:'route'}),{date:MV_DAY});}
 // Text only: this never sends, calls or submits anything.
 function mvQuoteText(){
@@ -3620,20 +3650,31 @@ function mvQuoteText(){
   if(out[out.length-1]) out.push('');
   return out.concat('Please reply with:','- Hourly rate','- Minimum hours','- Crew size','- Truck, travel and extra-stop fees','- Whether you can provide a certificate of insurance (COI) for the apartment building','- Total estimate','','Thank you.').join('\n');
 }
-function mvCopyQuote(){
-  const text=mvQuoteText(), done=()=>{mvCopyText='';mvTop();showToast('Copied. Paste it into an email or a mover\'s form.');};
-  // Older way, for when the browser will not allow the clipboard. If that fails too, show the text.
+// blocked() runs when neither way of copying is allowed.
+function mvCopy(text,done,blocked){
+  // Older way, for when the browser will not allow the clipboard.
   const old=()=>{
     const t=document.createElement('textarea'); t.value=text; t.readOnly=true; t.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';
     document.body.appendChild(t); t.select(); t.setSelectionRange(0,text.length);
     let ok=false; try{ok=document.execCommand('copy');}catch(e){} t.remove();
-    if(ok) return done();
-    mvCopyText=text; mvTop(); const b=document.getElementById('mvCopyBox'); if(b){b.focus();b.setSelectionRange(0,text.length);}
+    if(ok) done(); else blocked();
   };
   if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done,old); else old();
 }
+function mvCopyQuote(){
+  const text=mvQuoteText();
+  mvCopy(text,()=>{mvCopyText='';mvTop();showToast('Copied. Paste it into an email or a mover\'s form.');},()=>{
+    mvCopyText=text; mvTop(); const b=document.getElementById('mvCopyBox'); if(b){b.focus();b.setSelectionRange(0,text.length);}
+  });
+}
+function mvCopyEmail(id){
+  const it=mvItem(id); if(!it||!mvEmailOk(it.email)) return;
+  mvCopy(it.email.trim(),()=>showToast('Email address copied.'),()=>showToast('Copying is blocked here. Press and hold the address instead.',false));
+}
+// Plain name@place.tld only. Nothing that could add to a mailto: link (? & %) or break out of it.
+function mvEmailOk(s){return /^[a-z0-9._+'-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(String(s||'').trim());}
 function mvDelete(id){
-  const it=mvItems[id]; if(!it) return;
+  const it=mvItem(id); if(!it) return;
   mvWrite(id,{deleted:true}); closeModal('moveModal');
   mvUndoBar('Deleted: '+it.title,()=>mvWrite(id,{deleted:null}));
 }
@@ -3690,7 +3731,7 @@ function mvQuickAdd(form){
 }
 // ── Edit form: saves only what changed since it was opened ──
 function mvOpenEdit(id,focusKey){
-  const it=id===MV_ROUTE?mvRoute():mvItems[id]; if(!it) return;
+  const it=id===MV_ROUTE?mvRoute():mvItem(id); if(!it) return;
   mvEdit={id:id,orig:{}}; mvUndoHide();   // the bar would sit on top of Save
   document.getElementById('mvModalTitle').textContent={task:'Edit task',buy:'Edit item to buy',sell:'Edit item to sell or give away',mover:'Edit mover',route:'Move route'}[it.kind];
   document.querySelector('#moveModal [data-mv="delete"]').style.display=it.kind==='route'?'none':'';
@@ -3705,7 +3746,7 @@ function mvOpenEdit(id,focusKey){
   if(focusKey) setTimeout(()=>{const el=document.getElementById('mvE_'+focusKey);if(el)el.focus();},10);
 }
 function mvSaveEdit(){
-  const id=mvEdit&&mvEdit.id, it=id===MV_ROUTE?mvRoute():mvItems[id];
+  const id=mvEdit&&mvEdit.id, it=id===MV_ROUTE?mvRoute():mvItem(id);
   if(!it){showToast('That item was deleted on the other phone.',false);closeModal('moveModal');return;}
   const patch={}, form=document.getElementById('mvForm');
   for(const f of MV_FIELDS[it.kind]){
@@ -3713,7 +3754,7 @@ function mvSaveEdit(){
     if(raw===mvEdit.orig[f[0]]) continue;
     const p=mvParse(f[2],raw);
     if(p.err||(f[0]==='title'&&!p.v)){showToast(p.err||'It needs a name.',false);el.focus();return;}
-    patch[f[0]]=p.v;
+    patch[f[0]]=p.v==null&&/^(email|form)$/.test(f[0])?'':p.v;   // '' = cleared on purpose, see mvRead
   }
   if(patch.stage==='booked'){ if(!mvOkToBook(id)) return; mvUnbook(id); }
   if(Object.keys(patch).length) mvWrite(id,it.kind==='route'?Object.assign({kind:'route',removed:true},mvItems[id]?{}:{date:it.date},patch):patch);
@@ -3835,28 +3876,35 @@ function mvTop(){
     (mvCopyText?'<label class="mv-copy" for="mvCopyBox">This phone blocked copying. Press and hold the text, then tap Copy.</label><textarea class="mv-in" id="mvCopyBox" rows="9" readonly>'+hmEsc(mvCopyText)+'</textarea>':'')+'</section>');
 }
 function mvMoverHtml(){
-  const all=mvList('mover'), q=all.map(m=>m.quote).filter(n=>n>0), low=q.length>1?Math.min(...q):null;
-  const load=all.some(m=>m.id.indexOf(MV_PRE+'mover_')===0)?'':'<div class="mv-empty">'+(all.length?'':'No movers yet. ')+'Start with '+MV_MOVERS.length+' movers whose state license was checked on 12/23/2026. They are places to call for a live quote, not recommendations.<div class="mv-start"><button type="button" class="btn-primary" data-mv="movers">Load starter movers</button></div></div>';
-  if(!all.length) return load;
+  const all=mvMovers(), q=all.map(m=>m.quote).filter(n=>n>0), low=q.length>1?Math.min(...q):null;
+  if(!all.length) return '<div class="mv-empty">No movers here. Add one above.</div>';
   // Booked first, then real quotes from low to high, then the rest in the order they were added.
-  const rank=m=>m.stage==='booked'?0:m.quote>0?1:2, ord=m=>MV_MOVERS.findIndex(s=>MV_PRE+'mover_'+s[0]===m.id);
+  const rank=m=>m.stage==='booked'?0:m.quote>0?1:2, ord=m=>MV_MOVERS.findIndex(s=>MV_MOVER+s[0]===m.id);
   all.sort((a,b)=>rank(a)-rank(b)||(rank(a)===1?a.quote-b.quote:0)||a.created-b.created||ord(a)-ord(b));
   const cell=(c,l,v)=>'<div class="c '+c+(v===''?' none':'')+'"><small>'+l+'</small><b>'+(v===''?'Ask':v)+'</b></div>';
-  return (mvBooked().length>1?'<div class="mv-empty">Two movers are marked Booked. Change one of them.</div>':'')+
+  return (all.some(m=>mvStarter(m.id))?'<p class="mv-say">The starter movers are places to call for a quote, not recommendations. State licenses checked 12/23/2026.</p>':'')+
+    (mvBooked().length>1?'<div class="mv-empty">Two movers are marked Booked. Change one of them.</div>':'')+
     '<div class="mv-movers"><div class="mv-mhead" aria-hidden="true"><span>Company</span><span>Quoted total</span><span>Hourly</span><span>Minimum</span><span>Crew</span><span>Fees</span><span>COI</span><span>Status and votes</span></div>'+all.map(m=>{
     const id=hmEsc(m.id), tel=m.phone.replace(/[^\d+]/g,''), t=hmEsc(m.title);
     const fees=[['Travel',m.travel],['Truck',m.truck],['Extra stop',m.stop]].filter(f=>f[1]!=null);
     const least=m.quote==null&&m.rate!=null&&m.minhrs!=null?m.rate*m.minhrs+fees.reduce((s,f)=>s+f[1],0):null;
     return '<article class="mv-mover'+(m.stage==='booked'?' booked':'')+'" data-item="'+id+'"><div class="id"><button type="button" class="mv-main" data-mv="edit" data-id="'+id+'" aria-label="Edit '+t+'"><span class="mv-title">'+t+'</span>'+
       (m.license?'<span class="mv-note">WA UTC '+hmEsc(m.license)+'</span>':'')+(m.rating?'<span class="mv-note">Rating: '+hmEsc(m.rating)+'</span>':'')+'</button>'+
-      '<div class="mv-contact">'+(tel.length>6?'<a class="mv-link" href="tel:'+hmEsc(tel)+'" aria-label="Call '+t+'">'+ICO('phone')+hmEsc(m.phone)+'</a>':'')+(hmUrlOk(m.url)?'<a class="mv-link" href="'+hmEsc(m.url.trim())+'" target="_blank" rel="noopener noreferrer" aria-label="Website for '+t+'">'+ICO('external-link')+'</a>':'')+'</div></div>'+
+      '<div class="mv-contact">'+(tel.length>6?'<a class="mv-link" href="tel:'+hmEsc(tel)+'" aria-label="Call '+t+'">'+ICO('phone')+hmEsc(m.phone)+'</a>':'')+(hmUrlOk(m.url)?'<a class="mv-link" href="'+hmEsc(m.url.trim())+'" target="_blank" rel="noopener noreferrer" aria-label="Website for '+t+'">'+ICO('external-link')+'</a>':'')+'</div>'+mvMailHtml(m,id,t)+'</div>'+
       '<div class="c q'+(m.quote==null?' none':'')+'"><small>Quoted total</small><b>'+(m.quote!=null?mvMoney(m.quote):'No quote yet')+'</b>'+(low!=null&&m.quote===low?'<span class="chip t-low">Lowest quote</span>':'')+(least!=null?'<small class="least">Minimum charge '+mvMoney(least)+', not a quote</small>':'')+'</div>'+
       cell('r','Hourly',m.rate!=null?mvMoney(m.rate)+'/hr':'')+cell('h','Minimum',m.minhrs!=null?m.minhrs+(m.minhrs===1?' hour':' hours'):'')+cell('w','Crew',hmEsc(m.crew))+
       cell('f','Fees',fees.map(f=>f[0]+' '+mvMoney(f[1])).join('<br>'))+cell('i','COI',m.coi?mvLabel(MV_COI,m.coi):'')+
       '<div class="act"><select class="mv-stage" data-mv-stage="'+id+'" aria-label="Status of '+t+'">'+mvOpts(MV_QUOTE,m.stage)+'</select><div class="votes">'+
       MV_OWNERS.slice(0,2).map(o=>'<button type="button" class="mv-vote '+o[0]+(m['vote_'+o[0]]?' on':'')+'" data-mv="vote" data-id="'+id+'" data-d="'+o[0]+'" aria-pressed="'+m['vote_'+o[0]]+'" aria-label="'+o[1]+' likes '+t+'">'+ICO('thumbs-up')+o[1]+'</button>').join('')+'</div></div>'+
       (m.notes?'<p class="mv-note n">'+hmEsc(m.notes)+'</p>':'')+'</article>';
-  }).join('')+'</div>'+load;
+  }).join('')+'</div>';
+}
+// Mail and copy buttons, or the quote form when there is no email.
+function mvMailHtml(m,id,t){
+  const e=m.email.trim(), s=mvStarter(m.id);
+  if(mvEmailOk(e)) return '<div class="mv-contact mail"><a class="mv-link" href="mailto:'+hmEsc(e)+'" aria-label="Email '+t+'">'+ICO('send')+'<span>'+hmEsc(e).replace('@','@<wbr>')+'</span></a><button type="button" class="mv-link" data-mv="copymail" data-id="'+id+'" aria-label="Copy email for '+t+'">Copy</button></div>';
+  return (e?'<span class="mv-note">Email: '+hmEsc(e)+'</span>':'')+
+    (hmUrlOk(m.form)?'<div class="mv-contact mail"><a class="mv-link" href="'+hmEsc(m.form.trim())+'" target="_blank" rel="noopener noreferrer" aria-label="Quote form for '+t+'">'+ICO('file-text')+'Quote form</a></div>'+(e?'':'<span class="mv-note">'+hmEsc(s&&s.form===m.form?s.hint:'Web form only')+'</span>'):'');
 }
 function mvFilters(){
   const el=document.getElementById('mvFilters'), f=mvF[mvSub];
@@ -3912,7 +3960,7 @@ document.addEventListener('click',function(e){
   if(a==='edit') return mvOpenEdit(id);
   if(a==='price') return mvOpenEdit(id,'actual');
   if(a==='starters') return mvLoadStarters();
-  if(a==='movers') return mvLoadMovers();
+  if(a==='copymail') return mvCopyEmail(id);
   if(a==='vote') return mvVote(id,t.dataset.d);
   if(a==='route') return mvOpenEdit(MV_ROUTE);
   if(a==='copy') return mvCopyQuote();

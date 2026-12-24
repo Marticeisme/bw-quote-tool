@@ -229,22 +229,25 @@ section('Movers: compare', async ({ ok, start, phone }) => {
   const srv = start(baseTree());
   const m = await phone(srv, 'martice'), c = await phone(srv, 'chloe'), page = m.page, mover = t => page.locator('.mv-mover', { hasText: t });
   for (const p of [m, c]) await sub(p.page, 'mover');
-  await Promise.all([m, c].map(p => p.page.click('[data-mv="movers"]'))); await page.waitForTimeout(500);
-  const list = moves(srv);
-  ok(list.length === 7 && await page.locator('.mv-mover').count() === 7, 'both phones tapping Load at once: one set of 7');
+  await settle(page);
+  ok(srv.log.length === 0 && await page.locator('.mv-mover').count() === 7 && await c.page.locator('.mv-mover').count() === 7, 'all 7 starters show as soon as the tab opens, on both phones, and nothing is saved');
+  ok(await page.locator('[data-mv="movers"]').count() === 0 && /places to call for a quote, not recommendations/.test(await text(page, '.mv-say')), 'no Load button; one line says what the starters are');
+  const list = await page.evaluate(() => mvMovers().map(m => ({ ...m })));
   ok(list.every(x => /^\(\d{3}\) \d{3}-\d{4}$/.test(x.phone) && /^https:/.test(x.url) && /^HG-0\d{5} \(active 12\/23\/2026\)$/.test(x.license) && x.stage === 'call'), 'each has a phone, website and state permit, and starts at To Call');
-  ok(list.every(x => ['rate', 'minhrs', 'travel', 'truck', 'stop', 'quote', 'rating', 'vote_martice', 'vote_chloe'].every(k => x[k] === undefined)), 'no made-up prices, ratings or votes');
-  ok(await page.locator('[data-mv="movers"]').count() === 0, 'the Load button goes away');
+  ok(list.every(x => ['rate', 'minhrs', 'travel', 'truck', 'stop', 'quote'].every(k => x[k] === null) && x.rating === '' && !x.vote_martice && !x.vote_chloe), 'no made-up prices, ratings or votes');
+  ok(list.every(x => x.email ? /^[^@\s]+@[^@\s]+\.[a-z]+$/.test(x.email) : /^https:/.test(x.form)), 'each has an email or a quote form link');
+  const lines = () => page.locator('.mv-contact.mail a span').evaluateAll(e => Math.max(...e.map(x => Math.round(x.getBoundingClientRect().height / parseFloat(getComputedStyle(x).lineHeight)))));
+  const at375 = await lines(); await page.setViewportSize({ width: 1360, height: 900 }); const at1360 = await lines(); await page.setViewportSize({ width: 375, height: 812 });
+  ok(at375 <= 2 && at1360 <= 2, 'starter emails fit on two lines, phone and desktop (' + at375 + ', ' + at1360 + ')');
   const A = list[0].title, B = list[1].title, C = list[2].title;
-  await page.evaluate(([id, S]) => window.__srvWrite('update', 'apartments/' + id, { rate: 190, notes: 'edited', _secret: S }), [list[0].id, SECRET]); await settle(page);
-  await page.evaluate(() => mvLoadMovers()); await page.waitForTimeout(400);
-  ok(moves(srv).length === 7 && moves(srv)[0].rate === 190 && moves(srv)[0].notes === 'edited', 'loading again adds no copies and keeps every edit');
   await Promise.all([page.click(`[data-id="${list[0].id}"][data-d="martice"]`), c.page.click(`[data-id="${list[0].id}"][data-d="chloe"]`)]); await settle(page);
-  ok(moves(srv)[0].vote_martice === true && moves(srv)[0].vote_chloe === true, 'both vote on the same mover at the same moment: both votes kept');
+  ok(moves(srv).length === 1 && moves(srv)[0].id === list[0].id && moves(srv)[0].vote_martice === true && moves(srv)[0].vote_chloe === true, 'both phones vote on the same unsaved starter at the same moment: one record, both votes kept');
+  ok(moves(srv)[0].phone === list[0].phone && moves(srv)[0].kind === 'mover' && moves(srv)[0].removed === true, 'the first change saves the whole mover, not just the vote');
+  ok(await page.locator('.mv-mover').count() === 7 && (await page.locator('.mv-mover .mv-title').first().innerText()) === A, 'the other six still show, and the saved one keeps its place');
   await page.click(`[data-id="${list[0].id}"][data-d="martice"]`); await settle(page);
   ok(moves(srv)[0].vote_martice === undefined && moves(srv)[0].vote_chloe === true, "taking a vote back leaves the other person's alone");
   const edit = async (t, o) => { await mover(t).locator('.mv-main').click(); for (const [k, v] of Object.entries(o)) { const e = page.locator('#mvE_' + k); if (['stage', 'coi'].includes(k)) await e.selectOption(v); else await e.fill(v); } await page.click('#mvForm [type="submit"]'); await settle(page); };
-  await edit(A, { minhrs: '3', travel: '95', stop: '$50' });
+  await edit(A, { rate: '190', minhrs: '3', travel: '95', stop: '$50' });
   ok(/Minimum charge \$715, not a quote/.test(await mover(A).innerText()) && /No quote yet/.test(await mover(A).innerText()) && byTitle(srv, A).quote === undefined, 'rate x minimum + fees shows only as a minimum charge, never as a quote');
   ok(await page.locator('.t-low').count() === 0, 'no lowest-quote mark without real quotes');
   await edit(B, { quote: '1450', stage: 'quoted' });
@@ -263,6 +266,7 @@ section('Movers: compare', async ({ ok, start, phone }) => {
   ok(byTitle(srv, C).stage === 'quoted' && byTitle(srv, B).stage === 'booked', 'Undo puts both back');
   answer = false; said = ''; await mover(C).locator('.mv-main').click(); await page.selectOption('#mvE_stage', 'booked'); await page.click('#mvForm [type="submit"]');
   ok(said.includes(B) && await page.locator('#moveModal.open').count() === 1, 'the edit form asks the same question'); await page.keyboard.press('Escape');
+  ok(moves(srv).length === 3, 'only the three that were changed are saved');
   await page.fill('#mvAdd [name="title"]', 'Our Own Find <b>LLC</b>'); await page.press('#mvAdd [name="title"]', 'Enter'); await page.waitForTimeout(60);
   ok(await page.locator('#moveModal.open').count() === 1 && await page.inputValue('#mvE_title') === 'Our Own Find <b>LLC</b>', 'adding your own mover goes straight to its details');
   await page.fill('#mvE_phone', '555 0100 22'); await page.fill('#mvE_url', 'javascript:alert(1)'); await page.click('#mvForm [type="submit"]');
@@ -270,6 +274,61 @@ section('Movers: compare', async ({ ok, start, phone }) => {
   ok(/Hours need to be a number/.test(await text(page, '#toast')), 'minimum hours must be a number'); await page.fill('#mvE_minhrs', '2.5'); await page.click('#mvForm [type="submit"]'); await settle(page);
   ok(await mover('Our Own Find').locator('a[href="tel:555010022"]').count() === 1 && /2\.5 hours/.test(await mover('Our Own Find').innerText()) && await page.locator('.mv-mover .mv-title b').count() === 0, 'saved, with a call link; typed HTML stays text');
   ok((await text(page, '#navCount-move')) === '', 'movers do not add to the count of things left to do');
+}),
+
+section('Movers: email', async ({ ok, start, phone }) => {
+  // Two records shaped like the ones the live page saved on 12/23, before email existed.
+  const live = (o) => ({ kind: 'mover', removed: true, created: 1798080000000, stage: 'call', license: 'HG-1 (active 12/23/2026)', _secret: SECRET, ...o });
+  const srv = start(baseTree({
+    move_mover_adams: live({ title: "Adam's Moving Service", phone: '(206) 251-1725', url: 'https://example.com', coi: 'yes', notes: 'Called, call back Monday' }),
+    move_mover_hansen: live({ title: 'Hansen Bros. Moving & Storage', phone: '(206) 365-4454', url: 'https://example.com', notes: 'Asked about Saturday' }),
+    move_mover_onthego: live({ title: 'On The Go Moving & Storage', email: '', notes: 'x' }),
+    move_mover_easy: live({ title: 'Easy Company Moving', email: 'someone.else@example.com' }),
+    move_c1: { kind: 'mover', title: 'Typed Badly', email: 'a@b.co?bcc=x@y.co"><img src=x>', removed: true, _secret: SECRET } }));
+  const before = JSON.stringify(srv.db), m = await phone(srv, 'martice'), c = await phone(srv, 'chloe'), page = m.page, mover = (t, p = page) => p.locator('.mv-mover', { hasText: t });
+  for (const p of [m, c]) await sub(p.page, 'mover');
+  ok(await page.locator('.mv-mover').count() === 8, 'four saved starters, three unsaved ones and one of our own');
+  ok(await mover("Adam's").locator('a[href="mailto:adamsmoving1@gmail.com"]').count() === 1 && /call back Monday/.test(await mover("Adam's").innerText()), 'a starter saved before today gets its email from the page, notes untouched');
+  ok(await mover('Hansen').locator('a[href="https://www.hansenbros.com/free-quote/"]').count() === 1 && /Web form only/.test(await mover('Hansen').innerText()) && /Asked about Saturday/.test(await mover('Hansen').innerText()), 'one with only a web form gets the button and says so, notes untouched');
+  ok(await mover('On The Go').locator('a[href^="mailto:"]').count() === 0, 'an email someone cleared stays cleared');
+  ok(await mover('Easy Company').locator('a[href="mailto:someone.else@example.com"]').count() === 1, 'an email someone changed stays changed');
+  ok(await mover('Typed Badly').locator('a').count() === 0 && await page.locator('.mv-mover img').count() === 0 && /a@b\.co\?bcc/.test(await mover('Typed Badly').innerText()), 'a bad email is plain text, never a link');
+  ok(srv.log.length === 0 && JSON.stringify(srv.db) === before, 'showing all of that wrote nothing');
+  await page.evaluate(() => { window.__clip = []; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: t => { window.__clip.push(t); return Promise.resolve(); } } }); });
+  await mover("Adam's").locator('[data-mv="copymail"]').click();
+  ok(same(await page.evaluate(() => window.__clip), ['adamsmoving1@gmail.com']) && /copied/i.test(await text(page, '#toast')), 'Copy copies just the address');
+  await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error('no')); document.execCommand = () => false; });
+  await mover("Adam's").locator('[data-mv="copymail"]').click(); await settle(page);
+  ok(/Press and hold/.test(await text(page, '#toast')), 'if copying is blocked it says what to do instead');
+  const save = async o => { for (const [k, v] of Object.entries(o)) await page.fill('#mvE_' + k, v); await page.click('#mvForm [type="submit"]'); await settle(page); };
+  await mover("Adam's").locator('.mv-main').click();
+  ok(await page.inputValue('#mvE_email') === 'adamsmoving1@gmail.com', 'the edit form shows the email'); await save({ rate: '180' });
+  ok(srv.db.apartments.move_mover_adams.rate === 180 && srv.db.apartments.move_mover_adams.email === undefined && srv.db.apartments.move_mover_adams.notes === 'Called, call back Monday', 'editing something else saves only that');
+  await mover("Adam's").locator('.mv-main').click(); await save({ email: '' });
+  ok(srv.db.apartments.move_mover_adams.email === '' && await mover("Adam's", c.page).locator('a[href^="mailto:"]').count() === 0, 'clearing the email sticks on both phones');
+  // An unsaved starter: clear one thing and change another in its very first save
+  await mover('Gentle Giant').locator('.mv-main').click(); await save({ form: '', email: 'local@example.com', notes: '' });
+  const g = srv.db.apartments.move_mover_gentlegiant;
+  ok(g.email === 'local@example.com' && g.form === '' && g.notes === undefined && g.phone === '(206) 213-0426', 'first save of a starter keeps what was cleared, changed and left alone');
+}),
+
+section('Movers: deleting starters', async ({ ok, start, phone }) => {
+  const srv = start(baseTree()), m = await phone(srv, 'martice'), c = await phone(srv, 'chloe'), page = m.page, n = p => p.locator('.mv-mover').count();
+  for (const p of [m, c]) await sub(p.page, 'mover');
+  const del = async (p, t) => { await p.locator('.mv-mover', { hasText: t }).locator('.mv-main').click(); await p.click('[data-mv="delete"]'); await settle(p); };
+  await del(page, 'New Horizons');
+  ok(await n(page) === 6 && await n(c.page) === 6 && srv.db.apartments.move_mover_newhorizons.deleted === true, 'deleting a starter nobody had saved takes it off both phones and leaves a marker');
+  const d = await phone(srv, 'martice'); await sub(d.page, 'mover');
+  ok(await n(d.page) === 6 && !/New Horizons/.test(await text(d.page, '#mvBody')), 'it is still gone after opening the page again');
+  await page.click('#mvUndo button'); await settle(page);
+  ok(await n(page) === 7 && await n(c.page) === 7 && !srv.db.apartments.move_mover_newhorizons.deleted, 'Undo brings it back on both phones');
+  await page.click('[data-id="move_mover_easy"][data-d="martice"]'); await settle(page); await del(page, 'Easy Company');
+  ok(await n(c.page) === 6 && srv.db.apartments.move_mover_easy.vote_martice === true, 'deleting a saved starter keeps its details for Undo');
+  // Chloe's phone has not heard about a delete yet
+  srv.pages.delete(c.page); await del(page, 'Hansen');
+  await c.page.click('[data-id="move_mover_hansen"][data-d="chloe"]'); await settle(c.page);
+  ok(srv.db.apartments.move_mover_hansen.deleted === true && !srv.db.apartments.move_mover_hansen.vote_chloe && /deleted on the other phone/.test(await text(c.page, '#toast')), 'a vote from a phone that is behind cannot bring a deleted starter back');
+  ok((await text(page, '#navCount-move')) === '' && /^0/.test(await text(page, '#mvStatTask .mv-stat-v')), 'starters never change the badge or the numbers at the top');
 }),
 
 section('Two phones at once', async ({ ok, start, phone }) => {
@@ -315,7 +374,7 @@ section('Countdown', async ({ ok, start, phone }) => {
 section('Phone fit, light and dark', async ({ ok, start, phone }) => {
   const long = 'A really long item name that goes on and on with averyveryverylongunbrokenwordinthemiddleofit';
   const srv = start(baseTree({ move_route: { kind: 'route', date: '2027-01-23', from: long, fromNotes: long, removed: true, _secret: SECRET },
-    move_m1: { kind: 'mover', title: long, phone: '(555) 555-0100', url: 'https://example.com', license: 'HG-000000 ' + long, crew: '3 movers + truck', rate: 1234.5, minhrs: 4, travel: 1000, truck: 200, stop: 300, quote: 12345.67, notes: long, removed: true, _secret: SECRET },
+    move_m1: { kind: 'mover', title: long, phone: '(555) 555-0100', url: 'https://example.com', email: 'averyveryverylongmailboxname.withdots@averyveryverylongcompanyname-example.com', license: 'HG-000000 ' + long, crew: '3 movers + truck', rate: 1234.5, minhrs: 4, travel: 1000, truck: 200, stop: 300, quote: 12345.67, notes: long, removed: true, _secret: SECRET },
     move_m2: { kind: 'mover', title: 'Short', quote: 9000, stage: 'booked', removed: true, _secret: SECRET },
     ...T('a', { title: long, due: '2027-01-23', notes: long, cost: 12345.67, prio: 'High', cat: 'cleaning' }),
     move_b: { kind: 'buy', title: long, cat: 'garage', prio: 'nice', stage: 'ordered', est: 12000, url: 'https://example.com', removed: true, _secret: SECRET },
